@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars -- Legacy static admin helpers are called from inline HTML handlers. */
 // ========== Admin Panel Logic ==========
 
 // Check admin auth on load

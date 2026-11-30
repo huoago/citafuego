@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-location-assign-relative-destination -- Legacy static pages navigate between .html files outside the Next.js router. */
 // ========== Auth System (localStorage-based) ==========
 
 const Auth = {
