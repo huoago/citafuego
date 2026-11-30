@@ -24,76 +24,40 @@ jobs:
         run: |
           set -euo pipefail
           test -n "${VERCEL_TOKEN:-}" || { echo 'Missing VERCEL_TOKEN'; exit 1; }
-      - name: Create and trigger a deploy hook, then wait for READY
+      - name: Create and trigger a deploy hook
         shell: bash
         run: |
           set -euo pipefail
-          node --input-type=module <<'NODE'
-          const token = process.env.VERCEL_TOKEN;
-          const team = process.env.VERCEL_TEAM_ID;
-          const project = process.env.VERCEL_PROJECT_ID;
-          const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
-          const hookResponse = await fetch(`https://api.vercel.com/v1/projects/${encodeURIComponent(project)}/deploy-hooks?teamId=${encodeURIComponent(team)}`, {
-            method: 'POST',
-            headers,
-            body: JSON.stringify({ name: `commercial-fix-${Date.now()}`, ref: 'main' }),
-          });
-          const hookBody = await hookResponse.json().catch(() => ({}));
-          function findHookUrl(value, depth = 0) {
-            if (depth > 6 || value == null) return null;
-            if (typeof value === 'string') return value.includes('/deploy-hooks/') || value.includes('api.vercel.com/v1/deploy-hooks') ? value : null;
-            if (typeof value !== 'object') return null;
-            for (const child of Object.values(value)) {
-              const found = findHookUrl(child, depth + 1);
-              if (found) return found;
-            }
-            return null;
-          }
-          const hookUrl = findHookUrl(hookBody);
-          if (!hookResponse.ok || !hookUrl) {
-            console.error('Deploy hook creation failed', hookResponse.status, JSON.stringify(Object.keys(hookBody || {})));
-            process.exit(1);
-          }
-          console.log('Deploy hook found; triggering it.');
-          const trigger = await fetch(hookUrl, { method: 'POST' });
-          const triggerBody = await trigger.json().catch(() => ({}));
-          if (!trigger.ok) {
-            console.error('Deploy hook trigger failed', trigger.status, triggerBody);
-            process.exit(1);
-          }
-          const deployment = triggerBody?.job || triggerBody?.deployment || triggerBody;
-          const id = deployment?.id || deployment?.deploymentId;
-          const url = deployment?.url;
-          console.log(`triggered deployment id=${id || 'unknown'} url=${url || 'unknown'}`);
-          if (!id) {
-            console.error('Hook response did not include a deployment id', triggerBody);
-            process.exit(1);
-          }
-          for (let attempt = 1; attempt <= 80; attempt++) {
-            const res = await fetch(`https://api.vercel.com/v13/deployments/${encodeURIComponent(id)}?teamId=${encodeURIComponent(team)}`, { headers: { Authorization: `Bearer ${token}` } });
-            const body = await res.json().catch(() => ({}));
-            const state = body.readyState || body.status;
-            console.log(`attempt ${attempt}: ${state}`);
-            if (state === 'READY') {
-              console.log(`DEPLOYMENT_READY ${body.url || url || id}`);
-              process.exit(0);
-            }
-            if (['ERROR', 'CANCELED', 'CANCELLED'].includes(state)) {
-              console.error('Deployment failed', body.errorMessage || body.errorCode || body);
-              process.exit(1);
-            }
-            await new Promise((resolve) => setTimeout(resolve, 10000));
-          }
-          process.exit(1);
-          NODE
-      - name: Verify production health
+          name="commercial-fix-$(date +%s)"
+          output=$(npx --yes vercel@latest --no-color deploy-hooks create "$name" \
+            --git-branch main \
+            --project "$VERCEL_PROJECT_ID" \
+            --token "$VERCEL_TOKEN" \
+            --scope "$VERCEL_TEAM_ID" 2>&1)
+          hook_url=$(printf '%s' "$output" | grep -oE 'https://api\.vercel\.com/v1/integrations/deploy/[A-Za-z0-9_?=&./-]+' | head -1 || true)
+          if [ -z "$hook_url" ]; then
+            echo 'Could not create a deploy hook. CLI output (URLs masked):'
+            printf '%s\n' "$output" | sed -E 's#https://[^ ]+#[masked-url]#g'
+            exit 1
+          fi
+          echo "::add-mask::$hook_url"
+          echo 'Deploy hook created; triggering it.'
+          curl --fail-with-body --silent --show-error -X POST "$hook_url"
+          echo
+      - name: Wait for the new production version
         shell: bash
         run: |
           set -euo pipefail
-          for attempt in 1 2 3 4 5 6; do
+          expected="${GITHUB_SHA:0:12}"
+          for attempt in $(seq 1 60); do
             body=$(curl --silent --show-error --max-time 30 https://citafuego.com/api/health || true)
-            echo "$body"
-            if echo "$body" | grep -Eq '"ok"[[:space:]]*:[[:space:]]*true'; then exit 0; fi
+            version=$(printf '%s' "$body" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{process.stdout.write(JSON.parse(s).version||'')}catch{}})")
+            echo "attempt ${attempt}: version=${version:-unknown}"
+            if [ "$version" = "$expected" ]; then
+              echo "DEPLOYMENT_READY version=$version"
+              exit 0
+            fi
             sleep 10
           done
+          echo "Production did not reach expected version $expected"
           exit 1
