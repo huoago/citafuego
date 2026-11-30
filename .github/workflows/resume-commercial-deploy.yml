@@ -1,0 +1,97 @@
+name: Resume commercial production deploy after quota reset
+
+on:
+  schedule:
+    - cron: '10 17 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: citafuego-resume-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_TEAM_ID: team_Ga9U5PGbdPU9nUBdWJh8wIV3
+      VERCEL_PROJECT_ID: prj_QJxwaFzzxgPX2ZWy26gkA3WLWJKj
+      VERCEL_PROJECT: citafuego-prod
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Skip if production already serves current main
+        id: check
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha=$(gh api repos/${{ github.repository }}/commits/main --jq .sha)
+          health=$(curl --silent --show-error --max-time 30 https://citafuego.com/api/health || true)
+          version=$(printf '%s' "$health" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{process.stdout.write(JSON.parse(s).version||'')}catch{}})")
+          echo "main=${sha:0:12} production=${version:-unknown}"
+          if [ "$version" = "${sha:0:12}" ]; then
+            echo "already_current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "already_current=false" >> "$GITHUB_OUTPUT"
+            echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Create production deployment after quota reset
+        if: steps.check.outputs.already_current == 'false'
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          const token = process.env.VERCEL_TOKEN;
+          const team = process.env.VERCEL_TEAM_ID;
+          const project = process.env.VERCEL_PROJECT_ID;
+          const name = process.env.VERCEL_PROJECT;
+          const sha = process.env.SHA || process.env.GITHUB_SHA;
+          const base = `https://api.vercel.com/v13/deployments?teamId=${encodeURIComponent(team)}&forceNew=1`;
+          const res = await fetch(base, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name,
+              project,
+              target: 'production',
+              gitSource: { type: 'github', org: 'huoago', repo: 'citafuego', ref: 'main', sha },
+              gitMetadata: { remoteUrl: 'https://github.com/huoago/citafuego', commitRef: 'main', commitSha: sha, ci: true, ciType: 'github-actions' },
+            }),
+          });
+          const body = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            console.error('Deployment creation failed', res.status, body?.error || body);
+            process.exit(1);
+          }
+          const id = body.id;
+          console.log(`deployment=${id} url=${body.url}`);
+          for (let i = 0; i < 80; i++) {
+            const status = await fetch(`https://api.vercel.com/v13/deployments/${encodeURIComponent(id)}?teamId=${encodeURIComponent(team)}`, { headers: { Authorization: `Bearer ${token}` } });
+            const state = await status.json().catch(() => ({}));
+            console.log(state.readyState || state.status);
+            if (state.readyState === 'READY') process.exit(0);
+            if (['ERROR', 'CANCELED', 'CANCELLED'].includes(state.readyState)) process.exit(1);
+            await new Promise((r) => setTimeout(r, 10000));
+          }
+          process.exit(1);
+          NODE
+        env:
+          SHA: ${{ steps.check.outputs.sha }}
+      - name: Verify expected production version
+        if: steps.check.outputs.already_current == 'false'
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="${{ steps.check.outputs.sha }}"
+          expected="${expected:0:12}"
+          for attempt in $(seq 1 60); do
+            body=$(curl --silent --show-error --max-time 30 https://citafuego.com/api/health || true)
+            version=$(printf '%s' "$body" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{process.stdout.write(JSON.parse(s).version||'')}catch{}})")
+            echo "attempt ${attempt}: version=${version:-unknown} expected=${expected}"
+            if [ "$version" = "$expected" ]; then exit 0; fi
+            sleep 10
+          done
+          exit 1

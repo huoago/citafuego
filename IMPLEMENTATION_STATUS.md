@@ -54,7 +54,7 @@ Legend: ✅ developed + local test; 🟡 code ready, external configuration pend
 | Item | Status |
 |---|---|
 | Production deploy pipeline repaired | ✅ verified with commit `a648be0` (health 200) |
-| Commercial code deployed | pending final merge/deploy |
+| Commercial code deployed | ✅ c96d154 on 2026-11-30; hotfix 000569 blocked by Vercel quota |
 | DB migration applied | ⛔ no Supabase Management token or DB password |
 | PayPal configured | ⛔ no client id/secret/webhook/merchant id |
 | Real payment test | ⛔ owner credentials and authorization |
