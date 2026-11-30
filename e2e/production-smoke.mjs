@@ -63,7 +63,7 @@ for(const path of publicChecks){
     for(const url of urls){
       const parsed=new URL(url);
       if(parsed.origin!==productionOrigin)throw new Error(`non-canonical sitemap origin: ${url}`);
-      for(const token of privateTokens){if(parsed.pathname==='/perfiles-destacados')continue;if(parsed.pathname.startsWith(token))throw new Error(`private URL leaked into sitemap: ${url}`);
+      for(const token of privateTokens){if(parsed.pathname==='/perfiles-destacados')continue;if(parsed.pathname.startsWith(token))throw new Error(`private URL leaked into sitemap: ${url}`);}
     }
   }else if(path==='/iniciar-sesion'){
     const body=await r.text();
