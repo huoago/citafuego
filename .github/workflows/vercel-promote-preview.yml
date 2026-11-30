@@ -62,9 +62,23 @@ jobs:
           const body = await promote.json().catch(() => ({}));
           if (!promote.ok) {
             console.error('Promotion failed', promote.status, body?.error || body);
-            process.exit(1);
+            console.log('Attempting alias assignment instead.');
+            for (const alias of ['citafuego.com', 'www.citafuego.com']) {
+              const aliasResponse = await fetch(`https://api.vercel.com/v2/deployments/${encodeURIComponent(deployment.id)}/aliases?teamId=${encodeURIComponent(team)}`, {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({ alias }),
+              });
+              const aliasBody = await aliasResponse.json().catch(() => ({}));
+              if (!aliasResponse.ok) {
+                console.error(`Alias ${alias} failed`, aliasResponse.status, aliasBody?.error || aliasBody);
+                process.exit(1);
+              }
+              console.log(`Alias ${alias} assigned`);
+            }
+          } else {
+            console.log('PROMOTION_ACCEPTED');
           }
-          console.log('PROMOTION_ACCEPTED');
           NODE
       - name: Wait for expected production version
         shell: bash
