@@ -4,6 +4,7 @@ import { existsSync,readFileSync } from 'node:fs';
 
 const read=(path:string)=>readFileSync(path,'utf8');
 const migration='supabase/migrations/20260903060000_profile_contact_photo_referral_fixes.sql';
+const commercialMigration='supabase/migrations/20261130190000_commercial_boost_referrals_v1.sql';
 
 test('WhatsApp owner can persist only the new contact fields behind existing RLS',()=>{
   const sql=read(migration);
@@ -43,33 +44,36 @@ test('social profile is media-first and makes explicitly shared contact prominen
   assert.doesNotMatch(page,/auth\.users|phone_e164|email/i);
 });
 
-test('one confirmed referral earns a stackable seven-day city priority period',()=>{
-  const sql=read(migration);
-  assert.match(sql,/interval '7 days'/);
-  assert.match(sql,/source='referral'/);
-  assert.match(sql,/max\(ends_at\)/);
-  assert.match(sql,/Invitación confirmada/);
-  assert.match(sql,/durante 7 días/);
-  assert.doesNotMatch(sql,/interval '1 day'/);
+test('one confirmed referral enters a 24-hour review and earns a 72-hour queued reward',()=>{
+  const sql=read(commercialMigration);
+  assert.match(sql,/referral_duration_hours','72'/);
+  assert.match(sql,/referral_hold_hours','24'/);
+  assert.match(sql,/referral_monthly_cap','5'/);
+  assert.match(sql,/status text not null default 'pending'/);
+  assert.match(sql,/make_interval\(hours=>v_hold,days=>v_max_days\)/);
+  assert.match(sql,/grant_boost_entitlement\(r\.inviter_user_id,'referral'/);
+  assert.match(sql,/status='paused'/);
   assert.match(read('src/proxy.ts'),/cf_ref/);
-  assert.match(read('src/app/api/onboarding/activate/route.ts'),/claim_referral_reward/);
+  assert.match(read('src/app/api/onboarding/activate/route.ts'),/claim_referral_code/);
   assert.equal(existsSync('src/app/(app)/invitar/page.tsx'),true);
+  assert.equal(existsSync('src/app/invite/page.tsx'),true);
 });
 
-test('personal profile shows the account unique referral link directly',()=>{
+test('personal profile shows the account unique referral dashboard and link directly',()=>{
   const page=read('src/app/(app)/perfil/page.tsx');
-  assert.match(page,/get_my_referral_code/);
+  assert.match(page,/get_my_referral_dashboard/);
   assert.match(page,/ReferralShare/);
-  assert.match(page,/registro\?ref=/);
-  assert.match(page,/Este enlace es exclusivo de tu cuenta/);
-  assert.match(page,/7 días de prioridad/);
-  assert.match(page,/amigos registrados y confirmados/);
-  assert.match(page,/referral_attributions/);
+  assert.match(page,/referralData\?\.link/);
+  assert.match(page,/3 días de impulso/);
+  assert.match(page,/invitaciones válidas/);
+  assert.match(page,/referralData\?\.monthlyCap/);
 });
 
-test('referral reward wording requires a valid registration from the invite link',()=>{
+test('referral reward wording requires a valid registration and real platform use',()=>{
   const invite=read('src/app/(app)/invitar/page.tsx');
   assert.match(invite,/registro válido/);
-  assert.match(invite,/crear una cuenta nueva de adulto y activar su perfil/);
-  assert.match(invite,/registros que no hayan llegado desde tu enlace/);
+  assert.match(invite,/crea una cuenta nueva de adulto/);
+  assert.match(invite,/Esperamos 24 horas de observación/);
+  assert.match(invite,/auto-invitaciones/);
+  assert.match(invite,/límite mensual/i);
 });

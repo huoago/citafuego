@@ -48,6 +48,8 @@ const privateRoutePatterns=[
   '/reportes/:path*',
   '/usuario/:path*',
   '/citas/:path*',
+  '/me/:path*',
+  '/invitar/:path*',
 ];
 
 const nextConfig:NextConfig={

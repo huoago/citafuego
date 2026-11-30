@@ -34,10 +34,12 @@ test('V5 never forces chat navigation immediately after a Match',()=>{
   assert.doesNotMatch(deck,/setTimeout\(\(\)=>router\.push/);
 });
 
-test('V5 keeps commercial tools out of the main profile',()=>{
+test('V5 keeps unrelated commercial tools out of the main profile while exposing the purchased boost entry',()=>{
   const profile=read('src/app/(app)/perfil/page.tsx');
   const more=read('src/app/(app)/perfil/mas/page.tsx');
-  assert.doesNotMatch(profile,/href="\/(?:boost|tienda|anunciantes)"/);
+  assert.doesNotMatch(profile,/href="\/(?:tienda|anunciantes)"/);
+  assert.match(profile,/href="\/boost"/);
+  assert.match(profile,/href="\/me\/boost"/);
   assert.match(profile,/Más ajustes y herramientas/);
   assert.match(more,/href="\/boost"/);
   assert.match(more,/href="\/tienda"/);

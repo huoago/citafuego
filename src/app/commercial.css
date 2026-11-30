@@ -1,0 +1,137 @@
+/* Commercial surfaces: profile impulse, referrals and verified exposure. */
+.commercialPage {
+  width: min(1120px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 48px 0 88px;
+}
+.commercialPage h1,
+.commercialPage h2,
+.commercialPage h3 { color: #23161b; }
+.commercialPage p { color: #5f4b52; }
+.commercialHero {
+  padding: clamp(28px, 6vw, 64px);
+  border-radius: 28px;
+  background: linear-gradient(135deg, #fff8f1 0%, #ffe9de 52%, #ffd9c5 100%);
+  border: 1px solid #f2cdbb;
+  box-shadow: 0 24px 60px rgba(89, 42, 31, .08);
+}
+.commercialHero .eyebrow { color: #a33a1f; }
+.commercialHero h1 { max-width: 900px; margin: 10px 0 18px; font-size: clamp(2rem, 5vw, 4rem); line-height: 1.02; letter-spacing: -.035em; }
+.commercialLead { max-width: 760px; font-size: clamp(1.05rem, 2vw, 1.28rem); line-height: 1.6; }
+.commercialPrice { display: flex; align-items: baseline; gap: 12px; margin: 26px 0 14px; color: #2b171c; }
+.commercialPrice strong { font-size: clamp(2.2rem, 5vw, 3.8rem); letter-spacing: -.04em; }
+.commercialPrice span { color: #765e66; font-size: .95rem; }
+.commercialBenefits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 20px; max-width: 760px; margin: 20px 0 28px; padding: 0; list-style: none; }
+.commercialBenefits li { position: relative; padding-left: 24px; color: #3c2a30; line-height: 1.45; }
+.commercialBenefits li::before { content: "✓"; position: absolute; left: 0; color: #b23b20; font-weight: 900; }
+.commercialGuestCta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.commercialGuestCta small { flex-basis: 100%; color: #765e66; }
+.commercialActive { display: grid; gap: 4px; margin: 18px 0; padding: 16px 18px; border-radius: 16px; background: #fff; border: 1px solid #e9c4b2; }
+.commercialActive strong { color: #9d2e17; }
+.commercialActive a { color: #8d2b18; font-weight: 700; }
+.profileHeaderQuickActions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.commercialInlineCta { width: min(1120px, calc(100% - 32px)); margin: 0 auto 40px; padding: 20px 24px; border-radius: 18px; background: #fff8f1; border: 1px solid #f0d8ca; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.commercialInlineCta div { display: grid; gap: 4px; }
+.commercialInlineCta strong { color: #2b171c; }
+.commercialInlineCta span { color: #6c565e; font-size: .92rem; }
+.commercialExplain { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 22px 0; }
+.commercialExplain article { padding: 22px; border-radius: 20px; background: #fff; border: 1px solid #efe1dc; }
+.commercialExplain h2 { margin: 0 0 8px; font-size: 1.12rem; }
+.commercialExplain p { margin: 0; line-height: 1.55; }
+.commercialFinePrint { padding: 24px; border-radius: 20px; background: #fffaf7; border: 1px solid #f0ded6; }
+.commercialFinePrint h2 { margin-top: 0; }
+.commercialFinePrint p { line-height: 1.6; }
+.commercialFinePrint a { color: #9d2e17; font-weight: 700; }
+.commercialNotice { display: grid; gap: 4px; margin: 14px 0 22px; padding: 14px 16px; border-radius: 14px; border: 1px solid #e7d2b7; background: #fff9ed; color: #5b4423; }
+.commercialNotice.success { border-color: #b7dfc9; background: #f0fbf4; color: #1f5a3b; }
+.commercialNotice.warn { border-color: #ecd39a; background: #fff8e8; color: #664a15; }
+
+.boostPurchase { display: grid; gap: 8px; max-width: 460px; }
+.boostPurchase.compact { max-width: 520px; }
+.boostBuyButton { width: 100%; min-height: 52px; font-size: 1rem; }
+.boostPurchase small { color: #765e66; }
+.boostNotice { margin: 4px 0 0; font-size: .88rem; color: #765e66; }
+.boostProtection { margin-top: 8px; padding: 14px 16px; border-radius: 14px; background: #fff; border: 1px solid #ead0c3; }
+.boostProtection strong { display: block; color: #6f2a1a; }
+.boostProtection p { margin: 4px 0 8px; font-size: .9rem; }
+.boostProtection a { color: #9d2e17; font-weight: 700; }
+
+.boostStatusGrid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 16px; margin: 18px 0; }
+.boostStatusCard { padding: 24px; border-radius: 22px; background: #fff; border: 1px solid #ecdfd9; }
+.boostStatusCard.active { border-color: #d9a287; background: linear-gradient(180deg, #fff9f4, #fff); }
+.boostStatusCard h2 { margin: 6px 0 8px; }
+.boostBigTime { font-size: clamp(2rem, 5vw, 3rem); font-weight: 800; color: #2a171c !important; letter-spacing: -.04em; margin: 4px 0; }
+.boostWeight { display: inline-flex; margin-top: 10px; padding: 6px 10px; border-radius: 999px; background: #f6e5dc; color: #7a2a17; font-weight: 700; font-size: .85rem; }
+.boostNext { color: #5f4b52; font-weight: 600; }
+.boostStatsHeader { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin: 28px 0 12px; }
+.boostStatsHeader h2, .boostStatsHeader h3 { margin: 4px 0; }
+.boostStatsHeader small { color: #765e66; text-align: right; }
+.boostMetricGrid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.boostMetricGrid article { padding: 16px 14px; border-radius: 16px; background: #fff; border: 1px solid #eee2dd; display: grid; gap: 2px; }
+.boostMetricGrid small { color: #765e66; font-size: .76rem; text-transform: uppercase; letter-spacing: .06em; }
+.boostMetricGrid strong { font-size: 1.9rem; color: #2b171c; line-height: 1.1; }
+.boostMetricGrid span { color: #765e66; font-size: .78rem; }
+.boostChartCard, .boostHistoryCard, .boostPurchaseSection { margin-top: 18px; padding: 24px; border-radius: 22px; background: #fff; border: 1px solid #ecdfd9; }
+.boostPurchaseSection { display: flex; justify-content: space-between; align-items: center; gap: 22px; }
+.boostPurchaseSection h2 { margin: 4px 0 6px; }
+.boostBars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; align-items: end; min-height: 190px; padding-top: 12px; }
+.boostBarColumn { display: grid; grid-template-rows: 18px 130px 18px; gap: 4px; align-items: end; text-align: center; }
+.boostBarValue { font-size: .78rem; color: #765e66; font-weight: 700; }
+.boostBarTrack { display: flex; align-items: flex-end; height: 130px; border-radius: 8px; background: #f8efea; overflow: hidden; }
+.boostBarFill { width: 100%; min-height: 4px; border-radius: 8px 8px 0 0; background: linear-gradient(180deg, #ff8a5c, #c23a1f); }
+.boostBarColumn small { color: #765e66; font-size: .72rem; }
+.boostHistoryCard .adminTableWrap { overflow-x: auto; }
+.boostHistoryCard table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.boostHistoryCard th, .boostHistoryCard td { padding: 10px 8px; border-bottom: 1px solid #f0e5e0; text-align: left; }
+.boostHistoryCard th { color: #765e66; font-size: .76rem; text-transform: uppercase; letter-spacing: .05em; }
+
+.referralPage { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 44px 0 84px; }
+.referralHeroGrid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 18px; align-items: start; }
+.referralShareCard { padding: 22px; border-radius: 22px; background: #fff; border: 1px solid #ecdfd9; display: grid; gap: 12px; }
+.referralShareCard label { display: grid; gap: 6px; font-weight: 700; color: #3c2a30; }
+.referralShareCard input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #d8c7c0; background: #fffdfb; color: #2b171c; }
+.referralShareActions, .referralChannels { display: flex; flex-wrap: wrap; gap: 8px; }
+.referralChannels a { padding: 8px 12px; border-radius: 999px; background: #fff5ee; border: 1px solid #efd4c6; color: #8d2b18; font-weight: 700; font-size: .86rem; }
+.referralQr { display: flex; align-items: center; gap: 14px; padding-top: 6px; }
+.referralQr img { border-radius: 10px; border: 1px solid #eee2dd; }
+.referralQr small { max-width: 240px; color: #765e66; line-height: 1.45; }
+.referralRulesCard { padding: 22px; border-radius: 22px; background: #fff9f4; border: 1px solid #efd9cd; }
+.referralRulesCard h2 { margin: 4px 0 10px; }
+.referralRulesCard ol { padding-left: 20px; display: grid; gap: 8px; color: #4c383f; line-height: 1.5; }
+.referralRulesCard p { line-height: 1.55; }
+.referralRewardGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 18px 0; }
+.referralRewardGrid article { padding: 18px 14px; border-radius: 16px; background: #fff; border: 1px solid #eee2dd; display: grid; gap: 4px; }
+.referralRewardGrid strong { font-size: 1.8rem; color: #2b171c; }
+.referralRewardGrid span { color: #765e66; font-size: .84rem; }
+.referralPolicy { margin: 18px 0; }
+.referralPolicy p { line-height: 1.6; }
+.referralHistory { margin-top: 20px; }
+.referralHistory .adminTableWrap { overflow-x: auto; padding: 0 22px 22px; border: 1px solid #ecdfd9; border-radius: 22px; background: #fff; }
+.referralHistory table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.referralHistory th, .referralHistory td { padding: 12px 8px; border-bottom: 1px solid #f0e5e0; text-align: left; }
+.referralHistory th { color: #765e66; font-size: .76rem; text-transform: uppercase; letter-spacing: .05em; }
+
+@media (max-width: 900px) {
+  .boostMetricGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .commercialExplain { grid-template-columns: 1fr; }
+  .boostStatusGrid, .referralHeroGrid { grid-template-columns: 1fr; }
+  .boostPurchaseSection { flex-direction: column; align-items: flex-start; }
+  .referralRewardGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .commercialPage, .referralPage { width: min(100% - 22px, 1120px); padding-top: 24px; }
+  .commercialHero { padding: 24px 20px; border-radius: 20px; }
+  .commercialBenefits { grid-template-columns: 1fr; }
+  .boostMetricGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .boostStatusGrid { gap: 10px; }
+  .boostStatsHeader { flex-direction: column; align-items: flex-start; }
+  .boostStatsHeader small { text-align: left; }
+  .boostBars { gap: 5px; }
+  .boostBarColumn { grid-template-rows: 16px 100px 18px; }
+  .boostBarTrack { height: 100px; }
+  .boostChartCard, .boostHistoryCard, .boostPurchaseSection { padding: 18px; border-radius: 18px; }
+  .referralRewardGrid { grid-template-columns: 1fr; }
+  .referralShareActions { flex-direction: column; }
+  .referralShareActions .ctaButton, .referralShareActions .ghostButton { width: 100%; }
+  .commercialInlineCta { flex-direction: column; align-items: flex-start; width: calc(100% - 22px); }
+}

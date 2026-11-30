@@ -81,6 +81,8 @@ export default function LandingPage(){
           <a href="/seguridad-privacidad">Privacidad</a>
           <a href="/safety">Consejos de seguridad</a>
           <a href="/guias">Guías para citas</a>
+          <a href="/boost">Impulso de perfil · US$1.99</a>
+          <a href="/invite">Invita y gana 3 días</a>
           <a href="/registro">Crear perfil</a>
         </div>
       </section>
@@ -88,7 +90,7 @@ export default function LandingPage(){
 
     <footer className={styles.footer}>
       <div><strong>🔥 CitaFuego</strong><span>Contenido y comunidad solo para mayores de 18 años.</span></div>
-      <nav><a href="/terminos">Términos</a><a href="/privacidad">Privacidad</a><a href="/community-guidelines">Comunidad</a><a href="/safety">Seguridad</a><a href="/help">Ayuda</a></nav>
+      <nav><a href="/terminos">Términos</a><a href="/privacidad">Privacidad</a><a href="/community-guidelines">Comunidad</a><a href="/safety">Seguridad</a><a href="/reembolsos">Reembolsos</a><a href="/cookies">Cookies</a><a href="/libro-de-reclamaciones">Reclamaciones</a><a href="/contacto">Contacto</a><a href="/help">Ayuda</a></nav>
     </footer>
   </main>;
 }

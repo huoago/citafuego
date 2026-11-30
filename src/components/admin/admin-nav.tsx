@@ -19,13 +19,13 @@ const groups:NavGroup[]=[
   ]},
   {id:'growth',label:'Crecimiento',icon:'↗',items:[
     {href:'/admin/recommendations',label:'Recomendación',roles:['super_admin','analyst']},
-    {href:'/admin/boosts',label:'Invitaciones / Boost',roles:['super_admin','growth','analyst']},
     {href:'/admin/locations',label:'Ubicaciones',roles:['super_admin','growth','analyst','seo']},
   ]},
   {id:'commercial',label:'Comercial',icon:'◎',items:[
     {href:'/admin/ads',label:'Publicidad',roles:['super_admin','finance']},
     {href:'/admin/memberships',label:'Membresías',roles:['super_admin','finance','analyst']},
     {href:'/admin/payments',label:'Pagos',roles:['super_admin','finance','analyst']},
+    {href:'/admin/revenue',label:'Ingresos e impulso',roles:['super_admin','finance','analyst','growth']},
     {href:'/admin/commercialization',label:'Comercialización',roles:['super_admin','finance','analyst']},
   ]},
   {id:'content',label:'Contenido',icon:'✦',items:[

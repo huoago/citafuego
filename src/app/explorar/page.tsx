@@ -16,6 +16,7 @@ export default function ExplorarPage(){
       <div className="marketingActions">
         <Link className="ctaButton" href="/registro">Crear mi perfil</Link>
         <Link className="ghostButton" href="/descubrir">Ya tengo perfil · descubrir</Link>
+        <Link className="ghostButton" href="/boost">Impulso de perfil · US$1.99</Link>
       </div>
     </section>
 

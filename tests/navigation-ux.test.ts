@@ -83,12 +83,15 @@ test('discovery uses searchable directory controls and lets the user choose afte
   assert.match(css,/\.list\{display:grid/);
 });
 
-test('main profile keeps commercial tools in a secondary screen',()=>{
+test('main profile exposes the purchased boost entry while unrelated commercial tools stay secondary',()=>{
   const profile=read('src/app/(app)/perfil/page.tsx');
   const more=read('src/app/(app)/perfil/mas/page.tsx');
   assert.match(profile,/Más ajustes y herramientas/);
-  for(const route of ['/boost','/tienda','/anunciantes']) assert.equal(profile.includes(`href="${route}"`),false,`${route} should not be on main profile`);
-  for(const route of ['/boost','/tienda','/anunciantes']) assert.equal(more.includes(`href="${route}"`),true,`${route} missing from secondary settings`);
+  for(const route of ['/tienda','/anunciantes']) assert.equal(profile.includes(`href="${route}"`),false,`${route} should not be on main profile`);
+  for(const route of ['/tienda','/anunciantes']) assert.equal(more.includes(`href="${route}"`),true,`${route} missing from secondary settings`);
+  assert.match(profile,/href="\/boost"/);
+  assert.match(profile,/href="\/me\/boost"/);
+  assert.match(more,/href="\/boost"/);
   assert.match(profile,/Completar perfil/);
   assert.match(profile,/Preguntas de perfil/);
   assert.match(profile,/Seguridad para citas/);
