@@ -25,25 +25,52 @@ jobs:
     timeout-minutes: 30
     env:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_TEAM_ID: team_Ga9U5PGbdPU9nUBdWJh8wIV3
+      VERCEL_PROJECT_ID: prj_QJxwaFzzxgPX2ZWy26gkA3WLWJKj
+      DEPLOYMENT_URL: ${{ inputs.deployment_url }}
+      EXPECTED_VERSION: ${{ inputs.expected_version }}
     steps:
-      - name: Validate inputs
+      - name: Promote preview through Vercel REST API
         shell: bash
         run: |
           set -euo pipefail
           test -n "${VERCEL_TOKEN:-}" || { echo 'Missing VERCEL_TOKEN'; exit 1; }
-          test -n "${{ inputs.deployment_url }}" || { echo 'Missing deployment_url'; exit 1; }
-          test -n "${{ inputs.expected_version }}" || { echo 'Missing expected_version'; exit 1; }
-      - name: Promote preview with official CLI
-        shell: bash
-        run: |
-          set -euo pipefail
-          npx --yes vercel@latest --no-color --token "$VERCEL_TOKEN" --scope "huoago-7712s-projects" \
-            promote "${{ inputs.deployment_url }}" --yes
+          test -n "${DEPLOYMENT_URL:-}" || { echo 'Missing deployment URL'; exit 1; }
+          node --input-type=module <<'NODE'
+          const token = process.env.VERCEL_TOKEN;
+          const team = process.env.VERCEL_TEAM_ID;
+          const project = process.env.VERCEL_PROJECT_ID;
+          const url = process.env.DEPLOYMENT_URL;
+          const host = new URL(url).hostname;
+          const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+          const lookup = await fetch(`https://api.vercel.com/v13/deployments/${encodeURIComponent(host)}?teamId=${encodeURIComponent(team)}`, { headers });
+          const deployment = await lookup.json().catch(() => ({}));
+          if (!lookup.ok || !deployment.id) {
+            console.error('Deployment lookup failed', lookup.status, deployment?.error || deployment);
+            process.exit(1);
+          }
+          console.log(`deployment=${deployment.id} state=${deployment.readyState || deployment.status}`);
+          if (deployment.readyState && deployment.readyState !== 'READY') {
+            console.error(`Preview is not READY: ${deployment.readyState}`);
+            process.exit(1);
+          }
+          const promote = await fetch(`https://api.vercel.com/v10/projects/${encodeURIComponent(project)}/promote/${encodeURIComponent(deployment.id)}?teamId=${encodeURIComponent(team)}`, {
+            method: 'POST',
+            headers,
+            body: '{}',
+          });
+          const body = await promote.json().catch(() => ({}));
+          if (!promote.ok) {
+            console.error('Promotion failed', promote.status, body?.error || body);
+            process.exit(1);
+          }
+          console.log('PROMOTION_ACCEPTED');
+          NODE
       - name: Wait for expected production version
         shell: bash
         run: |
           set -euo pipefail
-          expected="${{ inputs.expected_version }}"
+          expected="${EXPECTED_VERSION}"
           for attempt in $(seq 1 60); do
             body=$(curl --silent --show-error --max-time 30 https://citafuego.com/api/health || true)
             version=$(printf '%s' "$body" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{process.stdout.write(JSON.parse(s).version||'')}catch{}})")
