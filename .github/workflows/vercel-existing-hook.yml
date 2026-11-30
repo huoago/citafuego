@@ -1,0 +1,74 @@
+name: Deploy through existing Vercel Git hook
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: citafuego-existing-hook
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_TEAM_ID: team_Ga9U5PGbdPU9nUBdWJh8wIV3
+      VERCEL_PROJECT_ID: prj_QJxwaFzzxgPX2ZWy26gkA3WLWJKj
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Trigger the project's existing main deploy hook
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${VERCEL_TOKEN:-}" || { echo 'Missing VERCEL_TOKEN'; exit 1; }
+          node --input-type=module <<'NODE'
+          const token = process.env.VERCEL_TOKEN;
+          const team = process.env.VERCEL_TEAM_ID;
+          const project = process.env.VERCEL_PROJECT_ID;
+          const headers = { Authorization: `Bearer ${token}` };
+          const projectRes = await fetch(`https://api.vercel.com/v9/projects/${encodeURIComponent(project)}?teamId=${encodeURIComponent(team)}`, { headers });
+          const body = await projectRes.json().catch(() => ({}));
+          if (!projectRes.ok) {
+            console.error('Project lookup failed', projectRes.status, body?.error || body);
+            process.exit(1);
+          }
+          const hooks = Array.isArray(body.link?.deployHooks) ? body.link.deployHooks : [];
+          console.log(`hooks=${hooks.length}`);
+          for (const hook of hooks) console.log(`hook name=${hook.name || ''} ref=${hook.ref || ''} hasUrl=${Boolean(hook.url)}`);
+          const hook = hooks.find((item) => item.url && (!item.ref || item.ref === 'main'));
+          if (!hook) {
+            console.error('No main deploy hook URL is exposed on the project.');
+            process.exit(1);
+          }
+          const response = await fetch(hook.url, { method: 'POST' });
+          const text = await response.text();
+          if (!response.ok) {
+            console.error('Hook trigger failed', response.status, text.slice(0, 300));
+            process.exit(1);
+          }
+          console.log('Hook triggered:', text.slice(0, 300));
+          NODE
+      - name: Wait for production to serve current main
+        shell: bash
+        run: |
+          set -euo pipefail
+          main_sha=$(gh api repos/${{ github.repository }}/commits/main --jq .sha)
+          expected="${main_sha:0:12}"
+          echo "expected=${expected}"
+          for attempt in $(seq 1 100); do
+            body=$(curl --silent --show-error --max-time 30 https://citafuego.com/api/health || true)
+            version=$(printf '%s' "$body" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{process.stdout.write(JSON.parse(s).version||'')}catch{}})")
+            environment=$(printf '%s' "$body" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{process.stdout.write(JSON.parse(s).environment||'')}catch{}})")
+            echo "attempt ${attempt}: version=${version:-unknown} environment=${environment:-unknown}"
+            if [ "$version" = "$expected" ] && [ "$environment" = "production" ]; then
+              echo "DEPLOYMENT_READY version=$version"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Production did not reach main version $expected"
+          exit 1
