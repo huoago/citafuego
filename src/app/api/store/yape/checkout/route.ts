@@ -8,7 +8,7 @@ import { loadPeruCatalog } from '@/lib/billing/catalog';
 const schema=z.object({
   productId:z.string().min(1).max(100),
   yapeToken:z.string().min(8).max(256),
-  phoneNumber:z.string().regex(/^9\\d{8}$/),
+  phoneNumber:z.string().regex(/^9[0-9]{8}$/),
 });
 
 function amountInSoles(amountMinor:number){return(amountMinor/100).toFixed(2)}
