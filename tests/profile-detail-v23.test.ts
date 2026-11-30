@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root=process.cwd();
-const page=readFileSync(join(root,'src/app/(app)/perfil/[userId]/page.tsx'),'utf8');
+const page=readFileSync(join(root,'src/app/perfil/[handle]/page.tsx'),'utf8');
 const css=readFileSync(join(root,'src/app/profile-detail.css'),'utf8');
 const layout=readFileSync(join(root,'src/app/layout.tsx'),'utf8');
 

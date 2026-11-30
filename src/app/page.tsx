@@ -1,13 +1,14 @@
 /* eslint-disable @next/next/no-html-link-for-pages */
 import {HomeDirectoryEnhancements} from '@/components/public/HomeDirectoryEnhancements';
 import {GoogleContinueLink} from '@/components/auth/google-continue-link';
+import {PublicDirectoryPreview} from '@/components/showcase/public-directory-preview';
 import {publicMetadata} from '@/lib/seo';
 import type {Metadata} from 'next';
 import styles from './home.module.css';
 
 export const metadata:Metadata=publicMetadata({
-  title:'Citas en Perú y Lima | Conoce gente real gratis | CitaFuego',
-  description:'Conoce gente nueva, haz amigos y encuentra citas en Lima y Perú. Crea tu perfil gratis, conecta con personas compatibles y disfruta de una experiencia segura.',
+  title:'Perfiles personales en Perú y Lima | Descubre personas reales | CitaFuego',
+  description:'Descubre personas, historias y estilos de vida en Lima y Perú. Crea tu página personal gratis con fotos revisadas, intereses y controles de privacidad.',
   path:'/',
 });
 
@@ -65,6 +66,8 @@ export default function LandingPage(){
         <div className={styles.noResults} data-preview-empty hidden><strong>No hay ejemplos ilustrativos con esos filtros.</strong><button type="button" data-reset-preview>Restablecer filtros</button></div>
         <div className={styles.directoryCta}><a className={styles.primaryCta} href="/registro">Crear mi perfil gratis</a><GoogleContinueLink/><a className={styles.secondaryCta} href="/iniciar-sesion">Ya tengo cuenta</a></div>
       </section>
+
+      <PublicDirectoryPreview/>
 
       <section className={styles.explainer} aria-labelledby="citas-lima">
         <p className={styles.eyebrow}>CitaFuego en Lima</p>

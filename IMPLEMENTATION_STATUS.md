@@ -71,3 +71,9 @@ Legend: ✅ developed + local test; 🟡 code ready, external configuration pend
 5. Set GA4 measurement ID and Data API credentials.
 6. Supply legal operator name, RUC, address, complaint channel and support contact.
 7. Create isolated test accounts and run the 30 acceptance tests.
+
+## Showcase iteration (2026-11-30)
+
+- Showcase directory code: developed + tested + built; deployment pending Vercel quota (scheduled recovery).
+- Migration 20261201120000: developed + PGlite-validated; not applied to production.
+- PayPal/Yape/Google/GSC/GA4: unchanged external blockers (BLOCKERS.md).

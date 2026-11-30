@@ -84,6 +84,7 @@ export default async function BoostPage() {
     <section className="commercialFinePrint">
       <h2>Condiciones claras</h2>
       <p>El beneficio dura 168 horas desde su activación. Si ya tienes un impulso pagado, la nueva compra se encola y no pierdes el tiempo restante. Si tienes una recompensa por invitación activa, el impulso pagado pasa primero y tu tiempo gratuito se conserva.</p>
+      <p>Pago en dólares con PayPal por US$1.99. El pago local por Yape a S/6.99 todavía no está habilitado: se activará solo cuando las credenciales del comercio Yape estén configuradas y verificadas.</p>
       <p>Puedes revisar el estado, la cola y las estadísticas reales en <Link href="/me/boost">tu centro de impulso</Link>. Las recompensas por invitación se revisan con un periodo de observación y límites mensuales.</p>
       <p><Link href="/invitar">Invita a un amigo y gana 3 días gratis</Link> · <Link href="/reembolsos">Política de pagos y reembolsos</Link></p>
     </section>

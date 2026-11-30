@@ -4,6 +4,10 @@ import { notFound } from 'next/navigation';
 import { LIMA_DISTRICTS, findDistrict } from '@/lib/seo-content';
 import { absoluteUrl, publicMetadata } from '@/lib/seo';
 import { GoogleContinueLink } from '@/components/auth/google-continue-link';
+import { getPublicProfilesPage } from '@/lib/showcase/server';
+import { DirectoryGrid } from '@/components/showcase/directory-grid';
+
+export const dynamic='force-dynamic';
 
 export function generateStaticParams(){return LIMA_DISTRICTS.map(({slug})=>({distrito:slug}));}
 
@@ -22,6 +26,7 @@ export default async function DistrictPage({params}:{params:Promise<{distrito:st
   const {distrito}=await params;
   const data=findDistrict(distrito);
   if(!data)notFound();
+  const profiles=await getPublicProfilesPage({city:'Lima',district:data.name,sort:'recommended',limit:24});
   const breadcrumb={
     '@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[
       {'@type':'ListItem',position:1,name:'CitaFuego',item:absoluteUrl('/')},
@@ -39,6 +44,8 @@ export default async function DistrictPage({params}:{params:Promise<{distrito:st
     <ul>{data.areas.map((area)=><li key={area}>{area}</li>)}</ul>
     <h2>Consejos de seguridad</h2>
     <ul>{data.tips.map((tip)=><li key={tip}>{tip}</li>)}</ul>
+    <h2>Perfiles públicos en {data.name}</h2>
+    <DirectoryGrid profiles={profiles} emptyTitle={`Todavía no hay perfiles públicos en ${data.name}`} emptyText="Sé la primera persona en crear tu página personal en este distrito. Solo se muestran perfiles aprobados con fotos revisadas." emptyCta="/registro" />
     <p>Antes de reunirte, conversa lo suficiente para comprobar que la otra persona es coherente con su perfil. CitaFuego prohíbe menores, suplantación, fraude, acoso y pago por encuentros.</p>
     <p><Link href="/safety">Centro de seguridad</Link> · <Link href="/community-guidelines">Normas de la comunidad</Link> · <Link href="/registro">Crear una cuenta</Link></p>
   </main>;

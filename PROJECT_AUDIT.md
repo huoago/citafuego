@@ -100,3 +100,11 @@ Those values must be read from Supabase by the owner or by a credential-holding 
 ## 8. Bottom line
 
 The application is a real, working dating platform with a substantial safety and admin base. The requested commercial layer was **not** a configuration change; it required a new product, queue, payment lifecycle, impression model, referral review and admin analysis. That layer is implemented in this branch, but it cannot be declared live until the database migration, PayPal credentials, legal operator data and two-account end-to-end test are completed.
+
+## 2026-11-30 showcase iteration
+
+- Repositioned to a personal-profile showcase directory (photos, interests, lifestyle). Dating modules kept behind feature flags.
+- New migration 20261201120000 (visibility controls, profile_favorites, profile_videos, moderation_queue, public directory RPCs, admin moderation RPCs). PGlite-validated: SHOWCASE_FUNCTIONAL_OK.
+- New routes: /explorar (directory), /perfiles-destacados, /ciudades, /favoritos, /arequipa, /cusco, /trujillo, /crear-perfil, /ayuda; public profile moved to /perfil/[handle].
+- Bottom nav: Inicio / Explorar / Favoritos / Mi perfil.
+- Tests: 371 passing. Production still c96d154 until Vercel quota reset; see BLOCKERS.md.

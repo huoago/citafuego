@@ -12,6 +12,7 @@ import './session-continuity.css';
 import './control-contrast-brand.css';
 import './profile-detail.css';
 import './commercial.css';
+import './showcase.css';
 import { GlobalSiteNav } from '@/components/global-site-nav';
 import { AnalyticsConsentBanner, GoogleAnalytics } from '@/components/analytics/google-analytics';
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_NAME, SITE_URL } from '@/lib/seo';

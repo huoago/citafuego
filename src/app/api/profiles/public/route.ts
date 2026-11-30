@@ -1,0 +1,27 @@
+import { NextResponse } from 'next/server';
+import { createClient } from '@/lib/supabase/server';
+
+export async function GET(request: Request) {
+  const url = new URL(request.url);
+  const city = url.searchParams.get('ciudad') ?? null;
+  const district = url.searchParams.get('distrito') ?? null;
+  const query = url.searchParams.get('q') ?? null;
+  const sort = url.searchParams.get('orden') ?? 'recommended';
+  const verified = url.searchParams.get('verificado') === '1';
+  const hasPhoto = url.searchParams.get('con_foto') === '1';
+  const limit = Math.min(Number(url.searchParams.get('limit') ?? 24) || 24, 60);
+  const offset = Math.max(Number(url.searchParams.get('offset') ?? 0) || 0, 0);
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('get_public_profiles_page', {
+    p_city: city,
+    p_district: district,
+    p_query: query,
+    p_verified: verified,
+    p_has_photo: hasPhoto,
+    p_sort: sort,
+    p_offset: offset,
+    p_limit: limit,
+  });
+  if (error) return NextResponse.json({ profiles: [], error: error.message });
+  return NextResponse.json({ profiles: Array.isArray(data) ? data : [] });
+}

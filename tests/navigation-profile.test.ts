@@ -39,7 +39,7 @@ test('community guidelines no longer contain the removed paid-sex prohibition',(
 });
 
 test('social profile uses media-first directory detail layout and privacy-safe contact',()=>{
-  const page=read('src/app/(app)/perfil/[userId]/page.tsx');
+  const page=read('src/app/perfil/[handle]/page.tsx');
   assert.match(page,/DirectoryProfileGallery/);
   assert.match(page,/pkProfileHero/);
   assert.match(page,/pkProfileCard/);

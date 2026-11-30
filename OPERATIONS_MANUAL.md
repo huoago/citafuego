@@ -202,3 +202,10 @@ Every money/entitlement change must be audited in `commercial_audit_logs` / `adm
 - GSC/GA4: **not connected**.
 - Google Pay: **not enabled**.
 - Cron: code deployed only after final merge; requires service role and migration.
+
+## Showcase directory operations (2026-11-30)
+
+- Public APIs: GET /api/profiles/public (directory, anon-safe), POST /api/profiles/favorite (auth), PATCH /api/profiles/visibility (owner), GET /api/payments/yape/readiness.
+- Admin: /admin/moderation lists the moderation_queue via admin RPC; review actions use admin_review_moderation_item (audited).
+- Public routes to watch: /explorar, /ciudades, /perfiles-destacados, /favoritos, /lima, /arequipa, /cusco, /trujillo, /crear-perfil, /ayuda, /perfil/[handle].
+- Profiles are indexable only when the owner sets public_index_enabled; default remains noindex-safe.

@@ -118,3 +118,9 @@ Safe rollback:
 - [ ] Referral monthly cap enforced.
 - [ ] RLS denies direct select on `profile_impressions` and `commercial_config`.
 - [ ] `commercial_jobs` records a successful maintenance run.
+
+## 20261201120000_showcase_directory_v1.sql
+
+- Adds public_visibility/public_index_enabled/show_age/show_city/show_district, profile_favorites, profile_videos, moderation_queue, feature flags, public directory RPCs and admin moderation RPCs. Additive and idempotent; no data is deleted.
+- Checksum: sha256-db6d7eef26e830eacafd5259513ddd7cee03f9a095c02643b05e2816dc87e2b4
+- Validated with PostgreSQL 17 WASM: SHOWCASE_MIGRATION_OK / SHOWCASE_FUNCTIONAL_OK.
