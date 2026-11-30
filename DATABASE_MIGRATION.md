@@ -122,7 +122,7 @@ Safe rollback:
 ## 20261201120000_showcase_directory_v1.sql
 
 - Adds public_visibility/public_index_enabled/show_age/show_city/show_district, profile_favorites, profile_videos, moderation_queue, feature flags, public directory RPCs and admin moderation RPCs. Additive and idempotent; no data is deleted.
-- Checksum: sha256-db6d7eef26e830eacafd5259513ddd7cee03f9a095c02643b05e2816dc87e2b4
+- Checksum: sha256-351a85fc24c4d7b4ab8521b0c65d8da7702d03240c4a4c630fd41bdf346410a8
 - Validated with PostgreSQL 17 WASM: SHOWCASE_MIGRATION_OK / SHOWCASE_FUNCTIONAL_OK.
 ## 20261202120000_showcase_phase2_v1.sql
 
@@ -131,6 +131,6 @@ Safe rollback:
 - Directory publication: directory_status (pending/approved/rejected/hidden), directory_version, review triggers on profile/media/interests/video changes.
 - Review-gated and privacy-correct public RPCs (directory, detail, favorites, city counts); popular sort from real impressions/visits/favorites/follows.
 - Admin directory review: dmin_get_directory_queue, dmin_set_directory_status (admin-guarded, audited).
-- Checksum: sha256-f2a3b650724ad4365219a199bbe127f0386ad0b4aed1b357fc6deda830010db9
+- Checksum: sha256-f30235b52a4a2077e25007effd1bddb038661d24dc648252b438dba0e176b2b5
 - Validated in PostgreSQL 17 WASM: PHASE2_MIGRATION_OK / PHASE2_FUNCTIONAL_OK (toggles, review gate, edit→pending re-review, counts privacy).
 - Storage signed URLs: uses the standard Supabase storage.create_signed_url(bucket,path,ttl) function (documented Supabase API); each call returns signed_url and is wrapped in exception handling so a failure yields a photo-less card instead of an error.
