@@ -8,7 +8,7 @@ function verifySignature(signature:string|null,requestId:string|null,dataId:stri
   if(!signature||!requestId||!dataId)return false;
   const parts=Object.fromEntries(signature.split(',').map(part=>{const i=part.indexOf('=');return i<0?['','']:[part.slice(0,i).trim().toLowerCase(),part.slice(i+1).trim()]}));
   const ts=parts.ts,hash=parts.v1;
-  if(!ts||!/^\\d+$/.test(ts)||!hash||!/^[a-f0-9]{64}$/i.test(hash))return false;
+  if(!ts||!/^\d+$/.test(ts)||!hash||!/^[a-f0-9]{64}$/i.test(hash))return false;
   const manifest=`id:${dataId};request-id:${requestId};ts:${ts};`;
   const expected=createHmac('sha256',secret).update(manifest).digest();
   const received=Buffer.from(hash,'hex');
