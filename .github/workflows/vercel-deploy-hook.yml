@@ -29,11 +29,8 @@ jobs:
         run: |
           set -euo pipefail
           name="commercial-fix-$(date +%s)"
-          output=$(npx --yes vercel@latest --no-color deploy-hooks create "$name" \
-            --git-branch main \
-            --project "$VERCEL_PROJECT_ID" \
-            --token "$VERCEL_TOKEN" \
-            --scope "$VERCEL_TEAM_ID" 2>&1)
+          output=$(npx --yes vercel@latest --no-color --token "$VERCEL_TOKEN" --scope "huoago-7712s-projects" \
+            deploy-hooks create "$name" --git-branch main --project "citafuego-prod" 2>&1) || true
           hook_url=$(printf '%s' "$output" | grep -oE 'https://api\.vercel\.com/v1/integrations/deploy/[A-Za-z0-9_?=&./-]+' | head -1 || true)
           if [ -z "$hook_url" ]; then
             echo 'Could not create a deploy hook. CLI output (URLs masked):'
