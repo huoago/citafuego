@@ -68,13 +68,13 @@ test('future privileged SECURITY DEFINER migrations must fail closed',()=>{
   );
 });
 
-test('/explorar stays public while real discovery remains protected',()=>{
+test('/explorar stays public while legacy discovery stays closed',()=>{
   const page=fs.readFileSync('src/app/explorar/page.tsx','utf8');
   const seo=fs.readFileSync('src/lib/seo.ts','utf8');
   assert.doesNotMatch(page,/redirect\('\/descubrir'\)/);
+  assert.doesNotMatch(page,/href="\/descubrir"/);
   assert.match(page,/publicMetadata/);
   assert.match(page,/path:'\/explorar'/);
-  assert.match(page,/href="\/descubrir"/);
   assert.match(seo,/PUBLIC_INDEXABLE_ROUTES[\s\S]*'\/explorar'/);
   assert.match(seo,/PRIVATE_ROUTE_PREFIXES[\s\S]*'\/descubrir'/);
 });

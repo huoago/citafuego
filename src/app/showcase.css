@@ -67,6 +67,19 @@
 .visibilitySettings .savedNote{color:#0f766e;font-size:.86rem;margin:8px 0 0}
 .visibilitySettings .errorNote{color:#b91c1c;font-size:.86rem;margin:8px 0 0}
 
+.directoryViewToggle{display:flex;gap:6px;margin:0 0 10px}
+.directoryViewToggle button{border:1px solid var(--cf-line,#d5d9d7);background:var(--cf-surface-2,#f6f6f4);border-radius:999px;padding:5px 12px;font-size:.85rem;cursor:pointer}
+.directoryViewToggle button.active{background:var(--cf-accent,#c2410c);color:#fff;border-color:var(--cf-accent,#c2410c)}
+.directoryGrid.list{grid-template-columns:1fr}
+.directoryGrid.list .directoryCard{display:flex}
+.directoryGrid.list .directoryCardMedia{width:120px;flex:0 0 120px;aspect-ratio:auto;min-height:120px}
+.directoryGrid.list .directoryCardBody{flex:1}
+.directoryCardMedia{cursor:zoom-in}
+.directoryLightbox{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center}
+.directoryLightboxStage{position:relative;width:92vw;height:86vh}
+.directoryLightboxStage img{object-fit:contain}
+.directoryLightboxClose{position:absolute;top:14px;right:18px;background:none;border:none;color:#fff;font-size:1.6rem;cursor:pointer;z-index:61}
+
 @media (max-width:620px){
   .directoryGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .directoryCardBio{display:none}

@@ -54,3 +54,17 @@ Sandbox tests are safe to run once credentials exist. Any real charge/refund tes
 ## 10. Phase-2 production DB migration
 
 The review-gated directory (items 4–6, 11–12, 15–18 of PRODUCTION_ACCEPTANCE_REPORT) only takes effect after 20261202120000_showcase_phase2_v1.sql runs on the production Supabase project. Owner action: SQL Editor, or SUPABASE_ACCESS_TOKEN in the apply workflow. No password is needed in chat.
+## 11. Database activation — exact owner steps (opened for you)
+
+The official Supabase SQL editor was opened in the browser for this project:
+
+https://supabase.com/dashboard/project/stfbybkutnoqoxhqxyou/sql/new
+
+Steps:
+1. Sign in to Supabase and open the SQL editor above.
+2. Paste the combined bundle supabase/production-apply-all.sql (or run the three files in order: 20261130190000, 20261201120000, 20261202120000).
+3. Run. The scripts are additive and idempotent; re-running is safe.
+4. Refresh https://citafuego.com/api/profiles/public — it must stop returning 503 directory_unavailable and start returning {profiles:[]} or real rows.
+5. Approve test profiles in /admin/directory (admin account) and confirm they appear in /explorar.
+
+Alternative: add the Supabase personal access token as GitHub secret SUPABASE_ACCESS_TOKEN and run the "Apply commercial boost migration (manual)" workflow with input APPLY (it applies the commercial migration; the showcase files are applied the same way from the SQL editor or a follow-up workflow).

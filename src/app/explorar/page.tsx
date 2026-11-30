@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { publicMetadata } from '@/lib/seo';
-import { getPublicProfilesPage } from '@/lib/showcase/server';
+import { getPublicProfilesPage,getDirectoryAvailability } from '@/lib/showcase/server';
 import { DirectoryGrid } from '@/components/showcase/directory-grid';
 import { DirectoryFilters } from '@/components/showcase/directory-filters';
 import { GoogleContinueLink } from '@/components/auth/google-continue-link';
@@ -24,6 +24,7 @@ export default async function ExplorarPage({ searchParams }: { searchParams: Pro
   const ageMin = typeof params.edad_min === 'string' && params.edad_min.trim() ? params.edad_min.trim() : undefined;
   const ageMax = typeof params.edad_max === 'string' && params.edad_max.trim() ? params.edad_max.trim() : undefined;
   const language = typeof params.idioma === 'string' && params.idioma.trim() ? params.idioma.trim() : undefined;
+  const availability = await getDirectoryAvailability();
   const profiles = await getPublicProfilesPage({ query, city, verified, sort, hasVideo, ageMin: ageMin ? Number(ageMin) : undefined, ageMax: ageMax ? Number(ageMax) : undefined, language, offset: 0, limit: 24 });
 
   return <main className="directoryPage">
@@ -37,14 +38,20 @@ export default async function ExplorarPage({ searchParams }: { searchParams: Pro
 
     <div className="directoryCount" aria-live="polite">{profiles.length ? `${profiles.length} perfiles públicos mostrados` : 'Sin resultados para este filtro'}</div>
 
-    <DirectoryGrid profiles={profiles} emptyTitle="No hay perfiles con estos filtros" emptyText="Prueba a limpiar los filtros o sé la primera persona en crear una página personal en esta zona." emptyCta="/registro" />
+    {availability === 'unavailable' ? (
+      <div className="directoryEmpty" data-directory-unavailable>
+        <h2>El directorio todavía no está disponible en producción</h2>
+        <p>La base de datos de producción aún no tiene aplicadas las migraciones del directorio. No se muestran perfiles ficticios mientras tanto.</p>
+      </div>
+    ) : (
+      <DirectoryGrid profiles={profiles} emptyTitle="No hay perfiles con estos filtros" emptyText="Prueba a limpiar los filtros o sé la primera persona en crear una página personal en esta zona." emptyCta="/registro" />
+    )}
 
     <nav className="directoryLinks" aria-label="Navegación del directorio">
       <Link href="/ciudades">Ver todas las ciudades</Link>
       <Link href="/perfiles-destacados">Perfiles destacados</Link>
       <Link href="/lima">Perfiles en Lima</Link>
       <Link href="/boost">Promocionar mi perfil · US$1.99</Link>
-      <Link href="/descubrir">Área privada de citas</Link>
     </nav>
 
     <section className="marketingCard">
