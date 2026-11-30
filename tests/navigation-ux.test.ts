@@ -17,9 +17,9 @@ test('public product routes have their own screens',()=>{
   for(const page of ['src/app/explorar/page.tsx','src/app/como-funciona/page.tsx','src/app/safety/page.tsx']) assert.equal(existsSync(new URL(`../${page}`,import.meta.url)),true,`${page} must exist`);
 });
 
-test('authenticated tab bar keeps five stable Social V2 destinations and active state',()=>{
+test('authenticated tab bar keeps the four public directory destinations and active state',()=>{
   const source=read('src/components/bottom-nav.tsx');
-  for(const route of ['/descubrir','/comunidad','/matches','/chats','/perfil']) assert.equal(source.includes(`href: '${route}'`),true,`missing ${route}`);
+  for(const route of ['/','/explorar','/favoritos','/perfil']) assert.equal(source.includes(`href: '${route}'`),true,`missing ${route}`);
   assert.equal(source.includes("href: '/likes'"),false);
   assert.equal(source.includes('aria-current'),true);
   assert.equal(source.includes('usePathname'),true);

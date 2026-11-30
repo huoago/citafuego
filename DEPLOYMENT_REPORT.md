@@ -117,3 +117,8 @@ The public NCP page was observed as US$1.99 one-time with PayPal/Apple Pay/card;
 - **Automatic resume:** `resume-commercial-deploy.yml` remains scheduled for 17:10 UTC daily and will create a production build once the API quota resets.
 
 The only reliable recovery is a real production build after the quota reset. Do not alias a preview to the custom domain again for this project without verifying `/api/auth/readiness` and `/api/ready` first.
+## 2026-11-30 showcase iteration (pending deployment)
+
+- main contains the showcase directory, city pages, public profile route, favorites, visibility settings, moderation queue and the /citas fix.
+- Production still serves c96d154022fe because the Vercel free daily API deployment quota is exhausted (reset 2026-12-01 16:55 UTC). resume-commercial-deploy.yml deploys main automatically afterwards.
+- No alias-to-preview workaround is used: preview environments lack production auth config and were verified to be unsuitable.

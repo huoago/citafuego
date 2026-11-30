@@ -1,30 +1,52 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import {publicMetadata} from '@/lib/seo';
+import { publicMetadata } from '@/lib/seo';
+import { getPublicProfilesPage } from '@/lib/showcase/server';
+import { DirectoryGrid } from '@/components/showcase/directory-grid';
+import { DirectoryFilters } from '@/components/showcase/directory-filters';
+import { GoogleContinueLink } from '@/components/auth/google-continue-link';
 
-export const metadata=publicMetadata({
-  title:'Explorar personas en Lima',
-  description:'Descubre cómo CitaFuego organiza conexiones por intención, distrito, cercanía aproximada y señales de confianza antes de entrar al área privada de descubrimiento.',
+export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = publicMetadata({
+  title:'Explorar perfiles personales en Perú',
+  description:'Descubre perfiles personales públicos en Lima y Perú: fotos, intereses y estilos de vida. Crea tu página personal gratis en CitaFuego.',
   path:'/explorar',
 });
 
-export default function ExplorarPage(){
-  return <main className="marketingPage">
-    <section className="marketingHero">
-      <p className="eyebrow">Explorar · Lima</p>
-      <h1>Encuentra conexiones con contexto, no solo fotografías.</h1>
-      <p>CitaFuego combina intención, distrito, cercanía aproximada y señales de confianza. La exploración pública explica el sistema; los perfiles reales y las decisiones de Match permanecen dentro del área privada.</p>
-      <div className="marketingActions">
-        <Link className="ctaButton" href="/registro">Crear mi perfil</Link>
-        <Link className="ghostButton" href="/descubrir">Ya tengo perfil · descubrir</Link>
-        <Link className="ghostButton" href="/boost">Impulso de perfil · US$1.99</Link>
-      </div>
-    </section>
+export default async function ExplorarPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const params = await searchParams;
+  const query = typeof params.q === 'string' && params.q.trim() ? params.q.trim() : undefined;
+  const city = typeof params.ciudad === 'string' && params.ciudad.trim() ? params.ciudad.trim() : undefined;
+  const sort = typeof params.orden === 'string' ? params.orden : undefined;
+  const verified = params.verificado === '1';
+  const profiles = await getPublicProfilesPage({ query, city, verified, sort, offset: 0, limit: 24 });
 
-    <section className="marketingGrid" aria-label="Cómo funciona la exploración">
-      <article className="marketingCard"><b>Intención</b><h2>Filtra por lo que buscas.</h2><p>Citas, amistad y otras formas de conexión se presentan con expectativas más claras desde el inicio.</p></article>
-      <article className="marketingCard"><b>Lima</b><h2>Explora por distrito.</h2><p>La navegación local prioriza distritos de Lima y usa cercanía aproximada sin publicar coordenadas exactas.</p></article>
-      <article className="marketingCard"><b>Confianza</b><h2>Señales reales, no decorativas.</h2><p>Las marcas de foto, verificación y actividad solo aparecen cuando corresponden a datos reales del perfil.</p></article>
-      <article className="marketingCard"><b>Privacidad</b><h2>Los perfiles reales requieren acceso.</h2><p>La página pública orienta y permite indexación; el descubrimiento de usuarios reales continúa detrás del inicio de sesión.</p></article>
+  return <main className="directoryPage">
+    <header className="directoryHeader">
+      <p className="eyebrow">Directorio · CitaFuego</p>
+      <h1>Descubre personas, historias y estilos de vida</h1>
+      <p className="lead">Perfiles personales publicados por sus titulares después de pasar la revisión de contenido. No hay precios por hora ni servicios: solo personas mostrando quiénes son.</p>
+    </header>
+
+    <DirectoryFilters basePath="/explorar" current={{ query, city, sort, verified }} />
+
+    <div className="directoryCount" aria-live="polite">{profiles.length ? `${profiles.length} perfiles públicos mostrados` : 'Sin resultados para este filtro'}</div>
+
+    <DirectoryGrid profiles={profiles} emptyTitle="No hay perfiles con estos filtros" emptyText="Prueba a limpiar los filtros o sé la primera persona en crear una página personal en esta zona." emptyCta="/registro" />
+
+    <nav className="directoryLinks" aria-label="Navegación del directorio">
+      <Link href="/ciudades">Ver todas las ciudades</Link>
+      <Link href="/perfiles-destacados">Perfiles destacados</Link>
+      <Link href="/lima">Perfiles en Lima</Link>
+      <Link href="/boost">Promocionar mi perfil · US$1.99</Link>
+      <Link href="/descubrir">Área privada de citas</Link>
+    </nav>
+
+    <section className="marketingCard">
+      <h2>Crea tu página personal gratis</h2>
+      <p>Publica tus fotos, intereses y estilo de vida. Tú decides qué se muestra y quién puede verlo.</p>
+      <div className="marketingActions"><Link className="ctaButton" href="/registro">Crear mi perfil gratis</Link><GoogleContinueLink/></div>
     </section>
   </main>;
 }

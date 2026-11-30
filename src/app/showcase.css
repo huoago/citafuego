@@ -1,0 +1,74 @@
+/* CitaFuego showcase directory: public personal profiles grid */
+.directoryPage{padding:24px 16px 48px;max-width:1080px;margin:0 auto}
+.directoryHeader{margin:8px 0 18px}
+.directoryHeader .eyebrow{color:var(--cf-accent,#c2410c);font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin:0 0 6px}
+.directoryHeader h1{font-size:clamp(1.5rem,4vw,2.1rem);margin:0 0 8px}
+.directoryHeader .lead{color:var(--cf-muted,#626b76);max-width:640px;margin:0}
+
+.directoryFilters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--cf-surface-2,#f6f6f4);border-radius:14px;padding:10px 12px;margin:0 0 12px}
+.directoryFilters input[type="search"]{flex:1 1 220px;min-width:180px}
+.directoryFilters select{max-width:200px}
+.directoryFilterCheck{display:inline-flex;align-items:center;gap:6px;font-size:.9rem}
+.directoryFilterClear{font-size:.9rem;color:var(--cf-muted,#626b76)}
+
+.directoryCount{font-size:.9rem;color:var(--cf-muted,#626b76);margin:0 0 10px}
+.directoryGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.directoryCard{background:var(--cf-surface-2,#f6f6f4);border-radius:14px;overflow:hidden;border:1px solid var(--cf-line,#e5e7e6)}
+.directoryCardLink{display:block;text-decoration:none;color:inherit}
+.directoryCardMedia{position:relative;aspect-ratio:3/4;background:#e8e6e1}
+.directoryCardMedia img{object-fit:cover}
+.directoryCardPlaceholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.4rem;color:#9aa2aa}
+.directoryCardBadge{position:absolute;top:8px;left:8px;font-size:.72rem;padding:3px 8px;border-radius:999px;color:#fff}
+.directoryCardBadge.boosted{background:#c2410c}
+.directoryCardBadge.verified{background:#0f766e}
+.directoryCardBody{padding:10px 12px 12px}
+.directoryCardTitleRow{display:flex;align-items:baseline;gap:8px}
+.directoryCardTitleRow h2{font-size:1.02rem;margin:0}
+.directoryCardAge{color:var(--cf-muted,#626b76);font-size:.9rem}
+.directoryCardLocation{color:var(--cf-muted,#626b76);font-size:.82rem;margin:2px 0 6px}
+.directoryCardBio{font-size:.85rem;color:#3d444c;margin:0 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.directoryCardTags{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}
+.directoryCardMeta{display:flex;gap:6px;font-size:.75rem;color:var(--cf-muted,#626b76);margin:0}
+
+.directoryEmpty{border:1px dashed var(--cf-line,#d5d9d7);border-radius:14px;padding:28px 18px;text-align:center;margin:14px 0}
+.directoryEmpty h2{margin:0 0 6px;font-size:1.1rem}
+.directoryEmpty p{color:var(--cf-muted,#626b76);margin:0 0 14px}
+
+.directoryLinks{display:flex;flex-wrap:wrap;gap:14px;margin:20px 0;font-size:.92rem}
+.directoryLinks a{color:var(--cf-accent,#c2410c)}
+.directorySection{margin:26px 0 8px}
+.directorySection h2{font-size:1.15rem;margin:0 0 10px}
+
+.cityGrid{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;padding:0;margin:0}
+.cityGrid li{position:relative}
+.cityCard{display:flex;flex-direction:column;gap:4px;background:var(--cf-surface-2,#f6f6f4);border:1px solid var(--cf-line,#e5e7e6);border-radius:12px;padding:12px 14px;text-decoration:none;color:inherit}
+.cityCard strong{font-size:1rem}
+.cityCard span{font-size:.8rem;color:var(--cf-muted,#626b76)}
+.cityPhase{position:absolute;top:10px;right:12px;font-size:.7rem;color:#0f766e;font-style:normal}
+
+.publicDirectoryPreview{margin:26px 0 8px}
+.publicDirectoryPreviewHeader{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.publicDirectoryPreviewHeader h2{font-size:1.15rem;margin:0}
+.publicDirectoryPreviewHeader a{color:var(--cf-accent,#c2410c);font-size:.9rem}
+.publicDirectoryPreviewGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.publicDirectoryPreviewCard{position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:#e8e6e1;text-decoration:none;color:#fff}
+.publicDirectoryPreviewCard img{object-fit:cover}
+.publicDirectoryPreviewPlaceholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2rem;color:#9aa2aa}
+.publicDirectoryPreviewName{position:absolute;left:8px;bottom:26px;font-size:.82rem;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.publicDirectoryPreviewMeta{position:absolute;left:8px;bottom:8px;font-size:.7rem;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+
+.favoriteButton{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--cf-line,#d5d9d7);background:var(--cf-surface-2,#f6f6f4);color:var(--cf-ink,#1f252b);border-radius:999px;padding:8px 14px;font-size:.9rem;cursor:pointer}
+.favoriteButton[aria-pressed="true"]{color:#c2410c;border-color:#c2410c}
+
+.visibilitySettings{border:1px solid var(--cf-line,#e5e7e6);border-radius:14px;padding:16px;margin:16px 0;background:var(--cf-surface-2,#f6f6f4)}
+.visibilitySettings h2{margin:0 0 4px;font-size:1.05rem}
+.visibilitySettings .settingRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--cf-line,#eceeec);font-size:.92rem}
+.visibilitySettings select{max-width:240px}
+.visibilitySettings .savedNote{color:#0f766e;font-size:.86rem;margin:8px 0 0}
+.visibilitySettings .errorNote{color:#b91c1c;font-size:.86rem;margin:8px 0 0}
+
+@media (max-width:620px){
+  .directoryGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .directoryCardBio{display:none}
+  .publicDirectoryPreviewGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

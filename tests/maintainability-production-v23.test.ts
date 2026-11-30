@@ -15,8 +15,8 @@ test('root layout uses semantic shell styles and avoids v22 patch files',()=>{
 });
 
 test('directory profile stylesheet is route-scoped instead of paid on every page',()=>{
-  const layout=read('src/app/(app)/perfil/[userId]/layout.tsx');
-  assert.match(layout,/import '\.\.\/\.\.\/\.\.\/profile-directory\.css';/);
+  const layout=read('src/app/perfil/[handle]/layout.tsx');
+  assert.match(layout,/import '\.\.\/\.\.\/profile-directory\.css';/);
 });
 
 test('site shell centralizes sticky offsets with reusable navigation height',()=>{
@@ -27,7 +27,7 @@ test('site shell centralizes sticky offsets with reusable navigation height',()=
 });
 
 test('directory profile prioritizes contact and keeps public WhatsApp opt-in',()=>{
-  const page=read('src/app/(app)/perfil/[userId]/page.tsx');
+  const page=read('src/app/perfil/[handle]/page.tsx');
   const contact=page.indexOf('id="profile-contact"');
   const bio=page.indexOf('<p className="pkBio">');
   assert.ok(contact>=0,'profile contact section must exist');

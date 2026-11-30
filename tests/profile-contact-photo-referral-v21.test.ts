@@ -34,7 +34,7 @@ test('community guidelines exposes a safe back control',()=>{
 });
 
 test('social profile is media-first and makes explicitly shared contact prominent',()=>{
-  const page=read('src/app/(app)/perfil/[userId]/page.tsx');
+  const page=read('src/app/perfil/[handle]/page.tsx');
   assert.match(page,/DirectoryProfileGallery/);
   assert.match(page,/pkProfileHero/);
   assert.match(page,/pkContact/);

@@ -48,14 +48,12 @@ test('V7 authenticated API exposes count and cursor updates without direct table
 
 test('V7 app shell and inbox display durable unread counts',()=>{
   const layout=read('src/app/(app)/layout.tsx');
-  const shell=read('src/components/mobile-shell.tsx');
-  const nav=read('src/components/bottom-nav.tsx');
+  const topnav=read('src/components/app-top-nav.tsx');
   const inbox=read('src/app/(app)/chats/page.tsx');
   assert.match(layout,/get_my_unread_chat_count/);
-  assert.match(shell,/initialUnreadChats/);
-  assert.match(nav,/\/api\/chat-read/);
-  assert.match(nav,/citafuego:chat-unread/);
-  assert.match(nav,/navUnreadBadge/);
+  assert.match(topnav,/\/api\/chat-read/);
+  assert.match(topnav,/citafuego:chat-unread/);
+  assert.match(topnav,/navUnreadBadge/);
   assert.match(inbox,/get_my_chat_unread_counts/);
   assert.match(inbox,/chatUnreadCount/);
 });

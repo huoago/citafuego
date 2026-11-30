@@ -118,3 +118,12 @@ npm run start
 ```
 
 Database logic harness (outside the application test suite): `D:\AI\pgtest\validate-citafuego-commercial-migration.mjs` on the implementation workstation.
+
+## 2026-11-30 showcase iteration
+
+- npm run lint: PASS (0 warnings)
+- npm run typecheck: PASS
+- npm test: 371/371 PASS
+- npm run build: PASS
+- PGlite migration harness: SHOWCASE_MIGRATION_OK, SHOWCASE_FUNCTIONAL_OK (public directory, handle resolution, favorites, city counts)
+- Not executed (external blockers): PayPal sandbox, Yape, Google login, GSC/GA4, production two-account E2E, mobile device QA.
