@@ -61,7 +61,6 @@ const nextConfig:NextConfig={
   },
   async redirects(){
     return [
-      {source:'/citas',destination:'/peru',permanent:true},
       {source:'/citas/peru',destination:'/peru',permanent:true},
       {source:'/citas/callao',destination:'/callao',permanent:true},
       {source:'/citas/lima',destination:'/lima',permanent:true},

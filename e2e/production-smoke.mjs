@@ -23,6 +23,7 @@ const publicChecks=[
   '/swipe','/verificacion','/chat-privado','/random-connect','/para-ti-info','/stories-info','/blog-info','/album-privado','/match-intelligence','/seguridad-privacidad',
   '/terminos','/privacidad','/safety','/community-guidelines','/help','/explorar','/como-funciona','/offline','/manifest.webmanifest','/api/health',
   '/robots.txt','/sitemap.xml','/lima','/guias','/guias/seguridad-en-citas-online',
+  '/peru','/callao','/boost','/invite','/reembolsos','/cookies','/libro-de-reclamaciones','/contacto',
 ];
 const protectedChecks=['/para-ti','/descubrir','/matches','/likes','/chats','/perfil','/stories','/blog','/guardados','/albumes','/citas','/premium'];
 
@@ -81,7 +82,7 @@ for(const path of publicChecks){
     const body=await r.text();
     const lower=body.toLowerCase();
     if(path==='/'){
-      requireText(body,path,'Personas cerca de ti');
+      requireText(body,path,'Conoce personas reales cerca de ti en Perú');
       if(!body.includes('data-preview-grid'))throw new Error('home is not the current directory-first release; stale homepage detected');
     }
     if(['/','/lima','/guias','/guias/seguridad-en-citas-online'].includes(path)){
