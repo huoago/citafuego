@@ -1,0 +1,96 @@
+name: Vercel alias hotfix (protection-safe)
+
+on:
+  workflow_dispatch:
+    inputs:
+      deployment_url:
+        description: 'READY preview deployment URL'
+        required: true
+        type: string
+      expected_version:
+        description: 'Expected 12-character health version'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: citafuego-vercel-alias-hotfix
+  cancel-in-progress: false
+
+jobs:
+  alias:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_TEAM_ID: team_Ga9U5PGbdPU9nUBdWJh8wIV3
+      VERCEL_PROJECT_ID: prj_QJxwaFzzxgPX2ZWy26gkA3WLWJKj
+      DEPLOYMENT_URL: ${{ inputs.deployment_url }}
+      EXPECTED_VERSION: ${{ inputs.expected_version }}
+    steps:
+      - name: Set custom-domain-only protection and alias the ready preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${VERCEL_TOKEN:-}" || { echo 'Missing VERCEL_TOKEN'; exit 1; }
+          node --input-type=module <<'NODE'
+          const token = process.env.VERCEL_TOKEN;
+          const team = process.env.VERCEL_TEAM_ID;
+          const project = process.env.VERCEL_PROJECT_ID;
+          const url = process.env.DEPLOYMENT_URL;
+          const host = new URL(url).hostname;
+          const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+          const lookup = await fetch(`https://api.vercel.com/v13/deployments/${encodeURIComponent(host)}?teamId=${encodeURIComponent(team)}`, { headers });
+          const deployment = await lookup.json().catch(() => ({}));
+          if (!lookup.ok || !deployment.id) {
+            console.error('Deployment lookup failed', lookup.status, deployment?.error || deployment);
+            process.exit(1);
+          }
+          if (deployment.readyState !== 'READY') {
+            console.error(`Preview not READY: ${deployment.readyState}`);
+            process.exit(1);
+          }
+          const protect = await fetch(`https://api.vercel.com/v9/projects/${encodeURIComponent(project)}?teamId=${encodeURIComponent(team)}`, {
+            method: 'PATCH',
+            headers,
+            body: JSON.stringify({ ssoProtection: { deploymentType: 'all_except_custom_domains' } }),
+          });
+          const protectBody = await protect.json().catch(() => ({}));
+          if (!protect.ok) {
+            console.error('Could not set protection', protect.status, protectBody?.error || protectBody);
+            process.exit(1);
+          }
+          console.log('Protection set to all_except_custom_domains.');
+          for (const alias of ['citafuego.com', 'www.citafuego.com']) {
+            const response = await fetch(`https://api.vercel.com/v2/deployments/${encodeURIComponent(deployment.id)}/aliases?teamId=${encodeURIComponent(team)}`, {
+              method: 'POST',
+              headers,
+              body: JSON.stringify({ alias }),
+            });
+            const body = await response.json().catch(() => ({}));
+            if (!response.ok) {
+              console.error(`Alias ${alias} failed`, response.status, body?.error || body);
+              process.exit(1);
+            }
+            console.log(`Alias ${alias} assigned`);
+          }
+          NODE
+      - name: Verify public production version
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="${EXPECTED_VERSION}"
+          for attempt in $(seq 1 60); do
+            body=$(curl --silent --show-error --max-time 30 https://citafuego.com/api/health || true)
+            version=$(printf '%s' "$body" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{process.stdout.write(JSON.parse(s).version||'')}catch{}})")
+            echo "attempt ${attempt}: version=${version:-unknown} expected=${expected}"
+            if [ "$version" = "$expected" ]; then
+              echo "ALIAS_READY version=$version"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Public production did not reach expected version"
+          exit 1
