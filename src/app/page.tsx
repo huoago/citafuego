@@ -19,9 +19,9 @@ type PreviewProfile={id:string;name:string;age:number;district:string;gender:'mu
 // while avoiding a large duplicated RSC payload on the most performance-sensitive page.
 // Illustrative cards must never imply real-time presence or completed verification.
 const previewProfiles:PreviewProfile[]=[
-  {id:'p1',name:'Lucía',age:27,district:'Miraflores',gender:'mujer',connection:'citas',tagline:'Café, viajes y conversaciones sin prisa.',media:['2 fotos','audio']},
-  {id:'p2',name:'Mateo',age:31,district:'Barranco',gender:'hombre',connection:'amistad',tagline:'Música, fotografía y planes de fin de semana.',media:['3 fotos']},
-  {id:'p3',name:'Valeria',age:29,district:'Surco',gender:'mujer',connection:'video',tagline:'Primero conversar, luego vemos qué surge.',media:['video','2 fotos']},
+  {id:'p1',name:'Lucía',age:27,district:'Miraflores',gender:'mujer',connection:'citas',tagline:'Fotografía, café de especialidad y paseos por el malecón.',media:['2 fotos','audio']},
+  {id:'p2',name:'Mateo',age:31,district:'Barranco',gender:'hombre',connection:'amistad',tagline:'Música, arte urbano y gastronomía de fin de semana.',media:['3 fotos']},
+  {id:'p3',name:'Valeria',age:29,district:'Surco',gender:'mujer',connection:'video',tagline:'Entrenamiento, lectura y voluntariado.',media:['video','2 fotos']},
   {id:'p4',name:'Diego',age:33,district:'San Borja',gender:'hombre',connection:'citas',tagline:'Cocina, running y escapadas fuera de Lima.',media:['2 fotos']},
 ];
 
@@ -70,13 +70,13 @@ export default function LandingPage(){
       <PublicDirectoryPreview/>
 
       <section className={styles.explainer} aria-labelledby="citas-lima">
-        <p className={styles.eyebrow}>CitaFuego en Lima</p>
-        <h2 id="citas-lima">Conoce personas reales con más contexto antes de conversar</h2>
-        <p>CitaFuego está diseñado como una plataforma de citas y conexiones entre adultos. La experiencia prioriza intención de relación, distrito aproximado, intereses, señales de verificación y controles de privacidad. No publicamos direcciones exactas ni convertimos los perfiles en anuncios de servicios.</p>
+        <p className={styles.eyebrow}>CitaFuego en Perú</p>
+        <h2 id="citas-lima">Tu página personal, visible cuando tú lo decides</h2>
+        <p>CitaFuego es una plataforma de perfiles personales para mayores de 18 años: fotos, intereses y estilo de vida. Tú eliges qué se muestra, quién puede verlo y si los buscadores pueden indexarlo. No publicamos direcciones exactas, contactos transaccionales ni anuncios de servicios.</p>
         <div className={styles.explainerGrid}>
-          <article><strong>Explora</strong><span>Filtra por zona, intención y señales de confianza.</span></article>
-          <article><strong>Conecta</strong><span>Like mutuo antes de abrir una conversación privada.</span></article>
-          <article><strong>Controla</strong><span>Bloqueo, denuncia, verificación y privacidad desde la cuenta.</span></article>
+          <article><strong>Explora</strong><span>Filtra por ciudad, distrito, intereses y verificación.</span></article>
+          <article><strong>Publica</strong><span>Tu página personal aparece tras la revisión de contenido.</span></article>
+          <article><strong>Controla</strong><span>Bloqueo, denuncia, verificación y privacidad desde tu cuenta.</span></article>
         </div>
       </section>
 
@@ -88,17 +88,19 @@ export default function LandingPage(){
       <section className={styles.linkSection} aria-label="Funciones más usadas">
         <h2>Lo más usado en CitaFuego</h2>
         <div className={styles.linkCloud}>
+          <a href="/explorar">Explorar perfiles</a>
+          <a href="/perfiles-destacados">Perfiles destacados</a>
+          <a href="/ciudades">Ciudades de Perú</a>
           <a href="/verificacion">Perfiles verificados</a>
-          <a href="/como-funciona">Cómo funciona</a>
-          <a href="/seguridad-privacidad">Privacidad</a>
+          <a href="/ayuda">Ayuda y guías</a>
           <a href="/safety">Consejos de seguridad</a>
-          <a href="/guias">Guías para citas</a>
-          <a href="/peru">Citas en Perú</a>
-          <a href="/lima">Citas en Lima</a>
-          <a href="/callao">Citas en Callao</a>
+          <a href="/lima">Perfiles en Lima</a>
+          <a href="/arequipa">Perfiles en Arequipa</a>
+          <a href="/cusco">Perfiles en Cusco</a>
+          <a href="/trujillo">Perfiles en Trujillo</a>
           <a href="/boost">Impulso de perfil · US$1.99</a>
           <a href="/invite">Invita y gana 3 días</a>
-          <a href="/registro">Crear perfil</a>
+          <a href="/registro">Crear mi perfil gratis</a>
         </div>
       </section>
     </div>

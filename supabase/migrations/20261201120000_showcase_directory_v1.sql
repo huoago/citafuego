@@ -329,9 +329,8 @@ begin
   update public.moderation_queue set status=p_status,note=coalesce(p_note,note),reviewed_at=now(),reviewed_by=v_admin
   where id=p_id;
   if not found then raise exception 'not_found'; end if;
-  insert into public.commercial_audit_logs(user_id,action,target,payload)
-  values(v_admin,'moderation_review',p_id::text,jsonb_build_object('status',p_status))
-  on conflict do nothing;
+  insert into public.commercial_audit_logs(actor_user_id,action,target_type,target_id,reason)
+  values(v_admin,'moderation_review','moderation_queue',p_id::text,coalesce(p_note,'review'));
   return jsonb_build_object('ok',true);
 end; $$;
 revoke all on function public.admin_review_moderation_item(uuid,text,text) from public,anon;

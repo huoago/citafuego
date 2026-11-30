@@ -10,7 +10,7 @@ test('public CTAs use dedicated routes instead of hash scrolling',()=>{
   const features=read('src/lib/public-features.ts');
   const source=`${home}\n${nav}\n${features}`;
   assert.equal(source.includes('href="#'),false);
-  for(const route of ['/registro','/iniciar-sesion','/explorar','/safety','/swipe','/chat-privado','/random-connect']) assert.equal(source.includes(route),true,`missing ${route}`);
+  for(const route of ['/registro','/iniciar-sesion','/explorar','/safety','/perfiles-destacados','/boost']) assert.equal(source.includes(route),true,`missing ${route}`);
 });
 
 test('public product routes have their own screens',()=>{

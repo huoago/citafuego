@@ -1,6 +1,5 @@
-import { PublicFeaturePage } from '@/components/public/PublicFeaturePage';
-import { getPublicFeature } from '@/lib/public-features';
+import { redirect } from 'next/navigation';
 
-export default function ForYouInfoPage() {
-  return <PublicFeaturePage feature={getPublicFeature('/para-ti-info')!} />;
+export default function ParaTiInfoPage(){
+  redirect('/explorar');
 }

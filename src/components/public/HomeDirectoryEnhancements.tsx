@@ -106,7 +106,7 @@ export function HomeDirectoryEnhancements(){
       </div>
     </section>
     <div className={styles.directoryHeader}>
-      <div><p className={styles.eyebrow}>Citas en Perú y Lima</p><h1>Conoce personas reales cerca de ti en Perú</h1><p>Conoce gente nueva, haz amigos y encuentra citas en Lima y Perú. Crea tu perfil gratis, conecta con personas compatibles y disfruta de una experiencia segura. Vista previa: las tarjetas son ejemplos ilustrativos; la distancia se muestra de forma aproximada para proteger la privacidad. Los perfiles reales aparecen al iniciar sesión.</p></div>
+      <div><p className={styles.eyebrow}>Perfiles personales en Perú y Lima</p><h1>Descubre personas, historias y estilos de vida</h1><p>Encuentra perfiles personales por ciudad, distrito e intereses, y crea tu propia página con fotos revisadas y privacidad controlada. Vista previa: las tarjetas son ejemplos ilustrativos; la distancia se muestra de forma aproximada para proteger la privacidad. Los perfiles reales aparecen en el directorio público.</p></div>
       <div className={styles.viewToggle} role="group" aria-label="Cambiar vista"><button type="button" data-view="grid" data-active-class={styles.viewActive} className={styles.viewActive} aria-label="Vista en cuadrícula">▦</button><button type="button" data-view="list" data-active-class={styles.viewActive} aria-label="Vista en lista">☷</button></div>
     </div>
     <script dangerouslySetInnerHTML={{__html:enhancementScript}}/>

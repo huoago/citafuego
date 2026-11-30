@@ -62,6 +62,10 @@ export async function getPublicProfilesPage(params: {
   sort?: string;
   offset?: number;
   limit?: number;
+  ageMin?: number;
+  ageMax?: number;
+  language?: string;
+  hasVideo?: boolean;
 }): Promise<ShowcaseCard[]> {
   try {
     const supabase = await createClient();
@@ -74,6 +78,10 @@ export async function getPublicProfilesPage(params: {
       p_sort: params.sort ?? 'recommended',
       p_offset: params.offset ?? 0,
       p_limit: params.limit ?? 24,
+      p_age_min: params.ageMin ?? null,
+      p_age_max: params.ageMax ?? null,
+      p_language: params.language ?? null,
+      p_has_video: params.hasVideo ?? false,
     });
     if (error) return [];
     return ((data as Record<string, unknown>[]) ?? []).map((row) => ({

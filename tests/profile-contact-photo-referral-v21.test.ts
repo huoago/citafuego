@@ -6,12 +6,12 @@ const read=(path:string)=>readFileSync(path,'utf8');
 const migration='supabase/migrations/20260903060000_profile_contact_photo_referral_fixes.sql';
 const commercialMigration='supabase/migrations/20261130190000_commercial_boost_referrals_v1.sql';
 
-test('WhatsApp owner can persist only the new contact fields behind existing RLS',()=>{
+test('WhatsApp channel is closed; only the private schema fields remain',()=>{
   const sql=read(migration);
   assert.match(sql,/grant update \(whatsapp_e164, whatsapp_public\) on public\.user_private to authenticated/);
   const api=read('src/app/api/profile/whatsapp/route.ts');
-  assert.match(api,/\.select\('whatsapp_e164,whatsapp_public'\)/);
-  assert.match(api,/saved:true/);
+  assert.match(api,/contact_channel_closed/);
+  assert.match(api,/status:410/);
 });
 
 test('profile photos have an authenticated owner-scoped delete path and visible control',()=>{
@@ -33,14 +33,13 @@ test('community guidelines exposes a safe back control',()=>{
   assert.match(page,/label="Volver"/);
 });
 
-test('social profile is media-first and makes explicitly shared contact prominent',()=>{
+test('social profile is media-first and keeps external contact closed',()=>{
   const page=read('src/app/perfil/[handle]/page.tsx');
   assert.match(page,/DirectoryProfileGallery/);
   assert.match(page,/pkProfileHero/);
   assert.match(page,/pkContact/);
-  assert.match(page,/bundle\.whatsapp\?/);
-  assert.match(page,/Número publicado voluntariamente por esta persona/);
-  assert.match(page,/no comparte WhatsApp públicamente/);
+  assert.match(page,/canales de contacto externos no se publican/);
+  assert.match(page,/Nunca envíes dinero ni compartas claves/);
   assert.doesNotMatch(page,/auth\.users|phone_e164|email/i);
 });
 

@@ -20,7 +20,11 @@ export default async function ExplorarPage({ searchParams }: { searchParams: Pro
   const city = typeof params.ciudad === 'string' && params.ciudad.trim() ? params.ciudad.trim() : undefined;
   const sort = typeof params.orden === 'string' ? params.orden : undefined;
   const verified = params.verificado === '1';
-  const profiles = await getPublicProfilesPage({ query, city, verified, sort, offset: 0, limit: 24 });
+  const hasVideo = params.con_video === '1';
+  const ageMin = typeof params.edad_min === 'string' && params.edad_min.trim() ? params.edad_min.trim() : undefined;
+  const ageMax = typeof params.edad_max === 'string' && params.edad_max.trim() ? params.edad_max.trim() : undefined;
+  const language = typeof params.idioma === 'string' && params.idioma.trim() ? params.idioma.trim() : undefined;
+  const profiles = await getPublicProfilesPage({ query, city, verified, sort, hasVideo, ageMin: ageMin ? Number(ageMin) : undefined, ageMax: ageMax ? Number(ageMax) : undefined, language, offset: 0, limit: 24 });
 
   return <main className="directoryPage">
     <header className="directoryHeader">
@@ -29,7 +33,7 @@ export default async function ExplorarPage({ searchParams }: { searchParams: Pro
       <p className="lead">Perfiles personales publicados por sus titulares después de pasar la revisión de contenido. No hay precios por hora ni servicios: solo personas mostrando quiénes son.</p>
     </header>
 
-    <DirectoryFilters basePath="/explorar" current={{ query, city, sort, verified }} />
+    <DirectoryFilters basePath="/explorar" current={{ query, city, sort, verified, hasVideo, ageMin, ageMax, language }} />
 
     <div className="directoryCount" aria-live="polite">{profiles.length ? `${profiles.length} perfiles públicos mostrados` : 'Sin resultados para este filtro'}</div>
 

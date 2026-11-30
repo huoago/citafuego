@@ -1,3 +1,5 @@
+import { isModuleEnabled } from '@/lib/features/modules';
+import { redirect } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
@@ -19,7 +21,8 @@ function friendlyTime(value:string){
 }
 
 export default async function Page(){
-  const s=await createClient();
+   if(!(await isModuleEnabled('CHAT_ENABLED')))redirect('/explorar');
+const s=await createClient();
   const[{data},{data:unreadData}]=await Promise.all([
     s.rpc('get_my_matches',{p_limit:50}),
     s.rpc('get_my_chat_unread_counts'),

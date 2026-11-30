@@ -1,3 +1,5 @@
+import { isModuleEnabled } from '@/lib/features/modules';
+import { redirect } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { getAuthenticatedUserId } from '@/lib/auth/server';
@@ -12,7 +14,8 @@ import { AdCard } from '@/components/ads/ad-card';
 export const dynamic='force-dynamic';
 
 export default async function Page(){
- const userId=await getAuthenticatedUserId();if(!userId)return null;
+  if(!(await isModuleEnabled('AI_MATCH_ENABLED')))redirect('/explorar');
+const userId=await getAuthenticatedUserId();if(!userId)return null;
  const{feed,follows,matches,topics}=await getRecommendationHub();
  const adInsertionIndex=Math.min(3,Math.max(feed.length-1,0));
  const ad=feed.length?await getAdForPlacement('for_you_inline',feed[adInsertionIndex]?.creatorId??null):null;

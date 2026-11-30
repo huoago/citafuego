@@ -1,6 +1,5 @@
-import { PublicFeaturePage } from '@/components/public/PublicFeaturePage';
-import { getPublicFeature } from '@/lib/public-features';
+import { redirect } from 'next/navigation';
 
-export default function PrivateAlbumPage() {
-  return <PublicFeaturePage feature={getPublicFeature('/album-privado')!} />;
+export default function AlbumInfoPage(){
+  redirect('/explorar');
 }

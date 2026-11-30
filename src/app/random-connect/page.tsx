@@ -1,6 +1,5 @@
-import { PublicFeaturePage } from '@/components/public/PublicFeaturePage';
-import { getPublicFeature } from '@/lib/public-features';
+import { redirect } from 'next/navigation';
 
-export default function RandomConnectPage() {
-  return <PublicFeaturePage feature={getPublicFeature('/random-connect')!} />;
+export default function RandomConnectInfoPage(){
+  redirect('/explorar');
 }

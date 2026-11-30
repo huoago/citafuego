@@ -1,3 +1,4 @@
+import { requireModuleEnabled } from '@/lib/features/modules';
 import {z} from 'zod';
 import {getAuthenticatedUserId} from '@/lib/auth/server';
 import {createClient} from '@/lib/supabase/server';
@@ -5,7 +6,8 @@ import {createClient} from '@/lib/supabase/server';
 const markSchema=z.object({conversationId:z.string().uuid(),messageId:z.string().uuid()});
 
 export async function GET(){
-  const userId=await getAuthenticatedUserId();
+   const gate=await requireModuleEnabled('CHAT_ENABLED');if(!gate.ok)return gate.response;
+const userId=await getAuthenticatedUserId();
   if(!userId)return Response.json({error:'unauthorized'},{status:401});
   const s=await createClient();
   const{data,error}=await s.rpc('get_my_unread_chat_count');
@@ -14,7 +16,8 @@ export async function GET(){
 }
 
 export async function POST(request:Request){
-  const userId=await getAuthenticatedUserId();
+   const gate=await requireModuleEnabled('CHAT_ENABLED');if(!gate.ok)return gate.response;
+const userId=await getAuthenticatedUserId();
   if(!userId)return Response.json({error:'unauthorized'},{status:401});
   const payload=markSchema.safeParse(await request.json().catch(()=>null));
   if(!payload.success)return Response.json({error:'invalid_payload'},{status:400});

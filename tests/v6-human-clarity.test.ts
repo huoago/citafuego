@@ -10,7 +10,7 @@ test('V22 public navigation reduces choices while homepage exposes directory-fir
   const accountActions=read('src/components/global-account-actions.tsx');
   const home=read('src/app/page.tsx');
   const controls=read('src/components/public/HomeDirectoryEnhancements.tsx');
-  assert.match(nav,/Cómo funciona/);
+  assert.match(nav,/Explorar/);
   assert.match(nav,/Seguridad/);
   assert.match(nav,/Ayuda/);
   assert.match(nav,/GlobalAccountActions/);
@@ -20,7 +20,7 @@ test('V22 public navigation reduces choices while homepage exposes directory-fir
   assert.match(home,/HomeDirectoryEnhancements/);
   assert.doesNotMatch(home,/HomeDirectoryControls/);
   assert.match(home,/Crear mi perfil/);
-  assert.match(home,/Cómo funciona/);
+  assert.match(home,/Explorar/);
   assert.match(home,/Seguridad/);
   assert.match(controls,/Conexión:/);
   assert.match(controls,/Quiero conocer:/);

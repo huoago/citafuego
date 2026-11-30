@@ -60,7 +60,7 @@ for(const path of ['/','/lima','/guias','/help','/community-guidelines']){
   expect(lower.includes('property="og:title"'),`${path} missing Open Graph title`);
   expect(lower.includes('name="twitter:card"'),`${path} missing Twitter card`);
   if(path==='/'){
-    expect(page.text.includes('Conoce personas reales cerca de ti en Perú'),'production homepage is not the current country/city release');
+    expect(page.text.includes('Descubre personas, historias y estilos de vida'),'production homepage is not the current showcase release');
     expect(page.text.includes('data-preview-grid'),'production homepage is missing current directory grid marker');
   }
 }
