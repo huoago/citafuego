@@ -46,3 +46,9 @@ The deployed iteration includes:
 - `backup/pre-showcase-20261130` (pre-iteration main `b459ceb`) exists on GitHub as the rollback branch.
 - Production can be rolled back to the previous deployment through the Vercel dashboard/API.
 - Database migrations are additive and idempotent; rolling back code does not drop commercial tables.
+
+## Phase 2 deploy (2026-11-30 23:10Z)
+
+- Production now serves f5e68846ffa9 (phase-2 merge commit), environment production.
+- Live production smoke PASSED: legacy APIs return 503 module_disabled, 7 legacy info routes redirect to showcase pages, protected routes redirect to login, 66 sitemap targets 200, account auth and moderation ready.
+- main is 0dac5e7 (smoke/doc updates only).
