@@ -1,7 +1,7 @@
 # Database Migration
 
 **File:** `supabase/migrations/20261130190000_commercial_boost_referrals_v1.sql`
-**SHA-256:** `sha256-d376aef00f86c76ec9bc56bf32b568af0629ddde7fd292bdaf3ae5ddd3d5b84d`
+**SHA-256:** `sha256-3fddbbb81474a2bbbb0a085d412bf6090a0a7ec9ebe99d3a2b9e9cae6c18fad4`
 **Status:** validated in PGlite/PostgreSQL 17 WASM; **not applied to production**.
 
 ## 1. What it adds

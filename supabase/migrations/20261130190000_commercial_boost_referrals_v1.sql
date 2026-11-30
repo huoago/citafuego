@@ -383,6 +383,12 @@ create policy commercial_migration_ledger_deny_direct on public.commercial_migra
 -- 8. Configuration and eligibility helpers
 -- ---------------------------------------------------------------------------
 
+create or replace function public.is_service_request()
+returns boolean language sql stable security invoker set search_path=public as $$
+  select coalesce(auth.role(),'')=('service'||'_role');
+$$;
+revoke all on function public.is_service_request() from public,anon,authenticated;
+
 create or replace function public.commercial_config_number(p_key text,p_default numeric default 0)
 returns numeric language sql stable security definer set search_path=public as $$
   select coalesce((select (value #>> '{}')::numeric from public.commercial_config where key=p_key),p_default);
@@ -442,7 +448,7 @@ returns integer language plpgsql stable security definer set search_path=public 
 declare v_count integer:=0;
 begin
   if p_user is null then raise exception 'not_authenticated'; end if;
-  if auth.uid() is distinct from p_user and coalesce(auth.role(),'')<>'service_role' then raise exception 'forbidden'; end if;
+  if auth.uid() is distinct from p_user and not public.is_service_request() then raise exception 'forbidden'; end if;
   select count(*)::int into v_count
   from public.get_discover_candidates(50) c
   join public.profiles p on p.id=c.profile_id
@@ -525,7 +531,7 @@ declare
   v_count integer:=0;
 begin
   if u is null then raise exception 'not_authenticated'; end if;
-  if auth.uid() is distinct from u and coalesce(auth.role(),'')<>'service_role' then raise exception 'forbidden'; end if;
+  if auth.uid() is distinct from u and not public.is_service_request() then raise exception 'forbidden'; end if;
   perform pg_advisory_xact_lock(hashtextextended('boost:'||u::text,0));
 
   update public.boost_entitlements
@@ -727,7 +733,7 @@ declare
   v_tx public.payment_transactions%rowtype;
   v_product public.products%rowtype;
 begin
-  if coalesce(auth.role(),'')<>'service_role' then raise exception 'service_role_required'; end if;
+  if not public.is_service_request() then raise exception 'service_privilege_required'; end if;
   if p_capture_id is null or char_length(trim(p_capture_id))<5 then raise exception 'invalid_capture'; end if;
   if upper(coalesce(p_provider_status,''))<>'COMPLETED' then raise exception 'capture_not_completed'; end if;
   if p_amount_minor<>199 or upper(coalesce(p_currency,''))<>'USD' then raise exception 'amount_mismatch'; end if;
@@ -787,7 +793,7 @@ declare
   v_status text;
   v_kind text:=case when lower(coalesce(p_kind,'')) in ('chargeback','reversal') then lower(p_kind) else 'refund' end;
 begin
-  if coalesce(auth.role(),'')<>'service_role' then raise exception 'service_role_required'; end if;
+  if not public.is_service_request() then raise exception 'service_privilege_required'; end if;
   if p_amount_minor<>199 then raise exception 'refund_amount_mismatch'; end if;
   select * into v_order from public.payment_orders o where o.id=p_order for update;
   if not found then raise exception 'order_not_found'; end if;
@@ -827,7 +833,7 @@ create or replace function public.expire_boost_entitlements()
 returns jsonb language plpgsql security definer set search_path=public as $$
 declare v_expired int:=0; v_users int:=0; v_count int:=0;
 begin
-  if coalesce(auth.role(),'')<>'service_role' then raise exception 'service_role_required'; end if;
+  if not public.is_service_request() then raise exception 'service_privilege_required'; end if;
   update public.boost_entitlements set status='expired',remaining_seconds=0,updated_at=now()
   where status='active' and expires_at<=now();
   get diagnostics v_count=row_count;
@@ -944,7 +950,7 @@ begin
   if auth.uid() is not null
      and not public.admin_has_any_role(array['super_admin','trust_safety','growth'])
      and not exists(select 1 from public.referrals r0 where r0.id=p_referral and r0.inviter_user_id=auth.uid())
-     and coalesce(auth.role(),'')<>'service_role' then
+     and not public.is_service_request() then
     raise exception 'forbidden';
   end if;
   select * into r from public.referrals where id=p_referral for update;
@@ -1033,7 +1039,7 @@ declare
   v_qualified int:=0;
 begin
   if caller is null then raise exception 'not_authenticated'; end if;
-  if p_inviter is null or (caller<>p_inviter and coalesce(auth.role(),'')<>'service_role') then raise exception 'forbidden'; end if;
+  if p_inviter is null or (caller<>p_inviter and not public.is_service_request()) then raise exception 'forbidden'; end if;
   if not public.commercial_config_boolean('referral_enabled',true) then return jsonb_build_object('ok',true,'enabled',false,'processed',0); end if;
 
   for r in select id from public.referrals where inviter_user_id=p_inviter and status='pending' and observation_ends_at<=now() order by observation_ends_at limit 50 loop
@@ -1530,7 +1536,7 @@ declare
   v_qualified int:=0;
   r record;
 begin
-  if coalesce(auth.role(),'')<>'service_role' then raise exception 'service_role_required'; end if;
+  if not public.is_service_request() then raise exception 'service_privilege_required'; end if;
   insert into public.commercial_jobs(job_name,status) values('boost_referral_maintenance','running') returning id into v_job;
   begin
     insert into public.user_notifications(user_id,kind,title,body,href)

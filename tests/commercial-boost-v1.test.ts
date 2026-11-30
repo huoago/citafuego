@@ -31,7 +31,7 @@ test('entitlements preserve paid priority and free remaining time in one queue',
   assert.match(sql, /status='active',\s*start_at=now\(\),\s*expires_at=now\(\)\+make_interval\(secs=>greatest\(1,v_next\.remaining_seconds\)\)/);
   assert.match(sql, /unique\(user_id,source_type,source_id\)/);
   assert.match(sql, /if p_amount_minor<>199 or upper\(coalesce\(p_currency,''\)\)<>'USD'/);
-  assert.match(sql, /service_role_required/);
+  assert.match(sql, /service_privilege_required/);
 });
 
 test('verified impressions require visible ratio, duration, session dedupe and safety checks', () => {
