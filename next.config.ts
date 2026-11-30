@@ -61,6 +61,11 @@ const nextConfig:NextConfig={
   },
   async redirects(){
     return [
+      {source:'/citas',destination:'/peru',permanent:true},
+      {source:'/citas/peru',destination:'/peru',permanent:true},
+      {source:'/citas/callao',destination:'/callao',permanent:true},
+      {source:'/citas/lima',destination:'/lima',permanent:true},
+      {source:'/citas/lima/:distrito',destination:'/lima/:distrito',permanent:true},
       {source:'/login',destination:'/iniciar-sesion',permanent:true},
       {source:'/signup',destination:'/registro',permanent:true},
       {source:'/register',destination:'/registro',permanent:true},

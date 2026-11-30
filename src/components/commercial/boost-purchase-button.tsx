@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { BoostEligibility } from '@/lib/commercial/types';
+import { trackEvent } from '@/lib/analytics/client';
 
 function newKey() {
   const random = typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -65,9 +66,11 @@ export function BoostPurchaseButton({ eligibility, paymentReady, compact = false
         return;
       }
       if (!response.ok || !data.approveUrl) {
+        trackEvent('payment_failed', { stage: 'create_order', reason: String(data.error ?? 'unknown') });
         setError(messages[String(data.error ?? '')] ?? 'No pudimos iniciar el pago. No se cobró nada.');
         return;
       }
+      trackEvent('begin_checkout', { method: 'paypal', value: 1.99, currency: 'USD', items: 1 });
       // The destination is PayPal's external checkout, returned by the server.
       window.location.assign(data.approveUrl);
     } catch {

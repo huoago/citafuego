@@ -21,6 +21,7 @@
 .commercialPrice { display: flex; align-items: baseline; gap: 12px; margin: 26px 0 14px; color: #2b171c; }
 .commercialPrice strong { font-size: clamp(2.2rem, 5vw, 3.8rem); letter-spacing: -.04em; }
 .commercialPrice span { color: #765e66; font-size: .95rem; }
+.commercialPaymentMethod { margin: 0 0 14px; color: #6b5058; font-size: .92rem; }
 .commercialBenefits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 20px; max-width: 760px; margin: 20px 0 28px; padding: 0; list-style: none; }
 .commercialBenefits li { position: relative; padding-left: 24px; color: #3c2a30; line-height: 1.45; }
 .commercialBenefits li::before { content: "✓"; position: absolute; left: 0; color: #b23b20; font-weight: 900; }
@@ -29,6 +30,11 @@
 .commercialActive { display: grid; gap: 4px; margin: 18px 0; padding: 16px 18px; border-radius: 16px; background: #fff; border: 1px solid #e9c4b2; }
 .commercialActive strong { color: #9d2e17; }
 .commercialActive a { color: #8d2b18; font-weight: 700; }
+.analyticsConsent { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 80; display: flex; justify-content: space-between; gap: 18px; align-items: center; padding: 16px 18px; border-radius: 16px; background: #24171b; color: #fff7f1; box-shadow: 0 18px 50px rgba(20, 10, 12, .3); }
+.analyticsConsent strong { color: #fff; }
+.analyticsConsent p { margin: 4px 0 0; color: #e4d2ca; font-size: .88rem; line-height: 1.45; max-width: 760px; }
+.analyticsConsentActions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 0 0 auto; }
+.analyticsConsentActions a { color: #ffd7c4; font-weight: 700; font-size: .85rem; }
 .profileHeaderQuickActions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .commercialInlineCta { width: min(1120px, calc(100% - 32px)); margin: 0 auto 40px; padding: 20px 24px; border-radius: 18px; background: #fff8f1; border: 1px solid #f0d8ca; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .commercialInlineCta div { display: grid; gap: 4px; }
@@ -134,4 +140,5 @@
   .referralShareActions { flex-direction: column; }
   .referralShareActions .ctaButton, .referralShareActions .ghostButton { width: 100%; }
   .commercialInlineCta { flex-direction: column; align-items: flex-start; width: calc(100% - 22px); }
+  .analyticsConsent { flex-direction: column; align-items: flex-start; left: 10px; right: 10px; bottom: 10px; padding: 14px; }
 }

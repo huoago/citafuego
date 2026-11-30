@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { getPaypalReadiness } from '@/lib/paypal/config';
 import { BoostPurchaseButton } from '@/components/commercial/boost-purchase-button';
+import { PurchaseTracker } from '@/components/analytics/purchase-tracker';
 import type { BoostDashboard } from '@/lib/commercial/types';
 
 export const dynamic = 'force-dynamic';
@@ -27,7 +28,7 @@ function paymentMessage(value: string | undefined) {
   return null;
 }
 
-export default async function MyBoostPage({ searchParams }: { searchParams: Promise<{ payment?: string; reason?: string }> }) {
+export default async function MyBoostPage({ searchParams }: { searchParams: Promise<{ payment?: string; reason?: string; order?: string }> }) {
   const params = await searchParams;
   const notice = paymentMessage(params.payment);
   const readiness = getPaypalReadiness();
@@ -42,6 +43,7 @@ export default async function MyBoostPage({ searchParams }: { searchParams: Prom
   const maxDaily = Math.max(1, ...stats.daily.map((day) => day.impressions));
 
   return <section className="commercialPage meBoostPage">
+    {params.payment === 'success' && params.order ? <PurchaseTracker transactionId={params.order} /> : null}
     <div className="pageHeader"><p className="eyebrow">Mi impulso</p><h1>Tu visibilidad, con datos reales</h1><p className="muted">Aquí ves el estado de tu impulso, la cola y las impresiones verificadas. No mostramos métricas inventadas ni promesas de matches.</p></div>
     {notice ? <div className={`commercialNotice ${notice.tone}`} role="status">{notice.text}</div> : null}
 

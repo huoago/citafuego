@@ -24,8 +24,9 @@ export async function GET(request: Request) {
   if (error || !data) return NextResponse.redirect(`${origin}/me/boost?payment=error&reason=order_not_found`, 303);
 
   try {
-    await captureInternalOrder(data as never);
-    return NextResponse.redirect(`${origin}/me/boost?payment=success`, 303);
+    const result = await captureInternalOrder(data as never);
+    const orderId = typeof result.orderId === 'string' ? result.orderId : data.id;
+    return NextResponse.redirect(`${origin}/me/boost?payment=success&order=${encodeURIComponent(orderId)}`, 303);
   } catch (error) {
     if (error instanceof CommercialError && error.code === 'service_role_not_configured') {
       return NextResponse.redirect(`${origin}/me/boost?payment=pending&reason=server_configuration`, 303);

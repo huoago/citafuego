@@ -21,6 +21,8 @@ export const PUBLIC_INDEXABLE_ROUTES=[
   '/match-intelligence',
   '/boost',
   '/invite',
+  '/peru',
+  '/callao',
   '/reembolsos',
   '/cookies',
   '/libro-de-reclamaciones',

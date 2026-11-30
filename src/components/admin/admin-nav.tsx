@@ -20,6 +20,7 @@ const groups:NavGroup[]=[
   {id:'growth',label:'Crecimiento',icon:'↗',items:[
     {href:'/admin/recommendations',label:'Recomendación',roles:['super_admin','analyst']},
     {href:'/admin/locations',label:'Ubicaciones',roles:['super_admin','growth','analyst','seo']},
+    {href:'/admin/search',label:'Google y SEO',roles:['super_admin','growth','analyst','seo']},
   ]},
   {id:'commercial',label:'Comercial',icon:'◎',items:[
     {href:'/admin/ads',label:'Publicidad',roles:['super_admin','finance']},
