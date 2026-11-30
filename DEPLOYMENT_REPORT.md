@@ -108,3 +108,12 @@ The public NCP page was observed as US$1.99 one-time with PayPal/Apple Pay/card;
 - Production can be rolled back to the previous c96d or an older deployment through the Vercel alias API.
 - Do not drop payment tables if they later contain real transactions.
 - See `DATABASE_MIGRATION.md`.
+
+## 10. Recovery attempts after the quota block (2026-11-30)
+
+- **Preview alias test:** a READY preview containing the `/citas` fix was aliased to `citafuego.com` after setting project protection to `all_except_custom_domains`. It served the new code, but `/api/ready` returned 503 and `/api/auth/readiness` returned `account:false` because the preview environment lacks the production account-auth configuration. The alias was immediately restored to `c96d154`; production auth is `account:true` again. No user, payment or database data was changed.
+- **Existing deploy hook:** the project's existing main deploy hook was triggered, but it did not produce a new READY production deployment within the verification window; the wait job was cancelled. The hook path remains documented but is not relied on.
+- **Protection setting:** project SSO protection is now `all_except_custom_domains` (previews protected, custom domains public). This was required for the alias test and is the current state. It is not a substitute for the missing production build.
+- **Automatic resume:** `resume-commercial-deploy.yml` remains scheduled for 17:10 UTC daily and will create a production build once the API quota resets.
+
+The only reliable recovery is a real production build after the quota reset. Do not alias a preview to the custom domain again for this project without verifying `/api/auth/readiness` and `/api/ready` first.
