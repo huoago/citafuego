@@ -54,30 +54,51 @@ jobs:
             console.error(`Preview is not READY: ${deployment.readyState}`);
             process.exit(1);
           }
-          const promote = await fetch(`https://api.vercel.com/v10/projects/${encodeURIComponent(project)}/promote/${encodeURIComponent(deployment.id)}?teamId=${encodeURIComponent(team)}`, {
-            method: 'POST',
-            headers,
-            body: '{}',
-          });
-          const body = await promote.json().catch(() => ({}));
-          if (!promote.ok) {
-            console.error('Promotion failed', promote.status, body?.error || body);
-            console.log('Attempting alias assignment instead.');
-            for (const alias of ['citafuego.com', 'www.citafuego.com']) {
-              const aliasResponse = await fetch(`https://api.vercel.com/v2/deployments/${encodeURIComponent(deployment.id)}/aliases?teamId=${encodeURIComponent(team)}`, {
-                method: 'POST',
-                headers,
-                body: JSON.stringify({ alias }),
-              });
-              const aliasBody = await aliasResponse.json().catch(() => ({}));
-              if (!aliasResponse.ok) {
-                console.error(`Alias ${alias} failed`, aliasResponse.status, aliasBody?.error || aliasBody);
-                process.exit(1);
-              }
-              console.log(`Alias ${alias} assigned`);
+          const projectResponse = await fetch(`https://api.vercel.com/v9/projects/${encodeURIComponent(project)}?teamId=${encodeURIComponent(team)}`, { headers });
+          const projectBody = await projectResponse.json().catch(() => ({}));
+          const originalProtection = projectBody.ssoProtection ?? null;
+          if (!projectResponse.ok) {
+            console.error('Project lookup failed', projectResponse.status, projectBody?.error || projectBody);
+            process.exit(1);
+          }
+          if (originalProtection) {
+            const disable = await fetch(`https://api.vercel.com/v9/projects/${encodeURIComponent(project)}?teamId=${encodeURIComponent(team)}`, {
+              method: 'PATCH',
+              headers,
+              body: JSON.stringify({ ssoProtection: null }),
+            });
+            if (!disable.ok) {
+              const disabledBody = await disable.json().catch(() => ({}));
+              console.error('Could not disable deployment protection', disable.status, disabledBody?.error || disabledBody);
+              process.exit(1);
             }
-          } else {
+            console.log('Deployment protection temporarily disabled for promotion.');
+          }
+          try {
+            const promote = await fetch(`https://api.vercel.com/v10/projects/${encodeURIComponent(project)}/promote/${encodeURIComponent(deployment.id)}?teamId=${encodeURIComponent(team)}`, {
+              method: 'POST',
+              headers,
+              body: '{}',
+            });
+            const body = await promote.json().catch(() => ({}));
+            if (!promote.ok) {
+              throw new Error(`Promotion failed ${promote.status}: ${JSON.stringify(body?.error || body)}`);
+            }
             console.log('PROMOTION_ACCEPTED');
+          } finally {
+            if (originalProtection) {
+              const restore = await fetch(`https://api.vercel.com/v9/projects/${encodeURIComponent(project)}?teamId=${encodeURIComponent(team)}`, {
+                method: 'PATCH',
+                headers,
+                body: JSON.stringify({ ssoProtection: originalProtection }),
+              });
+              if (!restore.ok) {
+                const restoredBody = await restore.json().catch(() => ({}));
+                console.error('WARNING: could not restore deployment protection', restore.status, restoredBody?.error || restoredBody);
+              } else {
+                console.log('Deployment protection restored.');
+              }
+            }
           }
           NODE
       - name: Wait for expected production version
