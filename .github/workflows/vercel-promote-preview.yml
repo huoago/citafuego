@@ -1,0 +1,58 @@
+name: Promote verified Vercel preview
+
+on:
+  workflow_dispatch:
+    inputs:
+      deployment_url:
+        description: 'Preview deployment URL to promote'
+        required: true
+        type: string
+      expected_version:
+        description: 'Expected 12-character health version'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: citafuego-vercel-promote
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - name: Validate inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${VERCEL_TOKEN:-}" || { echo 'Missing VERCEL_TOKEN'; exit 1; }
+          test -n "${{ inputs.deployment_url }}" || { echo 'Missing deployment_url'; exit 1; }
+          test -n "${{ inputs.expected_version }}" || { echo 'Missing expected_version'; exit 1; }
+      - name: Promote preview with official CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx --yes vercel@latest --no-color --token "$VERCEL_TOKEN" --scope "huoago-7712s-projects" \
+            promote "${{ inputs.deployment_url }}" --yes
+      - name: Wait for expected production version
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="${{ inputs.expected_version }}"
+          for attempt in $(seq 1 60); do
+            body=$(curl --silent --show-error --max-time 30 https://citafuego.com/api/health || true)
+            version=$(printf '%s' "$body" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{process.stdout.write(JSON.parse(s).version||'')}catch{}})")
+            echo "attempt ${attempt}: version=${version:-unknown}"
+            if [ "$version" = "$expected" ]; then
+              echo "PROMOTED version=$version"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Production did not reach expected version $expected"
+          exit 1
