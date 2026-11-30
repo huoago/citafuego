@@ -40,7 +40,7 @@ const privateTokens=['/admin','/api','/chat','/messages','/account','/settings',
 for(const url of locations){
   const parsed=new URL(url);
   expect(parsed.origin===productionOrigin,`non-canonical sitemap origin: ${url}`);
-  for(const token of privateTokens)expect(!parsed.pathname.startsWith(token),`private URL leaked into sitemap: ${url}`);
+  for(const token of privateTokens)expect(!(parsed.pathname==='/perfiles-destacados'?false:parsed.pathname.startsWith(token)),`private URL leaked into sitemap: ${url}`);
 }
 
 for(const url of locations){

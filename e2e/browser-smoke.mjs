@@ -73,7 +73,7 @@ try{
   const urls=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match=>match[1]);
   expect(urls.length>=50,`sitemap contains only ${urls.length} URLs`);
   for(const token of ['/admin','/api','/chat','/perfil','/matches','/premium','/onboarding']){
-    expect(!urls.some(url=>new URL(url).pathname.startsWith(token)),`private ${token} URL leaked into sitemap`);
+    expect(!urls.some(url=>{const pathname=new URL(url).pathname;return pathname==='/perfiles-destacados'?false:pathname.startsWith(token);}),`private ${token} URL leaked into sitemap`);
   }
   await desktop.close();
 
@@ -84,7 +84,7 @@ try{
   const dimensions=await mobilePage.evaluate(()=>({width:window.innerWidth,scroll:document.documentElement.scrollWidth}));
   expect(dimensions.scroll<=dimensions.width+2,`mobile home horizontally overflows: ${JSON.stringify(dimensions)}`);
   await mobilePage.goto(`${base}/lima`,{waitUntil:'domcontentloaded'});
-  expect(await mobilePage.getByRole('heading',{name:'Citas en Lima'}).count()===1,'mobile Lima hub missing');
+  expect(await mobilePage.getByRole('heading',{name:'Perfiles personales en Lima'}).count()===1,'mobile Lima hub missing');
   await assertGlobalNavigation(mobilePage,'mobile /lima');
   await mobile.close();
 
