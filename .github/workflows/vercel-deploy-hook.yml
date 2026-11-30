@@ -39,12 +39,23 @@ jobs:
             body: JSON.stringify({ name: `commercial-fix-${Date.now()}`, ref: 'main' }),
           });
           const hookBody = await hookResponse.json().catch(() => ({}));
-          if (!hookResponse.ok || !hookBody.url) {
-            console.error('Deploy hook creation failed', hookResponse.status, hookBody?.error || hookBody);
+          function findHookUrl(value, depth = 0) {
+            if (depth > 6 || value == null) return null;
+            if (typeof value === 'string') return value.includes('/deploy-hooks/') || value.includes('api.vercel.com/v1/deploy-hooks') ? value : null;
+            if (typeof value !== 'object') return null;
+            for (const child of Object.values(value)) {
+              const found = findHookUrl(child, depth + 1);
+              if (found) return found;
+            }
+            return null;
+          }
+          const hookUrl = findHookUrl(hookBody);
+          if (!hookResponse.ok || !hookUrl) {
+            console.error('Deploy hook creation failed', hookResponse.status, JSON.stringify(Object.keys(hookBody || {})));
             process.exit(1);
           }
-          console.log('Deploy hook created; triggering it.');
-          const trigger = await fetch(hookBody.url, { method: 'POST' });
+          console.log('Deploy hook found; triggering it.');
+          const trigger = await fetch(hookUrl, { method: 'POST' });
           const triggerBody = await trigger.json().catch(() => ({}));
           if (!trigger.ok) {
             console.error('Deploy hook trigger failed', trigger.status, triggerBody);
