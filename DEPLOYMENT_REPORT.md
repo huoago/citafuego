@@ -1,89 +1,110 @@
 # Deployment Report
 
-**Date:** 2026-11-30
+**Date:** 2026-11-30 (America/Lima)
 **Production URL:** `https://citafuego.com`
-**Decision:** code is ready for a controlled merge; commercial database and payment activation remain blocked.
+**Current production commit:** `c96d154022fe` (verified by `/api/health`)
+**Status:** deployed with a known private-route regression; hotfix is on `main` but cannot be built until the Vercel daily deployment quota resets.
 
-## 1. Deployment pipeline repair
+## 1. What was deployed
 
-At audit start, the latest recorded Production deploy runs had failed:
+PR #101 merged as `c96d154` and the production deploy workflow completed at 16:48 UTC after:
+- provenance gate;
+- clean install;
+- secret scan;
+- lint;
+- typecheck;
+- 371 tests;
+- production build;
+- Vercel production deployment;
+- alias and domain checks.
 
-- a direct `main` CNAME commit was not associated with a merged PR (the main-integrity gate correctly blocked it);
-- the CI lint gate was failing on legacy static JS warnings;
-- `next` was floating on `^16.2.12`, allowing an install-time version change during browser acceptance.
+The deployment includes:
+- the 7-day boost / 3-day referral code and APIs;
+- commercial DB migration file (not applied);
+- `/boost`, `/me/boost`, `/invite`, `/invitar`;
+- verified-impression client observer;
+- PayPal Orders v2 endpoints (disabled without credentials);
+- commercial admin;
+- legal pages;
+- `/peru`, `/callao` and Lima/Callao SEO pages;
+- Google-ready authentication entry points (hidden until provider readiness);
+- consent-gated GA4 code (inactive without measurement ID);
+- 19 operational/report documents.
 
-Fixes merged in PR #99 and PR #100:
+**Final public smoke failed** because it still expected the old homepage H1. The deployed site itself returned 200 for the homepage and new public pages.
 
-- pinned `next` and `eslint-config-next` to `16.3.1`;
-- isolated legacy static JS warnings with scoped ESLint directives;
-- removed the unused click event variable;
-- added a read-only production audit workflow;
-- added a names-only Vercel environment inventory;
-- production deploy completed successfully for merge commit `a648be0a84d6` and `https://citafuego.com/api/health` returned 200 with that version.
+## 2. Known regression and hotfix
 
-## 2. Current code state
+The first merge added a `/citas` → `/peru` redirect. That shadowed the existing authenticated date-safety page at `/citas`.
 
-- Branch: `feat/commercial-boost-referrals`
-- Implementation commit: `15b4e99fb49e100cf0f3a4e5328c1a551b81b0a`
-- Additional Google/SEO/docs changes are on top of that commit.
-- `npm run lint`: pass
-- `npm run typecheck`: pass
-- `npm test`: 371 pass / 0 fail
-- `npm run build`: pass
-- Local production smoke: pass for the routes in `TEST_REPORT.md`.
+- Hotfix commit `000569951cee` removed the `/citas` redirect and is on `main`.
+- The hotfix deployment could not be created: Vercel returned HTTP 402 `api-deployments-free-per-day` (100/100 free deployments used).
+- Reset time reported by Vercel: **2026-12-01 16:55:08 UTC** (11:55 America/Lima).
+- A preview deployment containing the fix exists and is READY.
+- An attempted preview promotion temporarily pointed the domain at a protected preview. The production alias was restored to deployment `dpl_Feaw6VtAE7UoKscXrrP6F7A5nSn8` (`c96d154`) within minutes. No database, payment or user data was changed during that attempt.
+- **Current user impact:** `/citas` redirects to `/peru` until the hotfix deploys. Safety content remains available at `/safety`. Other private surfaces (`/perfil`, `/matches`, `/chats`, `/descubrir`, `/admin`) remain protected and functional.
 
-## 3. Production database
+Do not claim `/citas` is fixed in production. It is fixed in the repository.
 
-**Not applied.** The migration workflow requires `SUPABASE_ACCESS_TOKEN`, which is not present in GitHub secrets or locally. The production application currently does not have the commercial tables/RPCs.
+## 3. Automatic recovery
+
+`.github/workflows/resume-commercial-deploy.yml` runs daily at 17:10 UTC (one minute after the reset window) and can be dispatched manually.
+It:
+1. reads current `main`;
+2. compares it with `/api/health`;
+3. skips if production already serves that commit;
+4. otherwise creates a production deployment through the Vercel API and waits for READY;
+5. verifies the health version.
+
+It will deploy the hotfix and current main after quota reset, assuming the Vercel token remains valid.
+
+## 4. Database
+
+**Commercial migration not applied.**
+- `supabase/migrations/20261130190000_commercial_boost_referrals_v1.sql` is on `main`.
+- No `SUPABASE_ACCESS_TOKEN`/database password is available in this workspace.
+- The manual apply workflow fails closed at credential validation.
+- No commercial table, RPC, payment order or entitlement exists in production yet.
 
 Until applied:
-- `/boost` shows the product but the purchase remains disabled when PayPal is not configured;
-- `/me/boost` shows a configuration-pending message;
-- `/invitar` shows a configuration-pending message;
-- `/admin/revenue` shows the migration-pending notice;
-- impression API returns 503 migration_pending and the client ignores it;
-- no charge/entitlement can be created.
+- `/boost` shows product information, but purchase remains disabled;
+- `/me/boost` shows configuration-pending;
+- `/invitar` shows configuration-pending;
+- `/admin/revenue` shows migration-pending;
+- impressions return 503 and the client ignores them;
+- no real payment can activate anything.
 
-Apply via Supabase SQL Editor or the manual workflow after adding the token. See `DATABASE_MIGRATION.md`.
+## 5. PayPal
 
-## 4. PayPal
+**Not configured.** `GET /api/payments/paypal/readiness` returns `configured:false`.
+The public NCP page was observed as US$1.99 one-time with PayPal/Apple Pay/card; it is not an automatic verified path and was not embedded.
 
-**Not configured.** `GET /api/payments/paypal/readiness` returns all false. The buy button stays disabled. No live or sandbox transaction was executed.
+## 6. Google ecosystem
 
-The public NCP page `https://www.paypal.com/ncp/payment/R32FDGJCJL2TW` was observed as US$1.99 one-time with PayPal/Apple Pay/card and no Google Pay. It is not automatically wired because it cannot bind the CitaFuego user/order or provide server-side verification.
+- Google OAuth provider readiness remains `google:false`.
+- Google Cloud OAuth / Supabase provider setup requires owner access.
+- Search Console not verified; sitemap not submitted.
+- GA4 not connected; measurement ID absent.
+- Google Pay not enabled; merchant eligibility not verified.
 
-## 5. Google ecosystem
+## 7. Verification performed
 
-- Google OAuth code exists and is readiness-gated; production readiness is `google:false`.
-- Google Cloud OAuth client, consent screen and Supabase provider are not configured in this workspace.
-- Search Console is not verified; sitemap not submitted.
-- GA4 measurement ID and Data API are not configured; analytics code is consent-gated and inactive.
-- Google Pay is closed; merchant eligibility is not verified.
+- `/api/health` returned 200 with version `c96d154022fe` after restore.
+- `/citas` currently 308 → `/peru` (known regression).
+- No payment/order/entitlement data was created.
+- The previous production alias was restored after the preview experiment.
 
-## 6. Deployment gates
+## 8. Required follow-up
 
-- [ ] Commercial migration applied and verified.
-- [ ] PayPal sandbox E2E passed.
-- [ ] Two isolated adult test accounts created; no production real-user pool contamination.
-- [ ] Google provider enabled and tested.
-- [ ] GSC verified and sitemap submitted.
-- [ ] GA4 measurement ID configured and consent verified.
-- [ ] Legal operator identity/RUC/address/complaint channel supplied.
-- [ ] Final production smoke and payment checks completed.
+1. Wait for/trigger `resume-commercial-deploy.yml` after 17:10 UTC on 2026-12-01; confirm `/api/health` changes and `/citas` requires login instead of redirecting.
+2. Run `npm run e2e:smoke` against production.
+3. Apply the database migration and rerun smoke.
+4. Configure PayPal sandbox and run the payment E2E.
+5. Enable Google provider, GSC and GA4.
+6. Update this report with final deployment ID and verification evidence.
 
-## 7. Production verification still required after deploy
+## 9. Rollback
 
-1. `GET https://citafuego.com/api/health` → 200 and new version.
-2. `/`, `/peru`, `/callao`, `/lima`, `/boost`, `/invite`, legal pages → 200.
-3. `/citas/peru` → 308 `/peru`; `/citas/lima` → 308 `/lima`.
-4. `/me/boost` and `/admin/search` → login redirect when unauthenticated.
-5. `sitemap.xml` includes new public pages and excludes private pages.
-6. `robots.txt` disallows `/me/` and `/invitar/`.
-7. No commercial data is displayed until the DB migration is applied.
-
-## 8. Rollback
-
-- Revert the application to the previous production commit if the public site regresses.
-- Do not drop commercial tables if they contain payments; keep audit rows.
-- Restore `get_discover_page_v3` / `get_my_boost_status` from `032_growth_random_match.sql` if a full DB rollback is required.
-- See `DATABASE_MIGRATION.md` and `docs/12-ROLLBACK.md`.
+- Production can be rolled back to the previous c96d or an older deployment through the Vercel alias API.
+- Do not drop payment tables if they later contain real transactions.
+- See `DATABASE_MIGRATION.md`.
