@@ -17,14 +17,25 @@ if(aggregateReadiness.status!==200)throw new Error(`/api/ready returned ${aggreg
 const aggregateBody=await aggregateReadiness.json();
 if(aggregateBody?.ready!==true||aggregateBody?.service!=='citafuego')throw new Error(`/api/ready identity/readiness mismatch: ${JSON.stringify(aggregateBody)}`);
 
+const legacyApis=[['POST','/api/interactions','SWIPE_ENABLED'],['GET','/api/chat-read','CHAT_ENABLED'],['POST','/api/random/match','SWIPE_ENABLED'],['POST','/api/messages','CHAT_ENABLED'],['GET','/api/discovery','SWIPE_ENABLED']];
+for(const [method,path,module] of legacyApis){
+  const r=await fetch(new URL(path,base),{method,headers:{...userAgent,'content-type':'application/json'},body:method==='GET'?undefined:'{}'});
+  if(r.status!==503)throw new Error(`${path} returned ${r.status}; legacy module ${module} must be closed server-side`);
+  const body=await r.json().catch(()=>null);
+  if(!body||body.error!=='module_disabled')throw new Error(`${path} did not report module_disabled: ${JSON.stringify(body)}`);
+}
+console.log(`legacy module APIs ${legacyApis.length}/${legacyApis.length} closed server-side`);
+
 const publicChecks=[
   '/',
   '/iniciar-sesion','/registro',
-  '/swipe','/verificacion','/chat-privado','/random-connect','/para-ti-info','/stories-info','/blog-info','/album-privado','/match-intelligence','/seguridad-privacidad',
-  '/terminos','/privacidad','/safety','/community-guidelines','/help','/explorar','/como-funciona','/offline','/manifest.webmanifest','/api/health',
+  '/verificacion','/stories-info','/blog-info','/seguridad-privacidad',
+  '/terminos','/privacidad','/safety','/community-guidelines','/help','/explorar','/offline','/manifest.webmanifest','/api/health',
   '/robots.txt','/sitemap.xml','/lima','/guias','/guias/seguridad-en-citas-online',
   '/peru','/callao','/boost','/invite','/reembolsos','/cookies','/libro-de-reclamaciones','/contacto',
+  '/ciudades','/perfiles-destacados','/arequipa','/cusco','/trujillo','/ayuda','/favoritos',
 ];
+const legacyRedirects=[['/swipe','/explorar'],['/chat-privado','/ayuda'],['/random-connect','/explorar'],['/match-intelligence','/explorar'],['/para-ti-info','/explorar'],['/album-privado','/explorar'],['/como-funciona','/explorar']];
 const protectedChecks=['/para-ti','/descubrir','/matches','/likes','/chats','/perfil','/stories','/blog','/guardados','/albumes','/citas','/premium'];
 
 function requireText(body,path,label){
@@ -101,6 +112,14 @@ console.log(`sitemap targets ${sitemapUrls.length}/ ${sitemapUrls.length} return
 
 const missing=await fetch(new URL(`/this-page-must-not-exist-${Date.now()}`,base),{redirect:'manual',headers:userAgent});
 if(missing.status!==404)throw new Error(`unknown route returned ${missing.status}; expected true HTTP 404`);
+
+for(const [from,to] of legacyRedirects){
+  const r=await fetch(new URL(from,base),{redirect:'manual',headers:userAgent});
+  if(![301,307,308].includes(r.status))throw new Error(`${from} returned ${r.status}; expected permanent redirect`);
+  const location=r.headers.get('location')||'';
+  if(!location.includes(to))throw new Error(`${from} redirect target mismatch: ${location}`);
+}
+console.log(`legacy redirects ${legacyRedirects.length}/${legacyRedirects.length} point to the showcase product`);
 
 for(const [from,to] of [['/login','/iniciar-sesion'],['/signup','/registro'],['/register','/registro']]){
   const r=await fetch(new URL(from,base),{redirect:'manual',headers:userAgent});
