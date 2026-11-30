@@ -53,6 +53,30 @@ export async function getProfileHandleFor(userId: string): Promise<string | null
   return (data as string | null) ?? null;
 }
 
+export async function getDirectoryAvailability(): Promise<'ready' | 'unavailable'> {
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.rpc('get_public_profiles_page', {
+      p_city: null,
+      p_district: null,
+      p_query: null,
+      p_verified: false,
+      p_has_photo: false,
+      p_sort: 'recommended',
+      p_offset: 0,
+      p_limit: 1,
+      p_age_min: null,
+      p_age_max: null,
+      p_language: null,
+      p_has_video: false,
+    });
+    if (error) return 'unavailable';
+    return 'ready';
+  } catch {
+    return 'unavailable';
+  }
+}
+
 export async function getPublicProfilesPage(params: {
   city?: string;
   district?: string;

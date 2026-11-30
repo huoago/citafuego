@@ -66,3 +66,29 @@ test('homepage uses the showcase brand and keeps the preview honest',()=>{
   const page=read('src/app/page.tsx');
   assert.match(page,/Tu página personal, visible cuando tú lo decides/);
 });
+
+test('directory database errors surface as service errors, never as zero users',()=>{
+  const route=read('src/app/api/profiles/public/route.ts');
+  assert.match(route,/directory_unavailable/);
+  assert.match(route,/status: 503/);
+  const page=read('src/app/explorar/page.tsx');
+  assert.match(page,/getDirectoryAvailability/);
+  assert.match(page,/no está disponible en producción/);
+});
+
+test('directory supports grid/list toggle, fullscreen photos, share and videos',()=>{
+  const client=read('src/components/showcase/directory-grid-client.tsx');
+  assert.match(client,/Cuadrícula/);
+  assert.match(client,/Lista/);
+  assert.match(client,/directoryLightbox/);
+  const share=read('src/components/showcase/share-profile-button.tsx');
+  assert.match(share,/navigator\.share/);
+  const profile=read('src/app/perfil/[handle]/page.tsx');
+  assert.match(profile,/ShareProfileButton/);
+  assert.match(profile,/video src=\{video\.url\} controls/);
+});
+
+test('legacy dating entries are gone from the public directory page',()=>{
+  const page=read('src/app/explorar/page.tsx');
+  assert.doesNotMatch(page,/descubrir/i);
+});

@@ -15,6 +15,7 @@ import { StoryCard } from '@/components/stories/story-card';
 import { TrustMark } from '@/components/profile/trust-mark';
 import { ProfileVisitTracker } from '@/components/commercial/profile-visit-tracker';
 import { FavoriteButton } from '@/components/showcase/favorite-button';
+import { ShareProfileButton } from '@/components/showcase/share-profile-button';
 
 const promptLabels:Record<string,string>={plan_ideal:'Mi plan ideal es…',me_gana:'Me conquistas si…',domingo:'Un domingo perfecto…',viaje:'Un viaje que tengo pendiente…',obsesion:'Ahora mismo me obsesiona…',primera_cita:'Para una primera cita prefiero…'};
 const identityLabels:Record<string,string>={heterosexual:'Heterosexual',gay:'Gay',lesbian:'Lesbiana',bisexual:'Bisexual',pansexual:'Pansexual',asexual:'Asexual',demisexual:'Demisexual',queer:'Queer',questioning:'Explorando',monogamous:'Monogamia',open_relationship:'Relación abierta',polyamorous:'Poliamor',non_monogamous:'No monogamia',single:'Soltería',exploring:'Explorando',dating:'Citas',relationship:'Relación',friendship:'Amistad',casual:'Algo casual',conversation:'Conversación',events:'Eventos',travel:'Viajes',kink_friendly:'Kink-friendly',slow_dating:'Slow dating',long_term:'Largo plazo'};
@@ -52,6 +53,7 @@ function GuestShowcase({handle,profile}:{handle:string;profile:NonNullable<Await
         <div className="pkProfileActions" id="profile-actions">
           <Link className="pkNativeContactButton" href={`/iniciar-sesion?next=${encodeURIComponent(`/perfil/${handle}`)}`}>Inicia sesión para seguir</Link>
           <Link className="pkNativeContactButton" href="/registro">Crea tu perfil gratis</Link>
+          <ShareProfileButton/>
         </div>
         <p className="pkSafetyNote">Este perfil fue publicado por su titular. No envíes dinero ni compartas datos sensibles. CitaFuego es una plataforma de perfiles personales, no de servicios.</p>
       </aside>
@@ -60,6 +62,7 @@ function GuestShowcase({handle,profile}:{handle:string;profile:NonNullable<Await
       <div className="pkSectionHeader"><h2>Galería</h2><span>{photos.length} fotos públicas</span></div>
       {photos.length?<div className="pkGalleryGrid">{photos.map((photo,index)=><div className="pkGalleryItem" key={photo.id}><Image src={photo.url} alt={`Foto ${index+1} de ${profile.displayName??handle}`} fill sizes="(max-width: 620px) 50vw, 30vw" unoptimized/>{photo.primary?<span>Principal</span>:null}</div>)}</div>:<p className="pkEmpty">Este perfil todavía no añadió fotos públicas.</p>}
     </section>
+    {profile.videos?.length?<section className="pkSection"><div className="pkSectionHeader"><h2>Videos</h2><span>{profile.videos.length} videos públicos</span></div><div className="pkGalleryGrid">{profile.videos.map((video)=><div className="pkGalleryItem" key={video.id}><video src={video.url} controls preload="metadata" playsInline/></div>)}</div></section>:null}
   </section>;
 }
 
@@ -138,7 +141,7 @@ export default async function Page({params}:{params:Promise<{handle:string}>}){
           <p className="pkBio">{p.bio||'Esta persona todavía no añadió una presentación.'}</p>
         </section>
 
-        <div className="pkProfileActions" id="profile-actions"><FollowButton targetId={userId} initialFollowing={bundle.viewerFollows} initialFollowers={bundle.followers} showCount={false}/><FavoriteButton targetId={userId}/><ReportContentButton type="profile" contentId={userId} label="Reportar perfil"/></div>
+        <div className="pkProfileActions" id="profile-actions"><FollowButton targetId={userId} initialFollowing={bundle.viewerFollows} initialFollowers={bundle.followers} showCount={false}/><FavoriteButton targetId={userId}/><ShareProfileButton/><ReportContentButton type="profile" contentId={userId} label="Reportar perfil"/></div>
       </aside>
     </div>
 

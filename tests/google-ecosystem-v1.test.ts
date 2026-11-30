@@ -44,11 +44,11 @@ test('Google login cannot bypass the adult/legal completion gate', () => {
 test('country, Lima and Callao public pages have unique metadata and internal links', () => {
   const peru = read('src/app/peru/page.tsx');
   const callao = read('src/app/callao/page.tsx');
-  assert.match(peru, /Conoce personas reales cerca de ti en Perú/);
+  assert.match(peru, /Descubre perfiles personales en Perú/);
   assert.match(peru, /path: '\/peru'/);
   assert.match(peru, /LIMA_DISTRICTS/);
   assert.match(peru, /No publicamos una cifra de usuarios activos/);
-  assert.match(callao, /Citas en Callao/);
+  assert.match(callao, /Perfiles personales en Callao/);
   assert.match(callao, /La Punta/);
   assert.match(callao, /path: '\/callao'/);
   const next = read('next.config.ts');

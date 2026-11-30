@@ -26,6 +26,10 @@ export async function GET(request: Request) {
     p_language: url.searchParams.get('idioma') ?? null,
     p_has_video: url.searchParams.get('con_video') === '1',
   });
-  if (error) return NextResponse.json({ profiles: [], error: error.message });
+  if (error) {
+    // A missing RPC means the production database migration has not been
+    // applied. Report a real service error instead of an empty zero-user list.
+    return NextResponse.json({ profiles: [], error: 'directory_unavailable', detail: String(error.message) }, { status: 503 });
+  }
   return NextResponse.json({ profiles: Array.isArray(data) ? data : [] });
 }
