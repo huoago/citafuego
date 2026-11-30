@@ -81,7 +81,7 @@ const Ads = {
 
         // Track clicks
         container.querySelectorAll('.ad-link').forEach(link => {
-            link.addEventListener('click', (e) => {
+            link.addEventListener('click', () => {
                 const adId = link.dataset.adId;
                 if (adId) this.trackClick(adId);
             });
