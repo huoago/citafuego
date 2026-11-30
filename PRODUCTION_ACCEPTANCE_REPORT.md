@@ -36,3 +36,4 @@ Status legend: ✅ verified · 🚧 implemented, blocked by external item · ❌
 Items 1–3, 7, 8 and 13 are already satisfied in code. Items 4–6, 11, 12, 15–18 are implemented and PGlite-validated but **do not exist in the production database yet** because the production migrations cannot be executed from this environment. Items 9, 14, 19 remain blocked on owner credentials (Google Cloud, Supabase admin, PayPal). None of the blocked items is described as done.
 
 - Update: production serves f5e68846ffa9 after the phase-2 merge. Item 21 (production matches accepted git version) is now satisfied for the phase-2 application code; main differs only by smoke/doc updates (0dac5e7).
+- Update: production serves 63d7ee5490bf. Database error semantics, viewer controls and legacy cleanup are live and smoke-verified. DB migration and real business loop remain blocked on Supabase owner authorization (SQL editor was opened with the ready-to-paste bundle).

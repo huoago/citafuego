@@ -52,3 +52,9 @@ The deployed iteration includes:
 - Production now serves f5e68846ffa9 (phase-2 merge commit), environment production.
 - Live production smoke PASSED: legacy APIs return 503 module_disabled, 7 legacy info routes redirect to showcase pages, protected routes redirect to login, 66 sitemap targets 200, account auth and moderation ready.
 - main is 0dac5e7 (smoke/doc updates only).
+## Phase 3 deploy (2026-11-30 23:35Z)
+
+- Production serves 63d7ee5490bf (environment production); full production smoke passed on the live site.
+- /api/profiles/public now returns 503 directory_unavailable while the production DB migrations are missing (explicit service error, no fake zero-user result); /explorar shows the explicit unavailable state.
+- Grid/list toggle, fullscreen lightbox, share button and profile videos are live.
+- Supabase SQL editor opened for the owner; one-paste bundle supabase/production-apply-all.sql committed with owner steps in BLOCKERS.md.

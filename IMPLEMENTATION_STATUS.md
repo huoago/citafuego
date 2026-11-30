@@ -90,3 +90,6 @@ Legend: ✅ developed + local test; 🟡 code ready, external configuration pend
 ## Phase 2 deployed
 
 - f5e68846ffa9 live; legacy modules closed server-side; showcase copy/routes live; smoke passed on production. DB migrations (commercial + showcase v1 + phase2) remain the external blocker for real directory data and payments.
+## Phase 3 deployed (63d7ee5490bf)
+
+- Directory-unavailable semantics, showcase viewer (grid/list/lightbox/share/videos), /peru & /callao copy, legacy entry removal live; smoke passed. Database activation still pending owner action in Supabase SQL editor.
