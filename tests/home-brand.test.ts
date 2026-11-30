@@ -10,12 +10,12 @@ const css=readFileSync(join(root,'src/app/home.module.css'),'utf8');
 const features=readFileSync(join(root,'src/lib/public-features.ts'),'utf8');
 const nav=readFileSync(join(root,'src/components/public/PublicFeatureNav.tsx'),'utf8');
 
-const routes=['swipe','verificacion','chat-privado','random-connect','para-ti-info','stories-info','blog-info','album-privado','match-intelligence','seguridad-privacidad'];
+const routes=['explorar','perfiles-destacados','boost','invite','verificacion','stories-info','blog-info','seguridad-privacidad'];
 
-test('homepage is a compact directory-first dating hub instead of a long marketing catalogue',()=>{
-  assert.match(page,/CitaFuego en Lima/);
-  assert.match(page,/Conoce personas reales con más contexto antes de conversar/);
-  assert.match(page,/ni convertimos los perfiles en anuncios de servicios/);
+test('homepage is a compact directory-first showcase hub instead of a long marketing catalogue',()=>{
+  assert.match(page,/CitaFuego en Perú/);
+  assert.match(page,/Tu página personal, visible cuando tú lo decides/);
+  assert.match(page,/contactos transaccionales ni anuncios de servicios/);
   assert.match(page,/HomeDirectoryEnhancements/);
   assert.match(page,/data-preview-profile/);
   assert.doesNotMatch(page,/HomeDirectoryControls|publicFeatures\.map/);
@@ -38,7 +38,7 @@ test('homepage directory interactions stay small and server rendered',()=>{
 
 test('top navigation exposes primary decisions while all public feature routes remain available',()=>{
   assert.doesNotMatch(nav,/publicFeatures\.map/);
-  assert.match(nav,/Cómo funciona/);
+  assert.match(nav,/Explorar/);
   assert.match(nav,/Seguridad/);
   assert.match(nav,/Comunidad/);
   assert.match(page,/\/iniciar-sesion/);
@@ -58,9 +58,9 @@ test('homepage labels illustrative preview and uses privacy and trust language i
   assert.match(enhancements,/distancia se muestra de forma aproximada para proteger la privacidad/);
   assert.match(page,/Bloqueo, denuncia, verificación y privacidad/);
   assert.doesNotMatch(`${page}\n${enhancements}`,/Chat P2P|Random, contenido social/);
-  assert.match(features,/Entrega offline/);
-  assert.match(features,/Historial sincronizado/);
-  assert.match(features,/no pueden impedir capturas de pantalla/);
+  assert.match(features,/168 horas de prioridad/);
+  assert.match(features,/72 horas por invitación válida/);
+  assert.match(features,/Nunca se publica en tu perfil/);
 });
 
 test('directory navigation remains responsive without hiding primary information',()=>{

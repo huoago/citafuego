@@ -80,3 +80,10 @@ Legend: ✅ developed + local test; 🟡 code ready, external configuration pend
 ## 2026-11-30 22:03Z deploy
 
 - Production now serves da27009aae72 (environment production). /citas fixed (login redirect). Full production smoke passed against the live site.
+## Phase 2 (2026-11-30 evening)
+
+- Feature conflict fixes: legacy modules server-closed, WhatsApp/chat entries removed, home/city copy repositioned, old dating info pages redirected and de-indexed.
+- Moderation publication status + content versioning implemented and PGlite-validated.
+- Privacy defaults flipped to opt-in for new profiles; region leakage closed in search and counts.
+- Admin directory review queue (/admin/directory) added.
+- Tests: 380/380. Deployment of this round pending merge (see DEPLOYMENT_REPORT).

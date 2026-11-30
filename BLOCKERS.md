@@ -50,3 +50,7 @@ Sandbox tests are safe to run once credentials exist. Any real charge/refund tes
 
 - Code, unit/contract tests (371 passing), lint, typecheck, build, PGlite migration validation, SEO quality gate, and the reference-site analysis are done.
 - Nothing depends on paid APIs or infrastructure upgrades.
+
+## 10. Phase-2 production DB migration
+
+The review-gated directory (items 4–6, 11–12, 15–18 of PRODUCTION_ACCEPTANCE_REPORT) only takes effect after 20261202120000_showcase_phase2_v1.sql runs on the production Supabase project. Owner action: SQL Editor, or SUPABASE_ACCESS_TOKEN in the apply workflow. No password is needed in chat.

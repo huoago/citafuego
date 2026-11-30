@@ -26,16 +26,15 @@ test('site shell centralizes sticky offsets with reusable navigation height',()=
   assert.match(css,/@media\(max-width:620px\).*--cf-site-nav-height:58px/s);
 });
 
-test('directory profile prioritizes contact and keeps public WhatsApp opt-in',()=>{
+test('directory profile prioritizes safety and keeps external contact closed',()=>{
   const page=read('src/app/perfil/[handle]/page.tsx');
   const contact=page.indexOf('id="profile-contact"');
   const bio=page.indexOf('<p className="pkBio">');
   assert.ok(contact>=0,'profile contact section must exist');
   assert.ok(bio>contact,'contact must appear before long-form bio');
-  assert.match(page,/bundle\.whatsapp\?/);
-  assert.match(page,/Número publicado voluntariamente por esta persona/);
+  assert.match(page,/canales de contacto externos no se publican/);
   assert.match(page,/pkMobileActions/);
-  assert.match(page,/Chat CitaFuego/);
+  assert.doesNotMatch(page,/Abrir Chat CitaFuego|wa\.me\//);
 });
 
 test('profile presentation has a mobile-only quick contact toolbar',()=>{

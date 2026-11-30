@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFileSync } from 'node:fs';
+
+const read=(path:string)=>readFileSync(path,'utf8');
+const phase2=read('supabase/migrations/20261202120000_showcase_phase2_v1.sql');
+
+test('phase 2 closes legacy dating modules and keeps the showcase directory on',()=>{
+  assert.match(phase2,/\(\s*'SWIPE_ENABLED',false\s*\)/);
+  assert.match(phase2,/\(\s*'AI_MATCH_ENABLED',false\s*\)/);
+  assert.match(phase2,/\(\s*'CHAT_ENABLED',false\s*\)/);
+  assert.match(phase2,/\(\s*'VIDEO_CALLS_ENABLED',false\s*\)/);
+  assert.match(phase2,/\(\s*'SHOWCASE_DIRECTORY_ENABLED',true\s*\)/);
+});
+
+test('module gates are deny-by-default on the server',()=>{
+  const lib=read('src/lib/features/modules.ts');
+  assert.match(lib,/SWIPE_ENABLED: false/);
+  assert.match(lib,/CHAT_ENABLED: false/);
+  assert.match(lib,/SHOWCASE_DIRECTORY_ENABLED: true/);
+  assert.match(lib,/requireModuleEnabled/);
+});
+
+test('legacy APIs enforce server-side gates',()=>{
+  for(const file of ['src/app/api/interactions/route.ts','src/app/api/chat-read/route.ts','src/app/api/messages/route.ts','src/app/api/random/match/route.ts','src/app/api/rewind/route.ts','src/app/api/discovery/route.ts','src/app/api/recommendations/feedback/route.ts']){
+    assert.match(read(file),/requireModuleEnabled/,`${file} missing module gate`);
+  }
+});
+
+test('legacy app pages redirect when their module is off',()=>{
+  assert.match(read('src/app/(app)/descubrir/page.tsx'),/isModuleEnabled\('SWIPE_ENABLED'\)\)\)redirect\('\/explorar'\)/);
+  assert.match(read('src/app/(app)/matches/page.tsx'),/isModuleEnabled\('AI_MATCH_ENABLED'\)\)\)redirect\('\/explorar'\)/);
+  assert.match(read('src/app/(app)/chats/page.tsx'),/isModuleEnabled\('CHAT_ENABLED'\)\)\)redirect\('\/explorar'\)/);
+});
+
+test('external transactional contact channels are closed',()=>{
+  const api=read('src/app/api/profile/whatsapp/route.ts');
+  assert.match(api,/contact_channel_closed/);
+  assert.match(api,/status:410/);
+  const profile=read('src/app/perfil/[handle]/page.tsx');
+  assert.doesNotMatch(profile,/Abrir Chat CitaFuego|wa\.me\/|whatsappHref/);
+});
+
+test('directory publication requires admin review',()=>{
+  assert.match(phase2,/directory_status text not null default 'pending'/);
+  assert.match(phase2,/admin_set_directory_status/);
+  assert.match(phase2,/directory_status='approved'/);
+  assert.match(phase2,/trg_profile_needs_review/);
+});
+
+test('new profile privacy defaults are closed',()=>{
+  assert.match(phase2,/alter column show_age set default false/);
+  assert.match(phase2,/alter column show_city set default false/);
+  assert.match(phase2,/alter column show_district set default false/);
+});
+
+test('hidden regions cannot leak through city statistics',()=>{
+  assert.match(phase2,/and p\.show_city/);
+  assert.match(phase2,/case when p\.show_district then p\.district else '' end/);
+});
+
+test('homepage uses the showcase brand and keeps the preview honest',()=>{
+  const home=read('src/components/public/HomeDirectoryEnhancements.tsx');
+  assert.match(home,/Descubre personas, historias y estilos de vida/);
+  assert.match(home,/Vista previa/);
+  const page=read('src/app/page.tsx');
+  assert.match(page,/Tu página personal, visible cuando tú lo decides/);
+});

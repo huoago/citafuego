@@ -38,14 +38,13 @@ test('community guidelines no longer contain the removed paid-sex prohibition',(
   assert.match(page,/BackButton/);
 });
 
-test('social profile uses media-first directory detail layout and privacy-safe contact',()=>{
+test('social profile uses media-first directory detail layout and closed external contact',()=>{
   const page=read('src/app/perfil/[handle]/page.tsx');
   assert.match(page,/DirectoryProfileGallery/);
   assert.match(page,/pkProfileHero/);
   assert.match(page,/pkProfileCard/);
-  assert.match(page,/Contacto compartido/);
-  assert.match(page,/bundle\.whatsapp\?/);
-  assert.match(page,/Número publicado voluntariamente por esta persona/);
+  assert.match(page,/Contacto/);
+  assert.match(page,/canales de contacto externos no se publican/);
   assert.match(page,/pkMobileActions/);
   assert.match(page,/Datos principales/);
   assert.match(page,/Galería/);

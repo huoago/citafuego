@@ -19,8 +19,6 @@ import { FavoriteButton } from '@/components/showcase/favorite-button';
 const promptLabels:Record<string,string>={plan_ideal:'Mi plan ideal es…',me_gana:'Me conquistas si…',domingo:'Un domingo perfecto…',viaje:'Un viaje que tengo pendiente…',obsesion:'Ahora mismo me obsesiona…',primera_cita:'Para una primera cita prefiero…'};
 const identityLabels:Record<string,string>={heterosexual:'Heterosexual',gay:'Gay',lesbian:'Lesbiana',bisexual:'Bisexual',pansexual:'Pansexual',asexual:'Asexual',demisexual:'Demisexual',queer:'Queer',questioning:'Explorando',monogamous:'Monogamia',open_relationship:'Relación abierta',polyamorous:'Poliamor',non_monogamous:'No monogamia',single:'Soltería',exploring:'Explorando',dating:'Citas',relationship:'Relación',friendship:'Amistad',casual:'Algo casual',conversation:'Conversación',events:'Eventos',travel:'Viajes',kink_friendly:'Kink-friendly',slow_dating:'Slow dating',long_term:'Largo plazo'};
 const intentLabels:Record<string,string>={serious:'Relación seria',meet_people:'Conocer gente',casual:'Algo casual',friendship:'Amistad',open_to_see:'Abierto/a a ver qué surge'};
-const whatsappHref=(number:string)=>`https://wa.me/${number.replace(/\D/g,'')}`;
-const formatWhatsapp=(number:string)=>number.replace(/^(\+\d{1,3})(\d+)/,'$1 $2');
 const displayValue=(value:string|null|undefined,fallback='No indicado')=>value?.trim()||fallback;
 export const dynamic='force-dynamic';
 
@@ -128,11 +126,9 @@ export default async function Page({params}:{params:Promise<{handle:string}>}){
         </section>
 
         <section className="pkContact" id="profile-contact" aria-labelledby="contact-title">
-          <p className="pkProfileEyebrow">Contacto compartido</p>
-          <h2 id="contact-title">Contactar a {p.displayName}</h2>
-          <p className="pkContactLead">Prioriza CitaFuego para seguir, hacer Match y conversar. Si esta persona comparte un contacto externo, úsalo solo cuando te resulte cómodo.</p>
-          {bundle.isMatch?<Link className="pkNativeContactButton" href="/chats">Abrir Chat CitaFuego</Link>:<a className="pkNativeContactButton" href="#profile-actions">Seguir y conectar</a>}
-          {bundle.whatsapp?<><span className="pkContactNumber">WhatsApp · {formatWhatsapp(bundle.whatsapp)}</span><a className="whatsappContactButton directoryWhatsappButton" href={whatsappHref(bundle.whatsapp)} target="_blank" rel="noopener noreferrer" aria-label={`Abrir WhatsApp con ${p.displayName}`}><span className="whatsappContactIcon" aria-hidden="true">◉</span><span><strong>Abrir WhatsApp</strong><small>Número publicado voluntariamente por esta persona</small></span></a></>:<p className="pkContactMuted">Esta persona no comparte WhatsApp públicamente.</p>}
+          <p className="pkProfileEyebrow">Contacto</p>
+          <h2 id="contact-title">Sigue a {p.displayName} dentro de CitaFuego</h2>
+          <p className="pkContactLead">CitaFuego es una plataforma de perfiles personales. Los canales de contacto externos no se publican. Usa Seguir y Guardar para mantener a esta persona en tus listas.</p>
           <p className="pkSafetyNote">Nunca envíes dinero ni compartas claves, códigos o documentos sensibles. Puedes reportar o bloquear si algo no se siente seguro.</p>
         </section>
 
@@ -147,8 +143,8 @@ export default async function Page({params}:{params:Promise<{handle:string}>}){
     </div>
 
     <nav className="pkMobileActions" aria-label="Acciones rápidas del perfil" data-mobile-contact-toolbar>
-      {bundle.isMatch?<Link className="pkMobileAction primary" href="/chats">Mensaje</Link>:<a className="pkMobileAction primary" href="#profile-actions">Conectar</a>}
-      {bundle.whatsapp?<a className="pkMobileAction secondary" href={whatsappHref(bundle.whatsapp)} target="_blank" rel="noopener noreferrer">WhatsApp</a>:<a className="pkMobileAction secondary" href="#profile-contact">Contacto</a>}
+      <a className="pkMobileAction primary" href="#profile-actions">Seguir</a>
+      <a className="pkMobileAction secondary" href="#profile-actions">Guardar</a>
     </nav>
 
     <div className="pkStats" aria-label="Actividad social">

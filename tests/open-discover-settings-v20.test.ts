@@ -35,7 +35,7 @@ test('onboarding users can Like and Pass in Discover without weakening target av
 });
 
 test('top dating navigation is shared across logged-in app pages and profile editing',()=>{
-  assert.match(shell,/<AppTopNav\/>/);
+  assert.match(shell,/<AppTopNav modules=\{modules\}\/>/);
   assert.match(onboarding,/<MobileShell>/);
   assert.match(onboarding,/redirect\('\/descubrir'\)/);
   for(const route of ['/descubrir','/comunidad','/azar','/likes','/matches','/chats','/citas'])assert.match(topNav,new RegExp(route.replace('/','\\/')));

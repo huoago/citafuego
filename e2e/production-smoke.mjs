@@ -82,7 +82,7 @@ for(const path of publicChecks){
     const body=await r.text();
     const lower=body.toLowerCase();
     if(path==='/'){
-      requireText(body,path,'Conoce personas reales cerca de ti en Perú');
+      requireText(body,path,'Descubre personas, historias y estilos de vida');
       if(!body.includes('data-preview-grid'))throw new Error('home is not the current directory-first release; stale homepage detected');
     }
     if(['/','/lima','/guias','/guias/seguridad-en-citas-online'].includes(path)){

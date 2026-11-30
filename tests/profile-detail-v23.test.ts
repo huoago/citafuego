@@ -21,8 +21,8 @@ test('profile hierarchy exposes decision facts before contact and long-form biog
   assert.ok(contact>facts);
   assert.ok(about>contact);
   for(const label of ['Busca','Zona','Confianza','Actividad']) assert.match(page,new RegExp(`>${label}<`));
-  assert.match(page,/Contacto compartido/);
-  assert.match(page,/Prioriza CitaFuego/);
+  assert.match(page,/Contacto/);
+  assert.match(page,/dentro de CitaFuego/);
 });
 
 test('mobile contact toolbar is viewport-fixed, safe-area aware and touch friendly',()=>{
@@ -35,10 +35,10 @@ test('mobile contact toolbar is viewport-fixed, safe-area aware and touch friend
   assert.match(css,/padding-bottom:calc\(94px \+ env\(safe-area-inset-bottom\)\)/);
 });
 
-test('native CitaFuego contact stays primary and external contact remains voluntary secondary data',()=>{
-  assert.match(page,/pkMobileAction primary[^>]*>Mensaje</);
-  assert.match(page,/pkMobileAction primary[^>]*>Conectar</);
-  assert.match(page,/Número publicado voluntariamente por esta persona/);
+test('native CitaFuego follow stays primary and external contact remains closed',()=>{
+  assert.match(page,/pkMobileAction primary[^>]*>Seguir</);
+  assert.match(page,/pkMobileAction secondary[^>]*>Guardar</);
+  assert.match(page,/canales de contacto externos no se publican/);
   assert.match(page,/Nunca envíes dinero ni compartas claves, códigos o documentos sensibles/);
   assert.doesNotMatch(page,/precio|tarifa|servicio sexual|escort/i);
 });

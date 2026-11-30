@@ -1,3 +1,5 @@
+import { isModuleEnabled } from '@/lib/features/modules';
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { LikesGrid } from '@/components/likes-grid';
@@ -7,6 +9,7 @@ export const dynamic = 'force-dynamic';
 function MatchTabs(){return <div className="iosSegmented" aria-label="Matches y Likes"><Link href="/matches">Matches</Link><Link className="active" href="/likes">Likes</Link></div>}
 
 export default async function Page() {
+  if(!(await isModuleEnabled('SWIPE_ENABLED')))redirect('/explorar');
   const supabase = await createClient();
   const { data } = await supabase.rpc('get_who_likes_me', { p_offset: 0, p_limit: 24 });
 

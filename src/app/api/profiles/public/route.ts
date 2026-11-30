@@ -21,6 +21,10 @@ export async function GET(request: Request) {
     p_sort: sort,
     p_offset: offset,
     p_limit: limit,
+    p_age_min: url.searchParams.get('edad_min') ? Number(url.searchParams.get('edad_min')) : null,
+    p_age_max: url.searchParams.get('edad_max') ? Number(url.searchParams.get('edad_max')) : null,
+    p_language: url.searchParams.get('idioma') ?? null,
+    p_has_video: url.searchParams.get('con_video') === '1',
   });
   if (error) return NextResponse.json({ profiles: [], error: error.message });
   return NextResponse.json({ profiles: Array.isArray(data) ? data : [] });

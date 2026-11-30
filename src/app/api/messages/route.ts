@@ -1,3 +1,4 @@
+import { requireModuleEnabled } from '@/lib/features/modules';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { getAuthenticatedUserId } from '@/lib/auth/server';
@@ -7,7 +8,8 @@ const conversationSchema=z.string().uuid();
 const sendSchema=z.object({conversationId:z.string().uuid(),text:z.string().trim().min(1).max(2000),clientMessageId:z.string().min(6).max(100)});
 
 export async function GET(request:Request){
-  const userId=await getAuthenticatedUserId();
+   const gate=await requireModuleEnabled('CHAT_ENABLED');if(!gate.ok)return gate.response;
+const userId=await getAuthenticatedUserId();
   if(!userId)return Response.json({error:'unauthorized'},{status:401});
   const conversationId=new URL(request.url).searchParams.get('conversationId');
   const parsed=conversationSchema.safeParse(conversationId);
@@ -21,7 +23,8 @@ export async function GET(request:Request){
 }
 
 export async function POST(request:Request){
-  const userId=await getAuthenticatedUserId();
+   const gate=await requireModuleEnabled('CHAT_ENABLED');if(!gate.ok)return gate.response;
+const userId=await getAuthenticatedUserId();
   if(!userId)return Response.json({error:'unauthorized'},{status:401});
   const payload=sendSchema.safeParse(await request.json().catch(()=>null));
   if(!payload.success)return Response.json({error:'invalid_payload'},{status:400});

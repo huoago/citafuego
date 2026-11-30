@@ -3,7 +3,7 @@ import styles from './public-feature.module.css';
 
 const primaryLinks=[
   {href:'/',label:'Inicio'},
-  {href:'/como-funciona',label:'Cómo funciona'},
+  {href:'/explorar',label:'Explorar'},
   {href:'/safety',label:'Seguridad'},
   {href:'/blog-info',label:'Comunidad'},
 ] as const;

@@ -3,8 +3,37 @@ import test from 'node:test';
 import { existsSync,readFileSync } from 'node:fs';
 const read=(path:string)=>readFileSync(path,'utf8');
 
-test('WhatsApp number is private by default and only emitted when public',()=>{const s=read('supabase/migrations/076_whatsapp_profile_contact.sql');assert.match(s,/whatsapp_public boolean not null default false/);assert.match(s,/whatsapp_e164/);assert.match(s,/when coalesce\(up\.whatsapp_public,false\).*up\.whatsapp_e164/is);assert.match(s,/left join public\.user_private up/);});
-test('WhatsApp save API normalizes E164 and requires auth',()=>{const s=read('src/app/api/profile/whatsapp/route.ts');assert.match(s,/getAuthenticatedUserId/);assert.match(s,/\^\\\+\[1-9\]/);assert.match(s,/visibility:z\.enum\(\['hidden','public'\]\)/);assert.match(s,/number_required/);});
-test('profile settings include WhatsApp visibility controls',()=>{assert.equal(existsSync('src/app/(app)/perfil/whatsapp/page.tsx'),true);const s=read('src/components/profile/whatsapp-settings.tsx');assert.match(s,/Oculto/);assert.match(s,/Público/);assert.match(s,/Guardar WhatsApp/);assert.match(s,/https:\/\/wa\.me\//);assert.match(s,/Puedes ocultarlo de nuevo/);});
-test('public profile opens WhatsApp only from RPC-provided number',()=>{const page=read('src/app/perfil/[handle]/page.tsx');const server=read('src/lib/social/server.ts');assert.match(server,/whatsapp:string\|null/);assert.match(server,/root\.whatsapp/);assert.match(page,/bundle\.whatsapp\?/);assert.match(page,/https:\/\/wa\.me\//);assert.match(page,/noopener noreferrer/);});
-test('profile exposes settings entry and scopes WhatsApp stylesheet to authenticated app routes',()=>{assert.match(read('src/app/(app)/perfil/page.tsx'),/\/perfil\/whatsapp/);const root=read('src/app/layout.tsx');const app=read('src/app/(app)/layout.tsx');assert.doesNotMatch(root,/whatsapp-contact\.css/);assert.match(app,/whatsapp-contact\.css/);assert.equal(existsSync('src/app/whatsapp-contact.css'),true);});
+test('WhatsApp schema remains private by default and the external channel is closed',()=>{
+  const s=read('supabase/migrations/076_whatsapp_profile_contact.sql');
+  assert.match(s,/whatsapp_public boolean not null default false/);
+  assert.match(s,/whatsapp_e164/);
+  assert.match(s,/when coalesce\(up\.whatsapp_public,false\).*up\.whatsapp_e164/is);
+  assert.match(s,/left join public\.user_private up/);
+});
+
+test('WhatsApp API is closed: external transactional contact channels are disabled',()=>{
+  const s=read('src/app/api/profile/whatsapp/route.ts');
+  assert.match(s,/contact_channel_closed/);
+  assert.match(s,/status:410/);
+});
+
+test('profile settings no longer expose WhatsApp controls',()=>{
+  assert.equal(existsSync('src/app/(app)/perfil/whatsapp/page.tsx'),true);
+  const s=read('src/app/(app)/perfil/whatsapp/page.tsx');
+  assert.match(s,/redirect\('\/perfil'\)/);
+  const profile=read('src/app/(app)/perfil/page.tsx');
+  assert.doesNotMatch(profile,/\/perfil\/whatsapp/);
+});
+
+test('public profile never emits WhatsApp or chat contact actions',()=>{
+  const page=read('src/app/perfil/[handle]/page.tsx');
+  assert.doesNotMatch(page,/wa\.me\/|whatsappHref|formatWhatsapp/);
+  assert.doesNotMatch(page,/Abrir Chat CitaFuego/);
+  assert.match(page,/canales de contacto externos no se publican/);
+  assert.match(page,/Nunca envíes dinero ni compartas claves/);
+});
+
+test('whatsapp contact stylesheet is no longer loaded on app routes',()=>{
+  const app=read('src/app/(app)/layout.tsx');
+  assert.doesNotMatch(app,/whatsapp-contact\.css/);
+});

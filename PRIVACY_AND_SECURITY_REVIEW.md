@@ -25,3 +25,10 @@
 - Production DB has neither the commercial nor the showcase migration applied, so the new RPCs do not exist in production yet; the app falls back to empty grids (fail-safe, no fake data).
 - The 300-second signed URL approach loads storage create_signed_url per row; under heavy traffic this should be replaced with a cached CDN transform — planned, not implemented.
 - No external pen test has been run; the existing security review remains the baseline.
+
+## Phase 2 additions
+
+- New profiles: age/city/district public flags default OFF; visibility default authenticated; indexing default OFF.
+- Hidden regions are excluded from filters, search matching and city statistics; favorites hide non-public profiles.
+- External transactional contacts (WhatsApp/Telegram/private email) are closed product-wide; the WhatsApp API returns 410.
+- Directory publication adds a review status with content-version re-review triggers; unreviewed profiles cannot be publicly fetched, signed or counted.
