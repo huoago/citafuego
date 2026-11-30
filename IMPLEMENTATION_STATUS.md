@@ -77,3 +77,6 @@ Legend: ✅ developed + local test; 🟡 code ready, external configuration pend
 - Showcase directory code: developed + tested + built; deployment pending Vercel quota (scheduled recovery).
 - Migration 20261201120000: developed + PGlite-validated; not applied to production.
 - PayPal/Yape/Google/GSC/GA4: unchanged external blockers (BLOCKERS.md).
+## 2026-11-30 22:03Z deploy
+
+- Production now serves da27009aae72 (environment production). /citas fixed (login redirect). Full production smoke passed against the live site.
