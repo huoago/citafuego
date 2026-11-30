@@ -19,12 +19,20 @@ export const PUBLIC_INDEXABLE_ROUTES=[
   '/para-ti-info',
   '/stories-info',
   '/match-intelligence',
+  '/boost',
+  '/invite',
+  '/peru',
+  '/callao',
+  '/reembolsos',
+  '/cookies',
+  '/libro-de-reclamaciones',
+  '/contacto',
 ];
 
 export const PRIVATE_ROUTE_PREFIXES=[
   '/admin','/api','/chat','/chat-privado','/chats','/messages','/account','/cuenta','/configuracion','/settings',
   '/verification','/verificacion','/private-album','/album-privado','/perfil','/matches','/likes','/para-ti','/descubrir',
-  '/guardados','/albumes','/premium','/onboarding','/registro/completar','/bloqueados','/reportes','/usuario','/citas',
+  '/guardados','/albumes','/premium','/onboarding','/registro/completar','/bloqueados','/reportes','/usuario','/citas','/me','/invitar',
 ];
 
 export function absoluteUrl(path='/'){

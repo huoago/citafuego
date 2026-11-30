@@ -3,8 +3,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
-import {useEffect,useMemo,useState} from 'react';
+import {useMemo,useState} from 'react';
 import {TrustMark} from '@/components/profile/trust-mark';
+import {ImpressionObserver} from '@/components/commercial/impression-observer';
 import type{DiscoverProfile,RelationshipIntent}from '@/lib/types';
 import styles from './discover-directory.module.css';
 
@@ -33,12 +34,6 @@ export function DiscoverDeck({initialProfiles,initialHasMore}:{initialProfiles:D
     const text=`${profile.name} ${profile.district} ${profile.bio} ${profile.interests.join(' ')}`.toLowerCase();
     return !query.trim()||text.includes(query.trim().toLowerCase());
   }),[profiles,district,intent,verifiedOnly,onlineOnly,query]);
-
-  useEffect(()=>{
-    visible.slice(0,12).forEach(profile=>{
-      void fetch('/api/analytics',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({eventName:'profile_impression',properties:{targetUserId:profile.id,score:profile.chemistryScore,online:profile.isOnline,boosted:profile.isBoosted}})}).catch(()=>undefined);
-    });
-  },[visible]);
 
   async function decide(profile:DiscoverProfile,action:'pass'|'like'){
     if(busyId||match)return;
@@ -73,9 +68,10 @@ export function DiscoverDeck({initialProfiles,initialHasMore}:{initialProfiles:D
   if(!profiles.length)return <section className={styles.empty}><h2>Eso es todo por ahora</h2><p>CitaFuego no rellena el directorio con perfiles falsos para simular actividad.</p><Link href="/onboarding?edit=1">Ajustar preferencias</Link></section>;
 
   return <section className={styles.page}>
+    <ImpressionObserver source="discover"/>
     <div className={styles.top}>
       <div><p className={styles.eyebrow}>Personas reales · Lima</p><h1>Descubrir</h1></div>
-      <div className={styles.topActions}><Link href="/azar">⚡ Al azar</Link><Link href="/onboarding?edit=1">Preferencias</Link></div>
+      <div className={styles.topActions}><Link href="/azar">⚡ Al azar</Link><Link href="/boost">Impulso 7 días</Link><Link href="/onboarding?edit=1">Preferencias</Link></div>
     </div>
 
     <div className={styles.filters} aria-label="Filtros de descubrimiento">
@@ -89,7 +85,7 @@ export function DiscoverDeck({initialProfiles,initialHasMore}:{initialProfiles:D
 
     {!visible.length?<div className={styles.empty}><h2>No encontramos perfiles con esos filtros</h2><p>Prueba ampliando el distrito, la intención o las señales de confianza.</p><button onClick={resetFilters}>Restablecer filtros</button></div>:<div className={view==='grid'?styles.grid:styles.list}>{visible.map(profile=>{
       const image=profile.imageUrls?.[0]??profile.imageUrl;
-      return <article className={styles.card} key={profile.id}>
+      return <article className={styles.card} key={profile.id} data-impression-profile={profile.id}>
         <div className={styles.media}>
           <Image src={image} alt={profile.hasPhoto?`Foto de ${profile.name}`:`Perfil de ${profile.name} sin foto`} fill sizes="(max-width:620px) 50vw,(max-width:1000px) 33vw,360px"/>
           <div className={styles.shade}/>

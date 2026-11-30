@@ -2,6 +2,7 @@
 
 import {useState} from 'react';
 import {TurnstileField} from '@/components/auth/turnstile-field';
+import {trackEvent} from '@/lib/analytics/client';
 
 const REGISTRATION_PASSWORD_MIN_LENGTH=6;
 const PASSWORD_MAX_LENGTH=72;
@@ -59,6 +60,7 @@ export function AccountAuthForm({mode,turnstileSiteKey='',nextPath}:{mode:'regis
       }
     }
     setBusy(false);
+    trackEvent(mode==='register'?'sign_up':'login',{method:'account'});
     window.location.replace(typeof data.next==='string'?data.next:(mode==='register'?'/registro/completar':'/onboarding'));
   }
 

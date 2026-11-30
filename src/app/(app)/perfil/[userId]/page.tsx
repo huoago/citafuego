@@ -12,6 +12,7 @@ import { FollowButton } from '@/components/social/follow-button';
 import { ReportContentButton } from '@/components/social/report-content-button';
 import { StoryCard } from '@/components/stories/story-card';
 import { TrustMark } from '@/components/profile/trust-mark';
+import { ProfileVisitTracker } from '@/components/commercial/profile-visit-tracker';
 
 const promptLabels:Record<string,string>={plan_ideal:'Mi plan ideal es…',me_gana:'Me conquistas si…',domingo:'Un domingo perfecto…',viaje:'Un viaje que tengo pendiente…',obsesion:'Ahora mismo me obsesiona…',primera_cita:'Para una primera cita prefiero…'};
 const identityLabels:Record<string,string>={heterosexual:'Heterosexual',gay:'Gay',lesbian:'Lesbiana',bisexual:'Bisexual',pansexual:'Pansexual',asexual:'Asexual',demisexual:'Demisexual',queer:'Queer',questioning:'Explorando',monogamous:'Monogamia',open_relationship:'Relación abierta',polyamorous:'Poliamor',non_monogamous:'No monogamia',single:'Soltería',exploring:'Explorando',dating:'Citas',relationship:'Relación',friendship:'Amistad',casual:'Algo casual',conversation:'Conversación',events:'Eventos',travel:'Viajes',kink_friendly:'Kink-friendly',slow_dating:'Slow dating',long_term:'Largo plazo'};
@@ -37,6 +38,7 @@ export default async function Page({params}:{params:Promise<{userId:string}>}){
   const identityItems=identity?[...(identity.pronouns?[identity.pronouns]:[]),...identity.sexualOrientations.map(x=>identityLabels[x]??x),...identity.relationshipStyles.map(x=>identityLabels[x]??x),...identity.desires.map(x=>identityLabels[x]??x)]:[];
 
   return <section className="pkProfilePage" data-social-profile-v23>
+    <ProfileVisitTracker profileId={userId}/>
     <div className="pkProfileHero">
       <DirectoryProfileGallery photos={bundle.photos} name={p.displayName} lastActiveLabel={lastActiveLabel}/>
 

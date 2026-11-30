@@ -1,6 +1,15 @@
 /* eslint-disable @next/next/no-html-link-for-pages */
 import {HomeDirectoryEnhancements} from '@/components/public/HomeDirectoryEnhancements';
+import {GoogleContinueLink} from '@/components/auth/google-continue-link';
+import {publicMetadata} from '@/lib/seo';
+import type {Metadata} from 'next';
 import styles from './home.module.css';
+
+export const metadata:Metadata=publicMetadata({
+  title:'Citas en Perú y Lima | Conoce gente real gratis | CitaFuego',
+  description:'Conoce gente nueva, haz amigos y encuentra citas en Lima y Perú. Crea tu perfil gratis, conecta con personas compatibles y disfruta de una experiencia segura.',
+  path:'/',
+});
 
 type PreviewProfile={id:string;name:string;age:number;district:string;gender:'mujer'|'hombre';connection:'citas'|'amistad'|'video';tagline:string;media:string[]};
 
@@ -54,7 +63,7 @@ export default function LandingPage(){
           </article>)}
         </div>
         <div className={styles.noResults} data-preview-empty hidden><strong>No hay ejemplos ilustrativos con esos filtros.</strong><button type="button" data-reset-preview>Restablecer filtros</button></div>
-        <div className={styles.directoryCta}><a className={styles.primaryCta} href="/registro">Crear mi perfil</a><a className={styles.secondaryCta} href="/iniciar-sesion">Ya tengo cuenta</a></div>
+        <div className={styles.directoryCta}><a className={styles.primaryCta} href="/registro">Crear mi perfil gratis</a><GoogleContinueLink/><a className={styles.secondaryCta} href="/iniciar-sesion">Ya tengo cuenta</a></div>
       </section>
 
       <section className={styles.explainer} aria-labelledby="citas-lima">
@@ -81,6 +90,11 @@ export default function LandingPage(){
           <a href="/seguridad-privacidad">Privacidad</a>
           <a href="/safety">Consejos de seguridad</a>
           <a href="/guias">Guías para citas</a>
+          <a href="/peru">Citas en Perú</a>
+          <a href="/lima">Citas en Lima</a>
+          <a href="/callao">Citas en Callao</a>
+          <a href="/boost">Impulso de perfil · US$1.99</a>
+          <a href="/invite">Invita y gana 3 días</a>
           <a href="/registro">Crear perfil</a>
         </div>
       </section>
@@ -88,7 +102,7 @@ export default function LandingPage(){
 
     <footer className={styles.footer}>
       <div><strong>🔥 CitaFuego</strong><span>Contenido y comunidad solo para mayores de 18 años.</span></div>
-      <nav><a href="/terminos">Términos</a><a href="/privacidad">Privacidad</a><a href="/community-guidelines">Comunidad</a><a href="/safety">Seguridad</a><a href="/help">Ayuda</a></nav>
+      <nav><a href="/terminos">Términos</a><a href="/privacidad">Privacidad</a><a href="/community-guidelines">Comunidad</a><a href="/safety">Seguridad</a><a href="/reembolsos">Reembolsos</a><a href="/cookies">Cookies</a><a href="/libro-de-reclamaciones">Reclamaciones</a><a href="/contacto">Contacto</a><a href="/help">Ayuda</a></nav>
     </footer>
   </main>;
 }

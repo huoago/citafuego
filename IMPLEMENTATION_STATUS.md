@@ -1,0 +1,73 @@
+# Implementation Status
+
+**Code branch:** `feat/commercial-boost-referrals`
+**Implementation commit before this document:** `15b4e99fb49e100cf0f3a4e5328c1a551b81b0a`
+**Last update:** 2026-11-30
+
+Legend: ✅ developed + local test; 🟡 code ready, external configuration pending; ⛔ blocked; ⬜ not started.
+
+## A. Previous commercial task
+
+| Item | Status | Evidence / gap |
+|---|---|---|
+| 7-day BOOST_7D product, US$1.99, 168h | ✅ code / 🟡 DB | `products` seed and entitlement migration; not applied to production DB |
+| Unified entitlement queue | ✅ code / 🟡 DB | `boost_entitlements`, paid-first pause/resume tested in PGlite |
+| Paid priority 2.5 / referral 1.5 / normal 1.0 | ✅ code / 🟡 DB | SQL contract + PGlite functional test |
+| 3-day referral reward | ✅ code / 🟡 DB | 72h, 24h review, monthly cap, 30-day activation window |
+| Referral anti-abuse | ✅ code / 🟡 DB | self/device/duplicate checks, manual-review statuses |
+| Verified impressions | ✅ code / 🟡 DB | 50% visibility / 1s / session dedupe / staff/test exclusions |
+| Exposure dashboard `/me/boost` | ✅ code / 🟡 DB | shows real data only when migration applied |
+| Purchase protection threshold 30 | ✅ code / 🟡 DB | `can_purchase_boost` active-candidate count |
+| 40% boosted page cap | ✅ code / 🟡 DB | `get_discover_page_v3` quota + fill rule |
+| PayPal Orders v2 + webhook | ✅ code / 🟡 credentials | create/capture/verify/refund/chargeback code; no credentials |
+| Orders / webhook / audit tables | ✅ code / 🟡 DB | migration file |
+| Admin commercial dashboard | ✅ code / 🟡 DB | `/admin/revenue` |
+| Scheduler and retry | ✅ code / ⛔ external | GitHub OIDC cron workflow; service role/token blockers |
+| Legal pages | ✅ code / 🟡 legal data | refunds, cookies, complaint book, contact; operator identity missing |
+| Docs | ✅ | this set |
+
+## B. Google ecosystem task
+
+| Item | Status | Evidence / gap |
+|---|---|---|
+| Google OAuth login route | ✅ | Supabase `signInWithOAuth` |
+| Google entry on homepage/login/register/invite/city/boost | ✅ / 🟡 | readiness-gated `GoogleContinueLink`; production `google:false` |
+| Google One Tap | ⬜ | requires a GIS client and consent UI; not enabled |
+| Google account + adult/legal gate | ✅ | callback sends incomplete users to `/registro/completar` |
+| Invite attribution through Google | ✅ | HttpOnly `cf_ref` cookie |
+| Google identity binding / same-email linking | 🟡 | Supabase policy choice by owner; no silent auto-merge implemented |
+| Google Pay | ⛔ | no merchant eligibility; hosted checkout showed no Google Pay |
+| Google Search Console verification | ⛔ | owner Google/DNS action |
+| Sitemap submission | ⛔ | requires GSC |
+| Robots / sitemap / canonical / noindex | ✅ | code and local smoke |
+| Country/Lima/Callao pages | ✅ | `/peru`, `/callao`, existing `/lima` |
+| GSC / GA4 API admin data | ⛔ | no API credentials; admin page says no data |
+| GA4 consent-gated instrumentation | ✅ / 🟡 | code; measurement ID missing |
+| Competitor analysis | ✅ | public pages only; no private data |
+| Google Pay eligibility | ⛔ | merchant approval not present |
+| SEO keyword research | 🟡 | qualitative only; no volume data |
+| Core Web Vitals | 🟡 | build works; PageSpeed API rate-limited, no field data |
+| Google login admin metrics | 🟡 | readiness/status page; real user counts blocked by DB/admin access |
+
+## C. Deployment / production
+
+| Item | Status |
+|---|---|
+| Production deploy pipeline repaired | ✅ verified with commit `a648be0` (health 200) |
+| Commercial code deployed | pending final merge/deploy |
+| DB migration applied | ⛔ no Supabase Management token or DB password |
+| PayPal configured | ⛔ no client id/secret/webhook/merchant id |
+| Real payment test | ⛔ owner credentials and authorization |
+| Google provider enabled | ⛔ owner Google Cloud/Supabase access |
+| GSC/GA4 connected | ⛔ owner Google access |
+| Two-account production E2E | ⛔ requires test accounts and DB migration |
+
+## D. Immediate next actions
+
+1. Provide `SUPABASE_ACCESS_TOKEN` (or run the SQL in Supabase SQL Editor) and apply `20261130190000_commercial_boost_referrals_v1.sql`.
+2. Provide PayPal sandbox client id/secret/webhook/merchant id; run sandbox E2E.
+3. Enable Google provider in Supabase after Google Cloud OAuth consent/callback setup.
+4. Verify Search Console via DNS TXT and submit sitemap.
+5. Set GA4 measurement ID and Data API credentials.
+6. Supply legal operator name, RUC, address, complaint channel and support contact.
+7. Create isolated test accounts and run the 30 acceptance tests.

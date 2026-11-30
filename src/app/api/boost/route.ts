@@ -1,3 +1,20 @@
-import { createClient } from '@/lib/supabase/server';
-import { getAuthenticatedUserId } from '@/lib/auth/server';
-export async function POST(){const userId=await getAuthenticatedUserId();if(!userId)return Response.json({error:'unauthorized'},{status:401});const s=await createClient();const{data,error}=await s.rpc('activate_profile_boost');if(error){const code=error.message.includes('boost_required')?'boost_required':error.message.includes('boost_already_active')?'boost_already_active':error.message.includes('profile_not_active')?'profile_not_active':'boost_failed';return Response.json({error:code},{status:code==='boost_required'?402:400})}await s.from('analytics_events').insert({user_id:userId,event_name:'boost_started',properties:{source:'profile'}});return Response.json(data)}
+import { NextResponse } from 'next/server';
+
+const headers = { 'cache-control': 'no-store' };
+
+/**
+ * The legacy 30-minute Boost action is retired. The commercial product is
+ * BOOST_7D and is only activated by a verified PayPal capture.
+ */
+export async function POST() {
+  return NextResponse.json({
+    error: 'boost_product_retired',
+    message: 'El producto anterior de 30 minutos fue reemplazado por Impulso de perfil – 7 días.',
+    product: 'BOOST_7D',
+    href: '/boost',
+  }, { status: 410, headers });
+}
+
+export async function GET() {
+  return NextResponse.json({ product: 'BOOST_7D', durationHours: 168, href: '/boost' }, { headers });
+}

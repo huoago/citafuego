@@ -4,6 +4,10 @@ import { updateSession } from '@/lib/supabase/proxy';
 const REFERRAL_COOKIE='cf_ref';
 const REFERRAL_CODE=/^[A-Z0-9]{10}$/;
 
+function setReferralCookie(response:NextResponse,code:string){
+  response.cookies.set(REFERRAL_COOKIE,code,{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',path:'/',maxAge:60*60*24*30});
+}
+
 export async function proxy(request:NextRequest){
   const host=request.headers.get('host')?.split(':')[0]?.toLowerCase();
   if(host==='www.citafuego.com'){
@@ -13,10 +17,25 @@ export async function proxy(request:NextRequest){
     url.port='';
     return NextResponse.redirect(url,308);
   }
+
+  const inviteMatch=request.nextUrl.pathname.match(/^\/invite\/([A-Za-z0-9]{10})$/);
+  if(inviteMatch){
+    const code=inviteMatch[1].toUpperCase();
+    if(REFERRAL_CODE.test(code)){
+      const destination=request.nextUrl.clone();
+      destination.pathname='/registro';
+      destination.search='';
+      destination.searchParams.set('ref',code);
+      const redirect=NextResponse.redirect(destination,307);
+      setReferralCookie(redirect,code);
+      return redirect;
+    }
+  }
+
   const response=await updateSession(request);
   const referral=request.nextUrl.searchParams.get('ref')?.trim().toUpperCase();
   if(request.nextUrl.pathname==='/registro'&&referral&&REFERRAL_CODE.test(referral)){
-    response.cookies.set(REFERRAL_COOKIE,referral,{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',path:'/',maxAge:60*60*24*30});
+    setReferralCookie(response,referral);
   }
   return response;
 }
