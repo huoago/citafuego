@@ -127,3 +127,4 @@ Database logic harness (outside the application test suite): `D:\AI\pgtest\valid
 - npm run build: PASS
 - PGlite migration harness: SHOWCASE_MIGRATION_OK, SHOWCASE_FUNCTIONAL_OK (public directory, handle resolution, favorites, city counts)
 - Not executed (external blockers): PayPal sandbox, Yape, Google login, GSC/GA4, production two-account E2E, mobile device QA.
+- Live production smoke after the 22:03Z deploy: PASSED (public pages, sitemap integrity, protected redirects, account auth, moderation provider).

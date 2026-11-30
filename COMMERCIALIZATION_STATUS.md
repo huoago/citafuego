@@ -39,3 +39,7 @@ Until those items are completed, the correct production state is:
 - Google button hidden when provider is unavailable;
 - no Google Pay button;
 - no claimed search rankings, analytics or revenue.
+
+## 2026-11-30 22:03Z deploy
+
+- Production now serves da27009aae72 (environment production). /citas fixed (login redirect). Full production smoke passed against the live site.
