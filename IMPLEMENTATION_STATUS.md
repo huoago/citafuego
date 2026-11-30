@@ -87,3 +87,6 @@ Legend: ✅ developed + local test; 🟡 code ready, external configuration pend
 - Privacy defaults flipped to opt-in for new profiles; region leakage closed in search and counts.
 - Admin directory review queue (/admin/directory) added.
 - Tests: 380/380. Deployment of this round pending merge (see DEPLOYMENT_REPORT).
+## Phase 2 deployed
+
+- f5e68846ffa9 live; legacy modules closed server-side; showcase copy/routes live; smoke passed on production. DB migrations (commercial + showcase v1 + phase2) remain the external blocker for real directory data and payments.
