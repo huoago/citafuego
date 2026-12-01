@@ -9,6 +9,7 @@ import { HandleForm } from '@/components/social/handle-form';
 import { TrustMark } from '@/components/profile/trust-mark';
 import { ReferralShare } from '@/components/growth/referral-share';
 import { VisibilitySettings } from '@/components/showcase/visibility-settings';
+import { ProfileVideoUploader } from '@/components/showcase/profile-video-uploader';
 
 export const dynamic='force-dynamic';
 const SettingLink=({href,children}:{href:string;children:React.ReactNode})=><Link href={href}>{children}<span aria-hidden="true">›</span></Link>;
@@ -80,13 +81,16 @@ export default async function Page(){
     referral:referralUrl?<section className="referralPage profileReferralModule"><div className="pageHeader"><p className="eyebrow">Tu enlace personal</p><h2>Invita amigos y gana 3 días</h2><p className="muted">Cuando una persona nueva entre por tu enlace y complete un registro válido, recibirás <strong>3 días de impulso</strong>. La recompensa se revisa después de 24 horas y respeta el límite mensual.</p></div><ReferralShare url={referralUrl}/><div className="referralRewardPanel"><strong>{referralCount}</strong><span>invitaciones válidas</span><p>Hasta {Number(referralData?.monthlyCap??5)} recompensas por mes natural. Solo cuentan registros nuevos con uso real; no auto-invitaciones ni cuentas repetidas.</p></div></section>:<div className="softPanel"><strong>Invitar amigos</strong><p>El programa de invitaciones se está configurando. Tu enlace aparecerá aquí cuando esté disponible.</p><Link className="ghostButton" href="/invitar">Ver programa</Link></div>,
     bio:<div className="softPanel"><strong>Tu bio</strong><p>{profile.bio||'Puedes añadir una bio cuando quieras.'}</p></div>,
     handle:social?<HandleForm initial={social.handle}/>:<div className="softPanel"><strong>Nombre de usuario</strong><p>Disponible cuando completes tus datos básicos.</p></div>,
-    visibility:<VisibilitySettings initial={{
-      public_visibility:profile.public_visibility==='public'||profile.public_visibility==='hidden'?profile.public_visibility:'authenticated',
-      public_index_enabled:Boolean(profile.public_index_enabled),
-      show_age:Boolean(profile.show_age),
-      show_city:profile.show_city!==false,
-      show_district:profile.show_district!==false,
-    }}/>,
+    visibility:<>
+      <VisibilitySettings initial={{
+        public_visibility:profile.public_visibility==='public'||profile.public_visibility==='hidden'?profile.public_visibility:'authenticated',
+        public_index_enabled:Boolean(profile.public_index_enabled),
+        show_age:Boolean(profile.show_age),
+        show_city:profile.show_city!==false,
+        show_district:profile.show_district!==false,
+      }}/>
+      <ProfileVideoUploader userId={id}/>
+    </>,
     shortcuts:<div className="profileSettingsGroups">
       <section className="settingsSection"><header><div><h2>Mi perfil</h2><p>Lo que otras personas ven y cómo quieres conectar.</p></div></header><div className="settingsList"><SettingLink href="/onboarding?edit=1">Editar perfil y preferencias</SettingLink><SettingLink href="/perfil/identidad">Identidad y deseos</SettingLink><SettingLink href="/perfil/fotos">Fotos y foto principal</SettingLink><SettingLink href="/perfil/prompts">Preguntas de perfil</SettingLink><SettingLink href="/invitar">Invitar a un amigo · 3 días de impulso</SettingLink><SettingLink href="/me/boost">Mi impulso · estado y estadísticas</SettingLink><SettingLink href="/boost">Impulso de perfil · 7 días</SettingLink></div></section>
       <section className="settingsSection"><header><div><h2>Contenido y social</h2><p>Tu actividad, publicaciones y contenido privado.</p></div></header><div className="settingsList"><SettingLink href="/stories">Stories de 24 horas</SettingLink><SettingLink href="/stories/nuevo">Crear Story</SettingLink><SettingLink href="/blog/mio">Mi blog</SettingLink><SettingLink href="/guardados">Publicaciones guardadas</SettingLink><SettingLink href="/albumes">Álbumes privados</SettingLink></div></section>

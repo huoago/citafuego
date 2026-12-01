@@ -1659,6 +1659,25 @@ create policy profile_videos_owner_read on public.profile_videos
   for select to authenticated using(user_id=auth.uid() or public.is_trust_admin(auth.uid()));
 revoke all on table public.profile_videos from anon;
 
+-- Private storage bucket for life videos (owner upload, admin read, signed URLs only)
+do $$ begin
+  if to_regclass('storage.buckets') is not null then
+    insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+    values('profile-videos','profile-videos',false,52428800,array['video/mp4','video/webm'])
+    on conflict(id) do update set public=false,file_size_limit=excluded.file_size_limit,allowed_mime_types=excluded.allowed_mime_types;
+  end if;
+end $$;
+do $$ begin
+  if to_regclass('storage.objects') is not null then
+    drop policy if exists profile_videos_owner_insert on storage.objects;
+    create policy profile_videos_owner_insert on storage.objects
+      for insert to authenticated with check (bucket_id='profile-videos' and owner=auth.uid());
+    drop policy if exists profile_videos_owner_select on storage.objects;
+    create policy profile_videos_owner_select on storage.objects
+      for select to authenticated using (bucket_id='profile-videos' and (owner=auth.uid() or public.is_trust_admin(auth.uid())));
+  end if;
+end $$;
+
 -- ---------------------------------------------------------------------------
 -- 5. Public directory RPCs (aggregate and privacy-safe; anon allowed)
 -- ---------------------------------------------------------------------------
@@ -2232,6 +2251,21 @@ grant execute on function public.public_profile_counts_by_city() to anon,authent
 -- ---------------------------------------------------------------------------
 -- 5. Admin directory review (closed loop)
 -- ---------------------------------------------------------------------------
+create or replace function public.admin_list_pending_videos()
+returns jsonb language plpgsql stable security definer set search_path=public as $$
+begin
+  if not public.is_trust_admin(auth.uid()) then raise exception 'forbidden'; end if;
+  return (
+    select coalesce(jsonb_agg(jsonb_build_object(
+      'id',v.id,'userId',v.user_id,'displayName',p.display_name,'storagePath',v.storage_path,
+      'status',v.status,'createdAt',v.created_at
+    ) order by v.created_at asc),'[]'::jsonb)
+    from public.profile_videos v join public.profiles p on p.id=v.user_id
+    where v.status='pending'
+  );
+end; $$;
+revoke all on function public.admin_list_pending_videos() from public,anon;
+grant execute on function public.admin_list_pending_videos() to authenticated;
 create or replace function public.admin_get_directory_queue(p_status text default 'pending')
 returns jsonb language plpgsql stable security definer set search_path=public as $$
 begin

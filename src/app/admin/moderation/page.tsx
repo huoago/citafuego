@@ -14,7 +14,10 @@ export default async function ModerationAdminPage() {
   const me = await getAuthenticatedUserId();
   if (!me) redirect('/iniciar-sesion');
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc('admin_list_moderation_queue', { p_status: 'pending' });
+  const [{ data, error }, { data: videoData }] = await Promise.all([
+    supabase.rpc('admin_list_moderation_queue', { p_status: 'pending' }),
+    supabase.rpc('admin_list_pending_videos'),
+  ]);
   const rows = (Array.isArray(data) ? (data as Record<string, unknown>[]) : []).map((row) => ({
     id: String(row.id ?? ''),
     kind: String(row.kind ?? ''),
@@ -25,6 +28,12 @@ export default async function ModerationAdminPage() {
     note: row.note ? String(row.note) : null,
     createdAt: String(row.createdAt ?? ''),
   })) as QueueRow[];
+  const videos = (Array.isArray(videoData) ? (videoData as Record<string, unknown>[]) : []).map((row) => ({
+    id: String(row.id ?? ''),
+    displayName: String(row.displayName ?? ''),
+    storagePath: String(row.storagePath ?? ''),
+    createdAt: String(row.createdAt ?? ''),
+  }));
 
   return <main className="adminPage">
     <div className="pageHeader"><p className="eyebrow">Administración</p><h1>Cola de moderación</h1></div>
@@ -36,6 +45,13 @@ export default async function ModerationAdminPage() {
       </table>
     )}
     <p className="adminHint">La revisión (aprobar, rechazar, escalar) y el registro de auditoría se ejecutan mediante RPC de administrador, nunca con escritura directa de cliente.</p>
+    <h2>Videos pendientes</h2>
+    {!videos.length ? <p className="adminEmpty">No hay videos pendientes.</p> : (
+      <table className="adminTable">
+        <thead><tr><th>Fecha</th><th>Persona</th><th>Archivo</th></tr></thead>
+        <tbody>{videos.map((video) => <tr key={video.id}><td>{video.createdAt}</td><td>{video.displayName}</td><td>{video.storagePath}</td></tr>)}</tbody>
+      </table>
+    )}
     <p><Link href="/admin">Volver a administración</Link></p>
   </main>;
 }

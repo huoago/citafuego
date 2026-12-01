@@ -68,3 +68,10 @@ Steps:
 5. Approve test profiles in /admin/directory (admin account) and confirm they appear in /explorar.
 
 Alternative: add the Supabase personal access token as GitHub secret SUPABASE_ACCESS_TOKEN and run the "Apply commercial boost migration (manual)" workflow with input APPLY (it applies the commercial migration; the showcase files are applied the same way from the SQL editor or a follow-up workflow).
+## 12. Supabase CLI authorization (attempted, needs interactive owner action)
+
+- Tried the official Supabase CLI login flow from this environment. It requires an interactive browser authorization (non-TTY environments are rejected), so the CLI cannot complete without the owner clicking Authorize.
+- Owner steps (pick one):
+  1. SQL Editor route (recommended): sign in to https://supabase.com/dashboard/project/stfbybkutnoqoxhqxyou/sql/new and paste supabase/production-apply-all.sql, then Run.
+  2. Access token route: Supabase Dashboard → Account → Access Tokens → create a token, add it as GitHub secret SUPABASE_ACCESS_TOKEN; then dispatch "Apply commercial boost migration (manual)" with input APPLY for the commercial migration (showcase migrations still need the SQL editor or a follow-up workflow run).
+- The SQL editor is already open in the browser. After running, /api/profiles/public must return 200 with {profiles:[]} instead of 503 directory_unavailable.

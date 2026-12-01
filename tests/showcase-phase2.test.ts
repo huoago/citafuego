@@ -92,3 +92,17 @@ test('legacy dating entries are gone from the public directory page',()=>{
   const page=read('src/app/explorar/page.tsx');
   assert.doesNotMatch(page,/descubrir/i);
 });
+
+test('life videos have a private bucket, owner policies and review flow',()=>{
+  const v1=read('supabase/migrations/20261201120000_showcase_directory_v1.sql');
+  assert.match(v1,/insert into storage\.buckets\(id,name,public,file_size_limit,allowed_mime_types\)/);
+  assert.match(v1,/profile_videos_owner_insert/);
+  assert.match(v1,/profile_videos_owner_select/);
+  const api=read('src/app/api/profile/videos/route.ts');
+  assert.match(api,/status: 'pending'/);
+  assert.match(api,/db_unavailable/);
+  const uploader=read('src/components/showcase/profile-video-uploader.tsx');
+  assert.match(uploader,/Quedará en revisión/);
+  const phase2=read('supabase/migrations/20261202120000_showcase_phase2_v1.sql');
+  assert.match(phase2,/admin_list_pending_videos/);
+});
