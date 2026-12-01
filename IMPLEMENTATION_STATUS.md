@@ -96,3 +96,8 @@ Legend: ✅ developed + local test; 🟡 code ready, external configuration pend
 ## Phase 4 status
 
 - Video upload/review code merged to main (a726b4b); production deploy pending Vercel quota (auto at 17:10Z). DB activation still awaits owner authorization; Supabase CLI login requires interactive browser approval and cannot complete from this environment (steps in BLOCKERS.md).
+## V1.0 MVP (2026-12-01)
+
+- RELEASE_PLAN.md created: V1.0 basic free operation is the only release scope; V1.1–V1.3 modules stay server-closed via feature flags (VIDEO_UPLOAD_ENABLED / PAID_BOOST_ENABLED / REFERRAL_BOOST_ENABLED default false) with API gates; /admin/features shows real module status.
+- main: 116dfa03. Production still 63d7ee5490bf (Vercel rolling quota resets 2026-12-02 00:05Z; resume workflow deploys at 00:15Z/12:20Z).
+- V1.0 opens to real users only after: production DB migration (owner runs supabase/production-apply-all.sql) + isolated-account acceptance passes.
