@@ -27,7 +27,11 @@ Owner action: add `PAYPAL_ENV=sandbox`, `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRE
 
 ## 4. Yape (S/6.99)
 
-Owner action: provide Yape Empresas / processor credentials and category approval. Channel stays closed (readiness endpoint reports the true state).
+Owner action: provide Yape Empresas / processor credentials and category approval. Channel stays closed (readiness endpoint reports the true state). Verified 2026-12-01: `/api/payments/yape/readiness` → configured:false / missing_merchant_credentials; no purchase UI is rendered while PAYMENTS_ENABLED/PAID_BOOST_ENABLED stay false and the boost page states that Yape is not enabled yet.
+
+## 4b. Email sending scale (custom SMTP)
+
+The project currently uses the built-in mailer, whose hourly send quota is very small (`over_email_send_rate_limit` surfaces as 429 registration_rate_limited under load). Email registration works (verified end-to-end with a real GoTrue 8-digit OTP), but bursts of signups can hit the quota. Owner action for scale: configure custom SMTP in Supabase Auth (SMTP_* values in .env.example are documentation only). Not a V1.0 launch blocker for the free MVP with expected low volume.
 
 ## 5. Google OAuth production test
 

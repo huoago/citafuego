@@ -100,6 +100,12 @@ Passing against the live site with isolated QA accounts (qa-20261201 / qa-report
 15. Account deletion request (admin RPC → deletion_requested, 7-day job scheduled). ✔
 16. Production DB permission checks: anon cannot read impressions/commercial config/orders/entitlements (401); anon can call the public directory RPC; user-scoped and admin RPCs deny anon (401). ✔
 17. Mobile and desktop browser checks (homepage, register, onboarding, photo manager, directory). ✔
-18. Email OTP registration: SMTP delivery accepted by GoTrue (OTP send 200); full code-verification run is retried after the built-in mailer's hourly quota window (see BLOCKERS). The gate itself is verified server-side: the register route flips between 503 disabled and 400 validation states exactly with the DB flag.
+18. Email OTP registration: SMTP delivery accepted by GoTrue (OTP send 200); code verification completed against production with a real GoTrue-issued 8-digit OTP through the live verify route (session established, user cleaned up). This surfaced and fixed a real bug: GoTrue issues 8-digit codes but the route/form only accepted 6 — fixed in `2c5d8be` (deploy run #170 passed all gates) with 6–8 digit acceptance and neutral copy. Note: the built-in mailer's hourly send quota is very small; custom SMTP is the recommended next step before scaling (see BLOCKERS).
 
-All acceptance data is isolated: QA profiles never reached the public directory as real content and the test accounts are cleaned up (one remains only to finish the email-verification run, then deleted).
+All acceptance data is isolated: QA profiles never reached the public directory as real content and the test accounts were deleted (auth.users back to the 9-user baseline; the directory returns an empty list; no QA roles, sanctions or media remain).
+
+## OTP length fix deploy (2026-12-01)
+
+- Production serves `2c5d8be26ffb` (PR #133); deploy run #170 passed all gates including live smoke.
+- Root cause: production GoTrue issues 8-digit email OTP codes; the register verify route and form accepted only 6. Fixed to accept 6–8 digits with neutral copy; regression tests added (390 pass).
+- Email verification acceptance completed with a real GoTrue-issued 8-digit OTP through the live verify route: session established, then the test user was deleted.
