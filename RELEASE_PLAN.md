@@ -22,7 +22,9 @@ Status legend: ⬜ 未开发 · ✅ 开发完成 · 🧪 测试通过 · 🚀 �
 | Production database migration | ✅🧪🚀 (production-apply-all.sql applied 2026-12-01; commercial + showcase v1 + phase2; history synced) |
 | Email registration (OTP + verification) | ✅🧪🚀 (DB flag EMAIL_REGISTRATION_ENABLED controls API + UI; SMTP delivery verified) |
 
-V1.0 opens to real users after the isolated-account acceptance (register→photo→review→public→directory→search→hide/ban/delete) passes on production. The database layer is live; the remaining gate is the isolated acceptance run on the live site.
+**V1.0 acceptance (production, isolated accounts, 2026-12-01):** register/age gate, login, profile creation + activation, photo upload + moderation, admin review, public opt-in, directory + city search, anonymous signed photos, public profile page, edit→re-review, hide, report, ban, deletion request, DB permission checks, mobile/desktop — all ✔. Email OTP code-verification run is retried after the built-in mailer hourly quota window; the server-side flag gate is verified.
+
+**V1.0 opens to real users** with: free registration (account + verified email), the review-gated public directory, and all paid/Google/video modules server-closed via flags. Launch checks that remain external (do not block free use): custom SMTP for email scale, Google OAuth provider, GSC/GA4, legal operator data before any charging.
 
 ## V1.1 — UX improvements (module-gated, OFF until accepted)
 
