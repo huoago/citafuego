@@ -2311,6 +2311,17 @@ revoke all on function public.admin_set_directory_status(uuid,text,text) from pu
 grant execute on function public.admin_set_directory_status(uuid,text,text) to authenticated;
 
 -- ---------------------------------------------------------------------------
+-- 5b. Owner-updatable visibility columns
+-- ---------------------------------------------------------------------------
+-- profiles uses column-level grants for authenticated (no table-level UPDATE),
+-- so the new visibility columns must be granted explicitly. Admin-owned columns
+-- (directory_status, directory_version, directory_reviewed_at, status,
+-- verification_badge, profile_completion) remain outside any user grant.
+
+grant update(public_visibility, public_index_enabled, show_age, show_city, show_district)
+  on public.profiles to authenticated;
+
+-- ---------------------------------------------------------------------------
 -- 6. Storage read policies for the public directory (signed URLs)
 -- ---------------------------------------------------------------------------
 -- The app signs photo/video URLs through the storage API with the viewer's own
@@ -2319,6 +2330,38 @@ grant execute on function public.admin_set_directory_status(uuid,text,text) to a
 -- approved videos) of active profiles whose directory publication is approved
 -- and visible to the public. Paths stay private: nothing else is readable by
 -- anon, and no other profile's media is exposed.
+--
+-- The policy expression references public.profile_photos/profiles, which anon
+-- has no column privileges on, so the check lives in a SECURITY DEFINER helper
+-- that the policy calls with the object path.
+
+create or replace function public.can_anon_view_approved_media(p_bucket text, p_path text)
+returns boolean language sql stable security definer set search_path=public as $$
+  select case
+    when p_bucket='profile-photos' then exists(
+      select 1 from public.profile_photos ph
+      join public.profiles p on p.id=ph.user_id
+      where ph.storage_path=p_path
+        and ph.status='approved'
+        and ph.recommendation_status='eligible'
+        and p.status='active'
+        and p.public_visibility='public'
+        and p.directory_status='approved'
+    )
+    when p_bucket='profile-videos' then exists(
+      select 1 from public.profile_videos v
+      join public.profiles p on p.id=v.user_id
+      where v.storage_path=p_path
+        and v.status='approved'
+        and p.status='active'
+        and p.public_visibility='public'
+        and p.directory_status='approved'
+    )
+    else false
+  end;
+$$;
+revoke all on function public.can_anon_view_approved_media(text,text) from public;
+grant execute on function public.can_anon_view_approved_media(text,text) to anon,authenticated;
 
 do $$ begin
   if to_regclass('storage.objects') is not null then
@@ -2326,31 +2369,14 @@ do $$ begin
     create policy profile_photos_anon_select_approved on storage.objects
       for select to anon using (
         bucket_id='profile-photos'
-        and exists (
-          select 1 from public.profile_photos ph
-          join public.profiles p on p.id=ph.user_id
-          where ph.storage_path=storage.objects.name
-            and ph.status='approved'
-            and ph.recommendation_status='eligible'
-            and p.status='active'
-            and p.public_visibility='public'
-            and p.directory_status='approved'
-        )
+        and public.can_anon_view_approved_media('profile-photos', storage.objects.name)
       );
 
     drop policy if exists profile_videos_anon_select_approved on storage.objects;
     create policy profile_videos_anon_select_approved on storage.objects
       for select to anon using (
         bucket_id='profile-videos'
-        and exists (
-          select 1 from public.profile_videos v
-          join public.profiles p on p.id=v.user_id
-          where v.storage_path=storage.objects.name
-            and v.status='approved'
-            and p.status='active'
-            and p.public_visibility='public'
-            and p.directory_status='approved'
-        )
+        and public.can_anon_view_approved_media('profile-videos', storage.objects.name)
       );
   end if;
 end $$;
