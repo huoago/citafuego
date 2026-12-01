@@ -93,3 +93,6 @@ Legend: ✅ developed + local test; 🟡 code ready, external configuration pend
 ## Phase 3 deployed (63d7ee5490bf)
 
 - Directory-unavailable semantics, showcase viewer (grid/list/lightbox/share/videos), /peru & /callao copy, legacy entry removal live; smoke passed. Database activation still pending owner action in Supabase SQL editor.
+## Phase 4 status
+
+- Video upload/review code merged to main (a726b4b); production deploy pending Vercel quota (auto at 17:10Z). DB activation still awaits owner authorization; Supabase CLI login requires interactive browser approval and cannot complete from this environment (steps in BLOCKERS.md).
