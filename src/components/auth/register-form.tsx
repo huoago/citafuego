@@ -81,8 +81,8 @@ export function RegisterForm({turnstileSiteKey=''}:{turnstileSiteKey?:string}) {
 
   async function verifyCode(event:React.FormEvent<HTMLFormElement>){
     event.preventDefault();
-    const normalized=code.replace(/\D/g,'').slice(0,6);
-    if(normalized.length!==6){setError('Introduce el código de 6 dígitos que recibiste por correo.');return;}
+    const normalized=code.replace(/\D/g,'').slice(0,8);
+    if(normalized.length<6||normalized.length>8){setError('Introduce el código de verificación que recibiste por correo.');return;}
     setVerifying(true);setError('');
     try{
       const response=await fetch('/api/auth/register/verify',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:sentEmail,code:normalized})});
@@ -105,19 +105,19 @@ export function RegisterForm({turnstileSiteKey=''}:{turnstileSiteKey?:string}) {
     <span className="authEmailSentIcon" aria-hidden="true">✉</span>
     <p className="authStepIndicator">Paso 2 de 2</p>
     <h2>Introduce tu código</h2>
-    <p>Enviamos un código de 6 dígitos a <strong>{maskEmail(sentEmail)}</strong>.</p>
+    <p>Enviamos un código de verificación a <strong>{maskEmail(sentEmail)}</strong>.</p>
     <form className="authCodeForm" onSubmit={verifyCode}>
       <label htmlFor="registration-code">Código de verificación</label>
-      <input id="registration-code" className="authCodeInput" value={code} onChange={event=>setCode(event.target.value.replace(/\D/g,'').slice(0,6))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} placeholder="000000" aria-describedby="registration-code-help" required autoFocus />
+      <input id="registration-code" className="authCodeInput" value={code} onChange={event=>setCode(event.target.value.replace(/\D/g,'').slice(0,8))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6,8}" maxLength={8} placeholder="••••••••" aria-describedby="registration-code-help" required autoFocus />
       <small id="registration-code-help" className="fieldHelp">El código es de un solo uso y caduca por seguridad.</small>
-      <button className="ctaButton fullWidth" disabled={verifying||code.length!==6}>{verifying?'Verificando…':'Verificar y crear cuenta'}</button>
+      <button className="ctaButton fullWidth" disabled={verifying||code.length<6||code.length>8}>{verifying?'Verificando…':'Verificar y crear cuenta'}</button>
     </form>
     {error?<p className="formError" role="alert">{error}</p>:null}
     <button type="button" className="textButton authResetButton" onClick={()=>{setSentEmail('');setCode('');setError('');resetChallenge()}}>Usar otro correo o reenviar</button>
   </div>;
 
   return <form className="formStack registrationForm" onSubmit={submit}>
-    <div className="authStepHeader"><span className="authStepBadge">1</span><div><strong>Tu cuenta</strong><small>Te enviaremos un código de 6 dígitos.</small></div></div>
+    <div className="authStepHeader"><span className="authStepBadge">1</span><div><strong>Tu cuenta</strong><small>Te enviaremos un código de verificación por correo.</small></div></div>
     <label>Correo electrónico<input type="email" name="email" autoComplete="email" inputMode="email" placeholder="tu@correo.com" maxLength={254} required /></label>
     <label>Fecha de nacimiento<input type="date" name="birthDate" autoComplete="bday" min="1900-01-01" max={adultMaxDate()} required /><small className="fieldHelp">Solo la usamos para comprobar que tienes 18 años o más. No aparece en tu perfil.</small></label>
     <fieldset className="legalGroup">

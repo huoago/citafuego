@@ -27,14 +27,14 @@ test('V11 requests a six digit email code with legal metadata and keeps legacy c
   assert.match(route,/sensitive_data_version/);
   assert.match(route,/auth\/confirm\?flow=register/);
   assert.match(route,/delivery:'otp_code'/);
-  assert.match(route,/código de 6 dígitos/);
+  assert.match(route,/código de verificación/);
 });
 
 test('V11 verifies the email OTP and establishes the SSR auth session',()=>{
   const route=read('src/app/api/auth/register/verify/route.ts');
   assert.match(route,/verifyOtp/);
   assert.match(route,/type:'email'/);
-  assert.match(route,/\^\\d\{6\}\$/);
+  assert.match(route,/\^\\d\{6,8\}\$/);
   assert.match(route,/getUser\(\)/);
   assert.match(route,/next:'\/onboarding'/);
 });
@@ -43,7 +43,8 @@ test('V11 registration UI is code-first, passwordless and does not recommend bro
   const form=read('src/components/auth/register-form.tsx');
   assert.match(form,/Recibir código por correo/);
   assert.match(form,/autoComplete="one-time-code"/);
-  assert.match(form,/maxLength=\{6\}/);
+  assert.match(form,/maxLength=\{8\}/);
+  assert.match(form,/pattern="\[0-9\]\{6,8\}"/);
   assert.match(form,/Verificar y crear cuenta/);
   assert.match(form,/Usar otro correo o reenviar/);
   assert.doesNotMatch(form,/Usa el registro por teléfono/);

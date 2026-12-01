@@ -50,3 +50,13 @@ test('email registration is gated by the database feature flag in all backend ro
   assert.match(register,/email_registration_disabled/);
   assert.match(readiness,/emailRegistration:emailRegistrationEnabled/);
 });
+
+test('email OTP verification accepts the production GoTrue code length (6-8 digits)',()=>{
+  const verify=read('src/app/api/auth/register/verify/route.ts');
+  assert.match(verify,/\^\\d\{6,8\}\$/);
+  const form=read('src/components/auth/register-form.tsx');
+  assert.match(form,/maxLength=\{8\}/);
+  assert.match(form,/pattern="\[0-9\]\{6,8\}"/);
+  const route=read('src/app/api/auth/register/route.ts');
+  assert.doesNotMatch(route,/código de 6 dígitos/);
+});
