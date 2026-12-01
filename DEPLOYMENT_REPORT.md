@@ -58,3 +58,8 @@ The deployed iteration includes:
 - /api/profiles/public now returns 503 directory_unavailable while the production DB migrations are missing (explicit service error, no fake zero-user result); /explorar shows the explicit unavailable state.
 - Grid/list toggle, fullscreen lightbox, share button and profile videos are live.
 - Supabase SQL editor opened for the owner; one-paste bundle supabase/production-apply-all.sql committed with owner steps in BLOCKERS.md.
+## Phase 4 (2026-12-01 00:05Z)
+
+- Merged to main (a726b4b): profile video upload flow (private profile-videos bucket + owner/admin storage policies), /api/profile/videos with honest db_unavailable errors, admin pending-videos review RPC and section, refreshed one-paste bundle + checksums.
+- Production deploy blocked again by the Vercel daily API deployment quota (402, reset 2026-12-01 16:05Z). resume-commercial-deploy.yml will deploy main automatically at 17:10Z. Production stays on 63d7ee5490bf and remains healthy.
+- Production database migration still pending owner action in the Supabase SQL editor (bundle supabase/production-apply-all.sql).
