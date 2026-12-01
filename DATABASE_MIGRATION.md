@@ -134,3 +134,7 @@ Safe rollback:
 - Checksum: sha256-f30235b52a4a2077e25007effd1bddb038661d24dc648252b438dba0e176b2b5
 - Validated in PostgreSQL 17 WASM: PHASE2_MIGRATION_OK / PHASE2_FUNCTIONAL_OK (toggles, review gate, edit→pending re-review, counts privacy).
 - Storage signed URLs: uses the standard Supabase storage.create_signed_url(bucket,path,ttl) function (documented Supabase API); each call returns signed_url and is wrapped in exception handling so a failure yields a photo-less card instead of an error.
+## Manual application & migration history
+
+- One-paste bundle: supabase/production-apply-all.sql (ordered, idempotent). At the end it inserts the three versions into supabase_migrations.schema_migrations when that table exists, so a future Supabase CLI db push will not re-run the same migrations.
+- Rollback: supabase/production-rollback.sql removes only the new showcase/commercial objects (RPCs, profile_favorites, profile_videos, moderation_queue, profile visibility columns, profile-videos bucket). Commercial money tables (products, payment_orders, transactions, entitlements, referrals, impressions) are intentionally NOT dropped by the rollback script; revenue history must never be deleted by an automated script.

@@ -2,7 +2,10 @@ name: Resume commercial production deploy after quota reset
 
 on:
   schedule:
-    - cron: '10 17 * * *'
+    # Vercel's daily API deployment quota is rolling 24h. Run 10 minutes
+    # after the most common reset window and keep a manual dispatch.
+    - cron: '15 0 * * *'
+    - cron: '20 12 * * *'
   workflow_dispatch:
 
 permissions:

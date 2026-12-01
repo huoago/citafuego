@@ -2305,3 +2305,18 @@ begin
 end; $$;
 revoke all on function public.admin_set_directory_status(uuid,text,text) from public,anon;
 grant execute on function public.admin_set_directory_status(uuid,text,text) to authenticated;
+
+
+-- ============================================================
+-- Migration history sync (so future CLI db push does not re-run)
+-- ============================================================
+do  begin
+  if to_regclass('supabase_migrations.schema_migrations') is not null then
+    insert into supabase_migrations.schema_migrations(version,statements,name)
+    values
+      ('20261130190000',null,'commercial_boost_referrals_v1'),
+      ('20261201120000',null,'showcase_directory_v1'),
+      ('20261202120000',null,'showcase_phase2_v1')
+    on conflict(version) do nothing;
+  end if;
+end ;
