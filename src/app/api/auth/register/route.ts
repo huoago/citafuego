@@ -21,5 +21,5 @@ export async function POST(request:Request){
  const appUrl=getAuthRequestOrigin(request);
  const{error}=await s.auth.signInWithOtp({email:parsed.data.email.toLowerCase(),options:{shouldCreateUser:true,emailRedirectTo:`${appUrl}/auth/confirm?flow=register`,data:{birth_date:parsed.data.birthDate,terms_version:versions.terms,privacy_version:versions.privacy,sensitive_data_version:versions.sensitive_data}}});
  if(error){if(error.status===429)return Response.json({error:'registration_rate_limited'},{status:429});if(error.code==='email_address_not_authorized')return Response.json({error:'email_delivery_unavailable'},{status:503});return Response.json({error:'registration_unavailable'},{status:503});}
- return Response.json({ok:true,delivery:'otp_code',message:'Te enviamos un código de 6 dígitos por correo.',antiBot:challenge.configured});
+ return Response.json({ok:true,delivery:'otp_code',message:'Te enviamos un código de verificación por correo.',antiBot:challenge.configured});
 }

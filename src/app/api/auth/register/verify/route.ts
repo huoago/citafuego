@@ -3,7 +3,7 @@ import {createClient} from '@/lib/supabase/server';
 
 const schema=z.object({
   email:z.string().trim().email().max(254),
-  code:z.string().trim().regex(/^\d{6}$/),
+  code:z.string().trim().regex(/^\d{6,8}$/),
 });
 
 export async function POST(request:Request){
