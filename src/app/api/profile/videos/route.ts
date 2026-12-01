@@ -2,12 +2,15 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getAuthenticatedUserId } from '@/lib/auth/server';
 import { createClient } from '@/lib/supabase/server';
+import { requireModuleEnabled } from '@/lib/features/modules';
 
 const schema = z.object({
   path: z.string().min(1).max(512).regex(/^[a-zA-Z0-9/_.-]+$/),
 });
 
 export async function POST(request: Request) {
+  const gate = await requireModuleEnabled('VIDEO_UPLOAD_ENABLED');
+  if (!gate.ok) return gate.response;
   const me = await getAuthenticatedUserId();
   if (!me) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   const body = await request.json().catch(() => null);
