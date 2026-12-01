@@ -111,3 +111,11 @@ Legend: ✅ developed + local test; 🟡 code ready, external configuration pend
 - Yape verified closed: /api/payments/yape/readiness → configured:false (missing_merchant_credentials); purchase UI stays hidden behind PAYMENTS_ENABLED/PAID_BOOST_ENABLED=false.
 - Tests: 385/385 pass; lint, typecheck and production build pass.
 - Production deploys the new code via the standard production-deploy workflow; after deploy, EMAIL_REGISTRATION_ENABLED is enabled and the isolated-account acceptance runs on the live site.
+
+## V1.0 acceptance complete (2026-12-01 evening)
+
+- Isolated acceptance passed on production for: registration + age gate, login, profile creation/activation, photo upload + moderation, admin review, public opt-in, directory + city search, anonymous signed photos, public profile page, edit→re-review, hide, report, ban, deletion request, DB permission checks, mobile/desktop. QA data cleaned (auth.users back to baseline; directory empty).
+- Bug found and fixed during acceptance: profiles visibility columns had no authenticated UPDATE grant (visibility PATCH failed) — granted in production and added to the phase2 migration (PR #131).
+- Bug found and fixed: GoTrue issues 8-digit email OTP codes while the verify route/form accepted only 6 — fixed to 6–8 digits (PR #133, deploy run #170 green); email verification then passed with a real GoTrue OTP.
+- Email registration enabled (flag on); Yape stays closed (missing merchant credentials) and the boost page shows the honest not-enabled state.
+- Production serves 2c5d8be26ffb; production smoke passed; deploy gates all green.
