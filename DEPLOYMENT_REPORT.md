@@ -71,3 +71,35 @@ The deployed iteration includes:
 - RELEASE_PLAN.md created: V1.0 basic free operation is the only release scope; V1.1–V1.3 modules stay server-closed via feature flags (VIDEO_UPLOAD_ENABLED / PAID_BOOST_ENABLED / REFERRAL_BOOST_ENABLED default false) with API gates; /admin/features shows real module status.
 - main: 116dfa03. Production still 63d7ee5490bf (Vercel rolling quota resets 2026-12-02 00:05Z; resume workflow deploys at 00:15Z/12:20Z).
 - V1.0 opens to real users only after: production DB migration (owner runs supabase/production-apply-all.sql) + isolated-account acceptance passes.
+
+## V1.0 activation deploy (2026-12-01)
+
+- Production serves `6e6b4d2b458b` (PR #130, merged via the standard PR flow after the main-integrity gate correctly rejected a direct push). Production deploy run #169 passed every gate: provenance, secret scan, lint, typecheck, 389 tests, build, Vercel deploy, live smoke.
+- Production database activated: production-apply-all.sql applied (commercial + showcase v1 + phase2, history synced) with two pre-apply fixes (legacy empty referrals renamed; history-sync DO block repaired) and two post-apply deltas verified live (owner visibility column grants via PR #131; SECURITY DEFINER anon-media policy helper).
+- Email registration enabled via the DB flag EMAIL_REGISTRATION_ENABLED (register/verify/bind routes + readiness UI gate on the same flag); `/api/auth/readiness` reports account:true, emailRegistration:true, google:false, phone:false.
+- Yape verified closed: `/api/payments/yape/readiness` → configured:false (missing_merchant_credentials); purchase UI stays gated behind PAYMENTS_ENABLED/PAID_BOOST_ENABLED=false and shows honest "not yet enabled" copy.
+
+## V1.0 isolated acceptance (production, 2026-12-01)
+
+Passing against the live site with isolated QA accounts (qa-20261201 / qa-report-01, deleted or scheduled for deletion afterwards):
+
+1. Registration (account + password) and 18+ age gate (minors rejected with adult_only). ✔
+2. Legal consent completion (terms/privacy/sensitive versions). ✔
+3. Login by username and password (SSR session persists across pages). ✔
+4. Profile creation (display name, city Lima, district Miraflores, bio) and activation to status=active. ✔
+5. Photo upload with EXIF sanitization and moderation queue submission. ✔
+6. Admin photo review (approve → status approved / recommendation eligible). ✔
+7. User-authorized public visibility (visibility PATCH after column-grant fix). ✔
+8. Directory listing by city and search (get_public_profiles_page). ✔
+9. Anonymous signed photo URL serves (image/webp, 200). ✔
+10. Public profile page /perfil/{handle} renders for guests. ✔
+11. Edit → automatic re-review (directory pending) → admin re-approval. ✔
+12. Hide (visibility hidden) removes profile from the directory. ✔
+13. Report by a second account (reportId created; admin resolve endpoint exists). ✔
+14. Ban from a second admin excludes profile from directory and 404s the public page; status=banned. ✔
+15. Account deletion request (admin RPC → deletion_requested, 7-day job scheduled). ✔
+16. Production DB permission checks: anon cannot read impressions/commercial config/orders/entitlements (401); anon can call the public directory RPC; user-scoped and admin RPCs deny anon (401). ✔
+17. Mobile and desktop browser checks (homepage, register, onboarding, photo manager, directory). ✔
+18. Email OTP registration: SMTP delivery accepted by GoTrue (OTP send 200); full code-verification run is retried after the built-in mailer's hourly quota window (see BLOCKERS). The gate itself is verified server-side: the register route flips between 503 disabled and 400 validation states exactly with the DB flag.
+
+All acceptance data is isolated: QA profiles never reached the public directory as real content and the test accounts are cleaned up (one remains only to finish the email-verification run, then deleted).
