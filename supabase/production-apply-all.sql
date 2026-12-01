@@ -1963,7 +1963,10 @@ insert into public.feature_flags(key,enabled) values
   ('AI_MATCH_ENABLED',false),
   ('CHAT_ENABLED',false),
   ('VIDEO_CALLS_ENABLED',false),
-  ('SHOWCASE_DIRECTORY_ENABLED',true)
+  ('SHOWCASE_DIRECTORY_ENABLED',true),
+  ('VIDEO_UPLOAD_ENABLED',false),
+  ('PAID_BOOST_ENABLED',false),
+  ('REFERRAL_BOOST_ENABLED',false)
 on conflict(key) do update set enabled=excluded.enabled;
 
 create or replace function public.get_module_toggle(p_key text)

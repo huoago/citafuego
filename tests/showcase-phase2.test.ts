@@ -11,6 +11,22 @@ test('phase 2 closes legacy dating modules and keeps the showcase directory on',
   assert.match(phase2,/\(\s*'CHAT_ENABLED',false\s*\)/);
   assert.match(phase2,/\(\s*'VIDEO_CALLS_ENABLED',false\s*\)/);
   assert.match(phase2,/\(\s*'SHOWCASE_DIRECTORY_ENABLED',true\s*\)/);
+  assert.match(phase2,/\(\s*'VIDEO_UPLOAD_ENABLED',false\s*\)/);
+  assert.match(phase2,/\(\s*'PAID_BOOST_ENABLED',false\s*\)/);
+  assert.match(phase2,/\(\s*'REFERRAL_BOOST_ENABLED',false\s*\)/);
+});
+
+test('V1.1+ modules are server-gated and surfaced in the admin flags page',()=>{
+  const videos=read('src/app/api/profile/videos/route.ts');
+  assert.match(videos,/requireModuleEnabled\('VIDEO_UPLOAD_ENABLED'\)/);
+  const create=read('src/app/api/payments/paypal/create-order/route.ts');
+  assert.match(create,/requireModuleEnabled\('PAID_BOOST_ENABLED'\)/);
+  const capture=read('src/app/api/payments/paypal/capture-order/route.ts');
+  assert.match(capture,/requireModuleEnabled\('PAID_BOOST_ENABLED'\)/);
+  const admin=read('src/app/admin/features/page.tsx');
+  assert.match(admin,/Módulos y feature flags/);
+  assert.match(admin,/PAID_BOOST_ENABLED/);
+  assert.match(admin,/Google Pay/);
 });
 
 test('module gates are deny-by-default on the server',()=>{

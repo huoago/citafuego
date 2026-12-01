@@ -1,3 +1,4 @@
+import { requireModuleEnabled } from '@/lib/features/modules';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getAuthenticatedUserId } from '@/lib/auth/server';
@@ -11,7 +12,9 @@ const schema = z.object({
 });
 
 export async function POST(request: Request) {
-  const userId = await getAuthenticatedUserId();
+    const gate = await requireModuleEnabled('PAID_BOOST_ENABLED');
+  if (!gate.ok) return gate.response;
+const userId = await getAuthenticatedUserId();
   if (!userId) return NextResponse.json({ error: 'not_authenticated' }, { status: 401 });
 
   const parsed = schema.safeParse(await request.json().catch(() => null));

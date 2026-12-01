@@ -1,3 +1,4 @@
+import { requireModuleEnabled } from '@/lib/features/modules';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getAuthenticatedUserId } from '@/lib/auth/server';
@@ -17,6 +18,8 @@ function failure(code: string, status: number) {
 }
 
 export async function POST(request: Request) {
+  const gate = await requireModuleEnabled('PAID_BOOST_ENABLED');
+  if (!gate.ok) return gate.response;
   const userId = await getAuthenticatedUserId();
   if (!userId) return failure('not_authenticated', 401);
 

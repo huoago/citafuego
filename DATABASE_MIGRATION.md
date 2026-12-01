@@ -131,7 +131,7 @@ Safe rollback:
 - Directory publication: directory_status (pending/approved/rejected/hidden), directory_version, review triggers on profile/media/interests/video changes.
 - Review-gated and privacy-correct public RPCs (directory, detail, favorites, city counts); popular sort from real impressions/visits/favorites/follows.
 - Admin directory review: dmin_get_directory_queue, dmin_set_directory_status (admin-guarded, audited).
-- Checksum: sha256-f30235b52a4a2077e25007effd1bddb038661d24dc648252b438dba0e176b2b5
+- Checksum: sha256-86098fd135fc72e99a0ba8d373ef9a4a57828758b88ba9a6d48135023d12a4dc
 - Validated in PostgreSQL 17 WASM: PHASE2_MIGRATION_OK / PHASE2_FUNCTIONAL_OK (toggles, review gate, edit→pending re-review, counts privacy).
 - Storage signed URLs: uses the standard Supabase storage.create_signed_url(bucket,path,ttl) function (documented Supabase API); each call returns signed_url and is wrapped in exception handling so a failure yields a photo-less card instead of an error.
 ## Manual application & migration history

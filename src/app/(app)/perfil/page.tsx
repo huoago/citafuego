@@ -10,6 +10,7 @@ import { TrustMark } from '@/components/profile/trust-mark';
 import { ReferralShare } from '@/components/growth/referral-share';
 import { VisibilitySettings } from '@/components/showcase/visibility-settings';
 import { ProfileVideoUploader } from '@/components/showcase/profile-video-uploader';
+import { getModuleStates } from '@/lib/features/modules';
 
 export const dynamic='force-dynamic';
 const SettingLink=({href,children}:{href:string;children:React.ReactNode})=><Link href={href}>{children}<span aria-hidden="true">›</span></Link>;
@@ -43,6 +44,7 @@ function Module({config,children}:{config:ModuleConfig;children:ReactNode}){
 
 export default async function Page(){
   const id=await getAuthenticatedUserId();if(!id)redirect('/iniciar-sesion');
+  const moduleStates=await getModuleStates();
   const supabase=await createClient();
   const[{data:profile},{data:photo},{data:photoStates},{data:boost},{data:prefs},social,{data:referralDashboard}]=await Promise.all([
     supabase.from('profiles').select('display_name,district,city,verification_badge,profile_completion,bio,intent,last_active_at,public_visibility,public_index_enabled,show_age,show_city,show_district').eq('id',id).maybeSingle(),
@@ -89,7 +91,7 @@ export default async function Page(){
         show_city:profile.show_city!==false,
         show_district:profile.show_district!==false,
       }}/>
-      <ProfileVideoUploader userId={id}/>
+      {moduleStates.VIDEO_UPLOAD_ENABLED?<ProfileVideoUploader userId={id}/>:null}
     </>,
     shortcuts:<div className="profileSettingsGroups">
       <section className="settingsSection"><header><div><h2>Mi perfil</h2><p>Lo que otras personas ven y cómo quieres conectar.</p></div></header><div className="settingsList"><SettingLink href="/onboarding?edit=1">Editar perfil y preferencias</SettingLink><SettingLink href="/perfil/identidad">Identidad y deseos</SettingLink><SettingLink href="/perfil/fotos">Fotos y foto principal</SettingLink><SettingLink href="/perfil/prompts">Preguntas de perfil</SettingLink><SettingLink href="/invitar">Invitar a un amigo · 3 días de impulso</SettingLink><SettingLink href="/me/boost">Mi impulso · estado y estadísticas</SettingLink><SettingLink href="/boost">Impulso de perfil · 7 días</SettingLink></div></section>
