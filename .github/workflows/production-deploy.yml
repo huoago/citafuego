@@ -7,9 +7,11 @@ on:
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
+      - 'supabase/**'
       - '.github/domain-bind-trigger'
       - '.github/workflows/bind-production-domain.yml'
       - '.github/workflows/daily-health.yml'
+      - '.github/workflows/resume-commercial-deploy.yml'
 
 permissions:
   contents: read

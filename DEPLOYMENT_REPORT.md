@@ -63,3 +63,6 @@ The deployed iteration includes:
 - Merged to main (a726b4b): profile video upload flow (private profile-videos bucket + owner/admin storage policies), /api/profile/videos with honest db_unavailable errors, admin pending-videos review RPC and section, refreshed one-paste bundle + checksums.
 - Production deploy blocked again by the Vercel daily API deployment quota (402, reset 2026-12-01 16:05Z). resume-commercial-deploy.yml will deploy main automatically at 17:10Z. Production stays on 63d7ee5490bf and remains healthy.
 - Production database migration still pending owner action in the Supabase SQL editor (bundle supabase/production-apply-all.sql).
+## Quota & auto-deploy update (2026-12-01)
+
+- The Vercel 402 reported a rolling reset at 2026-12-02 00:05:41Z. resume-commercial-deploy.yml now also runs at 00:15Z and 12:20Z daily (in addition to manual dispatch), so the merged phase-4 code (a726b4b) deploys automatically right after the reset without any manual action.
