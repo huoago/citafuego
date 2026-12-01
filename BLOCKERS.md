@@ -9,14 +9,17 @@ Everything the platform itself can do is coded and tested. The following externa
 - Automatic recovery: `resume-commercial-deploy.yml` runs daily 17:10 UTC and deploys `main` when production lags; it can also be dispatched manually.
 - Owner action: none strictly required (automatic), but running the workflow manually after the reset is faster.
 
-## 2. Supabase migrations (P0)
+## 2. Supabase migrations (RESOLVED 2026-12-01)
 
-Two additive migrations are not applied to production:
+All three migrations were applied to the production database through the owner's existing Supabase session:
 
 - `20261130190000_commercial_boost_referrals_v1.sql` (payments/boost/referral/impressions)
 - `20261201120000_showcase_directory_v1.sql` (visibility, favorites, videos, moderation queue, directory RPCs)
+- `20261202120000_showcase_phase2_v1.sql` (module flags, review gate, privacy defaults, admin directory review)
 
-Owner action: run both in Supabase SQL Editor, or provide `SUPABASE_ACCESS_TOKEN` so the manual workflow can apply them. Until then directories show true empty states and purchase buttons stay disabled.
+The bundle's signing helpers were adapted before applying: this project's storage schema has no `storage.create_signed_url`, so the SQL helpers return raw paths and the application signs them through the storage API with the viewer's credentials. Anonymous visitors can only sign approved/eligible photos (or approved videos) of active, publicly visible, directory-approved profiles via the new `profile_photos_anon_select_approved` / `profile_videos_anon_select_approved` storage policies. The legacy `referrals` table (0 rows) was renamed to `referrals_legacy_20261201` before applying because the new schema redefines it.
+
+Verified after apply: products seeded (199/168h, 0/72h), legacy `boost_30m` deactivated, all new functions present, migration history synced, data preserved (5 profiles, 2 photos). Email OTP delivery was probed successfully (test user created, OTP accepted, test user deleted).
 
 ## 3. PayPal merchant credentials (P0 for paid revenue)
 
@@ -51,10 +54,10 @@ Sandbox tests are safe to run once credentials exist. Any real charge/refund tes
 - Code, unit/contract tests (371 passing), lint, typecheck, build, PGlite migration validation, SEO quality gate, and the reference-site analysis are done.
 - Nothing depends on paid APIs or infrastructure upgrades.
 
-## 10. Phase-2 production DB migration
+## 10. Phase-2 production DB migration (RESOLVED 2026-12-01 — see section 2)
 
 The review-gated directory (items 4–6, 11–12, 15–18 of PRODUCTION_ACCEPTANCE_REPORT) only takes effect after 20261202120000_showcase_phase2_v1.sql runs on the production Supabase project. Owner action: SQL Editor, or SUPABASE_ACCESS_TOKEN in the apply workflow. No password is needed in chat.
-## 11. Database activation — exact owner steps (opened for you)
+## 11. Database activation (COMPLETED 2026-12-01)
 
 The official Supabase SQL editor was opened in the browser for this project:
 

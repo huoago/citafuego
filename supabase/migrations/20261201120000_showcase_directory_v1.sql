@@ -108,21 +108,28 @@ $$;
 revoke all on function public.resolve_profile_handle(text) from public;
 grant execute on function public.resolve_profile_handle(text) to anon,authenticated;
 
+-- Signed URLs are produced by the application layer via the storage API
+-- (storage.createSignedUrls), because this project's storage schema has no
+-- storage.create_signed_url SQL function. These helpers return raw paths so
+-- the caller can sign them with the viewer's own credentials.
+
 create or replace function public.sign_profile_photo(p_path text)
-returns text language sql stable security definer set search_path=public,storage as $$
-  select signed_url from storage.create_signed_url('profile-photos',p_path,300);
+returns text language sql stable security definer set search_path=public as $$
+  select p_path;
 $$;
 revoke all on function public.sign_profile_photo(text) from public;
+grant execute on function public.sign_profile_photo(text) to anon,authenticated;
 
 create or replace function public.sign_profile_video(p_path text)
-returns text language sql stable security definer set search_path=public,storage as $$
-  select signed_url from storage.create_signed_url('profile-videos',p_path,300);
+returns text language sql stable security definer set search_path=public as $$
+  select p_path;
 $$;
 revoke all on function public.sign_profile_video(text) from public;
+grant execute on function public.sign_profile_video(text) to anon,authenticated;
 
 create or replace function public.public_profile_photo_url(p_user uuid)
-returns text language sql stable security definer set search_path=public,storage as $$
-  select public.sign_profile_photo(photo.storage_path)
+returns text language sql stable security definer set search_path=public as $$
+  select photo.storage_path
   from public.profile_photos photo
   where photo.user_id=p_user and photo.status='approved' and photo.recommendation_status='eligible'
   order by photo.is_primary desc,photo.position asc,photo.created_at asc

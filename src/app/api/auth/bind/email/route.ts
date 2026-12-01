@@ -1,14 +1,14 @@
 import {z} from 'zod';
 import {createClient} from '@/lib/supabase/server';
-import {isEmailRegistrationProductionReady} from '@/lib/auth/provider-readiness';
 
 const schema=z.object({email:z.string().trim().email().max(254)});
 
 export async function POST(request:Request){
-  if(!isEmailRegistrationProductionReady())return Response.json({error:'email_binding_unavailable'},{status:503});
+  const s=await createClient();
+  const{data:enabled}=await s.rpc('public_feature_enabled',{p_key:'EMAIL_REGISTRATION_ENABLED'});
+  if(enabled!==true)return Response.json({error:'email_binding_disabled'},{status:503});
   const parsed=schema.safeParse(await request.json().catch(()=>null));
   if(!parsed.success)return Response.json({error:'invalid_email'},{status:400});
-  const s=await createClient();
   const{data:{user}}=await s.auth.getUser();
   if(!user)return Response.json({error:'unauthorized'},{status:401});
   const{error}=await s.auth.updateUser({email:parsed.data.email.toLowerCase()});

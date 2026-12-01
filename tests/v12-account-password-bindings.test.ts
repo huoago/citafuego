@@ -135,7 +135,8 @@ test('V12 optional contact binding proves phone ownership and fails closed on un
   assert.match(phoneVerify,/type:'phone_change'/);
   assert.match(completionMigration,/v_phone_confirmed/);
   assert.match(completionMigration,/phone_verified_at/);
-  assert.match(email,/isEmailRegistrationProductionReady/);
+  assert.match(email,/public_feature_enabled/);
+  assert.match(email,/EMAIL_REGISTRATION_ENABLED/);
   assert.match(email,/auth\.updateUser\(\{email/);
 });
 

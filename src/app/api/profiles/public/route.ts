@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { signMediaPaths } from '@/lib/showcase/server';
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -31,5 +32,11 @@ export async function GET(request: Request) {
     // applied. Report a real service error instead of an empty zero-user list.
     return NextResponse.json({ profiles: [], error: 'directory_unavailable', detail: String(error.message) }, { status: 503 });
   }
-  return NextResponse.json({ profiles: Array.isArray(data) ? data : [] });
+  const rows = Array.isArray(data) ? (data as Record<string, unknown>[]) : [];
+  const signed = await signMediaPaths(rows.map((row) => (typeof row.photo_url === 'string' ? row.photo_url : null)), 'profile-photos');
+  const profiles = rows.map((row) => ({
+    ...row,
+    photo_url: typeof row.photo_url === 'string' ? (signed.get(row.photo_url) ?? null) : null,
+  }));
+  return NextResponse.json({ profiles });
 }

@@ -19,9 +19,10 @@ Status legend: ⬜ 未开发 · ✅ 开发完成 · 🧪 测试通过 · 🚀 �
 | Report / ban / hide / delete | ✅🧪🚀 (existing flows; directory gating needs DB) |
 | Privacy protection | ✅🧪🚀 (defaults closed; region-leak fixes in code) |
 | Community rules / privacy policy / operator info | 🚀 rules+privacy live · 🔒 real operator data missing |
-| Production database migration | 🔒 awaiting owner execution of supabase/production-apply-all.sql |
+| Production database migration | ✅🧪🚀 (production-apply-all.sql applied 2026-12-01; commercial + showcase v1 + phase2; history synced) |
+| Email registration (OTP + verification) | ✅🧪🚀 (DB flag EMAIL_REGISTRATION_ENABLED controls API + UI; SMTP delivery verified) |
 
-V1.0 opens to real users only after: DB migration applied + isolated-account acceptance (register→photo→review→public→directory→search→hide/ban/delete) passes on production.
+V1.0 opens to real users after the isolated-account acceptance (register→photo→review→public→directory→search→hide/ban/delete) passes on production. The database layer is live; the remaining gate is the isolated acceptance run on the live site.
 
 ## V1.1 — UX improvements (module-gated, OFF until accepted)
 

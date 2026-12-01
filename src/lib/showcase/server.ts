@@ -1,6 +1,34 @@
 import 'server-only';
 import { createClient } from '@/lib/supabase/server';
 
+/**
+ * The production storage schema has no storage.create_signed_url SQL function,
+ * so the directory RPCs return raw storage paths and this module signs them
+ * through the storage API with the viewer's own credentials (anon or the
+ * current session). Anonymous visitors can only sign approved/eligible photos
+ * (or approved videos) of active, publicly visible, directory-approved
+ * profiles via the profile_photos_anon_select_approved /
+ * profile_videos_anon_select_approved storage policies.
+ */
+export async function signMediaPaths(
+  paths: Array<string | null | undefined>,
+  bucket: 'profile-photos' | 'profile-videos',
+): Promise<Map<string, string | null>> {
+  const map = new Map<string, string | null>();
+  const unique = Array.from(new Set(paths.map((p) => (p ?? '').trim()).filter(Boolean)));
+  if (!unique.length) return map;
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase.storage.from(bucket).createSignedUrls(unique, 600);
+    for (const item of data ?? []) {
+      if (item.path) map.set(item.path, item.signedUrl ?? null);
+    }
+  } catch {
+    // keep nulls: the card renders a placeholder instead of a broken URL
+  }
+  return map;
+}
+
 export type ShowcaseCard = {
   id: string;
   handle: string;
@@ -33,8 +61,8 @@ export type ShowcaseProfile = {
   updatedAt?: string | null;
   isBoosted?: boolean;
   interests?: string[];
-  photos?: { id: string; position: number; primary: boolean; url: string }[];
-  videos?: { id: string; url: string }[];
+  photos?: { id: string; position: number; primary: boolean; url: string | null }[];
+  videos?: { id: string; url: string | null }[];
   followers?: number;
   favorites?: number;
 };
@@ -108,7 +136,7 @@ export async function getPublicProfilesPage(params: {
       p_has_video: params.hasVideo ?? false,
     });
     if (error) return [];
-    return ((data as Record<string, unknown>[]) ?? []).map((row) => ({
+    const rows = ((data as Record<string, unknown>[]) ?? []).map((row) => ({
       id: String(row.id ?? ''),
       handle: String(row.handle ?? ''),
       displayName: String(row.display_name ?? ''),
@@ -118,12 +146,17 @@ export async function getPublicProfilesPage(params: {
       age: row.age == null ? null : Number(row.age),
       interests: Array.isArray(row.interests) ? row.interests.map(String) : [],
       hasPhoto: Boolean(row.has_photo),
-      photoUrl: (row.photo_url as string | null) ?? null,
+      photoPath: typeof row.photo_url === 'string' ? String(row.photo_url) : null,
       photoCount: Number(row.photo_count ?? 0),
       verified: Boolean(row.verified),
       isBoosted: Boolean(row.is_boosted),
       updatedAt: (row.updated_at as string | null) ?? null,
     }));
+    const signed = await signMediaPaths(rows.map((r) => r.photoPath), 'profile-photos');
+    return rows.map(({ photoPath, ...rest }) => ({
+      ...rest,
+      photoUrl: photoPath ? (signed.get(photoPath) ?? null) : null,
+    })) as ShowcaseCard[];
   } catch {
     return [];
   }
@@ -135,6 +168,21 @@ export async function getPublicProfileShowcase(handle: string): Promise<Showcase
     const { data, error } = await supabase.rpc('get_public_profile_showcase', { p_handle: handle });
     if (error || !data) return null;
     const row = data as Record<string, unknown>;
+    const photos = Array.isArray(row.photos)
+      ? (row.photos as Record<string, unknown>[]).map((photo) => ({
+          id: String(photo.id ?? ''),
+          position: Number(photo.position ?? 0),
+          primary: Boolean(photo.primary),
+          url: String(photo.url ?? ''),
+        }))
+      : [];
+    const videos = Array.isArray(row.videos)
+      ? (row.videos as Record<string, unknown>[]).map((video) => ({ id: String(video.id ?? ''), url: String(video.url ?? '') }))
+      : [];
+    const [photoSigned, videoSigned] = await Promise.all([
+      signMediaPaths(photos.map((p) => p.url), 'profile-photos'),
+      signMediaPaths(videos.map((v) => v.url), 'profile-videos'),
+    ]);
     return {
       visible: Boolean(row.visible),
       id: row.id ? String(row.id) : undefined,
@@ -150,17 +198,8 @@ export async function getPublicProfileShowcase(handle: string): Promise<Showcase
       updatedAt: (row.updatedAt as string | null) ?? null,
       isBoosted: Boolean(row.isBoosted),
       interests: Array.isArray(row.interests) ? row.interests.map(String) : [],
-      photos: Array.isArray(row.photos)
-        ? (row.photos as Record<string, unknown>[]).map((photo) => ({
-            id: String(photo.id ?? ''),
-            position: Number(photo.position ?? 0),
-            primary: Boolean(photo.primary),
-            url: String(photo.url ?? ''),
-          }))
-        : [],
-      videos: Array.isArray(row.videos)
-        ? (row.videos as Record<string, unknown>[]).map((video) => ({ id: String(video.id ?? ''), url: String(video.url ?? '') }))
-        : [],
+      photos: photos.map((photo) => ({ ...photo, url: photo.url ? (photoSigned.get(photo.url) ?? null) : (null as string | null) })),
+      videos: videos.map((video) => ({ ...video, url: video.url ? (videoSigned.get(video.url) ?? null) : (null as string | null) })),
       followers: Number(row.followers ?? 0),
       favorites: Number(row.favorites ?? 0),
     };

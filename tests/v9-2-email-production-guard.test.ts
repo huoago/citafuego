@@ -5,11 +5,11 @@ import {join} from 'node:path';
 
 const read=(path:string)=>readFileSync(join(process.cwd(),path),'utf8');
 
-test('V9.2 email signup defaults closed until production email is explicitly ready',()=>{
+test('V9.2 email signup defaults closed until the database feature flag is enabled',()=>{
   const readiness=read('src/lib/auth/provider-readiness.ts');
-  assert.match(readiness,/EMAIL_AUTH_PRODUCTION_READY==='true'/);
+  assert.match(readiness,/EMAIL_REGISTRATION_ENABLED/);
   assert.match(readiness,/emailRegistration:false/);
-  assert.match(readiness,/emailRegistration:isEmailRegistrationProductionReady\(\)/);
+  assert.match(readiness,/emailRegistration:emailRegistrationEnabled/);
 });
 
 test('V9.2 registration hides email while login keeps email available',()=>{
@@ -19,11 +19,12 @@ test('V9.2 registration hides email while login keeps email available',()=>{
   assert.match(switcher,/google:readiness\.google/);
 });
 
-test('V9.2 backend rejects direct email signup when production email is not ready',()=>{
+test('V9.2 backend rejects direct email signup when the email registration flag is off',()=>{
   const route=read('src/app/api/auth/register/route.ts');
-  assert.match(route,/if\(!isEmailRegistrationProductionReady\(\)\)/);
-  assert.match(route,/email_registration_unavailable/);
-  assert.ok(route.indexOf('isEmailRegistrationProductionReady()')<route.indexOf('signInWithOtp'));
+  assert.match(route,/public_feature_enabled/);
+  assert.match(route,/EMAIL_REGISTRATION_ENABLED/);
+  assert.match(route,/email_registration_disabled/);
+  assert.ok(route.indexOf('public_feature_enabled')<route.indexOf('signInWithOtp'));
 });
 
 test('V9.2 registration copy follows the actual available production methods',()=>{

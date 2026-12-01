@@ -2,7 +2,6 @@
 -- Generated for manual application in Supabase SQL Editor.
 -- Additive and idempotent; does not delete user data.
 
-
 -- ============================================================
 -- FILE: 20261130190000_commercial_boost_referrals_v1.sql
 -- ============================================================
@@ -1700,21 +1699,28 @@ $$;
 revoke all on function public.resolve_profile_handle(text) from public;
 grant execute on function public.resolve_profile_handle(text) to anon,authenticated;
 
+-- Signed URLs are produced by the application layer via the storage API
+-- (storage.createSignedUrls), because this project's storage schema has no
+-- storage.create_signed_url SQL function. These helpers return raw paths so
+-- the caller can sign them with the viewer's own credentials.
+
 create or replace function public.sign_profile_photo(p_path text)
-returns text language sql stable security definer set search_path=public,storage as $$
-  select signed_url from storage.create_signed_url('profile-photos',p_path,300);
+returns text language sql stable security definer set search_path=public as $$
+  select p_path;
 $$;
 revoke all on function public.sign_profile_photo(text) from public;
+grant execute on function public.sign_profile_photo(text) to anon,authenticated;
 
 create or replace function public.sign_profile_video(p_path text)
-returns text language sql stable security definer set search_path=public,storage as $$
-  select signed_url from storage.create_signed_url('profile-videos',p_path,300);
+returns text language sql stable security definer set search_path=public as $$
+  select p_path;
 $$;
 revoke all on function public.sign_profile_video(text) from public;
+grant execute on function public.sign_profile_video(text) to anon,authenticated;
 
 create or replace function public.public_profile_photo_url(p_user uuid)
-returns text language sql stable security definer set search_path=public,storage as $$
-  select public.sign_profile_photo(photo.storage_path)
+returns text language sql stable security definer set search_path=public as $$
+  select photo.storage_path
   from public.profile_photos photo
   where photo.user_id=p_user and photo.status='approved' and photo.recommendation_status='eligible'
   order by photo.is_primary desc,photo.position asc,photo.created_at asc
@@ -2064,24 +2070,19 @@ $$;
 revoke all on function public.is_profile_publicly_visible(uuid) from public;
 grant execute on function public.is_profile_publicly_visible(uuid) to anon,authenticated;
 
+-- Signed URLs are produced by the application layer via the storage API
+-- (storage.createSignedUrls); this project's storage schema has no
+-- storage.create_signed_url SQL function, so this helper returns the raw path.
+
 create or replace function public.public_profile_photo_url(p_user uuid)
-returns text language plpgsql stable security definer set search_path=public,storage as $$
-declare v_path text; v_url text;
-begin
-  select photo.storage_path into v_path
+returns text language sql stable security definer set search_path=public as $$
+  select photo.storage_path
   from public.profile_photos photo
   where photo.user_id=p_user and photo.status='approved' and photo.recommendation_status='eligible'
     and exists(select 1 from public.profiles p where p.id=p_user and p.directory_status='approved')
   order by photo.is_primary desc,photo.position asc,photo.created_at asc
   limit 1;
-  if v_path is null then return null; end if;
-  begin
-    select signed_url into v_url from storage.create_signed_url('profile-photos',v_path,300);
-    return v_url;
-  exception when others then
-    return null;
-  end;
-end; $$;
+$$;
 revoke all on function public.public_profile_photo_url(uuid) from public;
 grant execute on function public.public_profile_photo_url(uuid) to anon,authenticated;
 
@@ -2309,11 +2310,56 @@ end; $$;
 revoke all on function public.admin_set_directory_status(uuid,text,text) from public,anon;
 grant execute on function public.admin_set_directory_status(uuid,text,text) to authenticated;
 
+-- ---------------------------------------------------------------------------
+-- 6. Storage read policies for the public directory (signed URLs)
+-- ---------------------------------------------------------------------------
+-- The app signs photo/video URLs through the storage API with the viewer's own
+-- credentials (anon or authenticated). Anonymous visitors therefore need a
+-- narrow SELECT policy: only approved, recommendation-eligible photos (or
+-- approved videos) of active profiles whose directory publication is approved
+-- and visible to the public. Paths stay private: nothing else is readable by
+-- anon, and no other profile's media is exposed.
+
+do $$ begin
+  if to_regclass('storage.objects') is not null then
+    drop policy if exists profile_photos_anon_select_approved on storage.objects;
+    create policy profile_photos_anon_select_approved on storage.objects
+      for select to anon using (
+        bucket_id='profile-photos'
+        and exists (
+          select 1 from public.profile_photos ph
+          join public.profiles p on p.id=ph.user_id
+          where ph.storage_path=storage.objects.name
+            and ph.status='approved'
+            and ph.recommendation_status='eligible'
+            and p.status='active'
+            and p.public_visibility='public'
+            and p.directory_status='approved'
+        )
+      );
+
+    drop policy if exists profile_videos_anon_select_approved on storage.objects;
+    create policy profile_videos_anon_select_approved on storage.objects
+      for select to anon using (
+        bucket_id='profile-videos'
+        and exists (
+          select 1 from public.profile_videos v
+          join public.profiles p on p.id=v.user_id
+          where v.storage_path=storage.objects.name
+            and v.status='approved'
+            and p.status='active'
+            and p.public_visibility='public'
+            and p.directory_status='approved'
+        )
+      );
+  end if;
+end $$;
+
 
 -- ============================================================
 -- Migration history sync (so future CLI db push does not re-run)
 -- ============================================================
-do  begin
+do $$ begin
   if to_regclass('supabase_migrations.schema_migrations') is not null then
     insert into supabase_migrations.schema_migrations(version,statements,name)
     values
@@ -2322,4 +2368,4 @@ do  begin
       ('20261202120000',null,'showcase_phase2_v1')
     on conflict(version) do nothing;
   end if;
-end ;
+end $$;

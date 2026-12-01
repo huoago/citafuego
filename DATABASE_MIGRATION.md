@@ -122,7 +122,7 @@ Safe rollback:
 ## 20261201120000_showcase_directory_v1.sql
 
 - Adds public_visibility/public_index_enabled/show_age/show_city/show_district, profile_favorites, profile_videos, moderation_queue, feature flags, public directory RPCs and admin moderation RPCs. Additive and idempotent; no data is deleted.
-- Checksum: sha256-351a85fc24c4d7b4ab8521b0c65d8da7702d03240c4a4c630fd41bdf346410a8
+- Checksum: sha256-d13010c60f35c3769115b7da30c983cd66e28dd7c8f0f1be5674d2fca4540d3e
 - Validated with PostgreSQL 17 WASM: SHOWCASE_MIGRATION_OK / SHOWCASE_FUNCTIONAL_OK.
 ## 20261202120000_showcase_phase2_v1.sql
 
@@ -131,9 +131,9 @@ Safe rollback:
 - Directory publication: directory_status (pending/approved/rejected/hidden), directory_version, review triggers on profile/media/interests/video changes.
 - Review-gated and privacy-correct public RPCs (directory, detail, favorites, city counts); popular sort from real impressions/visits/favorites/follows.
 - Admin directory review: dmin_get_directory_queue, dmin_set_directory_status (admin-guarded, audited).
-- Checksum: sha256-86098fd135fc72e99a0ba8d373ef9a4a57828758b88ba9a6d48135023d12a4dc
+- Checksum: sha256-53ffdf277f9bf92ac94400037501d098e847de17f54550b56b9d3846bbbd8cf1
 - Validated in PostgreSQL 17 WASM: PHASE2_MIGRATION_OK / PHASE2_FUNCTIONAL_OK (toggles, review gate, edit→pending re-review, counts privacy).
-- Storage signed URLs: uses the standard Supabase storage.create_signed_url(bucket,path,ttl) function (documented Supabase API); each call returns signed_url and is wrapped in exception handling so a failure yields a photo-less card instead of an error.
+- Storage signed URLs: this project's storage schema has no SQL `storage.create_signed_url`, so the SQL helpers (`sign_profile_photo`, `sign_profile_video`, `public_profile_photo_url`) return raw storage paths and the application layer signs them through the storage API with the viewer's own credentials (anon or authenticated). Anonymous visitors can only sign approved/eligible photos (or approved videos) of active profiles with `public_visibility='public'` and `directory_status='approved'` via the `profile_photos_anon_select_approved` / `profile_videos_anon_select_approved` storage policies; nothing else is readable by anon.
 ## Manual application & migration history
 
 - One-paste bundle: supabase/production-apply-all.sql (ordered, idempotent). At the end it inserts the three versions into supabase_migrations.schema_migrations when that table exists, so a future Supabase CLI db push will not re-run the same migrations.

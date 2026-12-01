@@ -1,14 +1,12 @@
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { isAdultBirthDate, parseIsoDate } from '@/lib/auth/age';
-import { isEmailRegistrationProductionReady } from '@/lib/auth/provider-readiness';
 import { getAuthRequestOrigin } from '@/lib/auth/request-origin';
 import { verifyTurnstile } from '@/lib/security/turnstile';
 
 const schema=z.object({email:z.string().trim().email().max(254),birthDate:z.string(),acceptedTerms:z.literal(true),acceptedPrivacy:z.literal(true),acceptedSensitive:z.literal(true),turnstileToken:z.string().max(2048).optional()});
 
 export async function POST(request:Request){
- if(!isEmailRegistrationProductionReady())return Response.json({error:'email_registration_unavailable'},{status:503});
  const s=await createClient();
  const{data:enabled}=await s.rpc('public_feature_enabled',{p_key:'EMAIL_REGISTRATION_ENABLED'});
  if(enabled!==true)return Response.json({error:'email_registration_disabled'},{status:503});

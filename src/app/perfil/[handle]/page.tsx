@@ -24,7 +24,8 @@ const displayValue=(value:string|null|undefined,fallback='No indicado')=>value?.
 export const dynamic='force-dynamic';
 
 function GuestShowcase({handle,profile}:{handle:string;profile:NonNullable<Awaited<ReturnType<typeof getPublicProfileShowcase>>>}){
-  const photos=profile.photos??[];
+  const photos=(profile.photos??[]).filter((p):p is {id:string;url:string;position:number;primary:boolean}=>Boolean(p.url));
+  const videos=(profile.videos??[]).filter((v):v is {id:string;url:string}=>Boolean(v.url));
   const location=[profile.district,profile.city].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(' · ')||'Perú';
   return <section className="pkProfilePage" data-social-profile-v23 data-showcase-guest>
     <div className="pkProfileHero">
@@ -62,7 +63,7 @@ function GuestShowcase({handle,profile}:{handle:string;profile:NonNullable<Await
       <div className="pkSectionHeader"><h2>Galería</h2><span>{photos.length} fotos públicas</span></div>
       {photos.length?<div className="pkGalleryGrid">{photos.map((photo,index)=><div className="pkGalleryItem" key={photo.id}><Image src={photo.url} alt={`Foto ${index+1} de ${profile.displayName??handle}`} fill sizes="(max-width: 620px) 50vw, 30vw" unoptimized/>{photo.primary?<span>Principal</span>:null}</div>)}</div>:<p className="pkEmpty">Este perfil todavía no añadió fotos públicas.</p>}
     </section>
-    {profile.videos?.length?<section className="pkSection"><div className="pkSectionHeader"><h2>Videos</h2><span>{profile.videos.length} videos públicos</span></div><div className="pkGalleryGrid">{profile.videos.map((video)=><div className="pkGalleryItem" key={video.id}><video src={video.url} controls preload="metadata" playsInline/></div>)}</div></section>:null}
+    {videos.length?<section className="pkSection"><div className="pkSectionHeader"><h2>Videos</h2><span>{videos.length} videos públicos</span></div><div className="pkGalleryGrid">{videos.map((video)=><div className="pkGalleryItem" key={video.id}><video src={video.url} controls preload="metadata" playsInline/></div>)}</div></section>:null}
   </section>;
 }
 

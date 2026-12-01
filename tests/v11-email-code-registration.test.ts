@@ -11,10 +11,10 @@ test('V11 hides SMS unless both provider and explicit production gate are ready'
   assert.match(readiness,/isPhoneAuthProductionReady\(\)&&Boolean\(smsProvider/);
 });
 
-test('V11 email registration requires verified OTP delivery mode',()=>{
+test('V11 email registration readiness follows the admin-managed database flag',()=>{
   const readiness=read('src/lib/auth/provider-readiness.ts');
-  assert.match(readiness,/EMAIL_AUTH_PRODUCTION_READY==='true'/);
-  assert.match(readiness,/EMAIL_AUTH_DELIVERY_MODE==='otp_code'/);
+  assert.match(readiness,/EMAIL_REGISTRATION_ENABLED/);
+  assert.match(readiness,/emailRegistration:emailRegistrationEnabled/);
 });
 
 test('V11 requests a six digit email code with legal metadata and keeps legacy callback compatibility',()=>{

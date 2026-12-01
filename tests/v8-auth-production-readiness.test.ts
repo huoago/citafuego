@@ -42,8 +42,9 @@ test('V8 routes enforce readiness even if a hidden provider UI is bypassed',()=>
   assert.match(phone,/getAuthProviderReadiness/);
   assert.match(phone,/if\(!readiness\.phone\)/);
   assert.match(phone,/phone_provider_unavailable/);
-  assert.match(emailRegister,/isEmailRegistrationProductionReady/);
-  assert.match(emailRegister,/email_registration_unavailable/);
+  assert.match(emailRegister,/public_feature_enabled/);
+  assert.match(emailRegister,/EMAIL_REGISTRATION_ENABLED/);
+  assert.match(emailRegister,/email_registration_disabled/);
 });
 
 test('V8 auth callback accepts recovery token exchange without weakening safe-next',()=>{

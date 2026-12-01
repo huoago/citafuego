@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { publicMetadata } from '@/lib/seo';
 import { createClient } from '@/lib/supabase/server';
 import { getAuthenticatedUserId } from '@/lib/auth/server';
+import { signMediaPaths } from '@/lib/showcase/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,14 +33,19 @@ export default async function FavoritosPage() {
   }
   const supabase = await createClient();
   const { data } = await supabase.rpc('get_my_profile_favorites');
-  const rows = (Array.isArray(data) ? (data as Record<string, unknown>[]) : []).map((row) => ({
+  const rawRows = (Array.isArray(data) ? (data as Record<string, unknown>[]) : []).map((row) => ({
     id: String(row.id ?? ''),
     handle: String(row.handle ?? ''),
     displayName: String(row.displayName ?? ''),
     city: (row.city as string | null) ?? null,
     district: (row.district as string | null) ?? null,
     verified: Boolean(row.verified),
-    photoUrl: (row.photoUrl as string | null) ?? null,
+    photoPath: typeof row.photoUrl === 'string' ? String(row.photoUrl) : null,
+  }));
+  const signed = await signMediaPaths(rawRows.map((r) => r.photoPath), 'profile-photos');
+  const rows = rawRows.map(({ photoPath, ...rest }) => ({
+    ...rest,
+    photoUrl: photoPath ? (signed.get(photoPath) ?? null) : null,
   })) as FavoriteRow[];
 
   return <main className="directoryPage">
