@@ -26,8 +26,8 @@ test('V11 requests a six digit email code with legal metadata and keeps legacy c
   assert.match(route,/privacy_version/);
   assert.match(route,/sensitive_data_version/);
   assert.match(route,/auth\/confirm\?flow=register/);
-  assert.match(route,/delivery:'otp_code'/);
-  assert.match(route,/código de verificación/);
+  assert.match(route,/delivery:'magic_link'/);
+  assert.match(route,/enlace de confirmación/);
 });
 
 test('V11 verifies the email OTP and establishes the SSR auth session',()=>{
@@ -39,9 +39,10 @@ test('V11 verifies the email OTP and establishes the SSR auth session',()=>{
   assert.match(route,/next:'\/onboarding'/);
 });
 
-test('V11 registration UI is code-first, passwordless and does not recommend broken SMS',()=>{
+test('V11 registration UI is link-first, passwordless and does not recommend broken SMS',()=>{
   const form=read('src/components/auth/register-form.tsx');
-  assert.match(form,/Recibir código por correo/);
+  assert.match(form,/Recibir enlace por correo/);
+  assert.match(form,/enlace de confirmación/);
   assert.match(form,/autoComplete="one-time-code"/);
   assert.match(form,/maxLength=\{8\}/);
   assert.match(form,/pattern="\[0-9\]\{6,8\}"/);
