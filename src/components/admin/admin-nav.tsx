@@ -37,6 +37,7 @@ const groups:NavGroup[]=[
   ]},
   {id:'system',label:'Sistema',icon:'⚙',items:[
     {href:'/admin/operations',label:'Operaciones',roles:['super_admin']},
+    {href:'/admin/legal',label:'Operador legal',roles:['super_admin']},
     {href:'/admin/health',label:'Salud',roles:['super_admin','trust_safety','support','analyst','seo']},
     {href:'/admin/risk',label:'Riesgo',roles:['super_admin','trust_safety','analyst']},
     {href:'/admin/email',label:'Email',roles:['super_admin','support']},

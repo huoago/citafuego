@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
 import { getAuthenticatedUserId } from '@/lib/auth/server';
 import { createClient } from '@/lib/supabase/server';
 import { privateMetadata } from '@/lib/seo';
@@ -9,6 +10,18 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { ...privateMetadata, title: 'Moderación — Administración CitaFuego' };
 
 type QueueRow = { id: string; kind: string; refId: string | null; userId: string | null; status: string; riskFlags: string[]; note: string | null; createdAt: string };
+
+async function reviewVideo(formData: FormData) {
+  'use server';
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('admin_review_profile_video', {
+    p_video: String(formData.get('videoId') ?? ''),
+    p_decision: String(formData.get('decision') ?? ''),
+    p_reason: String(formData.get('reason') ?? 'Revisión de video'),
+  });
+  if (error) throw new Error(error.message);
+  revalidatePath('/admin/moderation');
+}
 
 export default async function ModerationAdminPage() {
   const me = await getAuthenticatedUserId();
@@ -48,10 +61,23 @@ export default async function ModerationAdminPage() {
     <h2>Videos pendientes</h2>
     {!videos.length ? <p className="adminEmpty">No hay videos pendientes.</p> : (
       <table className="adminTable">
-        <thead><tr><th>Fecha</th><th>Persona</th><th>Archivo</th></tr></thead>
-        <tbody>{videos.map((video) => <tr key={video.id}><td>{video.createdAt}</td><td>{video.displayName}</td><td>{video.storagePath}</td></tr>)}</tbody>
+        <thead><tr><th>Fecha</th><th>Persona</th><th>Archivo</th><th>Revisión</th></tr></thead>
+        <tbody>{videos.map((video) => <tr key={video.id}>
+          <td>{video.createdAt}</td>
+          <td>{video.displayName}</td>
+          <td>{video.storagePath}</td>
+          <td>
+            <form action={reviewVideo} className="adminInlineActions">
+              <input type="hidden" name="videoId" value={video.id} />
+              <input type="hidden" name="reason" value="Revisión manual de video" />
+              <button className="adminButton" name="decision" value="approved">Aprobar</button>
+              <button className="adminButton danger" name="decision" value="rejected">Rechazar</button>
+            </form>
+          </td>
+        </tr>)}</tbody>
       </table>
     )}
+    <p className="adminHint">Aprobar o rechazar un video registra la decisión en la cola de moderación y en el registro de auditoría; solo los perfiles con video aprobado lo muestran en el directorio público.</p>
     <p><Link href="/admin">Volver a administración</Link></p>
   </main>;
 }
