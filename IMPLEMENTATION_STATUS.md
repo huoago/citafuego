@@ -119,3 +119,26 @@ Legend: ✅ developed + local test; 🟡 code ready, external configuration pend
 - Bug found and fixed: GoTrue issues 8-digit email OTP codes while the verify route/form accepted only 6 — fixed to 6–8 digits (PR #133, deploy run #170 green); email verification then passed with a real GoTrue OTP.
 - Email registration enabled (flag on); Yape stays closed (missing merchant credentials) and the boost page shows the honest not-enabled state.
 - Production serves 2c5d8be26ffb; production smoke passed; deploy gates all green.
+
+## V1.1 growth round (2026-12-01/02)
+
+### Completed this round
+
+- **Custom SMTP (Resend)** — 复用所有者已有的 Resend 账号（Google 登录）：创建了全权限 API 密钥；在阿里云 DNS（ALIBABA 凭据对）添加了 Resend 的 DKIM/SPF 记录并完成域名验证（citafuego.com verified）；Supabase Auth 配置 smtp.resend.com:587，发件人 no-reply@citafuego.com，邮件配额提升到 60/小时（内置邮件服务 2/小时的限制解除）。真实邮件注册测试：注册请求 200 → 邮件经 Resend 送达 Gmail → GoTrue 验证令牌有效 → 站内 PKCE 保护正常。注：生产 GoTrue 对注册发送的是确认链接（不是 6/8 位码），因此注册 UI 改为链接优先（代码输入保留为折叠备选）。
+- **Google 登录** — 在所有者现有 GCP 项目 veocerca-ai 创建 OAuth Web 客户端（client id 201935307082-dh45…，回调 https://stfbybkutnoqoxhqxyou.supabase.co/auth/v1/callback）；Supabase external_google 启用（skip_nonce_check），site_url/uri_allow_list 修正为 citafuego.com；GOOGLE_LOGIN_ENABLED 开启。实测登录全流程成功（账号选择 → 授权 → 会话 → /registro/completar）。同意屏幕已处于“正式版”发布状态，真实用户可用。
+- **GSC** — 域名属性 sc-domain:citafuego.com 已验证（既有 TXT），sitemap.xml 已提交（53 发现，最新 66 条），37 页已索引、18 页待爬取、6 个 noindex 为隐私页（正常）。
+- **GA4** — 创建账号/媒体资源（418078008/566699649，Lima 时区、USD）与 web 数据流，Measurement ID G-DFLK7WEG26；NEXT_PUBLIC_GA_MEASUREMENT_ID 与 GSC 验证 token 已纳入 production-deploy 的“Ensure public Vercel env”步骤（每次部署自动确保）。插桩代码为同意门控（analyticsConsent）。
+- **Ops 基础设施** — scripts/dns-record.mjs + .github/workflows/dns-manage.yml（阿里云 DNS 记录管理，支持 ALIYUN/ALIBABA 两对凭据）；production-deploy paths-ignore 增加 ops 文件。
+- **注册 UX** — 链接优先的注册流程（生产行为与文案一致）。
+
+### Open (carried to next round)
+
+- send-email-hook 已写好（supabase/functions/send-email-hook），部署需要 sbp_ 访问令牌；SMTP 已可用，hook 为可选优化。
+- 视频上传/收藏/关注/分享验收、邀请 72h 闭环、Lima/Callao 目录数据、后台增长统计、手机端专项、结构化数据 —— 代码已具备，待验收/配置。
+- 运营者真实信息（名称/RUC/地址/客服渠道）、PayPal/Yape 沙箱凭据 —— 需要所有者提供。
+
+- Isolated acceptance passed on production for: registration + age gate, login, profile creation/activation, photo upload + moderation, admin review, public opt-in, directory + city search, anonymous signed photos, public profile page, edit→re-review, hide, report, ban, deletion request, DB permission checks, mobile/desktop. QA data cleaned (auth.users back to baseline; directory empty).
+- Bug found and fixed during acceptance: profiles visibility columns had no authenticated UPDATE grant (visibility PATCH failed) — granted in production and added to the phase2 migration (PR #131).
+- Bug found and fixed: GoTrue issues 8-digit email OTP codes while the verify route/form accepted only 6 — fixed to 6–8 digits (PR #133, deploy run #170 green); email verification then passed with a real GoTrue OTP.
+- Email registration enabled (flag on); Yape stays closed (missing merchant credentials) and the boost page shows the honest not-enabled state.
+- Production serves 2c5d8be26ffb; production smoke passed; deploy gates all green.
