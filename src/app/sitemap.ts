@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { PUBLIC_INDEXABLE_ROUTES, absoluteUrl } from '@/lib/seo';
-import { LIMA_DISTRICTS, SEO_GUIDES } from '@/lib/seo-content';
+import { LIMA_DISTRICTS, CALLAO_DISTRICTS, SEO_GUIDES } from '@/lib/seo-content';
 
 export default function sitemap():MetadataRoute.Sitemap{
   const staticRoutes:MetadataRoute.Sitemap=PUBLIC_INDEXABLE_ROUTES.map((path)=>({
@@ -12,9 +12,13 @@ export default function sitemap():MetadataRoute.Sitemap{
     {url:absoluteUrl('/lima'),changeFrequency:'weekly',priority:0.9},
     ...LIMA_DISTRICTS.map((district)=>({url:absoluteUrl(`/lima/${district.slug}`),changeFrequency:'weekly' as const,priority:0.8})),
   ];
+  const callaoRoutes:MetadataRoute.Sitemap=[
+    {url:absoluteUrl('/callao'),changeFrequency:'weekly',priority:0.9},
+    ...CALLAO_DISTRICTS.map((district)=>({url:absoluteUrl(`/callao/${district.slug}`),changeFrequency:'weekly' as const,priority:0.8})),
+  ];
   const guideRoutes:MetadataRoute.Sitemap=[
     {url:absoluteUrl('/guias'),changeFrequency:'weekly',priority:0.8},
     ...SEO_GUIDES.map((guide)=>({url:absoluteUrl(`/guias/${guide.slug}`),changeFrequency:'monthly' as const,priority:0.7})),
   ];
-  return [...staticRoutes,...limaRoutes,...guideRoutes];
+  return [...staticRoutes,...limaRoutes,...callaoRoutes,...guideRoutes];
 }

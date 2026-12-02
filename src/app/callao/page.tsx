@@ -33,10 +33,15 @@ export default function CallaoDirectoryPage() {
 
     <h2>Zonas de Callao</h2>
     <ul>
-      <li><strong>La Punta:</strong> malecón, plazas y caminatas junto al mar.</li>
-      <li><strong>Bellavista:</strong> cafés y espacios urbanos con fácil acceso desde Lima.</li>
-      <li><strong>La Perla:</strong> zona residencial junto al litoral.</li>
-      <li><strong>Carmen de la Legua Reynoso:</strong> alternativas locales para un café o una comida informal.</li>
+      {[
+        ['la-punta','La Punta','malecón, plazas y caminatas junto al mar.'],
+        ['bellavista','Bellavista','cafés y espacios urbanos con fácil acceso desde Lima.'],
+        ['la-perla','La Perla','zona residencial junto al litoral.'],
+        ['carmen-de-la-legua','Carmen de la Legua Reynoso','alternativas locales para un café o una comida informal.'],
+        ['callao-cercado','Callao Cercado','centro histórico, plazas y el puerto.'],
+        ['ventanilla','Ventanilla','zona residencial al norte con salidas hacia Lima Norte.'],
+        ['mi-peru','Mi Perú','zona residencial al norte de Ventanilla con comercio de cercanía.'],
+      ].map(([slug,label,text])=><li key={slug}><Link href={`/callao/${slug}`}><strong>{label}:</strong></Link> {text}</li>)}
     </ul>
     <p>La disponibilidad de perfiles puede ser menor que en distritos centrales de Lima. CitaFuego no inventa usuarios para llenar la zona; si hay poca densidad, la compra de impulso se bloquea y se prioriza la invitación gratuita.</p>
 
