@@ -9,6 +9,12 @@ on:
         default: 'add'
         type: choice
         options: ['add', 'delete']
+      credential:
+        description: 'Credential pair to use'
+        required: false
+        default: 'aliyun'
+        type: choice
+        options: ['aliyun', 'alibaba']
       records:
         description: 'Base64-encoded JSON array [{rr,type,value,ttl?}] (avoid quote mangling in dispatch inputs)'
         required: true
@@ -27,8 +33,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      ALIYUN_ACCESS_KEY_ID: ${{ secrets.ALIYUN_ACCESS_KEY_ID }}
-      ALIYUN_ACCESS_KEY_SECRET: ${{ secrets.ALIYUN_ACCESS_KEY_SECRET }}
+      ALIYUN_ACCESS_KEY_ID: ${{ inputs.credential == 'aliyun' && secrets.ALIYUN_ACCESS_KEY_ID || secrets.ALIBABA_CLOUD_ACCESS_KEY_ID }}
+      ALIYUN_ACCESS_KEY_SECRET: ${{ inputs.credential == 'aliyun' && secrets.ALIYUN_ACCESS_KEY_SECRET || secrets.ALIBABA_CLOUD_ACCESS_KEY_SECRET }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v6
