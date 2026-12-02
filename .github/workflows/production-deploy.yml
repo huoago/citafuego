@@ -76,6 +76,25 @@ jobs:
           set -euo pipefail
           test -n "${VERCEL_TOKEN:-}" || { echo 'Missing VERCEL_TOKEN'; exit 1; }
 
+      - name: Ensure public Vercel env (GA4 + Google verification)
+        shell: bash
+        run: |
+          set -euo pipefail
+          upsert_env() {
+            local key="$1" value="$2"
+            curl --fail-with-body --silent --show-error -X POST \
+              "https://api.vercel.com/v10/projects/${VERCEL_PROJECT_ID}/env?upsert=true&teamId=${VERCEL_TEAM_ID}" \
+              -H "Authorization: Bearer ${VERCEL_TOKEN}" \
+              -H 'Content-Type: application/json' \
+              -d "{\"key\":\"${key}\",\"value\":\"${value}\",\"type\":\"plain\",\"target\":[\"production\",\"preview\"]}" \
+              | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const j=JSON.parse(s);console.log('env',j.key,'->',j.id??JSON.stringify(j).slice(0,120))})"
+          }
+          # Public, non-secret values owned by this deployment pipeline.
+          # GA4 web stream for citafuego.com (account 418078008 / property 566699649).
+          upsert_env 'NEXT_PUBLIC_GA_MEASUREMENT_ID' 'G-DFLK7WEG26'
+          # Google Search Console URL-prefix/DNS verification token.
+          upsert_env 'NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION' 'GdYC5T9btd_amLi1j2jcHYRjDD06iqewqWMnYswgaqo'
+
       - name: Create production deployment through Vercel API
         id: deploy
         shell: bash

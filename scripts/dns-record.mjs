@@ -100,7 +100,6 @@ if (action === 'add') {
       TypeKeyWord: String(r.type).toUpperCase(),
       PageSize: '20',
     });
-    const total = Number(list.TotalCount ?? 0);
     const rows = Array.isArray(list.DomainRecords?.Record) ? list.DomainRecords.Record : list.DomainRecords?.Record ? [list.DomainRecords.Record] : [];
     const targets = rows.filter((row) => String(row.RR) === String(r.rr) && String(row.Type) === String(r.type).toUpperCase());
     if (!targets.length) {
