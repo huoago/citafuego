@@ -122,6 +122,23 @@ Legend: ✅ developed + local test; 🟡 code ready, external configuration pend
 
 ## V1.1 growth round (2026-12-01/02)
 
+### Round 2 completed (2026-12-02)
+
+- **视频/收藏/关注验收（13/13 项通过）**：视频上传（storage 所有者策略）→ 注册待审 → 管理员审核（新增 `admin_review_profile_video` RPC）→ approved → 公开目录 has_video=true；收藏切换+列表、关注切换+持久化、公开主页渲染全部在线上验证。修复真实 Bug：`profile_videos` 缺少 INSERT/UPDATE 策略（RLS 阻断视频注册）。VIDEO_UPLOAD_ENABLED=true。
+- **邀请好友 72h 闭环 + 反作弊（线上验证）**：获取邀请码 → 新用户经 cf_ref cookie 激活认领（pending + 24h 观察）→ 自推荐拒绝（self_referral_not_allowed）→ 重复认领幂等（alreadyClaimed）→ 观察期满后资格校验（活跃/成年/照片/完成度≥80/验证/平台使用）→ qualified → 72h 权益（1.5×）发放 + 通知。REFERRAL_BOOST_ENABLED=true。
+- **推广权益闭环模拟（生产收款保持关闭）**：create_boost_order（幂等）→ 购买保护（候选<30 拒绝 low_candidate_density，阈值 30 已恢复）→ attach → finalize（service-role，模拟捕获）→ 168h/2.5× 权益 → refund → 权益撤销。PAID_BOOST_ENABLED/PAYMENTS_ENABLED 保持 false。修复真实 Bug：`get_discover_candidates` LATERAL 作用域错误（`missing FROM-clause entry for table me`，导致 can_purchase_boost 500）。
+- **Callao 目录**：7 个行政区 SEO 页面（/callao/[distrito]）+ 分页链接 + sitemap（7 条）+ Mi Perú 补充；生产 DB 补 Callao 7 行 + Lima 核心区邻近映射（DB 内 Lima 43 + Callao 7）。
+- **后台增长统计**：`admin_get_growth_metrics`（仅管理员，anon 已撤销）：真实新增 24h/7d/30d、目录公开主页/待审、真实曝光与访问 7d/30d、收藏数、审核队列、推广权益、推荐合格数、订单/收款 30d。已接入 /admin 指挥中心。
+- 部署：PR #140 → a75b4d3c2fa1（run #173 全绿）；线上验证 7 个 Callao 页面 200、sitemap 7 条、Google ping 已发。QA 数据全部清理（4 个 QA 用户 + 订单/权益/推荐/存储对象），基线恢复。
+- SEO 结构化数据确认：Organization + WebSite JSON-LD 已在全局 layout（上一轮即有）。
+
+### Open (carried to next round)
+
+- send-email-hook 部署需要 sbp_ 访问令牌（可选优化，SMTP 已可用）。
+- 运营者真实信息（名称/RUC/地址/客服渠道）、PayPal/Yape Sandbox 凭据 —— 需要所有者提供，不阻塞其他模块。
+- 手机端专项、SEO 深度（sitemap 已从 66 → 74 条，GSC 重新抓取后核验索引）。
+
+### Round 1 completed (2026-12-01)
 ### Completed this round
 
 - **Custom SMTP (Resend)** — 复用所有者已有的 Resend 账号（Google 登录）：创建了全权限 API 密钥；在阿里云 DNS（ALIBABA 凭据对）添加了 Resend 的 DKIM/SPF 记录并完成域名验证（citafuego.com verified）；Supabase Auth 配置 smtp.resend.com:587，发件人 no-reply@citafuego.com，邮件配额提升到 60/小时（内置邮件服务 2/小时的限制解除）。真实邮件注册测试：注册请求 200 → 邮件经 Resend 送达 Gmail → GoTrue 验证令牌有效 → 站内 PKCE 保护正常。注：生产 GoTrue 对注册发送的是确认链接（不是 6/8 位码），因此注册 UI 改为链接优先（代码输入保留为折叠备选）。
