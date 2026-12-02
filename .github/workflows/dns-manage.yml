@@ -1,0 +1,49 @@
+name: DNS record management (Alibaba Cloud)
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'add or delete'
+        required: true
+        default: 'add'
+        type: choice
+        options: ['add', 'delete']
+      records:
+        description: 'JSON array [{rr,type,value,ttl?}] e.g. [{"rr":"resend._domainkey","type":"TXT","value":"p=..."}]'
+        required: true
+        type: string
+      domain:
+        description: 'Domain (default citafuego.com)'
+        required: false
+        default: 'citafuego.com'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  dns:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      ALIYUN_ACCESS_KEY_ID: ${{ secrets.ALIYUN_ACCESS_KEY_ID }}
+      ALIYUN_ACCESS_KEY_SECRET: ${{ secrets.ALIYUN_ACCESS_KEY_SECRET }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Validate secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${ALIYUN_ACCESS_KEY_ID:-}" || { echo 'Missing ALIYUN_ACCESS_KEY_ID'; exit 1; }
+          test -n "${ALIYUN_ACCESS_KEY_SECRET:-}" || { echo 'Missing ALIYUN_ACCESS_KEY_SECRET'; exit 1; }
+          printf '%s' "${{ inputs.records }}" | node -e "JSON.parse(require('fs').readFileSync(0,'utf8')); console.log('records json ok')"
+      - name: Apply DNS records
+        env:
+          DNS_ACTION: ${{ inputs.action }}
+          DNS_DOMAIN: ${{ inputs.domain }}
+          DNS_RECORDS: ${{ inputs.records }}
+        run: node scripts/dns-record.mjs
