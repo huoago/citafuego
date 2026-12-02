@@ -10,7 +10,7 @@ on:
         type: choice
         options: ['add', 'delete']
       records:
-        description: 'JSON array [{rr,type,value,ttl?}] e.g. [{"rr":"resend._domainkey","type":"TXT","value":"p=..."}]'
+        description: 'Base64-encoded JSON array [{rr,type,value,ttl?}] (avoid quote mangling in dispatch inputs)'
         required: true
         type: string
       domain:
@@ -40,10 +40,12 @@ jobs:
           set -euo pipefail
           test -n "${ALIYUN_ACCESS_KEY_ID:-}" || { echo 'Missing ALIYUN_ACCESS_KEY_ID'; exit 1; }
           test -n "${ALIYUN_ACCESS_KEY_SECRET:-}" || { echo 'Missing ALIYUN_ACCESS_KEY_SECRET'; exit 1; }
-          printf '%s' "${{ inputs.records }}" | node -e "JSON.parse(require('fs').readFileSync(0,'utf8')); console.log('records json ok')"
+          echo "${{ inputs.records }}" | base64 -d | node -e "JSON.parse(require('fs').readFileSync(0,'utf8')); console.log('records json ok')"
       - name: Apply DNS records
         env:
           DNS_ACTION: ${{ inputs.action }}
           DNS_DOMAIN: ${{ inputs.domain }}
           DNS_RECORDS: ${{ inputs.records }}
-        run: node scripts/dns-record.mjs
+        run: |
+          echo "${{ inputs.records }}" | base64 -d > /tmp/dns-records.json
+          DNS_RECORDS="$(cat /tmp/dns-records.json)" node scripts/dns-record.mjs

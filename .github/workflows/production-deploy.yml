@@ -12,6 +12,8 @@ on:
       - '.github/workflows/bind-production-domain.yml'
       - '.github/workflows/daily-health.yml'
       - '.github/workflows/resume-commercial-deploy.yml'
+      - '.github/workflows/dns-manage.yml'
+      - 'scripts/dns-record.mjs'
 
 permissions:
   contents: read
