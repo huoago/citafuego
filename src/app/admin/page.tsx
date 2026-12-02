@@ -3,17 +3,20 @@ import {ALL_ADMIN_ROLES,requireAdmin} from '@/lib/admin/auth';
 export const dynamic='force-dynamic';
 type Metrics={inactivePolicyDays?:number;users?:Record<string,number>;quality?:Record<string,number>;safety?:Record<string,number>;engagement?:Record<string,number>;deletionJobs?:Record<string,number>};
 type Funnel={realAccounts?:number;legacyRegistrationResidue?:number;operationalAccounts?:number;privateStarted?:number;legalConsented?:number;profilesCreated?:number;activeProfiles?:number;profiles80Plus?:number;usersWithApprovedPhotos?:number;activeWithoutCurrentLegalConsent?:number};
+type Growth={registrations?:Record<string,number>;directory?:Record<string,number>;traffic?:Record<string,number>;moderation?:Record<string,number>;boost?:Record<string,number>;payments?:Record<string,number>};
 const value=(obj:Record<string,number>|undefined,key:string)=>Number(obj?.[key]??0).toLocaleString('es-PE');
 const n=(obj:Record<string,number>|undefined,key:string)=>Number(obj?.[key]??0);
 const funnelValue=(f:Funnel,key:keyof Funnel)=>Number(f[key]??0);
+const growthValue=(g:Growth|undefined|null,section:keyof Growth,key:string)=>Number(g?.[section]?.[key]??0);
 const pct=(part:number,total:number)=>total>0?Math.round(part/total*100):0;
 export default async function AdminHome(){
  const auth=await requireAdmin(ALL_ADMIN_ROLES);if(!auth)return null;
- const[{data,error},{data:funnelData,error:funnelError}]=await Promise.all([
+ const[{data,error},{data:funnelData,error:funnelError},{data:growthData}]=await Promise.all([
    auth.admin.rpc('admin_get_dashboard_v2'),
    auth.admin.rpc('admin_get_lifecycle_funnel'),
+   auth.admin.rpc('admin_get_growth_metrics'),
  ]);
- const m=(data??{}) as Metrics;const f=(funnelData??{}) as Funnel;
+ const m=(data??{}) as Metrics;const f=(funnelData??{}) as Funnel;const g=(growthData??null) as Growth|null;
  if(error)return <section><h2>Dashboard</h2><div className="adminNotice danger">No se pudieron cargar las métricas operativas: {error.message}</div></section>;
  const total=Math.max(1,n(m.users,'total'));const active7=n(m.users,'active7d');const complete=n(m.quality,'profileComplete');const openRisk=n(m.safety,'openReports')+n(m.safety,'pendingAppeals')+n(m.safety,'activeSanctions');
  const rawAccounts=funnelValue(f,'realAccounts');const legacyResidue=funnelValue(f,'legacyRegistrationResidue');const operationalAccounts=funnelValue(f,'operationalAccounts');const privateStarted=funnelValue(f,'privateStarted');const legalConsented=funnelValue(f,'legalConsented');const profilesCreated=funnelValue(f,'profilesCreated');const activeProfiles=funnelValue(f,'activeProfiles');const profiles80Plus=funnelValue(f,'profiles80Plus');const approvedPhotoUsers=funnelValue(f,'usersWithApprovedPhotos');const activeLegalGap=funnelValue(f,'activeWithoutCurrentLegalConsent');
@@ -49,6 +52,21 @@ export default async function AdminHome(){
    <div className="adminMetricGrid adminMetricGridCompact"><div className="adminMetric"><small>Nuevos · 24 h</small><strong>{value(m.users,'new24h')}</strong></div><div className="adminMetric"><small>Nuevos · 7 días</small><strong>{value(m.users,'new7d')}</strong></div><div className="adminMetric"><small>Nuevos · 30 días</small><strong>{value(m.users,'new30d')}</strong></div><div className="adminMetric"><Link href="/admin/users?inactive=90"><small>3 meses sin iniciar sesión</small><strong>{value(m.users,'inactive90d')}</strong></Link></div></div>
    <div className="adminSplit"><div className="adminPanel adminTechPanel"><h3>Ciclo de vida de cuentas</h3><div className="adminSignalList"><span>Nunca iniciaron sesión <b>{value(m.users,'neverSignedIn')}</b></span><span>Inactivos · política {m.inactivePolicyDays??90}d <b>{value(m.users,'inactivePolicy')}</b></span><span>Eliminación solicitada <b>{value(m.users,'deletionRequested')}</b></span><span>Eliminados <b>{value(m.users,'deleted')}</b></span></div><div className="adminActions"><Link href="/admin/users?inactive=90">Revisar inactivos</Link>{auth.roles.includes('super_admin')?<Link href="/admin/operations">Configuración y eliminación</Link>:null}</div></div><div className="adminPanel adminTechPanel"><h3>Confianza y seguridad</h3><div className="adminSignalList"><span>Fotos pendientes <b>{value(m.safety,'pendingPhotos')}</b></span><span>Reportes abiertos <b>{value(m.safety,'openReports')}</b></span><span>Apelaciones pendientes <b>{value(m.safety,'pendingAppeals')}</b></span><span>Sanciones activas <b>{value(m.safety,'activeSanctions')}</b></span></div></div></div>
    <div className="adminSplit"><div className="adminPanel adminTechPanel"><h3>Calidad de usuario</h3><p>Perfil ≥80%: <b>{value(m.quality,'profileComplete')}</b> · Selfie: <b>{value(m.quality,'selfieVerified')}</b> · Identidad: <b>{value(m.quality,'identityVerified')}</b> · Teléfono: <b>{value(m.quality,'phoneVerified')}</b></p></div><div className="adminPanel adminTechPanel"><h3>Engagement · 7 días</h3><p>Likes: <b>{value(m.engagement,'likes7d')}</b> · Matches: <b>{value(m.engagement,'matches7d')}</b> · Mensajes: <b>{value(m.engagement,'messages7d')}</b></p></div></div>
+   <div className="adminPanel adminTechPanel"><h3>Crecimiento · Directorio público · Tráfico real</h3><p>Los contadores de impresiones y visitas solo crecen con eventos verificados (visibilidad ≥50% durante ≥1 s, deduplicados por sesión); no hay tráfico simulado.</p>
+    <div className="adminMetricGrid adminMetricGridCompact">
+     <div className="adminMetric"><small>Nuevos · 24h/7d/30d</small><strong>{growthValue(g,'registrations','new24h')} / {growthValue(g,'registrations','new7d')} / {growthValue(g,'registrations','new30d')}</strong></div>
+     <div className="adminMetric"><small>Perfiles públicos aprobados</small><strong>{growthValue(g,'directory','approvedPublic')}</strong></div>
+     <div className="adminMetric"><small>En revisión de directorio</small><strong>{growthValue(g,'directory','pendingReview')}</strong></div>
+     <div className="adminMetric"><small>Impresiones · 7d / 30d</small><strong>{growthValue(g,'traffic','impressions7d')} / {growthValue(g,'traffic','impressions30d')}</strong></div>
+     <div className="adminMetric"><small>Visitas a perfiles · 7d / 30d</small><strong>{growthValue(g,'traffic','visits7d')} / {growthValue(g,'traffic','visits30d')}</strong></div>
+     <div className="adminMetric"><small>Favoritos guardados</small><strong>{growthValue(g,'traffic','favoritesTotal')}</strong></div>
+     <div className="adminMetric"><small>Fotos / videos pendientes</small><strong>{growthValue(g,'moderation','pendingPhotos')} / {growthValue(g,'moderation','pendingVideos')}</strong></div>
+     <div className="adminMetric"><small>Reportes abiertos</small><strong>{growthValue(g,'moderation','openReports')}</strong></div>
+     <div className="adminMetric"><small>Impulsos activos (72h/168h)</small><strong>{growthValue(g,'boost','activeEntitlements')}</strong></div>
+     <div className="adminMetric"><small>Referidos calificados · 30d</small><strong>{growthValue(g,'boost','referralQualified30d')}</strong></div>
+     <div className="adminMetric"><small>Órdenes · 30d (cobradas)</small><strong>{growthValue(g,'payments','orders30d')} ({growthValue(g,'payments','captured30d')})</strong></div>
+    </div>
+   </div>
    {auth.roles.includes('super_admin')?<div className="adminPanel adminDangerZone"><h3>Cola de eliminación</h3><p>Pendientes: <b>{value(m.deletionJobs,'pending')}</b> · Listos para finalizar: <b>{value(m.deletionJobs,'due')}</b>. La inactividad nunca elimina cuentas automáticamente.</p><Link className="adminButton danger" href="/admin/operations">Abrir zona de operaciones</Link></div>:null}
  </section>;
 }

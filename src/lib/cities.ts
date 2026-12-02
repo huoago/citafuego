@@ -13,7 +13,7 @@ export const CITIES: CityEntry[] = [
     slug: 'callao',
     name: 'Callao',
     phase: 1,
-    districts: ['Callao Cercado','La Punta','Bellavista','La Perla','Carmen de la Legua','Ventanilla'],
+    districts: ['Callao Cercado','La Punta','Bellavista','La Perla','Carmen de la Legua','Ventanilla','Mi Perú'],
   },
   { slug: 'arequipa', name: 'Arequipa', phase: 2, districts: ['Arequipa Cercado','Cayma','Yanahuara','Cerro Colorado','Paucarpata','Miraflores (Arequipa)','José Luis Bustamante y Rivero','Socabaya'] },
   { slug: 'cusco', name: 'Cusco', phase: 2, districts: ['Cusco Cercado','San Sebastián','San Jerónimo','Wanchaq','Santiago'] },
