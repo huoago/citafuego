@@ -4,11 +4,49 @@
 // SKU (GIFT_KEEPSAKE_HD) will add print-quality output and remains inactive
 // until payment credentials are verified.
 import {useState} from 'react';
+import { jsPDF } from 'jspdf';
 import type {GiftMessage} from '@/lib/gifts/client';
 
 export function useKeepsake(){
   const [busy,setBusy]=useState(false);
   const [notice,setNotice]=useState('');
+
+  async function downloadPdf(messages:GiftMessage[],title:string,slug:string){
+    setBusy(true);setNotice('');
+    try{
+      if(!messages.length){setNotice('Aún no hay mensajes desbloqueados para el recuerdo.');return;}
+      const doc=new jsPDF({unit:'mm',format:'a4'});
+      const W=210,H=297,M=20;
+      // cover
+      doc.setFillColor(127,29,29);doc.rect(0,0,W,H,'F');
+      doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(28);
+      doc.text(title,W/2,120,{align:'center'});
+      doc.setFontSize(16);doc.setFont('helvetica','normal');
+      doc.text(`Recuerdo digital · CitaFuego Gifts · ${messages.length} mensajes`,W/2,140,{align:'center'});
+      doc.setFontSize(11);
+      doc.text('citafuego.com/gifts/s/'+slug,W/2,H-20,{align:'center'});
+      // message pages (2 per page)
+      let y=30;
+      let firstOnPage=true;
+      for(const m of messages){
+        const cardH=90;
+        if(!firstOnPage && y+cardH>H-20){doc.addPage();y=30;firstOnPage=true;}
+        doc.setDrawColor(180,150,120);doc.setLineWidth(0.4);
+        doc.roundedRect(M,y,W-M*2,cardH,4,4);
+        doc.setTextColor(127,29,29);doc.setFont('helvetica','bold');doc.setFontSize(14);
+        doc.text(`#${m.position} · ${(m.nickname??'Anónimo').slice(0,40)}`,M+8,y+10);
+        doc.setTextColor(40,40,40);doc.setFont('helvetica','normal');doc.setFontSize(11);
+        const body=doc.splitTextToSize(m.body,W-M*2-16);
+        doc.text(body.slice(0,4),M+8,y+22);
+        if(m.sticker){doc.setFontSize(16);doc.text(m.sticker,W-M-14,y+14,{align:'right'});}
+        y+=cardH+10;firstOnPage=false;
+      }
+      doc.save(`recuerdo-${slug}.pdf`);
+      setNotice('PDF descargado. La versión HD para imprimir (S/9.99) se habilitará tras la verificación de pago.');
+    }catch(e){
+      setNotice('No se pudo generar el PDF: '+String((e as Error).message));
+    }finally{setBusy(false);}
+  }
 
   async function download(messages:GiftMessage[],title:string,slug:string){
     setBusy(true);setNotice('');
@@ -61,7 +99,7 @@ export function useKeepsake(){
       setNotice('No se pudo generar el recuerdo: '+String((e as Error).message));
     }finally{setBusy(false);}
   }
-  return {downloadKeepsake:download,busy,notice};
+  return {downloadKeepsake:download,downloadPdf,busy,notice};
 }
 
 function wrap(ctx:CanvasRenderingContext2D,text:string,max:number):string[]{

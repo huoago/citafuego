@@ -120,6 +120,7 @@ export function GiftShareView({slug}:{slug:string}){
       <Link className="ctaButton" href="/gifts/crear">Crear mi propio regalo gratis</Link>
       <Link className="ghostButton" href="/gifts">Ver todos los regalos</Link>
       <button className="ghostButton" disabled={keepsake.busy} onClick={()=>keepsake.downloadKeepsake(messages,`Recuerdos de ${data.creatorNickname}`,slug)}>{keepsake.busy?'Generando…':'Descargar recuerdo'}</button>
+      <button className="ghostButton" disabled={keepsake.busy} onClick={()=>keepsake.downloadPdf(messages,`Recuerdos de ${data.creatorNickname}`,slug)}>{keepsake.busy?'Generando…':'Descargar PDF (A4)'}</button>
     </div>
 
     {open!==null&&<div className="giftModal" role="dialog" aria-modal="true">
