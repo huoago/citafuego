@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { PremiumPreview } from '@/components/gifts/premium-preview';
+import { GiftCartQuote } from '@/components/gifts/gift-cart-quote';
 import { privateMetadata } from '@/lib/seo';
 import '../creative.css';
 
@@ -11,6 +12,7 @@ export default function ThemePreviewPage() {
     <h1>Vista previa de temas y regalos</h1>
     <p>Explora cinco estilos navideños y ejemplos de calendario, intercambio y álbum. Los nombres y mensajes de muestra son ficticios.</p>
     <PremiumPreview />
+    <GiftCartQuote />
     <p><Link href="/gifts/album">Crear un álbum con mis fotos y mensajes</Link> · <Link href="/gifts/navidad">Herramientas gratuitas de Navidad</Link></p>
   </main>;
 }

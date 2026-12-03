@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { publicMetadata } from '@/lib/seo';
+import { GrowthPanel } from '@/components/gifts/growth-panel';
 import { createClient } from '@/lib/supabase/server';
 import { GiftCreateForm } from '@/components/gifts/gift-create-form';
 import type { GiftTemplate } from '@/lib/gifts/client';
@@ -21,5 +22,6 @@ export default async function CreateGiftPage(){
     <h1>Crear sorpresa</h1>
     <GiftCreateForm templates={templates}/>
     <p><Link href="/gifts">Volver al centro de regalos</Link></p>
+    <GrowthPanel tool="crear"/>
   </main>;
 }

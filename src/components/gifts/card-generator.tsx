@@ -1,4 +1,5 @@
 'use client';
+import {ResultEmailDraft} from '@/components/gifts/result-email-draft';
 import {useState,useRef} from 'react';
 import QRCode from 'qrcode';
 
@@ -51,6 +52,7 @@ export function CardGenerator(){
   const [qrUrl,setQrUrl]=useState('https://citafuego.com/gifts/navidad');
   const [busy,setBusy]=useState(false);
   const [notice,setNotice]=useState('');
+  const [attachmentReady,setAttachmentReady]=useState(false);
   const imgRef=useRef<HTMLInputElement>(null);
   const [photo,setPhoto]=useState<string|null>(null);
 
@@ -112,6 +114,7 @@ export function CardGenerator(){
       document.body.appendChild(a);a.click();a.remove();
       setTimeout(()=>URL.revokeObjectURL(a.href),10000);
       setNotice('Tarjeta descargada. Compártela por WhatsApp o tus Stories.');
+      setAttachmentReady(true);
     }catch(e){setNotice('No se pudo generar la tarjeta: '+String((e as Error).message));}
     finally{setBusy(false);}
   }
@@ -138,6 +141,7 @@ export function CardGenerator(){
       <button className="ghostButton" disabled={busy} onClick={()=>render('9:16')}>Story 9:16</button>
       <button className="ghostButton" disabled={busy} onClick={()=>render('1:1')}>Cuadrado 1:1</button>
     </div>
+    {attachmentReady && <ResultEmailDraft subject="Tu tarjeta de Navidad · CitaFuego Gifts" body="Te envío una tarjeta de Navidad." attachment/>}
     {notice?<p className="giftHint">{notice}</p>:null}
   </div>;
 }

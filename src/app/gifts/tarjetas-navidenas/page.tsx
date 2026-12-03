@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { publicMetadata, absoluteUrl } from '@/lib/seo';
+import { GrowthPanel } from '@/components/gifts/growth-panel';
 import { CardGenerator } from '@/components/gifts/card-generator';
 
 export const metadata: Metadata = publicMetadata({
@@ -17,5 +18,6 @@ export default function TarjetasPage(){
     <h1>Tarjetas navideñas personalizadas</h1>
     <p>20 plantillas originales, mensaje a tu medida, foto opcional, pegatinas y código QR. Todo se genera en tu navegador: descarga PNG en 4:5, 9:16 (Story) o 1:1.</p>
     <CardGenerator/>
+    <GrowthPanel tool="tarjetas-navidenas"/>
   </main>;
 }

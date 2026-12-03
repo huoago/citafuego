@@ -40,6 +40,7 @@ export default async function GiftsCenterPage(){
     <p>Crea un regalo, comparte un enlace y deja que las personas que quieres dejen mensajes secretos. Cada uno se abre en su fecha: uno por día hasta Navidad, el día del cumpleaños o cuando tú decidas.</p>
     <div className="marketingActions"><Link className="ctaButton" href="/gifts/crear">Crear mi regalo gratis</Link><Link className="ghostButton" href="/events">Calendario de eventos</Link></div>
     <GiftsToolMatrix />
+    <p><Link href="/gifts/ideas-para-grupos">Ideas para clases, reuniones y celebraciones</Link></p>
     <CreativeLinks />
     <p><Link href="/gifts/temas">Ver muestras de temas y regalos</Link></p>
     <h2>Productos destacados</h2>

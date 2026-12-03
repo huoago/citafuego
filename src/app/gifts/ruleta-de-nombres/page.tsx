@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { publicMetadata } from '@/lib/seo';
+import { GrowthPanel } from '@/components/gifts/growth-panel';
 import { RuletaTool } from '@/components/gifts/ruleta-tool';
 
 export const metadata: Metadata = publicMetadata({
@@ -14,5 +15,6 @@ export default function RuletaPage(){
     <h1>Ruleta de nombres</h1>
     <p>El resultado se calcula con aleatoriedad real <strong>antes</strong> de la animación; la ruleta solo lo muestra. Sin repetir, con sonido opcional.</p>
     <RuletaTool/>
+    <GrowthPanel tool="ruleta-de-nombres"/>
   </main>;
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { publicMetadata } from '@/lib/seo';
+import { GrowthPanel } from '@/components/gifts/growth-panel';
 import { SantaCreateFlow } from '@/components/gifts/santa/santa-create-flow';
 
 export const metadata: Metadata = publicMetadata({
@@ -16,5 +17,6 @@ export default function AmigoSecretoPage(){
     <SantaCreateFlow/>
     <h2>Cómo funciona</h2>
     <ol><li>Crea el evento con nombre y presupuesto.</li><li>Pega los nombres y comparte el enlace.</li><li>Realiza el sorteo secreto.</li><li>Cada persona entra con su código y descubre a quién regalar.</li></ol>
+    <GrowthPanel tool="amigo-secreto"/>
   </main>;
 }

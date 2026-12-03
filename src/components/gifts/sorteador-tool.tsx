@@ -1,4 +1,5 @@
 'use client';
+import {ResultEmailDraft} from '@/components/gifts/result-email-draft';
 import {useState,useRef} from 'react';
 import Link from 'next/link';
 
@@ -71,6 +72,7 @@ export function SorteadorTool(){
     {last?<div className="giftSecretCard"><h2>{last}</h2></div>:null}
     <p className="giftHint">{pool.length} disponibles · {history.length} sorteados</p>
     {history.length>0?<div className="giftStickerRow">{history.map((h,i)=><span key={i} className="giftParticipantChip">{h}</span>)}</div>:null}
+    {history.length>0 && <ResultEmailDraft subject="Resultado del sorteo · CitaFuego Gifts" body={history.join('\n')}/>}
     <p><Link href="/gifts/ruleta-de-nombres">Ruleta de nombres</Link> · <Link href="/gifts/amigo-secreto">Amigo Secreto</Link></p>
   </div>;
 }
