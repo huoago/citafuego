@@ -27,6 +27,7 @@ const groups:NavGroup[]=[
     {href:'/admin/memberships',label:'Membresías',roles:['super_admin','finance','analyst']},
     {href:'/admin/payments',label:'Pagos',roles:['super_admin','finance','analyst']},
     {href:'/admin/revenue',label:'Ingresos e impulso',roles:['super_admin','finance','analyst','growth']},
+    {href:'/admin/gifts',label:'Regalos (Gifts)',roles:['super_admin','finance','analyst','growth','support']},
     {href:'/admin/commercialization',label:'Comercialización',roles:['super_admin','finance','analyst']},
   ]},
   {id:'content',label:'Contenido',icon:'✦',items:[

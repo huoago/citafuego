@@ -27,6 +27,8 @@ export const giftsApi={
   trackShare:(slug:string,channel:string)=>rpc<{ok:boolean;shareId:string}>('gift_track_share',{p_slug:slug,p_channel:channel}),
   trackClick:(slug:string,shareId?:string)=>rpc<{ok:boolean}>('gift_track_click',{p_slug:slug,p_share_id:shareId}),
   report:(slug:string,reason:string,position?:number)=>rpc('gift_report',{p_slug:slug,p_reason:reason,p_position:position}),
+  listHolidays:(country?:string)=>rpc<{holidays:Record<string,unknown>[]}>('gift_list_holidays',{p_country:country??null}),
+  adminStats:()=>rpc<Record<string,unknown>>('gift_admin_stats',{}),
 };
 
 export function sessionId():string{
