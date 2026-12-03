@@ -7,7 +7,7 @@ import { wrapArtworkText } from '../src/lib/gifts/artwork.ts';
 import { PRODUCT_VERSION } from '../src/lib/product-version.ts';
 
 test('the four new PEN prices match the inactive database catalog', () => {
-  assert.equal(PRODUCT_VERSION, '0.0.0.3.4');
+  assert.equal(PRODUCT_VERSION, '0.0.0.3.5');
   assert.deepEqual(GIFT_PRODUCTS.map((product) => product.amountMinor), [50, 100, 100, 699]);
   assert.equal(GIFT_PRODUCTS.reduce((total, product) => total + product.amountMinor, 0), 949);
   const sql = readFileSync('supabase/migrations/20261203193000_gift_release_safety.sql', 'utf8');
