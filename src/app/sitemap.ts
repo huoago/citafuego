@@ -45,6 +45,8 @@ export default function sitemap():MetadataRoute.Sitemap{
     {url:absoluteUrl('/tools/aleatorio'),changeFrequency:'weekly',priority:0.7},
     {url:absoluteUrl('/tools/invitaciones-digitales'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/astro/horoscopo-2027'),changeFrequency:'monthly',priority:0.8},
+    {url:absoluteUrl('/tools/test-de-amistad'),changeFrequency:'weekly',priority:0.8},
+    {url:absoluteUrl('/tools/juegos-para-fiestas'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/gifts/christmas-advent-calendar'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/gifts/new-year-wishes'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/gifts/birthday-surprise'),changeFrequency:'weekly',priority:0.8},
