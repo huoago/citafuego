@@ -4,6 +4,7 @@ import { getYapeConfiguration, } from '@/lib/mercado-pago/yape';
 import { createYapeGiftPayment, giftYapeProductAmount } from '@/lib/mercado-pago/yape-gifts';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
+import { giftCheckoutEnabled } from '@/lib/gifts/catalog';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,6 +25,7 @@ export async function POST(request: Request) {
 
   const input = schema.safeParse(await request.json().catch(() => null));
   if (!input.success) return NextResponse.json({ error: 'invalid_request' }, { status: 400 });
+  if (!giftCheckoutEnabled(input.data.sku)) return NextResponse.json({ error: 'sku_unavailable' }, { status: 409 });
   const amount = giftYapeProductAmount(input.data.sku);
   if (amount === null) return NextResponse.json({ error: 'sku_unavailable' }, { status: 404 });
 

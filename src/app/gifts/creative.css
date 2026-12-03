@@ -1,0 +1,59 @@
+.creativeToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .55rem;
+  margin-block: .8rem;
+}
+.creativeToolbar label {
+  display: grid;
+  gap: .2rem;
+  min-width: 0;
+  max-width: 100%;
+}
+.creativeToolbar input[type="file"] { width: min(13rem, 100%); }
+.creativeToolbar .checkboxRow { display: flex; align-items: center; }
+.creativeEditor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, .5fr); gap: 1rem; }
+.creativeEditor > * { min-width: 0; }
+.creativeLayers { display: grid; gap: .32rem; }
+.creativeLayers [aria-pressed="true"] { outline: 2px solid #c86749; }
+.creativeStage {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  background: #171e2c;
+  user-select: none;
+  touch-action: none;
+  border-radius: .85rem;
+  cursor: grab;
+}
+.creativeStage:active { cursor: grabbing; }
+.creativeStage canvas { display: block; }
+.creativeWorkspace:fullscreen {
+  overflow: auto;
+  padding: 1rem;
+  background: #151825;
+  color: white;
+}
+.creativeArtwork { margin-block: 1rem; }
+.creativeArtwork canvas {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 41rem;
+  background: #171e2c;
+  border-radius: .5rem;
+  box-shadow: 0 8px 22px #12152133;
+}
+.creativeProductList { display: grid; gap: .7rem; }
+.creativeProductList label { display: flex; gap: .4rem; align-items: baseline; }
+.creativeProductList input { width: auto; }
+@media (max-width: 660px) {
+  .creativeEditor { grid-template-columns: minmax(0, 1fr); }
+  .creativeStage { max-height: 62vh; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .creativeArtwork[data-animate="true"] { animation: creative-reveal .35s ease-out both; }
+  @keyframes creative-reveal { from { opacity: .1; transform: translateY(.5rem); } to { opacity: 1; transform: translateY(0); } }
+}

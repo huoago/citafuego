@@ -1,5 +1,7 @@
 # CitaFuego V1.0 Release Candidate
 
+The Gifts product release 0.0.0.3.3 is mapped to the build version reported by `/api/version`. See [release evidence](docs/releases/0.0.0.3.3/TASKS.md).
+
 **CitaFuego — Conoce. Conecta. Enciende la chispa.**
 
 CitaFuego is a mobile-first, Spanish-language, 18+ local dating and social discovery platform launching in Lima Metropolitana, Peru. It is designed for real people to discover compatible adults nearby, match, chat safely, and move toward real-world dates.

@@ -4,6 +4,7 @@ import {GoogleContinueLink} from '@/components/auth/google-continue-link';
 import {PublicDirectoryPreview} from '@/components/showcase/public-directory-preview';
 import {GiftsHomePromo} from '@/components/gifts/gifts-home-promo';
 import {GiftsToolMatrix} from '@/components/gifts/gifts-tool-matrix';
+import {CreativeLinks} from '@/components/gifts/creative-links';
 import {publicMetadata} from '@/lib/seo';
 import type {Metadata} from 'next';
 import styles from './home.module.css';
@@ -39,6 +40,7 @@ export default function LandingPage(){
     <div className={styles.shell}>
       <GiftsHomePromo/>
       <GiftsToolMatrix/>
+      <CreativeLinks/>
       <HomeDirectoryEnhancements/>
 
       <section className={styles.directorySection} aria-label="Ejemplos ilustrativos de perfiles">

@@ -2,6 +2,9 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { publicMetadata, absoluteUrl } from '@/lib/seo';
 import { createClient } from '@/lib/supabase/server';
+import { CreativeLinks } from '@/components/gifts/creative-links';
+import { GiftsToolMatrix } from '@/components/gifts/gifts-tool-matrix';
+import { PRODUCT_VERSION } from '@/lib/product-version';
 
 export const dynamic='force-dynamic';
 export const metadata: Metadata = {
@@ -11,7 +14,9 @@ export const metadata: Metadata = {
     path: '/gifts',
   }),
   alternates: {
+    canonical: absoluteUrl('/gifts'),
     languages: {
+      'es-PE': '/gifts',
       en: '/en/gifts',
       pt: '/pt/gifts',
       'x-default': '/gifts',
@@ -34,6 +39,9 @@ export default async function GiftsCenterPage(){
     <h1>Regalos digitales que tus amigos llenan de mensajes</h1>
     <p>Crea un regalo, comparte un enlace y deja que las personas que quieres dejen mensajes secretos. Cada uno se abre en su fecha: uno por día hasta Navidad, el día del cumpleaños o cuando tú decidas.</p>
     <div className="marketingActions"><Link className="ctaButton" href="/gifts/crear">Crear mi regalo gratis</Link><Link className="ghostButton" href="/events">Calendario de eventos</Link></div>
+    <GiftsToolMatrix />
+    <CreativeLinks />
+    <p><Link href="/gifts/temas">Ver muestras de temas y regalos</Link></p>
     <h2>Productos destacados</h2>
     <div className="giftTemplateGrid">
       {featured.map(t=><Link key={t.id} className="giftTemplateCard" href={`/gifts/crear?tpl=${t.id}`}>
@@ -62,8 +70,9 @@ export default async function GiftsCenterPage(){
     <h2>Preguntas frecuentes</h2>
     <p><strong>¿Es gratis?</strong> Sí: crear, compartir, escribir y desbloquear es 100% gratis y sin registro. Las funciones premium opcionales (temas extra, calendario dorado, álbum HD) se habilitarán con precios claros más adelante.</p>
     <p><strong>¿Mis amigos necesitan cuenta?</strong> No. Solo abren el enlace y escriben su mensaje.</p>
-    <p><strong>¿Pueden leer los mensajes antes de tiempo?</strong> No. El contenido se guarda cifrado de acceso en el servidor y solo se entrega cuando llega la fecha de desbloqueo, incluso para quien creó el regalo.</p>
+    <p><strong>¿Pueden leer los mensajes antes de tiempo?</strong> El calendario entrega los mensajes cuando llega su fecha de desbloqueo, incluso para quien creó el regalo.</p>
     <p><strong>¿Qué pasa si perdí mi clave de administración?</strong> Guarda la clave que se muestra al crear. Si la pierdes, tu calendario sigue funcionando, pero no podrás administrarlo.</p>
     <p><Link href="/gifts/christmas-advent-calendar">Calendario de Adviento con amigos</Link> · <Link href="/gifts/new-year-wishes">Muro de deseos de Año Nuevo</Link> · <Link href="/gifts/birthday-surprise">Caja sorpresa de cumpleaños</Link> · <Link href="/privacidad">Privacidad</Link></p>
+    <p className="giftHint">Versión {PRODUCT_VERSION}</p>
   </main>;
 }

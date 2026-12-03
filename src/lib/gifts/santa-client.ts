@@ -1,7 +1,7 @@
 'use client';
 import { createClient } from '@/lib/supabase/client';
 
-export type SantaEvent = { found:boolean; name?:string; organizerNickname?:string; description?:string; timezone?:string; drawDate?:string; exchangeDate?:string; location?:string; budgetMin?:number; budgetMax?:number; budgetCurrency?:string; status?:string; drawMode?:string; participantCount?:number };
+export type SantaEvent = { found:boolean; canJoin?:boolean; name?:string; organizerNickname?:string; description?:string; timezone?:string; drawDate?:string; exchangeDate?:string; location?:string; budgetMin?:number; budgetMax?:number; budgetCurrency?:string; status?:string; drawMode?:string; participantCount?:number };
 export type SantaResult = { found:boolean; status?:string; drawn?:boolean; receiverName?:string; budgetMin?:number; budgetMax?:number; budgetCurrency?:string; exchangeDate?:string; description?:string; receiverWishlist?:Record<string,unknown>|null };
 export type SantaAdmin = { name?:string; status?:string; drawMode?:string; participants?:{name:string;status:string;checkin:string|null}[]; drawnCount?:number };
 
@@ -16,6 +16,7 @@ export const santaApi={
     rpc<{ok:boolean;shareSlug:string;adminToken:string;shareUrl:string}>('santa_create_event',args),
   addParticipants:(slug:string,names:string[])=>rpc<{ok:boolean;participants:{name:string;accessToken:string}[]}>('santa_add_participants',{p_slug:slug,p_names:names}),
   getPublic:(slug:string)=>rpc<SantaEvent>('santa_get_public',{p_slug:slug}),
+  joinEvent:(slug:string,name:string,token:string)=>rpc<{ok:boolean}>('santa_join_event',{p_slug:slug,p_name:name,p_participant_token:token}),
   setExclusions:(slug:string,adminToken:string,exclusions:{from:string;to:string}[])=>rpc('santa_set_exclusions',{p_slug:slug,p_admin_token:adminToken,p_exclusions:exclusions}),
   draw:(slug:string,adminToken:string)=>rpc<{ok:boolean;alreadyDrawn:boolean;participants:number}>('santa_draw',{p_slug:slug,p_admin_token:adminToken}),
   myResult:(slug:string,participantToken:string)=>rpc<SantaResult>('santa_my_result',{p_slug:slug,p_participant_token:participantToken}),
@@ -26,12 +27,16 @@ export const santaApi={
 };
 
 export function santaLocal(){
-  try{
-    return {
-      getAdminToken:(slug:string)=>window.localStorage.getItem(`cf-santa-admin-${slug}`),
-      setAdminToken:(slug:string,t:string)=>window.localStorage.setItem(`cf-santa-admin-${slug}`,t),
-      getParticipantToken:(slug:string)=>window.localStorage.getItem(`cf-santa-part-${slug}`),
-      setParticipantToken:(slug:string,t:string)=>window.localStorage.setItem(`cf-santa-part-${slug}`,t),
-    };
-  }catch{return {getAdminToken:()=>null,setAdminToken:()=>{},getParticipantToken:()=>null,setParticipantToken:()=>{}};}
+  function read(key:string){
+    try{return window.localStorage.getItem(key);}catch{return null;}
+  }
+  function write(key:string,value:string){
+    try{window.localStorage.setItem(key,value);}catch{/* The code is still shown for manual recovery. */}
+  }
+  return {
+    getAdminToken:(slug:string)=>read(`cf-santa-admin-${slug}`),
+    setAdminToken:(slug:string,t:string)=>write(`cf-santa-admin-${slug}`,t),
+    getParticipantToken:(slug:string)=>read(`cf-santa-part-${slug}`),
+    setParticipantToken:(slug:string,t:string)=>write(`cf-santa-part-${slug}`,t),
+  };
 }

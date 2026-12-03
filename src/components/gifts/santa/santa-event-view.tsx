@@ -1,87 +1,162 @@
 'use client';
-import {useState} from 'react';
+
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import {santaApi,santaLocal,type SantaResult} from '@/lib/gifts/santa-client';
+import { santaApi, santaLocal, type SantaAdmin, type SantaEvent, type SantaResult } from '@/lib/gifts/santa-client';
 
-export function SantaEventView({slug}:{slug:string}){
-  const [token,setToken]=useState('');
-  const [result,setResult]=useState<SantaResult|null>(null);
-  const [error,setError]=useState('');
-  const [busy,setBusy]=useState(false);
-  const [wish,setWish]=useState({likes:'',dislikes:'',favorite_colors:'',interests:'',notes:''});
-  const [notice,setNotice]=useState('');
-  const local=santaLocal();
+const wishFields = [
+  ['likes', 'Lo que me gusta'],
+  ['dislikes', 'Lo que no me gusta'],
+  ['favorite_colors', 'Colores favoritos'],
+  ['interests', 'Intereses'],
+  ['notes', 'Notas'],
+] as const;
 
-  async function open(t:string){
-    setBusy(true);setError('');setNotice('');
-    try{
-      const r=await santaApi.myResult(slug,t.trim());
-      setResult(r);setToken(t.trim());
-      if(r.found&&r.drawn)local.setParticipantToken(slug,t.trim());
-    }catch(e){setError(String((e as Error).message));}
-    finally{setBusy(false);}
+function formatDate(date: string) {
+  return new Intl.DateTimeFormat('es-PE', { dateStyle: 'long', timeZone: 'America/Lima' }).format(new Date(date));
+}
+
+export function SantaEventView({ slug }: { slug: string }) {
+  const [event, setEvent] = useState<SantaEvent | null>(null);
+  const [token, setToken] = useState('');
+  const [newCode, setNewCode] = useState('');
+  const [name, setName] = useState('');
+  const [result, setResult] = useState<SantaResult | null>(null);
+  const [organizerCode, setOrganizerCode] = useState('');
+  const [admin, setAdmin] = useState<SantaAdmin | null>(null);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [wish, setWish] = useState({ likes: '', dislikes: '', favorite_colors: '', interests: '', notes: '' });
+  const [notice, setNotice] = useState('');
+  const pendingJoin = useRef('');
+
+  useEffect(() => {
+    let ignore = false;
+    void santaApi.getPublic(slug).then((value) => {
+      if (ignore) return;
+      setEvent(value);
+      const stored = santaLocal().getParticipantToken(slug);
+      if (stored) setToken(stored);
+    }).catch(() => { if (!ignore) setError('No se pudo cargar esta invitación.'); });
+    return () => { ignore = true; };
+  }, [slug]);
+
+  async function loadResult(value: string) {
+    const data = await santaApi.myResult(slug, value);
+    if (!data.found) throw Error('invalid_token');
+    santaLocal().setParticipantToken(slug, value);
+    setToken(value);
+    setResult(data);
   }
-  async function saveWish(){
-    try{
-      await santaApi.wishlistUpsert(slug,token,{
-        p_likes:wish.likes,p_dislikes:wish.dislikes,p_favorite_colors:wish.favorite_colors,
-        p_interests:wish.interests,p_notes:wish.notes,
+
+  async function open() {
+    setBusy(true); setError(''); setNotice('');
+    try {
+      await loadResult(token.trim());
+    } catch { setError('No pudimos abrir el resultado con ese código. Compruébalo y vuelve a intentarlo.'); }
+    finally { setBusy(false); }
+  }
+
+  async function join() {
+    if (!name.trim() || busy) return;
+    setBusy(true); setError('');
+    const local = santaLocal();
+    if (!pendingJoin.current) pendingJoin.current = Array.from(crypto.getRandomValues(new Uint8Array(24)), (number) => number.toString(16).padStart(2, '0')).join('');
+    const code = pendingJoin.current;
+    try {
+      await santaApi.joinEvent(slug, name.trim(), code);
+      local.setParticipantToken(slug, code);
+      setToken(code);
+      setNewCode(code);
+      await loadResult(code);
+    } catch { setError('No se pudo completar la inscripción. Comprueba si la inscripción sigue abierta e inténtalo de nuevo.'); }
+    finally { setBusy(false); }
+  }
+
+  async function saveWish() {
+    setBusy(true); setError(''); setNotice('');
+    try {
+      await santaApi.wishlistUpsert(slug, token, {
+        p_likes: wish.likes, p_dislikes: wish.dislikes, p_favorite_colors: wish.favorite_colors,
+        p_interests: wish.interests, p_notes: wish.notes,
       });
-      setNotice('Tu lista de deseos se guardó. Solo la verá tu amigo secreto.');
-    }catch(e){setError(String((e as Error).message));}
+      setNotice('Tu lista de deseos se guardó. Solo la verá quien deba darte un regalo.');
+    } catch { setError('No pudimos guardar la lista de deseos.'); }
+    finally { setBusy(false); }
   }
 
-  if(!result)return <main className="legalPage">
-    <p className="eyebrow">🎁 CitaFuego Gifts · Amigo Secreto</p>
-    <h1>Consulta tu resultado secreto</h1>
-    <p>Ingresa tu <strong>código personal</strong> (te lo dio el organizador o aparece al unirte al evento).</p>
-    <label>Código personal<input type="password" value={token} onChange={e=>setToken(e.target.value)} autoComplete="off" placeholder="36 caracteres"/></label>
-    {error?<p className="formError" role="alert">{error}</p>:null}
-    <button className="ctaButton" disabled={busy||token.trim().length<10} onClick={()=>open(token)}>Ver mi resultado</button>
-    <p><Link href="/gifts/amigo-secreto">Crear mi propio Amigo Secreto</Link></p>
-  </main>;
-
-  if(!result.drawn)return <main className="legalPage">
-    <p className="eyebrow">🎁 Amigo Secreto</p>
-    <h1>Aún no se ha realizado el sorteo</h1>
-    <p>Vuelve cuando el organizador haya hecho el sorteo. Mientras tanto, puedes dejar tu lista de deseos.</p>
-    <div className="giftPanel">
-      <label>Lo que me gusta<input value={wish.likes} onChange={e=>setWish(w=>({...w,likes:e.target.value}))}/></label>
-      <label>Lo que no me gusta<input value={wish.dislikes} onChange={e=>setWish(w=>({...w,dislikes:e.target.value}))}/></label>
-      <label>Colores favoritos<input value={wish.favorite_colors} onChange={e=>setWish(w=>({...w,favorite_colors:e.target.value}))}/></label>
-      <label>Intereses<input value={wish.interests} onChange={e=>setWish(w=>({...w,interests:e.target.value}))}/></label>
-      <label>Notas<input value={wish.notes} onChange={e=>setWish(w=>({...w,notes:e.target.value}))}/></label>
-      <button className="ctaButton" onClick={saveWish}>Guardar lista de deseos</button>
-      {notice?<p className="giftHint">{notice}</p>:null}
-    </div>
-  </main>;
+  async function manage(draw = false) {
+    const code = organizerCode.trim();
+    setBusy(true); setError(''); setNotice('');
+    try {
+      if (draw) {
+        await santaApi.draw(slug, code);
+        setNotice('El sorteo se completó. Cada participante puede abrir su resultado privado.');
+      }
+      const info = await santaApi.adminView(slug, code);
+      setAdmin(info);
+      santaLocal().setAdminToken(slug, code);
+      if (draw) setEvent(await santaApi.getPublic(slug));
+    } catch {
+      setError(draw ? 'No se pudo realizar el sorteo. Confirma que hay al menos tres participantes y que las exclusiones sean compatibles.' : 'No se pudo abrir el panel con esa clave.');
+    } finally { setBusy(false); }
+  }
 
   return <main className="legalPage">
-    <p className="eyebrow">🎁 CitaFuego Gifts · Amigo Secreto</p>
-    <h1>Tu resultado secreto</h1>
-    <div className="giftPanel giftSecretCard">
-      <h2>Debes regalar a: <strong>{result.receiverName}</strong></h2>
-      {result.budgetMin!=null||result.budgetMax!=null?<p>Presupuesto: {result.budgetMin!=null?`${result.budgetCurrency} ${result.budgetMin}`:''}{result.budgetMin!=null&&result.budgetMax!=null?' – ':''}{result.budgetMax!=null?`${result.budgetCurrency} ${result.budgetMax}`:''}</p>:null}
-      {result.exchangeDate?<p>Fecha de intercambio: {new Date(result.exchangeDate).toLocaleDateString('es-PE',{day:'numeric',month:'long',year:'numeric'})}</p>:null}
-      {result.receiverWishlist?<div className="giftWishlist">
-        <h3>Lista de deseos de {result.receiverName}</h3>
-        {result.receiverWishlist.likes?<p><strong>Le gusta:</strong> {String(result.receiverWishlist.likes)}</p>:null}
-        {result.receiverWishlist.dislikes?<p><strong>No le gusta:</strong> {String(result.receiverWishlist.dislikes)}</p>:null}
-        {result.receiverWishlist.favorite_colors?<p><strong>Colores:</strong> {String(result.receiverWishlist.favorite_colors)}</p>:null}
-        {result.receiverWishlist.interests?<p><strong>Intereses:</strong> {String(result.receiverWishlist.interests)}</p>:null}
-        {result.receiverWishlist.notes?<p><strong>Notas:</strong> {String(result.receiverWishlist.notes)}</p>:null}
-      </div>:null}
-    </div>
-    <h3>Tu propia lista de deseos</h3>
-    <div className="giftPanel">
-      <label>Lo que me gusta<input value={wish.likes} onChange={e=>setWish(w=>({...w,likes:e.target.value}))}/></label>
-      <label>Lo que no me gusta<input value={wish.dislikes} onChange={e=>setWish(w=>({...w,dislikes:e.target.value}))}/></label>
-      <label>Colores favoritos<input value={wish.favorite_colors} onChange={e=>setWish(w=>({...w,favorite_colors:e.target.value}))}/></label>
-      <label>Intereses<input value={wish.interests} onChange={e=>setWish(w=>({...w,interests:e.target.value}))}/></label>
-      <label>Notas<input value={wish.notes} onChange={e=>setWish(w=>({...w,notes:e.target.value}))}/></label>
-      <button className="ctaButton" onClick={saveWish}>Guardar mi lista</button>
-      {notice?<p className="giftHint">{notice}</p>:null}
-    </div>
-    <p><Link href="/gifts/amigo-secreto">Crear mi propio Amigo Secreto</Link></p>
+    <p><Link href="/gifts/amigo-secreto">CitaFuego Gifts · Amigo Secreto</Link></p>
+    <h1>{event?.name ?? 'Invitación de Amigo Secreto'}</h1>
+    {event?.description && <p>{event.description}</p>}
+    {event?.organizerNickname && <p>Organiza {event.organizerNickname} · {event.participantCount ?? 0} participantes</p>}
+    {event?.exchangeDate && <p>Fecha de intercambio · {formatDate(event.exchangeDate)}</p>}
+    {event?.budgetMax != null && <p>Presupuesto sugerido · {event.budgetCurrency} {event.budgetMin != null ? event.budgetMin + ' – ' : ''}{event.budgetMax}</p>}
+    {event?.drawDate && <p>Sorteo automático a partir del {formatDate(event.drawDate)}. La revisión se realiza una vez al día.</p>}
+    {event?.found === false && <p>La invitación no está disponible.</p>}
+    {error && <p className="formError" role="alert">{error}</p>}
+    {notice && <p role="status">{notice}</p>}
+    {newCode && <p className="giftTokenBox">Guarda tu código personal para volver a consultar el resultado · <code>{newCode}</code></p>}
+    {!result && event?.found && <>
+      {event.canJoin && <form className="giftPanel" onSubmit={(submit) => { submit.preventDefault(); void join(); }}>
+        <h2>Únete al intercambio</h2>
+        <label>Nombre para el intercambio<input value={name} maxLength={60} onChange={(change) => setName(change.target.value)} required /></label>
+        <button className="ctaButton" type="submit" disabled={busy || !name.trim()}>Inscribirme</button>
+      </form>}
+      <form className="giftPanel" onSubmit={(submit) => { submit.preventDefault(); void open(); }}>
+        <h2>Consulta tu resultado secreto</h2>
+        <label>Código personal<input type="password" value={token} onChange={(change) => setToken(change.target.value)} autoComplete="off" /></label>
+        <button className="ghostButton" type="submit" disabled={busy || token.trim().length < 10}>Ver mi resultado</button>
+        {token.trim().length >= 10 && <button className="giftShareBtn" type="button" onClick={() => { setToken(''); pendingJoin.current = ''; }}>Usar otro código</button>}
+      </form>
+      <details className="giftPanel" onToggle={(toggle) => {
+        if (toggle.currentTarget.open && !organizerCode) setOrganizerCode(santaLocal().getAdminToken(slug) ?? '');
+      }}>
+        <summary>Organizar el intercambio</summary>
+        <label>Clave de administración<input type="password" value={organizerCode} onChange={(change) => { setOrganizerCode(change.target.value); setAdmin(null); }} autoComplete="off" /></label>
+        <button className="ghostButton" disabled={busy || organizerCode.trim().length < 10} onClick={() => manage()}>Abrir panel</button>
+        {admin && <>
+          <p>{admin.participants?.length ?? 0} inscritos · {admin.status === 'drawn' ? 'Sorteo realizado' : 'Sorteo pendiente'}</p>
+          <ul>{admin.participants?.map((participant, i) => <li key={i}>{participant.name}</li>)}</ul>
+          {admin.status === 'open' && admin.drawMode !== 'scheduled' && <button className="ctaButton" disabled={busy || (admin.participants?.length ?? 0) < 3} onClick={() => manage(true)}>Realizar sorteo privado</button>}
+        </>}
+      </details>
+    </>}
+    {result && <>
+      <section className="giftPanel giftSecretCard">
+        {result.drawn ? <>
+          <h2>Debes regalar a {result.receiverName}</h2>
+          {result.receiverWishlist && <dl>{wishFields.map(([key, label]) => typeof result.receiverWishlist?.[key] === 'string' && result.receiverWishlist?.[key] ? <div key={key}><dt>{label}</dt><dd>{String(result.receiverWishlist[key])}</dd></div> : null)}</dl>}
+        </> : <>
+          <h2>El sorteo sigue pendiente</h2>
+          <p>Puedes preparar tu lista de deseos y volver a consultar el resultado con tu código.</p>
+          <button className="ghostButton" disabled={busy} onClick={open}>Actualizar resultado</button>
+        </>}
+        <button className="giftShareBtn" type="button" onClick={() => { setResult(null); setNewCode(''); setToken(''); pendingJoin.current = ''; }}>Cerrar mi resultado</button>
+      </section>
+      <form className="giftPanel" onSubmit={(submit) => { submit.preventDefault(); void saveWish(); }}>
+        <h2>Tu lista de deseos</h2>
+        {wishFields.map(([key, label]) => <label key={key}>{label}<input value={wish[key]} maxLength={200} onChange={(change) => setWish((previous) => ({ ...previous, [key]: change.target.value }))} /></label>)}
+        <button className="ctaButton" type="submit" disabled={busy}>Guardar lista de deseos</button>
+      </form>
+    </>}
+    <p><Link href="/gifts/amigo-secreto">Crear otro Amigo Secreto</Link></p>
   </main>;
 }

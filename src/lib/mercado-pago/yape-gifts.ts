@@ -3,17 +3,12 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import { getYapeConfiguration } from './yape';
 import { requireServiceRole } from '@/lib/commercial/payments';
+import { GIFT_PRODUCTS } from '@/lib/gifts/catalog';
 
 const giftReferencePrefix = 'cf-gift-yape:';
 
 export function giftYapeProductAmount(sku: string): number | null {
-  const prices: Record<string, number> = {
-    GIFT_THEME_PREMIUM: 399,
-    GIFT_CALENDAR_GOLD: 699,
-    GIFT_SECRET_SANTA_PREMIUM: 699,
-    GIFT_MEMORY_BOOK_HD: 999,
-  };
-  return prices[sku] ?? null;
+  return GIFT_PRODUCTS.find((product) => product.sku === sku)?.amountMinor ?? null;
 }
 
 const paymentSchema = z.object({

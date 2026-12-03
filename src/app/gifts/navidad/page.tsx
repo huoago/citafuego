@@ -16,6 +16,8 @@ const tools=[
   ['🎲','Sorteador de nombres','Saca nombres al azar, sin repetir.','/gifts/sorteador-de-nombres'],
   ['🎡','Ruleta de nombres','Gira la ruleta y descubre el ganador.','/gifts/ruleta-de-nombres'],
   ['💌','Tarjetas navideñas','Crea y descarga tu tarjeta de Navidad.','/gifts/tarjetas-navidenas'],
+  ['🎨','Estudio Canvas','Diseña un póster navideño y descárgalo en tu navegador.','/gifts/canvas'],
+  ['📖','Álbum de recuerdos','Guarda fotos autorizadas y mensajes en un PDF.','/gifts/album'],
   ['✨','Muro de deseos','Todos dejan su deseo y se revela en Navidad.','/gifts/crear?tpl=new_year_wish_wall'],
   ['🛍️','Lista de deseos','Comparte qué regalo te gustaría recibir.','/gifts/amigo-secreto'],
   ['🧾','Presupuesto de regalos','Organiza tu intercambio con presupuesto.','/gifts/amigo-secreto'],
@@ -30,8 +32,7 @@ export default function NavidadPage(){
     <div className="giftTemplateGrid">
       {tools.map(([emoji,name,desc,href])=><Link key={name} className="giftTemplateCard" href={href}><span className="giftTemplateEmoji">{emoji}</span><strong>{name}</strong><small>{desc}</small></Link>)}
     </div>
-    <h2>Próximamente</h2>
-    <p>Año Nuevo 2027 · muro de deseos, cápsula del tiempo y cuenta regresiva. La Navidad es solo el comienzo.</p>
+    <p><Link href="/gifts/temas">Explorar muestras de temas navideños</Link> · <Link href="/gifts/new-year-wishes">Muro de deseos de Año Nuevo</Link></p>
     <p><Link href="/gifts">Todos los regalos</Link> · <Link href="/events">Calendario de eventos</Link> · <Link href="/gifts/amigo-secreto">Amigo Secreto</Link></p>
   </main>;
 }
