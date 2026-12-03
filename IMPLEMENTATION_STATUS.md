@@ -122,7 +122,23 @@ Legend: ✅ developed + local test; 🟡 code ready, external configuration pend
 
 ## V1.1 growth round (2026-12-01/02)
 
+### Round 3 completed (2026-12-02/03)
+
+- **运营者信息槽位（待真实数据）**：`operator_profile` 单行表 + `admin_upsert_operator_profile`（仅信任管理员，写入审计）+ `get_public_operator_profile`（仅发布后可见，anon 只读验证：published:false；anon 写入 401）。新增 /admin/legal 管理页（导航已加“Operador legal”）；/contacto 在发布后渲染运营者卡片、未发布时保持“不虚构数据”的诚实提示（线上验证）。真实数据待所有者提供。
+- **视频审核 UI**：/admin/moderation 增加“批准/拒绝”操作（对接 `admin_review_profile_video`，决策写入审核队列 + 商业审计日志）。
+- **手机端触控优化**：同意横幅/导航/菜单/法律页链接移动端最小 40px 触控目标（走查 9 个页面无横向溢出；注册页无密码字段、Google 按钮存在、CTA 正常）。
+- **GSC 核验**：sitemap 重新提交成功，Google 于 2026-12-02 重新读取：**74 个 URL 成功发现**（此前 53）；Callao 7 页 + Lima 页进入抓取队列，索引数增长由 Google 侧时间决定。
+- 部署：PR #142 → e49c18b9b82c 全绿；/contacto、/admin/legal、审核按钮上线验证通过。
+
+### Remaining blockers (owner-provided, do not block released modules)
+
+1. **运营者真实身份数据**（名称/RUC/地址/客服邮箱电话）：槽位与管理页已就绪，等待所有者提供后一键发布（站点保持不虚构）。
+2. **PayPal/Yape Sandbox 凭据**：订单→捕获→168h/2.5× 权益→退款→撤销 全套机制已用模拟 provider 验证；真实沙箱测试等待凭据。生产收款保持关闭（PAID_BOOST_ENABLED/PAYMENTS_ENABLED=false，购买保护阈值 30 恢复）。
+3. Google 抓取新 74 URL 后的索引增长核验（外部时间，sitemap 已重新提交成功）。
+
 ### Round 2 completed (2026-12-02)
+
+### Round 2 (2026-12-02)
 
 - **视频/收藏/关注验收（13/13 项通过）**：视频上传（storage 所有者策略）→ 注册待审 → 管理员审核（新增 `admin_review_profile_video` RPC）→ approved → 公开目录 has_video=true；收藏切换+列表、关注切换+持久化、公开主页渲染全部在线上验证。修复真实 Bug：`profile_videos` 缺少 INSERT/UPDATE 策略（RLS 阻断视频注册）。VIDEO_UPLOAD_ENABLED=true。
 - **邀请好友 72h 闭环 + 反作弊（线上验证）**：获取邀请码 → 新用户经 cf_ref cookie 激活认领（pending + 24h 观察）→ 自推荐拒绝（self_referral_not_allowed）→ 重复认领幂等（alreadyClaimed）→ 观察期满后资格校验（活跃/成年/照片/完成度≥80/验证/平台使用）→ qualified → 72h 权益（1.5×）发放 + 通知。REFERRAL_BOOST_ENABLED=true。
