@@ -67,6 +67,13 @@ async function main(){
     return `status ${r.status}`;
   });
 
+  await check('scheduled secret santa draws',async()=>{
+    const rows=await platformQuery(`select public.santa_run_scheduled_draws() as r`);
+    const r=rows[0]?.r;
+    if(r?.due>0&&r?.drawn!==r?.due)throw new Error(`draws due=${r.due} drawn=${r.drawn}`);
+    return `due=${r?.due??0} drawn=${r?.drawn??0}`;
+  });
+
   console.log(JSON.stringify(report,null,2));
   if(!report.ok)process.exit(1);
 }
