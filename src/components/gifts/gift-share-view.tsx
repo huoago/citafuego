@@ -23,6 +23,7 @@ function Countdown({unlockAt}:{unlockAt:string}){
 export function GiftShareView({slug}:{slug:string}){
   const [data,setData]=useState<GiftPublic|null>(null);
   const [messages,setMessages]=useState<GiftMessage[]>([]);
+  const [rewards,setRewards]=useState<string[]>([]);
   const [error,setError]=useState('');
   const [open,setOpen]=useState<number|null>(null);
   const [form,setForm]=useState({nickname:'',body:'',anonymous:false,sticker:STICKERS[0]});
@@ -34,8 +35,8 @@ export function GiftShareView({slug}:{slug:string}){
 
   const load=useCallback(async()=>{
     try{
-      const [d,m]=await Promise.all([giftsApi.getPublic(slug),giftsApi.viewUnlocked(slug)]);
-      setData(d);setMessages(m.messages??[]);
+      const [d,m,r]=await Promise.all([giftsApi.getPublic(slug),giftsApi.viewUnlocked(slug),giftsApi.getRewards(slug)]);
+      setData(d);setMessages(m.messages??[]);setRewards((r.rewards??[]).map(x=>x.kind));
     }catch(e){setError(String((e as Error).message));}
   },[slug]);
   useEffect(()=>{
@@ -84,6 +85,7 @@ export function GiftShareView({slug}:{slug:string}){
   return <main className="giftPage" data-gift-share>
     <p className="eyebrow">🎁 CitaFuego Gifts · {data.templateId}</p>
     <h1>El calendario de {data.creatorNickname}</h1>
+    {rewards.length>0?<p className="giftRewardNotice">✨ Premios desbloqueados: {rewards.map(r=>r==='premium_stickers'?'pegatinas premium':r==='golden_trim'?'marco dorado':'tema extra').join(', ')}.</p>:null}
     <p>Deja un mensaje secreto en una casilla libre. {data.creatorNickname} solo podrá leerlo cuando llegue su fecha.</p>
     <div className="giftShareBar">
       <button className="giftShareBtn" onClick={()=>share('whatsapp')}>WhatsApp</button>

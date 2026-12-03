@@ -59,3 +59,6 @@
 }
 
 .giftCountdownPill{display:inline-flex;align-items:center;gap:0.4rem;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:0.3rem 0.8rem;font-weight:700;font-variant-numeric:tabular-nums;margin:0.2rem 0}
+
+.giftRewardNotice{background:#ecfdf5;border:1px solid #86efac;border-radius:10px;padding:0.6rem 0.9rem;color:#14532d;margin:0.6rem 0}
+@media(prefers-color-scheme:dark){.giftRewardNotice{background:#0f2a1c;border-color:#166534;color:#86efac}}
