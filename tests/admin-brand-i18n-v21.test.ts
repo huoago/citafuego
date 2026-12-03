@@ -78,6 +78,9 @@ function walk(dir:string,files:string[]=[]){for(const entry of fs.readdirSync(di
 
 test('public product source contains no Chinese UI copy',()=>{
   const roots=['src/app','src/components'];const offenders:string[]=[];
-  for(const root of roots){for(const file of walk(root)){const normalized=file.replaceAll('\\','/');if(normalized.includes('/admin/'))continue;const source=read(file);if(/[\u3400-\u9fff]/.test(source))offenders.push(normalized);}}
+  // Deliberate exception: the ad-slot "广告招商" (ad space for rent) placeholder
+  // is an explicit business requirement from the operator.
+  const allowlist=['src/components/gifts/gift-ad-slot.tsx'];
+  for(const root of roots){for(const file of walk(root)){const normalized=file.replaceAll('\\','/');if(normalized.includes('/admin/'))continue;if(allowlist.includes(normalized))continue;const source=read(file);if(/[\u3400-\u9fff]/.test(source))offenders.push(normalized);}}
   assert.deepEqual(offenders,[],`Chinese UI copy found outside admin: ${offenders.join(', ')}`);
 });

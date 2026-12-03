@@ -12,7 +12,7 @@ export default function AdminGiftsPage(){
   return <main className="adminPage">
     <div className="pageHeader"><p className="eyebrow">Administración</p><h1>CitaFuego Gifts</h1></div>
     <p>Módulo de regalos digitales. Las métricas se cargan bajo demanda y solo incluyen eventos reales; los mensajes privados no se muestran en esta sección.</p>
-    <p><Link className="adminButton" href="/admin/gifts/holidays">Gestionar festividades</Link></p>
+    <p><Link className="adminButton" href="/admin/gifts/holidays">Gestionar festividades</Link> <Link className="adminButton" href="/admin/gifts/ads">Anuncios (广告招商)</Link> <Link className="adminButton" href="/admin/gifts/messages">Mensajes de contacto</Link></p>
     <p>Versión del producto {PRODUCT_VERSION}</p>
     <h2>Catálogo en soles</h2>
     <ul>{GIFT_PRODUCTS.map((product) => <li key={product.sku}>{product.name} · {formatGiftPrice(product.amountMinor)}</li>)}</ul>

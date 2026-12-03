@@ -51,6 +51,8 @@ export function CardGenerator(){
   const [qrUrl,setQrUrl]=useState('https://citafuego.com/gifts/navidad');
   const [busy,setBusy]=useState(false);
   const [notice,setNotice]=useState('');
+  const [email,setEmail]=useState('');
+  const [sendBusy,setSendBusy]=useState(false);
   const imgRef=useRef<HTMLInputElement>(null);
   const [photo,setPhoto]=useState<string|null>(null);
 
@@ -58,6 +60,20 @@ export function CardGenerator(){
     const reader=new FileReader();
     reader.onload=()=>setPhoto(String(reader.result));
     reader.readAsDataURL(f);
+  }
+
+  async function sendByEmail(){
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){setNotice('Escribe un correo válido.');return;}
+    setSendBusy(true);setNotice('');
+    try{
+      const res=await fetch('/api/gifts/send-result',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({
+        email,subject:`Tu tarjeta navideña (${tpl.name})`,text:`Para: ${recipient||'ti'}\nDe: ${sender||'con cariño'}\n\n${message}\n\n— CitaFuego Gifts`,
+      })});
+      const j=await res.json().catch(()=>null);
+      if(res.ok)setNotice('Resultado enviado a tu correo. Revisa tu bandeja.');
+      else setNotice(j?.error==='email_not_configured'?'El envío por correo aún no está configurado.':'No se pudo enviar el correo.');
+    }catch{setNotice('No se pudo enviar el correo.');}
+    finally{setSendBusy(false);}
   }
 
   async function render(ratio:'4:5'|'9:16'|'1:1'){
@@ -139,5 +155,9 @@ export function CardGenerator(){
       <button className="ghostButton" disabled={busy} onClick={()=>render('1:1')}>Cuadrado 1:1</button>
     </div>
     {notice?<p className="giftHint">{notice}</p>:null}
+    <div className="giftRow2">
+      <label>Enviar resultado a tu correo<input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="tu@correo.com"/></label>
+      <button className="ghostButton" disabled={sendBusy} onClick={sendByEmail}>{sendBusy?'Enviando…':'Enviar por correo'}</button>
+    </div>
   </div>;
 }

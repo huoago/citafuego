@@ -77,3 +77,10 @@
 .giftsToolCard span{font-size:1.6rem}
 .giftsToolCard small{opacity:0.7}
 @media(prefers-color-scheme:dark){.giftParticipantChip{background:#3b1214;border-color:#9f1239;color:#fda4af}.giftsToolCard,.giftPanel{background:#1c1c1c;border-color:#333}}
+
+.giftAdSlot{position:relative;border:1px dashed var(--border,#d6d3d1);border-radius:14px;padding:0.9rem 1rem;margin:1rem 0;background:var(--surface,#fff);font-size:0.95rem}
+.giftAdSlotBadge{position:absolute;top:-0.6rem;left:1rem;background:#7f1d1d;color:#fff;font-size:0.7rem;padding:0.15rem 0.6rem;border-radius:999px;letter-spacing:0.03em}
+.giftAdSlotVacant{background:repeating-linear-gradient(45deg,#fafaf9,#fafaf9 12px,#f5f5f4 12px,#f5f5f4 24px);border-style:dashed;color:#57534e}
+.giftAdSlotHint{font-size:0.82rem;opacity:0.75;margin:0.2rem 0}
+.giftAdSlotCta{display:inline-block;margin-top:0.4rem;background:#7f1d1d;color:#fff;text-decoration:none;padding:0.4rem 0.9rem;border-radius:999px;font-weight:600}
+@media(prefers-color-scheme:dark){.giftAdSlot{background:#1c1c1c;border-color:#444}.giftAdSlotVacant{background:repeating-linear-gradient(45deg,#181818,#181818 12px,#1f1f1f 12px,#1f1f1f 24px);color:#a8a29e}}
