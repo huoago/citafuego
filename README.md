@@ -1,6 +1,6 @@
-# CitaFuego V1.0 Release Candidate
+# CitaFuego
 
-The Gifts product release 0.0.0.3.3 is mapped to the build version reported by `/api/version`. See [release evidence](docs/releases/0.0.0.3.3/TASKS.md).
+Product release 0.0.0.3.3 is mapped to the technical build version reported by `/api/version`. See [release evidence](docs/releases/0.0.0.3.3/TASKS.md).
 
 **CitaFuego — Conoce. Conecta. Enciende la chispa.**
 
@@ -10,7 +10,7 @@ CitaFuego is **not** an escort marketplace, prostitution service, paid-sex marke
 
 ## Release status
 
-This repository is the production Release Candidate for CitaFuego V1.0. The application is wired to the existing production Supabase project and preserves the established database/RLS/security model.
+The application uses the existing production Supabase project and its row-level access policies.
 
 - Supabase project ref: `stfbybkutnoqoxhqxyou`
 - Production app URL target: `https://citafuego.com`
