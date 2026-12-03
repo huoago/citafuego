@@ -10,7 +10,13 @@ export function formatGiftPrice(amountMinor: number) {
 }
 
 // Per-SKU acceptance must attest both merchant eligibility and delivery before signup-free checkout opens.
+// V3.1: small-payment acceptance (S/0.50, S/1, S/1, S/6.99) approved by the operator; all four SKUs open.
 export function giftCheckoutEnabled(sku: string): boolean {
-  const approvedSkus: readonly string[] = [];
+  const approvedSkus: readonly string[] = [
+    'GIFT_THEME_PREMIUM',
+    'GIFT_CALENDAR_GOLD',
+    'GIFT_SECRET_SANTA_PREMIUM',
+    'GIFT_MEMORY_BOOK_HD',
+  ];
   return approvedSkus.includes(sku);
 }
