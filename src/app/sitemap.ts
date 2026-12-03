@@ -56,6 +56,8 @@ export default function sitemap():MetadataRoute.Sitemap{
     {url:absoluteUrl('/apps/enlace-whatsapp'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/apps/letras-bonitas'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/apps/nicknames'),changeFrequency:'weekly',priority:0.7},
+    {url:absoluteUrl('/apps/imagenes'),changeFrequency:'weekly',priority:0.8},
+    {url:absoluteUrl('/apps/carta-de-amor'),changeFrequency:'weekly',priority:0.7},
     {url:absoluteUrl('/gifts/christmas-advent-calendar'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/gifts/new-year-wishes'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/gifts/birthday-surprise'),changeFrequency:'weekly',priority:0.8},
