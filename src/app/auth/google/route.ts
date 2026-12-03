@@ -17,7 +17,7 @@ export async function GET(request:NextRequest){
   const s=await createClient();
   const{data,error}=await s.auth.signInWithOAuth({
     provider:'google',
-    options:{redirectTo:`${origin}/auth/confirm?next=${encodeURIComponent(next)}`,queryParams:{prompt:'select_account'}},
+    options:{redirectTo:`${origin}/auth/callback?next=${encodeURIComponent(next)}`,queryParams:{prompt:'select_account'}},
   });
   if(error||!data.url){
     const url=new URL(mode==='register'?'/registro':'/iniciar-sesion',origin);

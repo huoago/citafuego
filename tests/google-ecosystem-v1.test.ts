@@ -11,7 +11,7 @@ test('Google login is a real Supabase OAuth redirect with a safe next and no ext
   assert.match(route, /getAuthProviderReadiness/);
   assert.match(route, /safeNext/);
   assert.doesNotMatch(route, /drive|gmail|contacts|calendar|spreadsheets/i);
-  assert.match(route, /auth\/confirm\?next=/);
+  assert.match(route, /auth\/callback\?next=/);
 });
 
 test('Google button is readiness-gated and placed on key public surfaces', () => {
