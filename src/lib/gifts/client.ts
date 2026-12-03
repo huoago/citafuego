@@ -16,8 +16,8 @@ async function rpc<T=unknown>(fn:string,params:Record<string,unknown>):Promise<T
 }
 export const giftsApi={
   listTemplates:()=>rpc<{templates:GiftTemplate[]}>('gift_list_templates',{}),
-  createProject:(args:{p_template:string;p_nickname:string;p_language?:string;p_timezone?:string;p_slot_count?:number;p_start_date?:string;p_end_date?:string;p_settings?:Record<string,unknown>})=>
-    rpc<{ok:boolean;projectId:string;shareSlug:string;shareUrl:string;creatorToken:string;slotCount:number;startDate:string;endDate:string;slots:{position:number;unlockAt:string}[]}>('gift_create_project',args),
+  createProject:(args:{p_template:string;p_nickname:string;p_language?:string;p_timezone?:string;p_slot_count?:number;p_start_date?:string;p_end_date?:string;p_settings?:Record<string,unknown>;p_session?:string})=>
+    rpc<{ok:boolean;projectId:string;shareSlug:string;shareUrl:string;creatorToken:string;slotCount:number;startDate:string;endDate:string;reward?:{ok:boolean;grants?:number;reward?:string};slots:{position:number;unlockAt:string}[]}>('gift_create_project',args),
   getPublic:(slug:string)=>rpc<GiftPublic>('gift_get_public',{p_slug:slug}),
   viewUnlocked:(slug:string)=>rpc<{found:boolean;messages?:GiftMessage[]}>('gift_view_unlocked',{p_slug:slug}),
   submitMessage:(args:{p_slug:string;p_position:number;p_nickname:string;p_body:string;p_anonymous?:boolean;p_sticker?:string;p_session?:string;p_language?:string})=>
@@ -27,6 +27,7 @@ export const giftsApi={
   trackShare:(slug:string,channel:string)=>rpc<{ok:boolean;shareId:string}>('gift_track_share',{p_slug:slug,p_channel:channel}),
   trackClick:(slug:string,shareId?:string)=>rpc<{ok:boolean}>('gift_track_click',{p_slug:slug,p_share_id:shareId}),
   report:(slug:string,reason:string,position?:number)=>rpc('gift_report',{p_slug:slug,p_reason:reason,p_position:position}),
+  getRewards:(slug:string)=>rpc<{found:boolean;rewards?:{kind:string;createdAt:string}[]}>('gift_get_rewards',{p_slug:slug}),
   listHolidays:(country?:string)=>rpc<{holidays:Record<string,unknown>[]}>('gift_list_holidays',{p_country:country??null}),
   adminStats:()=>rpc<Record<string,unknown>>('gift_admin_stats',{}),
 };

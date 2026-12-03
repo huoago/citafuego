@@ -1,7 +1,7 @@
 'use client';
 import {useState} from 'react';
 import Link from 'next/link';
-import {giftsApi,setCreatorToken,type GiftTemplate} from '@/lib/gifts/client';
+import {giftsApi,setCreatorToken,sessionId,type GiftTemplate} from '@/lib/gifts/client';
 import {useGiftPoster} from '@/components/gifts/gift-poster';
 
 const THEME_META:Record<string,{emoji:string;label:string}>={
@@ -27,7 +27,7 @@ export function GiftCreateForm({templates}:{templates:GiftTemplate[]}){
   const [startDate,setStartDate]=useState('');
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
-  const [result,setResult]=useState<null|{shareUrl:string;shareSlug:string;creatorToken:string}>(null);
+  const [result,setResult]=useState<null|{shareUrl:string;shareSlug:string;creatorToken:string;reward?:{ok:boolean;grants?:number;reward?:string}}>(null);
   const poster=useGiftPoster();
   const tpl=templates.find(t=>t.id===templateId);
 
@@ -42,6 +42,7 @@ export function GiftCreateForm({templates}:{templates:GiftTemplate[]}){
         p_timezone:timezone,
         p_slot_count:slotCount,
         p_start_date:startDate||undefined,
+        p_session:sessionId(),
       });
       setCreatorToken(r.shareSlug,r.creatorToken);
       setResult(r);
@@ -56,6 +57,7 @@ export function GiftCreateForm({templates}:{templates:GiftTemplate[]}){
     <p><strong>Enlace para compartir:</strong></p>
     <div className="giftShareRow"><input readOnly value={`https://citafuego.com${result.shareUrl}`} onFocus={e=>e.currentTarget.select()}/><button className="ctaButton" onClick={()=>{navigator.clipboard?.writeText(`https://citafuego.com${result.shareUrl}`);}}>Copiar</button></div>
     <p className="giftTokenBox">🔑 <strong>Clave de administración (guárdala):</strong> <code>{result.creatorToken}</code><br/><small>Solo con esta clave puedes borrar mensajes o archivar el calendario. No la compartas.</small></p>
+    {result.reward?.ok&&Number(result.reward.grants)>0?<p className="giftRewardNotice">🎁 ¡Premio desbloqueado! {result.reward.grants} calendario(s) que ayudaste a llenar recibieron pegatinas premium de regalo. Gracias por compartir.</p>:null}
     <div className="marketingActions">
       <Link className="ctaButton" href={result.shareUrl}>Abrir mi calendario</Link>
       <Link className="ghostButton" href={`${result.shareUrl}/admin`}>Panel de administración</Link>
