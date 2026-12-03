@@ -18,6 +18,7 @@ export function YapePaymentForm({ publicKey }: { publicKey: string }) {
   const [working, setWorking] = useState(false);
   const [message, setMessage] = useState('');
   const [result, setResult] = useState<PaymentResult | null>(null);
+  const [checking, setChecking] = useState(false);
 
   function attemptKey() {
     if (key.current) return key.current;
@@ -94,6 +95,32 @@ export function YapePaymentForm({ publicKey }: { publicKey: string }) {
     }
   }
 
+  async function checkOrder() {
+    if (!result?.orderId || checking) return;
+    setChecking(true);
+    try {
+      const response = await fetch(`/api/payments/orders/${encodeURIComponent(result.orderId)}`, { cache: 'no-store' });
+      if (!response.ok) throw new Error('status_unavailable');
+      const payload = await response.json() as { order?: { status?: string } };
+      const status = payload.order?.status;
+      if (status === 'captured') {
+        clearAttempt();
+        setResult({ ...result, status });
+        setMessage('Pago confirmado. Tu impulso está disponible en el centro de impulso.');
+      } else if (status === 'failed' || status === 'refunded' || status === 'chargeback') {
+        clearAttempt();
+        setResult({ ...result, status });
+        setMessage(status === 'failed' ? 'Yape rechazó el pago. Puedes intentarlo de nuevo.' : 'El pago fue revertido.');
+      } else {
+        setMessage('El pago sigue pendiente de confirmación.');
+      }
+    } catch {
+      setMessage('No pudimos consultar el pago. Usa el número de orden para consultar con soporte.');
+    } finally {
+      setChecking(false);
+    }
+  }
+
   const terminal = result?.status === 'captured' || result?.status === 'processing';
   return <>
     <Script src="https://sdk.mercadopago.com/js/v2" strategy="afterInteractive"
@@ -111,6 +138,8 @@ export function YapePaymentForm({ publicKey }: { publicKey: string }) {
     </form>}
     {message && <p role="status" className="commercialNotice">{message}</p>}
     {result?.orderId && <p>Orden <code>{result.orderId}</code></p>}
+    {result?.status === 'processing' && <button type="button" className="ghostButton" disabled={checking}
+      onClick={() => void checkOrder()}>Consultar estado del pago</button>}
     {terminal && <Link href="/me/boost">Ir al centro de impulso</Link>}
   </>;
 }

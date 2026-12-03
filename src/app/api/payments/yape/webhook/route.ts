@@ -12,7 +12,8 @@ export async function POST(request: Request) {
   if (!/^\d{1,24}$/.test(paymentId) || !verifyYapeNotification(request, paymentId, config.webhookSecret)) {
     return NextResponse.json({ error: 'invalid_signature' }, { status: 401 });
   }
-  if (query.get('type') !== 'payment') return NextResponse.json({ ok: true });
+  const topic = query.get('type');
+  if (topic && topic !== 'payment') return NextResponse.json({ ok: true });
   try {
     await reconcileYapePayment(config, paymentId);
     return NextResponse.json({ ok: true });

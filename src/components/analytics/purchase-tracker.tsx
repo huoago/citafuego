@@ -10,6 +10,7 @@ export function PurchaseTracker({ transactionId }: { transactionId: string }) {
     try {
       if (sessionStorage.getItem(key)) return;
       sessionStorage.setItem(key, '1');
+      sessionStorage.removeItem('cf_boost_idempotency');
     } catch { /* no storage */ }
     trackEvent('purchase', {
       transaction_id: transactionId,

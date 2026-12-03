@@ -13,7 +13,8 @@ export function getYapeConfiguration() {
   const live = process.env.MERCADO_PAGO_YAPE_ENV === 'live';
   if (!publicKey || !accessToken || !webhookSecret || !collectorId || !/^\d+$/.test(collectorId)) return null;
   if (live && process.env.MERCADO_PAGO_YAPE_LIVE_APPROVED !== 'true') return null;
-  if (!live && process.env.VERCEL_ENV === 'production') return null;
+  if (!live && (process.env.VERCEL_ENV === 'production' || !accessToken.startsWith('TEST-'))) return null;
+  if (live && accessToken.startsWith('TEST-')) return null;
   return { publicKey, accessToken, webhookSecret, collectorId, live };
 }
 
