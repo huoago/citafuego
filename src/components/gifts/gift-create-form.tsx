@@ -1,5 +1,6 @@
 'use client';
 import {useState} from 'react';
+import {ResultEmailDraft} from '@/components/gifts/result-email-draft';
 import Link from 'next/link';
 import {giftsApi,setCreatorToken,sessionId,type GiftTemplate} from '@/lib/gifts/client';
 import {useGiftPoster} from '@/components/gifts/gift-poster';
@@ -64,6 +65,7 @@ export function GiftCreateForm({templates}:{templates:GiftTemplate[]}){
       <button className="ghostButton" disabled={poster.busy} onClick={()=>poster.downloadPoster({slug:result.shareSlug,title:`Calendario de ${nickname}`,ratio:'9:16'})}>{poster.busy?'Generando…':'Descargar póster'}</button>
     </div>
     {poster.notice?<p className="giftHint">{poster.notice}</p>:null}
+    <ResultEmailDraft subject="Tu invitación · CitaFuego Gifts" body={'Abre esta invitación para participar: https://citafuego.com'+result.shareUrl} />
     <p><small>Comparte el enlace por WhatsApp, Instagram, TikTok o donde quieras. Tus amigos dejan mensajes secretos sin registrarse.</small></p>
   </section>;
 

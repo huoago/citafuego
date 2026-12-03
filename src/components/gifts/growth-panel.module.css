@@ -1,0 +1,8 @@
+.panel { display: grid; gap: 1.15rem; margin-block: 2.4rem; }
+.share, .ad { padding: clamp(1rem, 3vw, 1.65rem); border: 1px solid currentColor; border-radius: 16px; }
+.share { border-color: color-mix(in srgb, currentColor 25%, transparent); }
+.ad { border-color: color-mix(in srgb, currentColor 35%, transparent); background: color-mix(in srgb, currentColor 5%, transparent); }
+.share h2, .ad h2 { margin-block: 0 .45rem; font-size: clamp(1.08rem, 3vw, 1.32rem); }
+.label { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; margin-block: 0 .35rem; }
+.share a, .ad a { overflow-wrap: anywhere; }
+@media (min-width: 680px) { .panel { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } }

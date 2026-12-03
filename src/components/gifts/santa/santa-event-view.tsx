@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { ResultEmailDraft } from '@/components/gifts/result-email-draft';
 import { santaApi, santaLocal, type SantaAdmin, type SantaEvent, type SantaResult } from '@/lib/gifts/santa-client';
 
 const wishFields = [
@@ -150,6 +151,8 @@ export function SantaEventView({ slug }: { slug: string }) {
           <button className="ghostButton" disabled={busy} onClick={open}>Actualizar resultado</button>
         </>}
         <button className="giftShareBtn" type="button" onClick={() => { setResult(null); setNewCode(''); setToken(''); pendingJoin.current = ''; }}>Cerrar mi resultado</button>
+        {result.drawn && <ResultEmailDraft subject="Tu Amigo Secreto · CitaFuego Gifts"
+          body={'Tu resultado está listo. Abre https://citafuego.com/gifts/amigo-secreto/e/'+slug+' e ingresa tu código personal.'}/>}
       </section>
       <form className="giftPanel" onSubmit={(submit) => { submit.preventDefault(); void saveWish(); }}>
         <h2>Tu lista de deseos</h2>

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { publicMetadata, absoluteUrl } from '@/lib/seo';
+import { GrowthPanel } from '@/components/gifts/growth-panel';
 
 export const metadata: Metadata = publicMetadata({
   title: 'Caja sorpresa de cumpleaños online | CitaFuego Gifts',
@@ -20,5 +21,6 @@ export default function CumpleanosPage(){
     <h2>Cómo funciona</h2>
     <ol><li>Elige el nombre y la fecha de apertura.</li><li>Comparte el enlace.</li><li>Cada persona deja su mensaje (máx. 200 caracteres, anónimo opcional).</li><li>La caja se abre con animación en la fecha elegida.</li></ol>
     <p><Link href="/gifts/tarjetas-navidenas">Tarjetas navideñas</Link> · <Link href="/gifts/amigo-secreto">Amigo Secreto</Link> · <Link href="/gifts">Todos los regalos</Link></p>
+    <GrowthPanel tool="cumpleanos"/>
   </main>;
 }

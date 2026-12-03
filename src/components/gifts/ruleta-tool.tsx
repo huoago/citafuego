@@ -1,4 +1,5 @@
 'use client';
+import {ResultEmailDraft} from '@/components/gifts/result-email-draft';
 import {useState} from 'react';
 import Link from 'next/link';
 
@@ -67,6 +68,7 @@ export function RuletaTool(){
       <button className="ghostButton" onClick={()=>setMuted(m=>!m)}>{muted?'🔇 Silenciado':'🔊 Sonido'}</button>
     </div>
     {result?<div className="giftSecretCard"><h2>🎯 {result}</h2></div>:null}
+    {result && <ResultEmailDraft subject="Resultado de la ruleta · CitaFuego Gifts" body={result}/>}
     <p className="giftHint">{pool.length} disponibles · {history.length} sorteados</p>
     {history.length>0?<div className="giftStickerRow">{history.map((h,i)=><span key={i} className="giftParticipantChip">{h}</span>)}</div>:null}
     <p><Link href="/gifts/sorteador-de-nombres">Sorteador de nombres</Link> · <Link href="/gifts/amigo-secreto">Amigo Secreto</Link></p>
