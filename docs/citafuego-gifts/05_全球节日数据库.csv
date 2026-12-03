@@ -1,0 +1,52 @@
+slug,country,date_on,date_type,category,source,verified_at,notes
+pe-navidad-2026,PE,2026-12-25,fixed,cultural,public holiday calendar,2026-12-03,Navidad Perú
+pe-ano-nuevo-2027,PE,2027-01-01,fixed,cultural,public holiday calendar,2026-12-03,Año Nuevo Perú
+pe-san-valentin-2027,PE,2027-02-14,fixed,commercial,public holiday calendar,2026-12-03,San Valentín
+pe-dia-madre-2027,PE,2027-05-09,floating,cultural,public holiday calendar,2026-12-03,Segundo domingo de mayo
+pe-dia-padre-2027,PE,2027-06-20,floating,cultural,public holiday calendar,2026-12-03,Tercer domingo de junio
+pe-fiestas-patrias-2027,PE,2027-07-28,fixed,legal,public holiday calendar,2026-12-03,28 y 29 de julio
+us-christmas-2026,US,2026-12-25,fixed,cultural,public holiday calendar,2026-12-03,
+us-new-year-2027,US,2027-01-01,fixed,legal,public holiday calendar,2026-12-03,
+us-valentine-2027,US,2027-02-14,fixed,commercial,public holiday calendar,2026-12-03,
+us-mothers-2027,US,2027-05-09,floating,cultural,public holiday calendar,2026-12-03,Segundo domingo de mayo
+us-fathers-2027,US,2027-06-20,floating,cultural,public holiday calendar,2026-12-03,Tercer domingo de junio
+us-thanksgiving-2026,US,2026-11-26,floating,cultural,public holiday calendar,2026-12-03,Cuarto jueves de noviembre
+mx-navidad-2026,MX,2026-12-25,fixed,cultural,public holiday calendar,2026-12-03,
+mx-dia-muertos-2027,MX,2027-11-01,fixed,cultural,public holiday calendar,2026-12-03,1 y 2 de noviembre
+mx-san-valentin-2027,MX,2027-02-14,fixed,commercial,public holiday calendar,2026-12-03,
+mx-dia-madre-2027,MX,2027-05-10,fixed,cultural,public holiday calendar,2026-12-03,10 de mayo
+es-navidad-2026,ES,2026-12-25,fixed,cultural,public holiday calendar,2026-12-03,
+es-reyes-2027,ES,2027-01-06,fixed,cultural,public holiday calendar,2026-12-03,Reyes Magos
+es-san-valentin-2027,ES,2027-02-14,fixed,commercial,public holiday calendar,2026-12-03,
+es-dia-madre-2027,ES,2027-05-02,floating,cultural,public holiday calendar,2026-12-03,Primer domingo de mayo
+br-natal-2026,BR,2026-12-25,fixed,cultural,public holiday calendar,2026-12-03,
+br-ano-novo-2027,BR,2027-01-01,fixed,legal,public holiday calendar,2026-12-03,
+br-dia-namorados-2027,BR,2027-06-12,fixed,commercial,public holiday calendar,2026-12-03,Dia dos Namorados
+br-dia-maes-2027,BR,2027-05-09,floating,cultural,public holiday calendar,2026-12-03,Segundo domingo de mayo
+co-navidad-2026,CO,2026-12-25,fixed,cultural,public holiday calendar,2026-12-03,Novenas desde el 16
+co-amor-amistad-2027,CO,2027-09-19,floating,commercial,public holiday calendar,2026-12-03,Tercer sábado de septiembre
+co-dia-madre-2027,CO,2027-05-09,floating,cultural,public holiday calendar,2026-12-03,Segundo domingo de mayo
+ar-navidad-2026,AR,2026-12-25,fixed,cultural,public holiday calendar,2026-12-03,
+ar-san-valentin-2027,AR,2027-02-14,fixed,commercial,public holiday calendar,2026-12-03,
+ar-dia-amigo-2027,AR,2027-07-20,fixed,cultural,public holiday calendar,2026-12-03,Día del Amigo Argentina
+cl-navidad-2026,CL,2026-12-25,fixed,cultural,public holiday calendar,2026-12-03,
+cl-san-valentin-2027,CL,2027-02-14,fixed,commercial,public holiday calendar,2026-12-03,
+cl-fiestas-patrias-2027,CL,2027-09-18,fixed,legal,public holiday calendar,2026-12-03,18 y 19 de septiembre
+fr-noel-2026,FR,2026-12-25,fixed,cultural,public holiday calendar,2026-12-03,
+fr-saint-valentin-2027,FR,2027-02-14,fixed,commercial,public holiday calendar,2026-12-03,
+fr-fete-meres-2027,FR,2027-05-30,floating,cultural,public holiday calendar,2026-12-03,Último domingo de mayo
+de-weihnachten-2026,DE,2026-12-25,fixed,cultural,public holiday calendar,2026-12-03,
+de-valentinstag-2027,DE,2027-02-14,fixed,commercial,public holiday calendar,2026-12-03,
+de-muttertag-2027,DE,2027-05-09,floating,cultural,public holiday calendar,2026-12-03,Segundo domingo de mayo
+gb-christmas-2026,GB,2026-12-25,fixed,cultural,public holiday calendar,2026-12-03,
+gb-valentine-2027,GB,2027-02-14,fixed,commercial,public holiday calendar,2026-12-03,
+gb-mothers-2027,GB,2027-03-14,floating,cultural,public holiday calendar,2026-12-03,Mothering Sunday
+cn-ano-nuevo-2027,CN,2027-02-06,floating,cultural,public holiday calendar,2026-12-03,Año Nuevo Chino
+cn-san-valentin-2027,CN,2027-02-14,fixed,commercial,public holiday calendar,2026-12-03,
+cn-qixi-2027,CN,2027-08-20,floating,cultural,public holiday calendar,2026-12-03,Qixi
+jp-navidad-2026,JP,2026-12-25,fixed,commercial,public holiday calendar,2026-12-03,
+jp-valentine-2027,JP,2027-02-14,fixed,commercial,public holiday calendar,2026-12-03,White Day 14/3
+jp-ano-nuevo-2027,JP,2027-01-01,fixed,legal,public holiday calendar,2026-12-03,
+kr-navidad-2026,KR,2026-12-25,fixed,commercial,public holiday calendar,2026-12-03,
+kr-ano-nuevo-2027,KR,2027-01-01,fixed,legal,public holiday calendar,2026-12-03,
+kr-valentine-2027,KR,2027-02-14,fixed,commercial,public holiday calendar,2026-12-03,White Day 14/3
