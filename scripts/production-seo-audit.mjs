@@ -1,3 +1,5 @@
+import {isIndexablePath} from './search-indexable.mjs';
+
 const base=(process.env.SEO_AUDIT_BASE_URL||'https://citafuego.com').replace(/\/$/,'');
 const auditOrigin=new URL(base).origin;
 const productionOrigin='https://citafuego.com';
@@ -36,11 +38,10 @@ expect((sitemap.response.headers.get('content-type')||'').toLowerCase().includes
 expect(/<urlset\b[^>]*xmlns=["']http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9["']/.test(sitemap.text),'sitemap.xml is not a standard sitemap urlset');
 const locations=[...sitemap.text.matchAll(/<loc>(.*?)<\/loc>/g)].map((match)=>match[1]);
 expect(locations.length>=50,`sitemap only exposes ${locations.length} URLs; expected at least 50 curated public URLs`);
-const privateTokens=['/admin','/api','/chat','/messages','/account','/settings','/verification','/private-album','/album-privado','/perfil','/matches','/likes','/premium','/onboarding','/registro/completar'];
 for(const url of locations){
   const parsed=new URL(url);
   expect(parsed.origin===productionOrigin,`non-canonical sitemap origin: ${url}`);
-  for(const token of privateTokens)expect(!(parsed.pathname==='/perfiles-destacados'?false:parsed.pathname.startsWith(token)),`private URL leaked into sitemap: ${url}`);
+  expect(isIndexablePath(parsed.pathname),'private path leaked into sitemap');
 }
 
 for(const url of locations){

@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import {spawnSync} from 'node:child_process';
+import {isIndexablePath} from './search-indexable.mjs';
 
 const siteUrl=process.env.SEARCH_CONSOLE_SITE_URL||'https://citafuego.com/';
 const sitemapUrl=new URL('/sitemap.xml',siteUrl).toString();
@@ -30,7 +31,7 @@ async function googleAccessToken(serviceAccount){
     body:new URLSearchParams({grant_type:'urn:ietf:params:oauth:grant-type:jwt-bearer',assertion}),
   });
   const body=await tokenResponse.json().catch(()=>({}));
-  if(!tokenResponse.ok||!body.access_token)throw new Error(`Google OAuth failed (${tokenResponse.status}): ${JSON.stringify(body)}`);
+  if(!tokenResponse.ok||!body.access_token)throw new Error(`Google OAuth failed (${tokenResponse.status}).`);
   return body.access_token;
 }
 
@@ -41,7 +42,7 @@ async function submitGoogle(){
   const token=await googleAccessToken(credentials);
   const endpoint=`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(siteUrl)}/sitemaps/${encodeURIComponent(sitemapUrl)}`;
   const response=await fetch(endpoint,{method:'PUT',headers:{authorization:`Bearer ${token}`}});
-  if(!response.ok)throw new Error(`Google Search Console sitemap submission failed (${response.status}): ${await response.text()}`);
+  if(!response.ok)throw new Error(`Google Search Console sitemap submission failed (${response.status}).`);
   console.log('Google Search Console sitemap submission succeeded.');
 }
 
@@ -53,24 +54,28 @@ async function submitBing(){
   endpoint.searchParams.set('siteUrl',siteUrl);
   endpoint.searchParams.set('feedUrl',sitemapUrl);
   const response=await fetch(endpoint,{method:'POST'});
-  if(!response.ok)throw new Error(`Bing Webmaster sitemap submission failed (${response.status}): ${await response.text()}`);
+  if(!response.ok)throw new Error(`Bing Webmaster sitemap submission failed (${response.status}).`);
   console.log('Bing Webmaster sitemap submission succeeded.');
 }
 
 const urls=await fetchSitemapUrls();
 if(urls.length<50)throw new Error(`Refusing search submission: sitemap has only ${urls.length} URLs`);
-const forbidden=['/admin','/api','/chat','/messages','/account','/settings','/verification','/private-album','/album-privado','/perfil','/matches','/likes','/premium','/onboarding','/registro/completar'];
 for(const url of urls){
-  const path=new URL(url).pathname;
-  if(forbidden.some((prefix)=>path.startsWith(prefix)))throw new Error(`Private URL leaked into sitemap: ${url}`);
+  const parsed=new URL(url);
+  if(parsed.origin!==new URL(siteUrl).origin)throw new Error('Unexpected sitemap URL origin.');
+  if(!isIndexablePath(parsed.pathname))throw new Error('A private path is listed in the sitemap.');
 }
 
-await submitGoogle();
-await submitBing();
+for(const result of await Promise.allSettled([submitGoogle(),submitBing()])){
+  if(result.status==='rejected'){
+    console.error(result.reason instanceof Error?result.reason.message:'Search sitemap submission failed.');
+    process.exitCode=1;
+  }
+}
 
 if(process.env.INDEXNOW_KEY){
   const result=spawnSync(process.execPath,['scripts/indexnow-submit.mjs',...urls],{stdio:'inherit',env:process.env});
-  if(result.status!==0)process.exit(result.status??1);
+  if(result.status!==0)process.exitCode=result.status??1;
 }else console.log('INDEXNOW_KEY is not configured; skipping IndexNow.');
 
-console.log(`Search-engine submission gate completed for ${urls.length} public URLs.`);
+console.log(`Validated ${urls.length} public sitemap URLs.`);
