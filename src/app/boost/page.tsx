@@ -79,7 +79,6 @@ export default async function BoostPage() {
       {active ? <div className="commercialActive" role="status"><strong>Impulso activo</strong><span>{active.type === 'paid_7d' ? 'Impulso pagado' : 'Impulso por invitación'} · termina {active.expiresAt ? new Intl.DateTimeFormat('es-PE', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Lima' }).format(new Date(active.expiresAt)) : 'en una fecha pendiente de confirmar'}</span><Link href="/me/boost">Ver estadísticas y cola →</Link></div> : null}
       {userId ? <BoostPurchaseButton eligibility={eligibility} paymentReady={paypalReady} /> : <div className="commercialGuestCta"><Link className="ctaButton" href="/iniciar-sesion?next=%2Fboost">Iniciar sesión para activar</Link><GoogleContinueLink/><Link className="ghostButton" href="/registro">Crear cuenta</Link><small>Solo personas adultas (18+).</small></div>}
       {/* The Mercado Pago SDK needs the checkout route's document-level CSP. */}
-      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       {yapeReady && (!userId || eligibility.eligible) && <a className="ghostButton" href="/boost/yape">Pagar con Yape · S/6.99</a>}
     </section>
 

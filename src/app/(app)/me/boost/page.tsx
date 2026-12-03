@@ -107,7 +107,6 @@ export default async function MyBoostPage({ searchParams }: { searchParams: Prom
       <div><p className="eyebrow">Ampliar</p><h2>Activar otro periodo de 7 días</h2><p>El nuevo pago se añade a la cola. No se solapa con el impulso actual ni con tus recompensas gratuitas.</p></div>
       <BoostPurchaseButton eligibility={dashboard.purchase} paymentReady={paypalReady} compact />
       {/* The Mercado Pago SDK needs the checkout route's document-level CSP. */}
-      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       {yapeReady && dashboard.purchase.eligible && <a className="ghostButton" href="/boost/yape">Pagar con Yape · S/6.99</a>}
     </section>
 
