@@ -23,8 +23,9 @@
 
 | 项 | 状态 |
 |---|---|
-| 各 AI 平台搜索可见性 | 未测试——将按任务要求在后续轮次用可访问渠道检索以下词并记录：CitaFuego / CitaFuego Gifts / free online advent calendar / digital gifts with friends / calendario de adviento con amigos gratis / regalos virtuales personalizados / online birthday surprise |
-| AI 搜索引用（链接/品牌提及） | 未获取——新页面上线不足 24h，尚无抓取证据；如实记录，不承诺时间 |
+| 通用/AI 搜索可见性（2026-12-03 实测） | 检索 7 个指定词条（CitaFuego Gifts / free online advent calendar with friends / calendario de adviento con amigos gratis / regalos virtuales personalizados / online birthday surprise box / digital gifts with friends / cápsula del tiempo digital）：**CitaFuego/citafuego.com 尚未出现在结果中**（新页面 <48h 未索引，如实记录）。搜索结果主要为竞品（MyAdvent、Ouvella、Deco My Tree、YoursToOpen、capsuladotempo.pt 等），其中 2 个为本轮新增竞品记录 |
+| AI 平台专属引用（ChatGPT Search/Copilot/Perplexity 等） | 未获取——需各平台可访问入口，本机无会话；不伪造结果 |
+| 新页面收录 | 已 sitemap（97 条）+ IndexNow 3 批通知；等待 Google 抓取（外部时间） |
 
 ## 纪律
 
