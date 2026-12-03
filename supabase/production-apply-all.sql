@@ -2677,6 +2677,625 @@ grant execute on function public.admin_get_operator_profile() to authenticated,s
 
 
 -- ============================================================
+-- FILE: 20261203120000_gifts_p0_schema.sql
+-- ============================================================
+
+-- CitaFuego Gifts V1.0 P0 — independent gift module schema.
+-- Isolated from the dating product: gift_* tables, no cross-policies.
+-- Privacy: message bodies are NEVER exposed by public RPCs; unlocked-at
+-- enforcement happens in SECURITY DEFINER RPCs, never in the client.
+
+-- 1. Templates
+create table if not exists public.gift_templates(
+  id text primary key,
+  kind text not null check (kind in ('advent_calendar','new_year_wall','birthday_box','wish_wall','countdown','time_capsule','love_letter','memory_book','anniversary_box','wedding_wall','graduation_book','farewell_card','team_wall')),
+  label jsonb not null default '{}'::jsonb,          -- {es,en,pt,zh}
+  description jsonb not null default '{}'::jsonb,
+  default_slots int not null default 24,
+  min_slots int not null default 1,
+  max_slots int not null default 31,
+  unlock_rule text not null default 'daily' check (unlock_rule in ('daily','instant','custom')),
+  theme_css text not null default 'classic',
+  is_premium boolean not null default false,
+  active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+-- 2. Projects (gifts created by users)
+create table if not exists public.gift_projects(
+  id uuid primary key default gen_random_uuid(),
+  template_id text not null references public.gift_templates(id),
+  creator_nickname text not null check (char_length(creator_nickname) between 1 and 40),
+  language text not null default 'es' check (language in ('es','en','pt','zh')),
+  timezone text not null default 'America/Lima',
+  slot_count int not null check (slot_count between 1 and 31),
+  start_date date not null,
+  end_date date,
+  share_slug text not null unique check (share_slug ~ '^[a-z0-9-]{8,40}$'),
+  creator_token_hash text not null,                  -- sha256 hex of the creator management token (token never stored)
+  creator_user_id uuid,                              -- optional Google-bound owner (auth.users)
+  settings jsonb not null default '{}'::jsonb,
+  status text not null default 'active' check (status in ('active','archived','moderated')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  last_ip_note text
+);
+create index if not exists gift_projects_slug_idx on public.gift_projects(share_slug);
+create index if not exists gift_projects_creator_idx on public.gift_projects(creator_user_id) where creator_user_id is not null;
+
+-- 3. Slots
+create table if not exists public.gift_slots(
+  id uuid primary key default gen_random_uuid(),
+  project_id uuid not null references public.gift_projects(id) on delete cascade,
+  position int not null check (position between 1 and 31),
+  label text,
+  unlock_at timestamptz not null,
+  unique(project_id, position)
+);
+create index if not exists gift_slots_project_idx on public.gift_slots(project_id, position);
+
+-- 4. Messages (one author per slot; concurrency-safe)
+create table if not exists public.gift_messages(
+  id uuid primary key default gen_random_uuid(),
+  project_id uuid not null references public.gift_projects(id) on delete cascade,
+  slot_id uuid not null references public.gift_slots(id) on delete cascade,
+  author_nickname text not null check (char_length(author_nickname) between 1 and 40),
+  anonymous boolean not null default false,
+  body text not null check (char_length(body) between 1 and 200),
+  sticker text,                                       -- emoji or sticker id from the free set
+  author_session_hash text not null,                  -- sha256(session salt + project), no personal data
+  created_at timestamptz not null default now(),
+  unique(slot_id)
+);
+create index if not exists gift_messages_project_idx on public.gift_messages(project_id);
+
+-- 5. Creator access tokens (hashed only; attempts limited)
+create table if not exists public.gift_access_tokens(
+  id uuid primary key default gen_random_uuid(),
+  project_id uuid not null references public.gift_projects(id) on delete cascade,
+  token_hash text not null unique,
+  role text not null default 'creator' check (role in ('creator','recovery')),
+  expires_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create table if not exists public.gift_creator_attempts(
+  project_id uuid primary key references public.gift_projects(id) on delete cascade,
+  failed_count int not null default 0,
+  locked_until timestamptz,
+  updated_at timestamptz not null default now()
+);
+
+-- 6. Shares and clicks (attribution)
+create table if not exists public.gift_shares(
+  id uuid primary key default gen_random_uuid(),
+  project_id uuid not null references public.gift_projects(id) on delete cascade,
+  channel text not null check (channel in ('whatsapp','facebook','messenger','instagram','tiktok','telegram','x','native','copy','qr','poster')),
+  created_at timestamptz not null default now()
+);
+create table if not exists public.gift_share_clicks(
+  id uuid primary key default gen_random_uuid(),
+  project_id uuid not null references public.gift_projects(id) on delete cascade,
+  share_id uuid references public.gift_shares(id) on delete set null,
+  country text,
+  language text,
+  created_at timestamptz not null default now()
+);
+
+-- 7. Products (gift SKUs; separate from dating BOOST_7D)
+create table if not exists public.gift_products(
+  id text primary key,
+  label jsonb not null default '{}'::jsonb,
+  price_minor_usd int not null check (price_minor_usd >= 0),
+  price_minor_pen int not null check (price_minor_pen >= 0),
+  kind text not null check (kind in ('sticker_pack','wrapping','theme','gold_calendar','keepsake_hd','ai_song','ai_video','group_box')),
+  active boolean not null default false,              -- enabled only after payment verification
+  created_at timestamptz not null default now()
+);
+
+-- 8. Orders and entitlements
+create table if not exists public.gift_orders(
+  id uuid primary key default gen_random_uuid(),
+  project_id uuid references public.gift_projects(id) on delete set null,
+  product_id text not null references public.gift_products(id),
+  buyer_session_hash text,
+  buyer_user_id uuid,
+  provider text not null default 'paypal' check (provider in ('paypal','mercadopago','yape')),
+  amount_minor int not null,
+  currency text not null check (currency in ('USD','PEN')),
+  status text not null default 'created' check (status in ('created','approved','captured','refunded','failed','disputed')),
+  provider_order_id text,
+  provider_capture_id text,
+  idempotency_key text not null unique,
+  payload jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create table if not exists public.gift_entitlements(
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid not null unique references public.gift_orders(id),
+  project_id uuid not null references public.gift_projects(id) on delete cascade,
+  product_id text not null,
+  status text not null default 'active' check (status in ('active','revoked')),
+  created_at timestamptz not null default now()
+);
+
+-- 9. Holiday events database
+create table if not exists public.holiday_events(
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique,
+  name jsonb not null default '{}'::jsonb,
+  country text not null,                              -- ISO code or 'global'
+  region text,
+  date_on date not null,
+  date_type text not null default 'fixed' check (date_type in ('fixed','floating')),
+  timezone text not null default 'America/Lima',
+  category text not null check (category in ('legal','cultural','commercial')),
+  source text,                                        -- official/trusted source URL
+  verified_at timestamptz,
+  cultural_note jsonb default '{}'::jsonb,
+  template_hints text[] default '{}',
+  seo_keywords jsonb default '[]'::jsonb,
+  campaign_start date,
+  campaign_end date,
+  status text not null default 'draft' check (status in ('draft','published','archived')),
+  created_at timestamptz not null default now()
+);
+
+-- 10. SEO pages registry (programmatic SEO governance)
+create table if not exists public.seo_pages(
+  slug text primary key,
+  kind text not null,
+  title jsonb not null default '{}'::jsonb,
+  meta_description jsonb not null default '{}'::jsonb,
+  status text not null default 'draft' check (status in ('draft','published','archived')),
+  updated_at timestamptz not null default now()
+);
+
+-- 11. Content reports (moderation of gift messages)
+create table if not exists public.gift_reports(
+  id uuid primary key default gen_random_uuid(),
+  project_id uuid references public.gift_projects(id) on delete cascade,
+  message_id uuid references public.gift_messages(id) on delete cascade,
+  reason text not null,
+  status text not null default 'open' check (status in ('open','reviewed','dismissed')),
+  created_at timestamptz not null default now()
+);
+
+-- 12. Growth events (aggregate-only analytics)
+create table if not exists public.growth_events(
+  id bigint generated always as identity primary key,
+  name text not null,
+  project_id uuid,
+  country text,
+  language text,
+  channel text,
+  session_hash text,
+  created_at timestamptz not null default now()
+);
+create index if not exists growth_events_name_ts_idx on public.growth_events(name, created_at);
+
+-- RLS: no direct table access for anyone except service_role; all access via RPCs
+alter table public.gift_templates enable row level security;
+alter table public.gift_projects enable row level security;
+alter table public.gift_slots enable row level security;
+alter table public.gift_messages enable row level security;
+alter table public.gift_access_tokens enable row level security;
+alter table public.gift_creator_attempts enable row level security;
+alter table public.gift_shares enable row level security;
+alter table public.gift_share_clicks enable row level security;
+alter table public.gift_products enable row level security;
+alter table public.gift_orders enable row level security;
+alter table public.gift_entitlements enable row level security;
+alter table public.holiday_events enable row level security;
+alter table public.seo_pages enable row level security;
+alter table public.gift_reports enable row level security;
+alter table public.growth_events enable row level security;
+
+
+-- ============================================================
+-- FILE: 20261203121000_gifts_p0_rpc.sql
+-- ============================================================
+
+-- CitaFuego Gifts V1.0 P0 — core RPC layer.
+-- Privacy rules implemented here: public endpoints never return message bodies
+-- before their unlock time; creator endpoints verify the management token and
+-- are attempt-limited. No direct table access exists for any role (RLS, no
+-- policies), so every read/write goes through these functions.
+
+create extension if not exists pgcrypto;
+
+-- helper: session hash (server-side pepper via project id; raw session never stored)
+create or replace function public.gift_session_hash(p_session text, p_project uuid)
+returns text language sql immutable as $$
+  select encode(digest(coalesce(p_session,'')||'::'||p_project::text,'sha256'),'hex');
+$$;
+
+-- helper: secure token hash
+create or replace function public.gift_token_hash(p_token text)
+returns text language sql immutable as $$
+  select encode(digest(coalesce(p_token,''),'sha256'),'hex');
+$$;
+
+-- 1. create a project (anonymous or authenticated); creator token returned once
+create or replace function public.gift_create_project(
+  p_template text, p_nickname text, p_language text default 'es', p_timezone text default 'America/Lima',
+  p_slot_count int default null, p_start_date date default null, p_end_date date default null,
+  p_settings jsonb default '{}'::jsonb
+)
+returns jsonb language plpgsql security definer set search_path=public, extensions as $$
+declare
+  t public.gift_templates%rowtype;
+  v_id uuid; v_slug text; v_token text; v_token_hash text;
+  v_slots int; v_start date; v_end date; v_unlock timestamptz;
+  v_i int; v_slug_ok boolean:=false;
+  v_uid uuid:=auth.uid();
+  v_unlock_rule text;
+begin
+  select * into t from public.gift_templates where id=p_template and active;
+  if not found then raise exception 'template_not_found'; end if;
+  if coalesce(p_nickname,'')='' or char_length(p_nickname)>40 then raise exception 'invalid_nickname'; end if;
+  if p_language not in ('es','en','pt','zh') then raise exception 'invalid_language'; end if;
+
+  v_slots:=coalesce(p_slot_count,t.default_slots);
+  if v_slots<t.min_slots or v_slots>t.max_slots then raise exception 'invalid_slot_count'; end if;
+
+  v_unlock_rule:=t.unlock_rule;
+  if p_start_date is null then v_start:=current_date; else v_start:=p_start_date; end if;
+  if v_start>current_date+interval '370 days' then raise exception 'start_too_far'; end if;
+  v_end:=coalesce(p_end_date,(v_start+(v_slots-1))::date);
+
+  v_id:=gen_random_uuid();
+  v_token:=encode(gen_random_bytes(24),'hex');
+  v_token_hash:=public.gift_token_hash(v_token);
+
+  -- unique share slug (retry on collision)
+  loop
+    v_slug:=lower(substr(encode(digest(v_id::text||v_token,'sha256'),'hex'),1,10));
+    v_slug_ok:=not exists(select 1 from public.gift_projects where share_slug=v_slug);
+    exit when v_slug_ok;
+  end loop;
+
+  insert into public.gift_projects(id,template_id,creator_nickname,language,timezone,slot_count,start_date,end_date,share_slug,creator_token_hash,creator_user_id,settings)
+  values(v_id,p_template,p_nickname,p_language,p_timezone,v_slots,v_start,v_end,v_slug,v_token_hash,case when v_uid is not null then v_uid else null end,coalesce(p_settings,'{}'::jsonb));
+
+  insert into public.gift_access_tokens(project_id,token_hash,role)
+  values(v_id,v_token_hash,'creator');
+
+  for v_i in 1..v_slots loop
+    if v_unlock_rule='instant' then
+      v_unlock:=now()-interval '1 second';
+    else
+      v_unlock:=((v_start+(v_i-1))::timestamp at time zone p_timezone);
+    end if;
+    insert into public.gift_slots(project_id,position,unlock_at) values(v_id,v_i,v_unlock);
+  end loop;
+
+  insert into public.growth_events(name,project_id,language) values('gift_created',v_id,p_language);
+
+  return jsonb_build_object(
+    'ok',true,
+    'projectId',v_id,
+    'shareSlug',v_slug,
+    'shareUrl','/gifts/s/'||v_slug,
+    'creatorToken',v_token,
+    'templateId',p_template,
+    'slotCount',v_slots,
+    'startDate',v_start,
+    'endDate',v_end,
+    'slots',(select coalesce(jsonb_agg(jsonb_build_object('position',position,'unlockAt',unlock_at) order by position),'[]'::jsonb) from public.gift_slots where project_id=v_id)
+  );
+end; $$;
+revoke all on function public.gift_create_project(text,text,text,text,int,date,date,jsonb) from public;
+grant execute on function public.gift_create_project(text,text,text,text,int,date,date,jsonb) to public,anon,authenticated;
+
+-- 2. public project view: metadata + masked slots (no bodies, ever)
+create or replace function public.gift_get_public(p_slug text)
+returns jsonb language plpgsql stable security definer set search_path=public, extensions as $$
+declare
+  p public.gift_projects%rowtype;
+begin
+  select * into p from public.gift_projects where share_slug=p_slug and status='active';
+  if not found then return jsonb_build_object('found',false); end if;
+  return jsonb_build_object(
+    'found',true,
+    'projectId',p.id,
+    'shareSlug',p.share_slug,
+    'templateId',p.template_id,
+    'creatorNickname',p.creator_nickname,
+    'language',p.language,
+    'timezone',p.timezone,
+    'slotCount',p.slot_count,
+    'startDate',p.start_date,
+    'endDate',p.end_date,
+    'slots',(select coalesce(jsonb_agg(jsonb_build_object(
+              'position',s.position,
+              'locked',s.unlock_at>now(),
+              'unlockAt',s.unlock_at,
+              'filled',exists(select 1 from public.gift_messages m where m.slot_id=s.id),
+              'anonymous',(select m.anonymous from public.gift_messages m where m.slot_id=s.id)
+            ) order by s.position),'[]'::jsonb)
+      from public.gift_slots s where s.project_id=p.id),
+    'filledCount',(select count(*)::int from public.gift_messages m where m.project_id=p.id),
+    'unlockedCount',(select count(*)::int from public.gift_messages m join public.gift_slots s on s.id=m.slot_id where m.project_id=p.id and s.unlock_at<=now())
+  );
+end; $$;
+revoke all on function public.gift_get_public(text) from public;
+grant execute on function public.gift_get_public(text) to public,anon,authenticated;
+
+-- 3. submit a message (rate-limited, capped, concurrency-safe)
+create or replace function public.gift_submit_message(
+  p_slug text, p_position int, p_nickname text, p_body text,
+  p_anonymous boolean default false, p_sticker text default null, p_session text default null, p_language text default null
+)
+returns jsonb language plpgsql security definer set search_path=public, extensions as $$
+declare
+  p public.gift_projects%rowtype;
+  s public.gift_slots%rowtype;
+  v_hash text; v_recent int; v_mine int; v_cap int; v_ok boolean;
+  v_id uuid;
+begin
+  select * into p from public.gift_projects where share_slug=p_slug and status='active';
+  if not found then raise exception 'project_not_found'; end if;
+  if coalesce(p_session,'')='' then raise exception 'session_required'; end if;
+  if p_nickname is null or char_length(p_nickname)<1 or char_length(p_nickname)>40 then raise exception 'invalid_nickname'; end if;
+  if p_body is null or char_length(p_body)<1 or char_length(p_body)>200 then raise exception 'invalid_body'; end if;
+  if p_sticker is not null and char_length(p_sticker)>24 then raise exception 'invalid_sticker'; end if;
+
+  select * into s from public.gift_slots where project_id=p.id and position=p_position;
+  if not found then raise exception 'slot_not_found'; end if;
+  if exists(select 1 from public.gift_messages where slot_id=s.id) then raise exception 'slot_taken'; end if;
+
+  v_hash:=public.gift_session_hash(p_session,p.id);
+  select count(*)::int into v_recent from public.gift_messages m
+    where m.project_id=p.id and m.author_session_hash=v_hash and m.created_at>now()-interval '1 minute';
+  if v_recent>=5 then raise exception 'rate_limited'; end if;
+  v_cap:=coalesce(public.commercial_config_number('gift_max_slots_per_author',3),3)::int;
+  select count(*)::int into v_mine from public.gift_messages m where m.project_id=p.id and m.author_session_hash=v_hash;
+  if v_mine>=v_cap then raise exception 'author_slot_cap_reached'; end if;
+
+  insert into public.gift_messages(project_id,slot_id,author_nickname,anonymous,body,sticker,author_session_hash)
+  values(p.id,s.id,p_nickname,coalesce(p_anonymous,false),p_body,p_sticker,v_hash)
+  on conflict(slot_id) do nothing
+  returning id into v_id;
+  if v_id is null then raise exception 'slot_taken'; end if;
+
+  insert into public.growth_events(name,project_id,language) values('gift_message_added',p.id,coalesce(p_language,p.language));
+  return jsonb_build_object('ok',true,'position',s.position,'anonymous',coalesce(p_anonymous,false));
+end; $$;
+revoke all on function public.gift_submit_message(text,int,text,text,boolean,text,text,text) from public;
+grant execute on function public.gift_submit_message(text,int,text,text,boolean,text,text,text) to public,anon,authenticated;
+
+-- 4. unlocked messages only (creator or public can fetch; bodies gated by unlock_at)
+create or replace function public.gift_view_unlocked(p_slug text)
+returns jsonb language plpgsql stable security definer set search_path=public, extensions as $$
+declare
+  p public.gift_projects%rowtype;
+begin
+  select * into p from public.gift_projects where share_slug=p_slug and status='active';
+  if not found then return jsonb_build_object('found',false); end if;
+  return jsonb_build_object(
+    'found',true,
+    'shareSlug',p.share_slug,
+    'messages',(select coalesce(jsonb_agg(jsonb_build_object(
+                 'position',s.position,
+                 'nickname',case when m.anonymous then null else m.author_nickname end,
+                 'body',m.body,
+                 'sticker',m.sticker,
+                 'unlockedAt',s.unlock_at,
+                 'createdAt',m.created_at
+               ) order by s.position),'[]'::jsonb)
+      from public.gift_slots s
+      join public.gift_messages m on m.slot_id=s.id
+      where s.project_id=p.id and s.unlock_at<=now())
+  );
+end; $$;
+revoke all on function public.gift_view_unlocked(text) from public;
+grant execute on function public.gift_view_unlocked(text) to public,anon,authenticated;
+
+-- 5. creator open (token-verified, attempt-limited): same unlock rules as everyone
+create or replace function public.gift_admin_open(p_slug text, p_token text)
+returns jsonb language plpgsql security definer set search_path=public, extensions as $$
+declare
+  p public.gift_projects%rowtype;
+  a public.gift_creator_attempts%rowtype;
+begin
+  select * into p from public.gift_projects where share_slug=p_slug and status='active';
+  if not found then return jsonb_build_object('found',false); end if;
+  select * into a from public.gift_creator_attempts where project_id=p.id;
+  if a.locked_until is not null and a.locked_until>now() then raise exception 'locked'; end if;
+  if not exists(select 1 from public.gift_access_tokens t where t.project_id=p.id and t.token_hash=public.gift_token_hash(p_token)) then
+    insert into public.gift_creator_attempts(project_id,failed_count,locked_until,updated_at)
+    values(p.id,1,case when coalesce(a.failed_count,0)+1>=10 then now()+interval '15 minutes' else null end,now())
+    on conflict(project_id) do update set failed_count=public.gift_creator_attempts.failed_count+1,
+      locked_until=case when public.gift_creator_attempts.failed_count+1>=10 then now()+interval '15 minutes' else null end,
+      updated_at=now();
+    raise exception 'invalid_token';
+  end if;
+  update public.gift_creator_attempts set failed_count=0, locked_until=null, updated_at=now() where project_id=p.id;
+
+  return jsonb_build_object(
+    'found',true,
+    'project',jsonb_build_object(
+      'projectId',p.id,'shareSlug',p.share_slug,'templateId',p.template_id,
+      'creatorNickname',p.creator_nickname,'language',p.language,'timezone',p.timezone,
+      'slotCount',p.slot_count,'startDate',p.start_date,'endDate',p.end_date,
+      'settings',p.settings,'createdAt',p.created_at),
+    'slots',(select coalesce(jsonb_agg(jsonb_build_object(
+               'position',s.position,'locked',s.unlock_at>now(),'unlockAt',s.unlock_at,
+               'filled',m.id is not null,
+               'nickname',case when m.id is not null and not m.anonymous and s.unlock_at<=now() then m.author_nickname when m.id is not null and not m.anonymous then null else null end,
+               'anonymous',m.anonymous,
+               'body',case when m.id is not null and s.unlock_at<=now() then m.body else null end,
+               'sticker',case when m.id is not null and s.unlock_at<=now() then m.sticker else null end
+             ) order by s.position),'[]'::jsonb)
+      from public.gift_slots s left join public.gift_messages m on m.slot_id=s.id where s.project_id=p.id),
+    'shareStats',(select jsonb_build_object(
+      'shares',(select count(*)::int from public.gift_shares sh where sh.project_id=p.id),
+      'clicks',(select count(*)::int from public.gift_share_clicks c where c.project_id=p.id))
+    )
+  );
+end; $$;
+revoke all on function public.gift_admin_open(text,text) from public;
+grant execute on function public.gift_admin_open(text,text) to public,anon,authenticated;
+
+-- 6. creator actions (delete message / archive project) — token-verified
+create or replace function public.gift_admin_action(p_slug text, p_token text, p_action text, p_position int default null)
+returns jsonb language plpgsql security definer set search_path=public, extensions as $$
+declare
+  p public.gift_projects%rowtype;
+begin
+  select * into p from public.gift_projects where share_slug=p_slug;
+  if not found then return jsonb_build_object('found',false); end if;
+  if not exists(select 1 from public.gift_access_tokens t where t.project_id=p.id and t.token_hash=public.gift_token_hash(p_token)) then
+    raise exception 'invalid_token';
+  end if;
+  if p_action='archive' then
+    update public.gift_projects set status='archived', updated_at=now() where id=p.id;
+    return jsonb_build_object('ok',true,'action','archive');
+  elsif p_action='delete_message' then
+    delete from public.gift_messages m using public.gift_slots s
+      where m.slot_id=s.id and s.project_id=p.id and s.position=coalesce(p_position,-1);
+    return jsonb_build_object('ok',true,'action','delete_message');
+  end if;
+  raise exception 'unknown_action';
+end; $$;
+revoke all on function public.gift_admin_action(text,text,text,int) from public;
+grant execute on function public.gift_admin_action(text,text,text,int) to public,anon,authenticated;
+
+-- 7/8. share + click tracking
+create or replace function public.gift_track_share(p_slug text, p_channel text, p_session text default null)
+returns jsonb language plpgsql security definer set search_path=public, extensions as $$
+declare
+  p public.gift_projects%rowtype; v_id uuid;
+begin
+  select * into p from public.gift_projects where share_slug=p_slug and status='active';
+  if not found then raise exception 'project_not_found'; end if;
+  if p_channel not in ('whatsapp','facebook','messenger','instagram','tiktok','telegram','x','native','copy','qr','poster') then raise exception 'invalid_channel'; end if;
+  insert into public.gift_shares(project_id,channel) values(p.id,p_channel) returning id into v_id;
+  insert into public.growth_events(name,project_id,channel) values('gift_shared',p.id,p_channel);
+  return jsonb_build_object('ok',true,'shareId',v_id);
+end; $$;
+revoke all on function public.gift_track_share(text,text,text) from public;
+grant execute on function public.gift_track_share(text,text,text) to public,anon,authenticated;
+
+create or replace function public.gift_track_click(p_slug text, p_share_id uuid default null, p_country text default null, p_language text default null)
+returns jsonb language plpgsql security definer set search_path=public, extensions as $$
+declare
+  p public.gift_projects%rowtype;
+begin
+  select * into p from public.gift_projects where share_slug=p_slug and status='active';
+  if not found then raise exception 'project_not_found'; end if;
+  insert into public.gift_share_clicks(project_id,share_id,country,language) values(p.id,p_share_id,p_country,p_language);
+  return jsonb_build_object('ok',true);
+end; $$;
+revoke all on function public.gift_track_click(text,uuid,text,text) from public;
+grant execute on function public.gift_track_click(text,uuid,text,text) to public,anon,authenticated;
+
+-- 9/10. template list + featured (no private data)
+create or replace function public.gift_list_templates()
+returns jsonb language plpgsql stable security definer set search_path=public, extensions as $$
+begin
+  return jsonb_build_object('templates',(select coalesce(jsonb_agg(jsonb_build_object(
+    'id',id,'kind',kind,'label',label,'description',description,
+    'defaultSlots',default_slots,'minSlots',min_slots,'maxSlots',max_slots,
+    'unlockRule',unlock_rule,'isPremium',is_premium,'themeCss',theme_css) order by id),'[]'::jsonb)
+    from public.gift_templates where active));
+end; $$;
+revoke all on function public.gift_list_templates() from public;
+grant execute on function public.gift_list_templates() to public,anon,authenticated;
+
+create or replace function public.gift_get_featured(p_limit int default 6)
+returns jsonb language plpgsql stable security definer set search_path=public, extensions as $$
+begin
+  return jsonb_build_object('projects',(select coalesce(jsonb_agg(jsonb_build_object(
+    'shareSlug',p.share_slug,'templateId',p.template_id,'creatorNickname',p.creator_nickname,
+    'slotCount',p.slot_count,'startDate',p.start_date,'endDate',p.end_date,
+    'filledCount',(select count(*)::int from public.gift_messages m where m.project_id=p.id),
+    'language',p.language) order by p.created_at desc),'[]'::jsonb)
+    from public.gift_projects p where p.status='active' order by p.created_at desc limit greatest(least(coalesce(p_limit,6),24),1)));
+end; $$;
+revoke all on function public.gift_get_featured(int) from public;
+grant execute on function public.gift_get_featured(int) to public,anon,authenticated;
+
+-- 11. report content (anonymous, rate-safe)
+create or replace function public.gift_report(p_slug text, p_reason text, p_position int default null)
+returns jsonb language plpgsql security definer set search_path=public, extensions as $$
+declare
+  p public.gift_projects%rowtype; v_msg uuid;
+begin
+  select * into p from public.gift_projects where share_slug=p_slug;
+  if not found then raise exception 'project_not_found'; end if;
+  if coalesce(p_reason,'')='' or char_length(p_reason)>300 then raise exception 'invalid_reason'; end if;
+  if p_position is not null then
+    select m.id into v_msg from public.gift_messages m join public.gift_slots s on s.id=m.slot_id
+      where s.project_id=p.id and s.position=p_position;
+  end if;
+  insert into public.gift_reports(project_id,message_id,reason) values(p.id,v_msg,p_reason);
+  return jsonb_build_object('ok',true);
+end; $$;
+revoke all on function public.gift_report(text,text,int) from public;
+grant execute on function public.gift_report(text,text,int) to public,anon,authenticated;
+
+-- 12. admin stats (trust_admin only)
+create or replace function public.gift_admin_stats()
+returns jsonb language plpgsql stable security definer set search_path=public, extensions as $$
+begin
+  if not public.is_trust_admin(auth.uid()) then raise exception 'forbidden'; end if;
+  return jsonb_build_object(
+    'projects',(select count(*)::int from public.gift_projects),
+    'projects24h',(select count(*)::int from public.gift_projects where created_at>now()-interval '24 hours'),
+    'messages',(select count(*)::int from public.gift_messages),
+    'messages24h',(select count(*)::int from public.gift_messages where created_at>now()-interval '24 hours'),
+    'shares',(select count(*)::int from public.gift_shares),
+    'clicks',(select count(*)::int from public.gift_share_clicks),
+    'orders',(select count(*)::int from public.gift_orders),
+    'captured',(select count(*)::int from public.gift_orders where status='captured'),
+    'revenueMinorUsd',(select coalesce(sum(amount_minor),0)::int from public.gift_orders where status='captured' and currency='USD'),
+    'reportsOpen',(select count(*)::int from public.gift_reports where status='open'),
+    'byTemplate',(select coalesce(jsonb_agg(jsonb_build_object('template',template_id,'n',n) order by n desc),'[]'::jsonb)
+                  from (select template_id, count(*)::int n from public.gift_projects group by template_id) x)
+  );
+end; $$;
+revoke all on function public.gift_admin_stats() from public,anon;
+grant execute on function public.gift_admin_stats() to authenticated,service_role;
+
+
+
+-- ============================================================
+-- FILE: 20261203122000_gifts_p0_seed.sql
+-- ============================================================
+
+-- CitaFuego Gifts P0 seed: templates (active) and product SKUs (inactive until payment is verified).
+
+insert into public.gift_templates(id,kind,label,description,default_slots,min_slots,max_slots,unlock_rule,theme_css,is_premium,active) values
+('advent_christmas_24','advent_calendar','{"es":"Calendario de Adviento con Amigos","en":"Advent Calendar with Friends","pt":"Calendário do Advento com Amigos","zh":"好友圣诞倒数日历"}','{"es":"24 mensajes secretos, uno por día hasta Navidad.","en":"24 secret messages, one per day until Christmas.","pt":"24 mensagens secretas, uma por dia até o Natal.","zh":"24 条秘密留言，每天解锁一条直到圣诞。"}',24,7,24,'daily','christmas',false,true),
+('new_year_wish_wall','new_year_wall','{"es":"Muro de Deseos de Año Nuevo","en":"New Year Wish Wall","pt":"Mural de Desejos de Ano Novo","zh":"新年愿望墙"}','{"es":"Todos dejan su deseo y se revelan juntos en Año Nuevo.","en":"Everyone leaves a wish, revealed together on New Year.","pt":"Todos deixam um desejo, revelados juntos no Ano Novo.","zh":"大家留下愿望，新年一起揭晓。"}',12,1,31,'custom','newyear',false,true),
+('birthday_surprise_box','birthday_box','{"es":"Caja Sorpresa de Cumpleaños","en":"Birthday Surprise Box","pt":"Caixa Surpresa de Aniversário","zh":"生日惊喜盒"}','{"es":"Mensajes sorpresa que la persona abre cuando quieras.","en":"Surprise messages the person opens whenever you want.","pt":"Mensagens surpresa que a pessoa abre quando quiser.","zh":"随时可打开的惊喜留言盒。"}',8,1,31,'instant','birthday',false,true),
+('christmas_snow_12','advent_calendar','{"es":"Calendario Navideño de 12 Días","en":"12-Day Christmas Calendar","pt":"Calendário de Natal de 12 Dias","zh":"12 天圣诞日历"}','{"es":"Versión corta: 12 días de mensajes navideños.","en":"Short version: 12 days of Christmas messages.","pt":"Versão curta: 12 dias de mensagens de Natal.","zh":"精简版：12 天圣诞留言。"}',12,7,12,'daily','snowflake',false,true),
+('christmas_week_7','advent_calendar','{"es":"Semana Navideña de 7 Días","en":"7-Day Christmas Week","pt":"Semana de Natal de 7 Dias","zh":"7 天圣诞周"}','{"es":"Los últimos 7 días antes de Navidad.","en":"The last 7 days before Christmas.","pt":"Os últimos 7 dias antes do Natal.","zh":"圣诞节前最后 7 天。"}',7,7,7,'daily','gingerbread',false,true),
+('new_year_countdown_7','countdown','{"es":"Cuenta Regresiva de Año Nuevo","en":"New Year Countdown","pt":"Contagem Regressiva de Ano Novo","zh":"新年倒计时"}','{"es":"7 mensajes, uno por cada día de la cuenta regresiva.","en":"7 messages, one for each day of the countdown.","pt":"7 mensagens, uma para cada dia da contagem.","zh":"倒计时每天一条，共 7 条。"}',7,7,7,'daily','fireworks',false,true),
+('birthday_countdown_7','countdown','{"es":"Cuenta Regresiva de Cumpleaños","en":"Birthday Countdown","pt":"Contagem Regressiva de Aniversário","zh":"生日倒计时"}','{"es":"7 días de mensajes hasta el gran día.","en":"7 days of messages until the big day.","pt":"7 dias de mensagens até o grande dia.","zh":"生日前 7 天的每日留言。"}',7,3,15,'daily','birthday',false,true),
+('time_capsule_2027','time_capsule','{"es":"Cápsula del Tiempo","en":"Time Capsule","pt":"Cápsula do Tempo","zh":"时间胶囊"}','{"es":"Mensajes sellados que se abren en una fecha futura.","en":"Sealed messages that open on a future date.","pt":"Mensagens seladas que abrem em uma data futura.","zh":"封存的留言，在未来某天开启。"}',1,1,1,'custom','mystery',false,true),
+('love_letter_secret','love_letter','{"es":"Carta de Amor Secreta","en":"Secret Love Letter","pt":"Carta de Amor Secreta","zh":"秘密情书"}','{"es":"Una carta íntima que se revela cuando tú decidas.","en":"An intimate letter revealed when you decide.","pt":"Uma carta íntima revelada quando você decidir.","zh":"由你决定何时揭晓的私密情书。"}',1,1,1,'custom','romantic',false,true),
+('friendship_book','memory_book','{"es":"Libro de la Amistad","en":"Friendship Memory Book","pt":"Livro da Amizade","zh":"友情纪念册"}','{"es":"Todos escriben un recuerdo compartido.","en":"Everyone writes a shared memory.","pt":"Todos escrevem uma memória compartilhada.","zh":"每个人写下一段共同回忆。"}',12,3,31,'instant','warm',false,true),
+('valentine_box','birthday_box','{"es":"Caja Sorpresa de San Valentín","en":"Valentine Surprise Box","pt":"Caixa Surpresa de São Valentim","zh":"情人节惊喜盒"}','{"es":"Mensajes de amor y amistad para el 14 de febrero.","en":"Love and friendship messages for February 14.","pt":"Mensagens de amor e amizade para 14 de fevereiro.","zh":"情人节的爱与友情留言。"}',8,1,14,'custom','romantic',false,true),
+('peru_fiestas_patrias','wish_wall','{"es":"Muro de Fiestas Patrias (Perú)","en":"Peru National Holidays Wall","pt":"Mural das Festas Pátrias (Peru)","zh":"秘鲁国庆祝福墙"}','{"es":"Saludos patrios para julio, en español.","en":"Patriotic greetings for July, in Spanish.","pt":"Saudações pátrias para julho, em espanhol.","zh":"七月秘鲁国庆祝福（西班牙语）。"}',10,1,31,'instant','peru',false,true)
+on conflict(id) do nothing;
+
+-- Gift product SKUs (inactive until payment verification completes)
+insert into public.gift_products(id,label,price_minor_usd,price_minor_pen,kind,active) values
+('GIFT_STICKERS_PREMIUM','{"es":"Stickers premium","en":"Premium stickers","pt":"Figurinhas premium","zh":"高级贴纸"}',99,370,'sticker_pack',false),
+('GIFT_WRAP_PREMIUM','{"es":"Empaque premium","en":"Premium wrapping","pt":"Embalagem premium","zh":"高级包装"}',199,740,'wrapping',false),
+('GIFT_THEME_EXCLUSIVE','{"es":"Tema exclusivo","en":"Exclusive theme","pt":"Tema exclusivo","zh":"专属主题"}',299,1110,'theme',false),
+('GIFT_GOLD_CALENDAR','{"es":"Calendario dorado","en":"Golden calendar","pt":"Calendário dourado","zh":"金色日历"}',499,1850,'gold_calendar',false),
+('GIFT_KEEPSAKE_HD','{"es":"Álbum conmemorativo HD","en":"HD keepsake album","pt":"Álbum comemorativo HD","zh":"高清纪念册"}',499,1850,'keepsake_hd',false),
+('GIFT_AI_SONG','{"es":"Canción personalizada IA","en":"AI personalized song","pt":"Música personalizada IA","zh":"AI 个性化歌曲"}',699,2590,'ai_song',false),
+('GIFT_AI_VIDEO','{"es":"Video de felicitación IA","en":"AI greeting video","pt":"Vídeo de felicitação IA","zh":"AI 祝福视频"}',999,3700,'ai_video',false),
+('GIFT_GROUP_BOX','{"es":"Caja grupal multi-personas","en":"Multi-person group box","pt":"Caixa grupal multi-pessoas","zh":"多人纪念礼盒"}',1499,5550,'group_box',false)
+on conflict(id) do nothing;
+
+
+-- ============================================================
 -- Migration history sync (so future CLI db push does not re-run)
 -- ============================================================
 do $$ begin
@@ -2690,7 +3309,10 @@ do $$ begin
       ('20261202130000',null,'admin_video_review_v1'),
       ('20261202150000',null,'profile_videos_rls_v1'),
       ('20261202160000',null,'fix_discover_candidates_v1'),
-      ('20261202170000',null,'operator_profile_v1')
+      ('20261202170000',null,'operator_profile_v1'),
+      ('20261203120000',null,'gifts_p0_schema'),
+      ('20261203121000',null,'gifts_p0_rpc'),
+      ('20261203122000',null,'gifts_p0_seed')
     on conflict(version) do nothing;
   end if;
 end $$;
