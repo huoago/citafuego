@@ -1,5 +1,9 @@
 import Link from 'next/link';
+import { getAuthenticatedUserId } from '@/lib/auth/server';
 import { createClient } from '@/lib/supabase/server';
+import { isModuleEnabled } from '@/lib/features/modules';
+import { getYapeConfiguration } from '@/lib/mercado-pago/yape';
+import { getSupabaseServerSecret } from '@/lib/supabase/service';
 import { getPaypalReadiness } from '@/lib/paypal/config';
 import { BoostPurchaseButton } from '@/components/commercial/boost-purchase-button';
 import { PurchaseTracker } from '@/components/analytics/purchase-tracker';
@@ -30,20 +34,31 @@ function paymentMessage(value: string | undefined) {
 
 export default async function MyBoostPage({ searchParams }: { searchParams: Promise<{ payment?: string; reason?: string; order?: string }> }) {
   const params = await searchParams;
-  const notice = paymentMessage(params.payment);
-  const readiness = getPaypalReadiness();
+  const paymentReady = await isModuleEnabled('PAID_BOOST_ENABLED') && Boolean(getSupabaseServerSecret());
+  const paypalReady = paymentReady && getPaypalReadiness().checkoutAllowed;
+  const yapeReady = paymentReady && Boolean(getYapeConfiguration());
   const supabase = await createClient();
   const { data, error } = await supabase.rpc('get_my_boost_dashboard');
   if (error) {
     return <section className="commercialPage"><div className="pageHeader"><p className="eyebrow">Mi impulso</p><h1>Centro de impulso</h1></div><div className="softPanel"><h2>Configuración pendiente</h2><p>El sistema de impulso todavía no está habilitado en esta base de datos. No se ha activado ningún cobro ni beneficio.</p><Link className="ghostButton" href="/boost">Ver producto</Link></div></section>;
   }
+  let confirmedOrder: string | undefined;
+  if (params.payment === 'success' && params.order && /^[a-f0-9-]{36}$/i.test(params.order)) {
+    const userId = await getAuthenticatedUserId();
+    if (userId) {
+      const { data: order } = await supabase.from('payment_orders').select('id')
+        .eq('id', params.order).eq('user_id', userId).eq('provider', 'paypal').eq('status', 'captured').maybeSingle();
+      confirmedOrder = order?.id;
+    }
+  }
+  const notice = paymentMessage(params.payment === 'success' && !confirmedOrder ? 'pending' : params.payment);
   const dashboard = data as BoostDashboard;
   const active = dashboard.active;
   const stats = dashboard.stats;
   const maxDaily = Math.max(1, ...stats.daily.map((day) => day.impressions));
 
   return <section className="commercialPage meBoostPage">
-    {params.payment === 'success' && params.order ? <PurchaseTracker transactionId={params.order} /> : null}
+    {confirmedOrder && <PurchaseTracker transactionId={confirmedOrder} />}
     <div className="pageHeader"><p className="eyebrow">Mi impulso</p><h1>Tu visibilidad, con datos reales</h1><p className="muted">Aquí ves el estado de tu impulso, la cola y las impresiones verificadas. No mostramos métricas inventadas ni promesas de matches.</p></div>
     {notice ? <div className={`commercialNotice ${notice.tone}`} role="status">{notice.text}</div> : null}
 
@@ -90,7 +105,9 @@ export default async function MyBoostPage({ searchParams }: { searchParams: Prom
 
     <section className="boostPurchaseSection">
       <div><p className="eyebrow">Ampliar</p><h2>Activar otro periodo de 7 días</h2><p>El nuevo pago se añade a la cola. No se solapa con el impulso actual ni con tus recompensas gratuitas.</p></div>
-      <BoostPurchaseButton eligibility={dashboard.purchase} paymentReady={readiness.configured && readiness.webhookConfigured && readiness.merchantConfigured} compact />
+      <BoostPurchaseButton eligibility={dashboard.purchase} paymentReady={paypalReady} compact />
+      {/* The Mercado Pago SDK needs the checkout route's document-level CSP. */}
+      {yapeReady && dashboard.purchase.eligible && <a className="ghostButton" href="/boost/yape">Pagar con Yape · S/6.99</a>}
     </section>
 
     <div className="boostHistoryCard">

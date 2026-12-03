@@ -96,7 +96,11 @@ export async function createPaypalOrder(input: {
         custom_id: input.internalOrderId,
         invoice_id: `CF-${input.internalOrderId}`.slice(0, 127),
         description: 'CitaFuego Impulso de perfil – 7 días',
-        amount: { currency_code: 'USD', value: amount },
+        amount: {
+          currency_code: 'USD',
+          value: amount,
+          breakdown: { item_total: { currency_code: 'USD', value: amount } },
+        },
         items: [{
           name: 'Impulso de perfil – 7 días',
           description: 'Visibilidad adicional durante 168 horas. Pago único, sin renovación automática.',
@@ -149,6 +153,7 @@ export async function capturePaypalOrder(paypalOrderId: string): Promise<PaypalO
       Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
       'PayPal-Request-Id': `cf-capture-${paypalOrderId}`.slice(0, 108),
+      Prefer: 'return=representation',
     },
     body: '{}',
     signal: AbortSignal.timeout(25_000),
@@ -171,7 +176,7 @@ export function extractCapture(order: PaypalOrder) {
   const capture = payments?.captures?.[0];
   if (!capture) return null;
   const amount = capture.amount as { currency_code?: string; value?: string } | undefined;
-  const payee = capture.payee as { merchant_id?: string; email_address?: string } | undefined;
+  const payee = (capture.payee ?? unit?.payee) as { merchant_id?: string; email_address?: string } | undefined;
   return {
     id: String(capture.id ?? ''),
     status: String(capture.status ?? ''),

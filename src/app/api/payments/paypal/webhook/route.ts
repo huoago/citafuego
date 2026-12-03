@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { requireServiceRole } from '@/lib/commercial/payments';
-import { extractRelatedOrderId, verifyPaypalWebhook, PaypalError } from '@/lib/paypal/client';
+import { captureInternalOrder, finalizePaypalCapture, requireServiceRole } from '@/lib/commercial/payments';
+import { extractRelatedOrderId, getPaypalOrder, verifyPaypalWebhook, PaypalError } from '@/lib/paypal/client';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,11 +31,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'webhook_verification_failed' }, { status });
   }
 
+  if (!verification.verified) return NextResponse.json({ error: 'invalid_signature' }, { status: 400 });
+
   const event = verification.event;
   const eventId = String(event.id ?? '');
   const eventType = String(event.event_type ?? '');
   const resource = (event.resource ?? {}) as Json;
-  const providerOrderId = extractRelatedOrderId(resource);
+  const providerOrderId = eventType === 'CHECKOUT.ORDER.APPROVED' ? String(resource.id ?? '') : extractRelatedOrderId(resource);
   if (!eventId || !eventType) return NextResponse.json({ error: 'invalid_event' }, { status: 400 });
 
   const { data: inserted, error: insertError } = await service
@@ -45,8 +47,8 @@ export async function POST(request: Request) {
       event_id: eventId,
       event_type: eventType,
       provider_order_id: providerOrderId,
-      signature_verified: verification.verified,
-      status: verification.verified ? 'received' : 'failed',
+      signature_verified: true,
+      status: 'received',
       payload: {
         eventType,
         resourceType: resource.resource_type ?? null,
@@ -54,12 +56,14 @@ export async function POST(request: Request) {
         providerOrderId,
         captureStatus: resource.status ?? null,
       },
-      last_error: verification.verified ? null : 'signature_not_verified',
+      last_error: null,
     })
     .select('id,status')
     .maybeSingle();
 
+  let storedEvent = inserted;
   if (insertError) {
+    if (insertError.code !== '23505') return NextResponse.json({ error: 'webhook_store_failed' }, { status: 500 });
     const { data: existing } = await service
       .from('webhook_events')
       .select('id,status')
@@ -67,40 +71,38 @@ export async function POST(request: Request) {
       .eq('event_id', eventId)
       .maybeSingle();
     if (existing?.status === 'processed') return NextResponse.json({ ok: true, duplicate: true });
-    return NextResponse.json({ error: 'webhook_store_failed' }, { status: 500 });
+    storedEvent = existing;
   }
-  if (!verification.verified) return NextResponse.json({ error: 'invalid_signature' }, { status: 400 });
-  if (!inserted) return NextResponse.json({ ok: true, duplicate: true });
+  if (!storedEvent) return NextResponse.json({ error: 'webhook_store_failed' }, { status: 500 });
 
   try {
     let outcome = 'ignored';
-    if (eventType === 'PAYMENT.CAPTURE.COMPLETED') {
-      if (providerOrderId) {
-        const amount = captureAmount(resource);
-        const { data: order } = await service
-          .from('payment_orders')
-          .select('id,status,provider_order_id,amount_minor,currency')
-          .eq('provider_order_id', providerOrderId)
-          .maybeSingle();
-        if (order && amount.minor === 199 && amount.currency === 'USD') {
-          const { error } = await service.rpc('finalize_boost_order', {
-            p_order: order.id,
-            p_provider_order_id: providerOrderId,
-            p_capture_id: String(resource.id ?? ''),
-            p_amount_minor: amount.minor,
-            p_currency: amount.currency,
-            p_provider_status: String(resource.status ?? ''),
-            p_payload: { source: 'webhook', eventId },
-          });
-          if (error) throw error;
-          outcome = 'entitlement_processed';
+    if ((eventType === 'PAYMENT.CAPTURE.COMPLETED' || eventType === 'CHECKOUT.ORDER.APPROVED') && providerOrderId) {
+      const { data: order, error } = await service
+        .from('payment_orders')
+        .select('id,user_id,product_id,provider,provider_order_id,amount_minor,currency,status')
+        .eq('provider', 'paypal').eq('provider_order_id', providerOrderId)
+        .maybeSingle();
+      if (error) throw error;
+      if (!order) throw new Error('provider_order_not_bound');
+      if (!['refunded', 'chargeback'].includes(order.status)) {
+        if (eventType === 'CHECKOUT.ORDER.APPROVED') {
+          await captureInternalOrder(order);
+        } else {
+          await finalizePaypalCapture(order, await getPaypalOrder(providerOrderId));
         }
+        outcome = 'entitlement_processed';
       }
     } else if (eventType === 'PAYMENT.CAPTURE.REFUNDED' || eventType === 'PAYMENT.CAPTURE.REVERSED') {
       const related = (resource.supplementary_data as { related_ids?: { capture_id?: string; order_id?: string } } | undefined)?.related_ids;
       const captureId = typeof related?.capture_id === 'string' ? related.capture_id : null;
       let orderId: string | null = null;
-      if (related?.order_id) orderId = related.order_id;
+      if (related?.order_id) {
+        const { data: order, error } = await service.from('payment_orders').select('id')
+          .eq('provider', 'paypal').eq('provider_order_id', related.order_id).maybeSingle();
+        if (error) throw error;
+        orderId = order?.id ?? null;
+      }
       if (!orderId && captureId) {
         const { data: tx } = await service
           .from('payment_transactions')
@@ -118,7 +120,7 @@ export async function POST(request: Request) {
           .maybeSingle();
         if (order) {
           const amount = captureAmount(resource);
-          if (amount.minor === 199) {
+          if (amount.minor === 199 && amount.currency === 'USD') {
             const { error } = await service.rpc('refund_boost_order', {
               p_order: order.id,
               p_transaction_id: String(resource.id ?? `event-${eventId}`),
@@ -133,13 +135,9 @@ export async function POST(request: Request) {
           }
         }
       }
-    } else if (eventType === 'CHECKOUT.ORDER.APPROVED' && providerOrderId) {
-      await service.from('payment_orders').update({ status: 'approved', updated_at: new Date().toISOString() })
-        .eq('provider_order_id', providerOrderId).in('status', ['created', 'approved']);
-      outcome = 'order_approved';
     }
 
-    await service.from('webhook_events').update({
+    const { error: storeError } = await service.from('webhook_events').update({
       status: 'processed',
       processed_at: new Date().toISOString(),
       attempts: 1,
@@ -149,15 +147,16 @@ export async function POST(request: Request) {
         providerOrderId,
         outcome,
       },
-    }).eq('id', inserted.id);
+    }).eq('id', storedEvent.id);
 
+    if (storeError) throw storeError;
     return NextResponse.json({ ok: true, outcome });
   } catch (error) {
     await service.from('webhook_events').update({
       status: 'failed',
       attempts: 1,
       last_error: error instanceof Error ? error.message.slice(0, 1000) : 'webhook_handler_failed',
-    }).eq('id', inserted.id);
+    }).eq('id', storedEvent.id);
     return NextResponse.json({ error: 'webhook_handler_failed' }, { status: 500 });
   }
 }

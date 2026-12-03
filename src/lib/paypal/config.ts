@@ -44,12 +44,18 @@ export function getPaypalConfiguration(): PaypalConfiguration | null {
 
 export function getPaypalReadiness() {
   const config = getPaypalConfiguration();
+  const webhookConfigured = Boolean(config?.webhookId);
+  const merchantConfigured = Boolean(config?.merchantId);
+  const ready = Boolean(config && webhookConfigured && merchantConfigured);
+  const livePaymentAllowed = Boolean(ready && config?.environment === 'live' && config.liveApproved);
+
   return {
     configured: Boolean(config),
     environment: config?.environment ?? null,
-    webhookConfigured: Boolean(config?.webhookId),
-    merchantConfigured: Boolean(config?.merchantId),
+    webhookConfigured,
+    merchantConfigured,
     liveApproved: Boolean(config?.liveApproved),
-    livePaymentAllowed: Boolean(config && config.environment === 'live' && config.liveApproved),
+    livePaymentAllowed,
+    checkoutAllowed: livePaymentAllowed || Boolean(ready && config?.environment === 'sandbox' && process.env.VERCEL_ENV !== 'production'),
   };
 }

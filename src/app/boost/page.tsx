@@ -2,6 +2,9 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { getAuthenticatedUserId } from '@/lib/auth/server';
 import { createClient } from '@/lib/supabase/server';
+import { isModuleEnabled } from '@/lib/features/modules';
+import { getYapeConfiguration } from '@/lib/mercado-pago/yape';
+import { getSupabaseServerSecret } from '@/lib/supabase/service';
 import { getPaypalReadiness } from '@/lib/paypal/config';
 import { publicMetadata } from '@/lib/seo';
 import { BoostPurchaseButton } from '@/components/commercial/boost-purchase-button';
@@ -38,14 +41,16 @@ const productJsonLd = {
     '@type': 'Offer',
     price: '1.99',
     priceCurrency: 'USD',
-    availability: 'https://schema.org/InStock',
     url: 'https://citafuego.com/boost',
   },
 };
 
 export default async function BoostPage() {
   const userId = await getAuthenticatedUserId();
-  const readiness = getPaypalReadiness();
+  const moduleEnabled = await isModuleEnabled('PAID_BOOST_ENABLED');
+  const paymentReady = moduleEnabled && Boolean(getSupabaseServerSecret());
+  const paypalReady = paymentReady && getPaypalReadiness().checkoutAllowed;
+  const yapeReady = paymentReady && Boolean(getYapeConfiguration());
   let dashboard: BoostDashboard | null = null;
   if (userId) {
     const supabase = await createClient();
@@ -62,7 +67,7 @@ export default async function BoostPage() {
       <h1>Impulso de perfil – 7 días</h1>
       <p className="commercialLead">Tu perfil entra con prioridad en las recomendaciones de personas que ya cumplen tus preferencias recíprocas. Sin saltar filtros, bloqueos ni controles de seguridad.</p>
       <div className="commercialPrice"><strong>US$1.99</strong><span>pago único · 168 horas</span></div>
-      <p className="commercialPaymentMethod">Pago seguro con PayPal. CitaFuego no guarda los datos completos de tu tarjeta.</p>
+      <p className="commercialPaymentMethod">PayPal · US$1.99. Yape mediante Mercado Pago · S/6.99.</p>
       <ul className="commercialBenefits">
         <li>7 días de mayor visibilidad.</li>
         <li>Prioridad en recomendaciones compatibles.</li>
@@ -72,7 +77,9 @@ export default async function BoostPage() {
         <li>No garantiza likes ni matches.</li>
       </ul>
       {active ? <div className="commercialActive" role="status"><strong>Impulso activo</strong><span>{active.type === 'paid_7d' ? 'Impulso pagado' : 'Impulso por invitación'} · termina {active.expiresAt ? new Intl.DateTimeFormat('es-PE', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Lima' }).format(new Date(active.expiresAt)) : 'en una fecha pendiente de confirmar'}</span><Link href="/me/boost">Ver estadísticas y cola →</Link></div> : null}
-      {userId ? <BoostPurchaseButton eligibility={eligibility} paymentReady={readiness.configured && readiness.webhookConfigured && readiness.merchantConfigured} /> : <div className="commercialGuestCta"><Link className="ctaButton" href="/iniciar-sesion?next=%2Fboost">Iniciar sesión para activar</Link><GoogleContinueLink/><Link className="ghostButton" href="/registro">Crear cuenta</Link><small>Solo personas adultas (18+).</small></div>}
+      {userId ? <BoostPurchaseButton eligibility={eligibility} paymentReady={paypalReady} /> : <div className="commercialGuestCta"><Link className="ctaButton" href="/iniciar-sesion?next=%2Fboost">Iniciar sesión para activar</Link><GoogleContinueLink/><Link className="ghostButton" href="/registro">Crear cuenta</Link><small>Solo personas adultas (18+).</small></div>}
+      {/* The Mercado Pago SDK needs the checkout route's document-level CSP. */}
+      {yapeReady && (!userId || eligibility.eligible) && <a className="ghostButton" href="/boost/yape">Pagar con Yape · S/6.99</a>}
     </section>
 
     <section className="commercialExplain">
@@ -84,7 +91,7 @@ export default async function BoostPage() {
     <section className="commercialFinePrint">
       <h2>Condiciones claras</h2>
       <p>El beneficio dura 168 horas desde su activación. Si ya tienes un impulso pagado, la nueva compra se encola y no pierdes el tiempo restante. Si tienes una recompensa por invitación activa, el impulso pagado pasa primero y tu tiempo gratuito se conserva.</p>
-      <p>Pago en dólares con PayPal por US$1.99. El pago local por Yape a S/6.99 todavía no está habilitado: se activará solo cuando las credenciales del comercio Yape estén configuradas y verificadas.</p>
+      <p>El impulso cuesta US$1.99 con PayPal o S/6.99 con Yape. Las opciones disponibles se muestran antes de iniciar el pago.</p>
       <p>Puedes revisar el estado, la cola y las estadísticas reales en <Link href="/me/boost">tu centro de impulso</Link>. Las recompensas por invitación se revisan con un periodo de observación y límites mensuales.</p>
       <p><Link href="/invitar">Invita a un amigo y gana 3 días gratis</Link> · <Link href="/reembolsos">Política de pagos y reembolsos</Link></p>
     </section>
