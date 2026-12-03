@@ -78,9 +78,12 @@ function walk(dir:string,files:string[]=[]){for(const entry of fs.readdirSync(di
 
 test('public product source contains no Chinese UI copy',()=>{
   const roots=['src/app','src/components'];const offenders:string[]=[];
-  // Deliberate exception: the ad-slot "广告招商" (ad space for rent) placeholder
-  // is an explicit business requirement from the operator.
+  // Deliberate exceptions:
+  // 1. ad-slot "广告招商" placeholder (explicit operator requirement);
+  // 2. Astro cultural center keeps原东方文化术语 (风水/阴阳/八卦/八字/易经/五行/生肖…)
+  //    per the 0.0.0.3.4 directive section 34 (retain original terms).
   const allowlist=['src/components/gifts/gift-ad-slot.tsx'];
-  for(const root of roots){for(const file of walk(root)){const normalized=file.replaceAll('\\','/');if(normalized.includes('/admin/'))continue;if(allowlist.includes(normalized))continue;const source=read(file);if(/[\u3400-\u9fff]/.test(source))offenders.push(normalized);}}
+  const allowPrefixes=['src/app/astro/','src/components/astro/','src/lib/astro/'];
+  for(const root of roots){for(const file of walk(root)){const normalized=file.replaceAll('\\','/');if(normalized.includes('/admin/'))continue;if(allowlist.includes(normalized))continue;if(allowPrefixes.some(p=>normalized.startsWith(p)))continue;const source=read(file);if(/[\u3400-\u9fff]/.test(source))offenders.push(normalized);}}
   assert.deepEqual(offenders,[],`Chinese UI copy found outside admin: ${offenders.join(', ')}`);
 });
