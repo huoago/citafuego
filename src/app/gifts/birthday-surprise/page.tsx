@@ -2,11 +2,20 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { publicMetadata, absoluteUrl } from '@/lib/seo';
 
-export const metadata: Metadata = publicMetadata({
-  title: 'Caja Sorpresa de Cumpleaños online | CitaFuego Gifts',
-  description: 'Crea una caja sorpresa de cumpleaños: tus amigos dejan mensajes secretos y la persona homenajeada los abre cuando tú decidas. Gratis, sin registro.',
-  path: '/gifts/birthday-surprise',
-});
+export const metadata: Metadata = {
+  ...publicMetadata({
+    title: 'Caja Sorpresa de Cumpleaños online | CitaFuego Gifts',
+    description: 'Crea una caja sorpresa de cumpleaños: tus amigos dejan mensajes secretos y la persona homenajeada los abre cuando tú decidas. Gratis, sin registro.',
+    path: '/gifts/birthday-surprise',
+  }),
+  alternates: {
+    languages: {
+      en: '/en/gifts/birthday-surprise',
+      pt: '/pt/gifts/birthday-surprise',
+      'x-default': '/gifts/birthday-surprise',
+    },
+  },
+};
 
 const faq=[
   ['¿Cuándo se abren los mensajes?','Tú eliges: todos juntos el día del cumpleaños o uno por día en una cuenta regresiva.'],

@@ -4,11 +4,20 @@ import { publicMetadata, absoluteUrl } from '@/lib/seo';
 import { createClient } from '@/lib/supabase/server';
 
 export const dynamic='force-dynamic';
-export const metadata: Metadata = publicMetadata({
-  title: 'Eventos y fechas especiales | CitaFuego Gifts',
-  description: 'Calendario de fechas especiales para crear regalos digitales: Navidad, Año Nuevo, cumpleaños, San Valentín y más. Activa tu campaña de regalos con anticipación.',
-  path: '/events',
-});
+export const metadata: Metadata = {
+  ...publicMetadata({
+    title: 'Eventos y fechas especiales | CitaFuego Gifts',
+    description: 'Calendario de fechas especiales para crear regalos digitales: Navidad, Año Nuevo, cumpleaños, San Valentín y más. Activa tu campaña de regalos con anticipación.',
+    path: '/events',
+  }),
+  alternates: {
+    languages: {
+      en: '/en/events',
+      pt: '/pt/events',
+      'x-default': '/events',
+    },
+  },
+};
 
 type Holiday={slug:string;name:Record<string,string>;country:string;dateOn:string;dateType:string;category:string};
 

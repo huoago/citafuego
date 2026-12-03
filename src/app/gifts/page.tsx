@@ -4,11 +4,20 @@ import { publicMetadata, absoluteUrl } from '@/lib/seo';
 import { createClient } from '@/lib/supabase/server';
 
 export const dynamic='force-dynamic';
-export const metadata: Metadata = publicMetadata({
-  title: 'Regalos digitales con amigos | CitaFuego Gifts',
-  description: 'Crea calendarios de Adviento, muros de deseos, cajas sorpresa y cápsulas del tiempo gratis. Invita a tus amigos a dejar mensajes secretos sin registro.',
-  path: '/gifts',
-});
+export const metadata: Metadata = {
+  ...publicMetadata({
+    title: 'Regalos digitales con amigos | CitaFuego Gifts',
+    description: 'Crea calendarios de Adviento, muros de deseos, cajas sorpresa y cápsulas del tiempo gratis. Invita a tus amigos a dejar mensajes secretos sin registro.',
+    path: '/gifts',
+  }),
+  alternates: {
+    languages: {
+      en: '/en/gifts',
+      pt: '/pt/gifts',
+      'x-default': '/gifts',
+    },
+  },
+};
 
 type Template={id:string;kind:string;label:Record<string,string>;description:Record<string,string>;defaultSlots:number;isPremium:boolean;themeCss:string};
 
