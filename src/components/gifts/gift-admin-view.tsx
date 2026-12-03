@@ -2,6 +2,7 @@
 import {useState} from 'react';
 import Link from 'next/link';
 import {giftsApi} from '@/lib/gifts/client';
+import {GiftCheckoutButton} from '@/components/gifts/gift-checkout-button';
 
 export function GiftAdminView({slug}:{slug:string}){
   const [token,setToken]=useState('');
@@ -57,6 +58,11 @@ export function GiftAdminView({slug}:{slug:string}){
       </tr>)}</tbody>
     </table>
     <p className="adminHint">Tú también ves los mensajes solo cuando llega su fecha de desbloqueo. El servidor nunca entrega el contenido antes de tiempo.</p>
+    <div className="giftPanel">
+      <h3>✨ Tema premium para este calendario</h3>
+      <p>Dale un toque dorado a tu calendario. Se aplica a este enlace al completar el pago con Yape.</p>
+      {typeof p.projectId==='string'?<GiftCheckoutButton sku="GIFT_CALENDAR_GOLD" projectId={p.projectId} creatorToken={token} session={slug}/>:null}
+    </div>
     <div className="marketingActions"><button className="ghostButton" onClick={()=>{if(confirm('¿Archivar este calendario? Dejará de ser accesible por el enlace.'))act('archive');}}>Archivar calendario</button><Link className="ctaButton" href={`/gifts/s/${slug}`}>Ver como invitado</Link></div>
   </main>;
 }
