@@ -62,3 +62,18 @@
 
 .giftRewardNotice{background:#ecfdf5;border:1px solid #86efac;border-radius:10px;padding:0.6rem 0.9rem;color:#14532d;margin:0.6rem 0}
 @media(prefers-color-scheme:dark){.giftRewardNotice{background:#0f2a1c;border-color:#166534;color:#86efac}}
+
+.giftParticipantChip{background:#fff1f2;border:1px solid #fda4af;border-radius:999px;padding:0.2rem 0.6rem;font-size:0.85rem;color:#9f1239}
+.giftSecretCard{background:linear-gradient(135deg,#7f1d1d,#b91c1c);color:#fff;border-radius:16px;padding:1.4rem;text-align:center;margin:1rem 0}
+.giftSecretCard h2{color:#fff;margin:0.2rem 0}
+.giftWishlist{background:rgba(255,255,255,.14);border-radius:12px;padding:0.8rem;margin-top:0.8rem;text-align:left}
+.giftWishlist p{margin:0.3rem 0}
+.giftRuletaWrap{position:relative;width:300px;height:300px;margin:1rem auto}
+.giftRuleta{width:300px;height:300px;border-radius:50%}
+.giftRuletaPointer{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:1.6rem;color:#7f1d1d;z-index:2}
+.giftsToolMatrix{margin:1.2rem 0}
+.giftsToolGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0.7rem;margin-top:0.8rem}
+.giftsToolCard{display:flex;flex-direction:column;gap:0.2rem;padding:0.9rem;border:1px solid var(--border,#e5e0d8);border-radius:14px;text-decoration:none;color:inherit;background:var(--surface,#fff);text-align:center}
+.giftsToolCard span{font-size:1.6rem}
+.giftsToolCard small{opacity:0.7}
+@media(prefers-color-scheme:dark){.giftParticipantChip{background:#3b1214;border-color:#9f1239;color:#fda4af}.giftsToolCard,.giftPanel{background:#1c1c1c;border-color:#333}}

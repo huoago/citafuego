@@ -19,6 +19,10 @@ export default function sitemap():MetadataRoute.Sitemap{
   const giftsRoutes:MetadataRoute.Sitemap=[
     {url:absoluteUrl('/gifts'),changeFrequency:'weekly',priority:0.9},
     {url:absoluteUrl('/gifts/crear'),changeFrequency:'monthly',priority:0.8},
+    {url:absoluteUrl('/gifts/navidad'),changeFrequency:'weekly',priority:0.9},
+    {url:absoluteUrl('/gifts/amigo-secreto'),changeFrequency:'weekly',priority:0.9},
+    {url:absoluteUrl('/gifts/sorteador-de-nombres'),changeFrequency:'weekly',priority:0.8},
+    {url:absoluteUrl('/gifts/ruleta-de-nombres'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/gifts/christmas-advent-calendar'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/gifts/new-year-wishes'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/gifts/birthday-surprise'),changeFrequency:'weekly',priority:0.8},
