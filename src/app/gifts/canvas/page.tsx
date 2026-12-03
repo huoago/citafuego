@@ -1,0 +1,26 @@
+import Link from 'next/link';
+import { CanvasStudio } from '@/components/gifts/canvas-studio';
+import { absoluteUrl, publicMetadata } from '@/lib/seo';
+import '../creative.css';
+
+const path = '/gifts/canvas';
+const title = 'Estudio Canvas para tarjetas y pósteres';
+const description = 'Diseña gratis una tarjeta o un póster con texto, fotos y figuras. Guarda el proyecto en tu navegador y descarga PNG, JPG, WebP o PDF sin cuenta.';
+export const metadata = publicMetadata({ title, description, path });
+const schema = { '@context': 'https://schema.org', '@type': 'WebApplication', name: title, description,
+  url: absoluteUrl(path), applicationCategory: 'DesignApplication', operatingSystem: 'Web',
+  offers: { '@type': 'Offer', price: 0, priceCurrency: 'PEN' } };
+
+export default function CanvasPage() {
+  return <main className="legalPage">
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+    <p><Link href="/gifts">CitaFuego Gifts</Link></p>
+    <h1>{title}</h1>
+    <p>{description}</p>
+    <p>Añade una capa y arrástrala. Arrastra el fondo para mover la vista. Selecciona varias capas con Mayús. El área de color marca el espacio que se descarga.</p>
+    <CanvasStudio />
+    <h2>¿Dónde queda mi diseño?</h2>
+    <p>Tu diseño y tus fotos se quedan en este navegador. Descarga el JSON para abrir el proyecto en otro equipo. El proyecto puede contener las fotos que añadiste.</p>
+    <p><Link href="/gifts/tarjetas-navidenas">Tarjetas navideñas</Link> · <Link href="/gifts/album">Álbum de recuerdos</Link></p>
+  </main>;
+}

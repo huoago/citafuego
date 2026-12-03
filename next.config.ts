@@ -59,6 +59,9 @@ const privateRoutePatterns=[
   '/me/:path*',
   '/invitar/:path*',
   '/gifts/s/:path*',
+  '/gifts/amigo-secreto/e/:path*',
+  '/gifts/ai-music',
+  '/gifts/ai-video',
 ];
 
 const nextConfig:NextConfig={
@@ -98,6 +101,9 @@ const nextConfig:NextConfig={
       {source:'/:path*',headers:securityHeaders},
       {source:'/boost/yape',headers:yapeSecurityHeaders},
       ...privateRoutePatterns.map((source)=>({source,headers:privateRouteHeaders})),
+      ...['/gifts/s/:path*', '/gifts/amigo-secreto/e/:path*'].map((source)=>({
+        source,headers:[{key:'Referrer-Policy',value:'no-referrer'}],
+      })),
     ];
   },
 };

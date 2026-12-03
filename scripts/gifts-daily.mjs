@@ -4,6 +4,7 @@
 const REF='stfbybkutnoqoxhqxyou';
 const TOKEN=process.env.SUPABASE_ACCESS_TOKEN||'';
 const SITE='https://citafuego.com';
+const TOOLS=['amigo-secreto','sorteador-de-nombres','crear','ruleta-de-nombres','tarjetas-navidenas','cumpleanos','canvas','album'];
 
 async function platformQuery(sql){
   const res=await fetch(`https://api.supabase.com/v1/projects/${REF}/database/query`,{
@@ -65,6 +66,25 @@ async function main(){
     const r=await fetch(`${SITE}/sitemap.xml`);
     if(!r.ok)throw new Error(`sitemap ${r.status}`);
     return `status ${r.status}`;
+  });
+
+  await check('anonymous gifts tools reachable',async()=>{
+    const statuses=await Promise.all(TOOLS.map(async(tool)=>{
+      const result=await fetch(`${SITE}/gifts/${tool}`,{redirect:'manual',signal:AbortSignal.timeout(10000)});
+      await result.body?.cancel();
+      return {tool,status:result.status};
+    }));
+    const failures=statuses.filter(({status})=>status!==200);
+    if(failures.length)throw new Error(failures.map(({tool,status})=>`${tool}:${status}`).join(', '));
+    return `${statuses.length} routes return HTTP 200`;
+  });
+
+  await check('gifts Yape readiness',async()=>{
+    const response=await fetch(`${SITE}/api/gifts/payments/yape/readiness`,{signal:AbortSignal.timeout(10000)});
+    if(!response.ok)throw new Error(`readiness ${response.status}`);
+    const data=await response.json();
+    if(data.channel!=='yape'||!Array.isArray(data.products)||data.products.length!==4)throw new Error('invalid readiness response');
+    return `configured=${data.configured===true} environment=${data.environment??'none'} enabled=${data.products.filter((product)=>product.enabled===true).length}`;
   });
 
   await check('scheduled secret santa draws',async()=>{
