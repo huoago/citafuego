@@ -94,6 +94,7 @@ test('Search Console and GA4 admin status does not fabricate rankings or traffic
 test('Google Pay remains closed without merchant qualification and no fake button ships', () => {
   const boost = read('src/app/boost/page.tsx');
   assert.doesNotMatch(boost, /Google Pay|googlepay/i);
-  assert.match(boost, /PayPal/);
+  assert.match(boost, /Yape/);
+  assert.doesNotMatch(boost, /PayPal/);
   assert.match(read('.env.example'), /PAYPAL_LIVE_APPROVED=false/);
 });

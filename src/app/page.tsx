@@ -104,7 +104,7 @@ export default function LandingPage(){
           <a href="/arequipa">Perfiles en Arequipa</a>
           <a href="/cusco">Perfiles en Cusco</a>
           <a href="/trujillo">Perfiles en Trujillo</a>
-          <a href="/boost">Impulso de perfil · US$1.99</a>
+          <a href="/boost">Impulso de perfil · S/6.99</a>
           <a href="/invite">Invita y gana 3 días</a>
           <a href="/registro">Crear mi perfil gratis</a>
         </div>
