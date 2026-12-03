@@ -3,6 +3,7 @@ import {useEffect,useState,useCallback,useRef} from 'react';
 import Link from 'next/link';
 import {giftsApi,type GiftPublic,type GiftMessage} from '@/lib/gifts/client';
 import {useGiftPoster} from '@/components/gifts/gift-poster';
+import {useKeepsake} from '@/components/gifts/gift-keepsake';
 
 const STICKERS=['🎄','⭐','🎁','❤️','✨','🎅','☃️','🕯️','🎶','🍪','🦌','🌟','💚','❄️','🥂','🎉'];
 
@@ -32,6 +33,7 @@ export function GiftShareView({slug}:{slug:string}){
   const sidRef=useRef<string>('');
   const [copied,setCopied]=useState(false);
   const poster=useGiftPoster();
+  const keepsake=useKeepsake();
 
   const load=useCallback(async()=>{
     try{
@@ -99,6 +101,7 @@ export function GiftShareView({slug}:{slug:string}){
       <button className="giftShareBtn" disabled={poster.busy} onClick={()=>poster.downloadPoster({slug,title:`Calendario de ${data.creatorNickname}`,ratio:'1:1'})}>Póster 1:1</button>
     </div>
     {poster.notice?<p className="giftHint">{poster.notice}</p>:null}
+    {keepsake.notice?<p className="giftHint">{keepsake.notice}</p>:null}
     <div className="giftGrid">
       {data.slots?.map(s=>{
         const msg=messages.find(m=>m.position===s.position);
@@ -116,6 +119,7 @@ export function GiftShareView({slug}:{slug:string}){
     <div className="marketingActions">
       <Link className="ctaButton" href="/gifts/crear">Crear mi propio regalo gratis</Link>
       <Link className="ghostButton" href="/gifts">Ver todos los regalos</Link>
+      <button className="ghostButton" disabled={keepsake.busy} onClick={()=>keepsake.downloadKeepsake(messages,`Recuerdos de ${data.creatorNickname}`,slug)}>{keepsake.busy?'Generando…':'Descargar recuerdo'}</button>
     </div>
 
     {open!==null&&<div className="giftModal" role="dialog" aria-modal="true">
