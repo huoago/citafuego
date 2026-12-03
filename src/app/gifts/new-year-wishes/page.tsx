@@ -2,11 +2,20 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { publicMetadata, absoluteUrl } from '@/lib/seo';
 
-export const metadata: Metadata = publicMetadata({
-  title: 'Muro de Deseos de Año Nuevo gratis | CitaFuego Gifts',
-  description: 'Crea un muro de deseos para Año Nuevo: tus amigos y familiares dejan sus mensajes y se revelan todos juntos al llegar el año nuevo. Gratis y sin registro.',
-  path: '/gifts/new-year-wishes',
-});
+export const metadata: Metadata = {
+  ...publicMetadata({
+    title: 'Muro de Deseos de Año Nuevo gratis | CitaFuego Gifts',
+    description: 'Crea un muro de deseos para Año Nuevo: tus amigos y familiares dejan sus mensajes y se revelan todos juntos al llegar el año nuevo. Gratis y sin registro.',
+    path: '/gifts/new-year-wishes',
+  }),
+  alternates: {
+    languages: {
+      en: '/en/gifts/new-year-wishes',
+      pt: '/pt/gifts/new-year-wishes',
+      'x-default': '/gifts/new-year-wishes',
+    },
+  },
+};
 
 const faq=[
   ['¿Cómo funciona?','Creas el muro, compartes el enlace y todos dejan su deseo (máx. 200 caracteres). Los mensajes se revelan en la fecha que elijas: puedes hacer la cuenta regresiva y abrirlos todos en Año Nuevo.'],

@@ -30,6 +30,17 @@ export default function sitemap():MetadataRoute.Sitemap{
     {url:absoluteUrl('/gifts/wedding-wishes'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/events'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/events/peru'),changeFrequency:'weekly',priority:0.7},
+    // English + Portuguese localized marketing pages (hreflang alternates set in metadata)
+    {url:absoluteUrl('/en/gifts'),changeFrequency:'weekly',priority:0.8},
+    {url:absoluteUrl('/en/gifts/christmas-advent-calendar'),changeFrequency:'weekly',priority:0.8},
+    {url:absoluteUrl('/en/gifts/new-year-wishes'),changeFrequency:'weekly',priority:0.8},
+    {url:absoluteUrl('/en/gifts/birthday-surprise'),changeFrequency:'weekly',priority:0.8},
+    {url:absoluteUrl('/en/events'),changeFrequency:'weekly',priority:0.7},
+    {url:absoluteUrl('/pt/gifts'),changeFrequency:'weekly',priority:0.8},
+    {url:absoluteUrl('/pt/gifts/christmas-advent-calendar'),changeFrequency:'weekly',priority:0.8},
+    {url:absoluteUrl('/pt/gifts/new-year-wishes'),changeFrequency:'weekly',priority:0.8},
+    {url:absoluteUrl('/pt/gifts/birthday-surprise'),changeFrequency:'weekly',priority:0.8},
+    {url:absoluteUrl('/pt/events'),changeFrequency:'weekly',priority:0.7},
   ];
   const guideRoutes:MetadataRoute.Sitemap=[
     {url:absoluteUrl('/guias'),changeFrequency:'weekly',priority:0.8},

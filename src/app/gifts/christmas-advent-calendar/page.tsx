@@ -2,11 +2,20 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { publicMetadata, absoluteUrl } from '@/lib/seo';
 
-export const metadata: Metadata = publicMetadata({
-  title: 'Calendario de Adviento con Amigos gratis | CitaFuego Gifts',
-  description: 'Crea tu calendario de Navidad gratis: invita a tus amigos a dejar mensajes secretos en 24 casillas y descubre una sorpresa cada día hasta Navidad. Sin registro.',
-  path: '/gifts/christmas-advent-calendar',
-});
+export const metadata: Metadata = {
+  ...publicMetadata({
+    title: 'Calendario de Adviento con Amigos gratis | CitaFuego Gifts',
+    description: 'Crea tu calendario de Navidad gratis: invita a tus amigos a dejar mensajes secretos en 24 casillas y descubre una sorpresa cada día hasta Navidad. Sin registro.',
+    path: '/gifts/christmas-advent-calendar',
+  }),
+  alternates: {
+    languages: {
+      en: '/en/gifts/christmas-advent-calendar',
+      pt: '/pt/gifts/christmas-advent-calendar',
+      'x-default': '/gifts/christmas-advent-calendar',
+    },
+  },
+};
 
 const faq=[
   ['¿Es gratis?','Sí. Crear el calendario, compartir el enlace, dejar mensajes y desbloquear una casilla por día es 100% gratis y sin registro.'],
