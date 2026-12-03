@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = publicMetadata({
   title: 'Impulso de perfil – 7 días',
-  description: 'Aumenta tu visibilidad en CitaFuego durante 7 días por US$1.99. Pago único, sin renovación automática y sin garantía de likes o matches.',
+  description: 'Aumenta tu visibilidad en CitaFuego durante 7 días por S/6.99. Pago único, sin renovación automática y sin garantía de likes o matches.',
   path: '/boost',
 });
 
@@ -24,8 +24,8 @@ const fallbackEligibility: BoostEligibility = {
   reason: 'migration_pending',
   activeCandidates: 0,
   threshold: 30,
-  priceMinor: 199,
-  currency: 'USD',
+  priceMinor: 699,
+  currency: 'PEN',
   durationHours: 168,
   currentWeight: 1,
   activeEntitlement: null,
@@ -39,8 +39,8 @@ const productJsonLd = {
   brand: { '@type': 'Brand', name: 'CitaFuego' },
   offers: {
     '@type': 'Offer',
-    price: '1.99',
-    priceCurrency: 'USD',
+    price: '6.99',
+    priceCurrency: 'PEN',
     url: 'https://citafuego.com/boost',
   },
 };
@@ -66,8 +66,8 @@ export default async function BoostPage() {
       <p className="eyebrow">Más visibilidad cuando importa</p>
       <h1>Impulso de perfil – 7 días</h1>
       <p className="commercialLead">Tu perfil entra con prioridad en las recomendaciones de personas que ya cumplen tus preferencias recíprocas. Sin saltar filtros, bloqueos ni controles de seguridad.</p>
-      <div className="commercialPrice"><strong>US$1.99</strong><span>pago único · 168 horas</span></div>
-      <p className="commercialPaymentMethod">PayPal · US$1.99. Yape mediante Mercado Pago · S/6.99.</p>
+      <div className="commercialPrice"><strong>S/6.99</strong><span>pago único · 168 horas</span></div>
+      <p className="commercialPaymentMethod">Pago con Yape mediante Mercado Pago.</p>
       <ul className="commercialBenefits">
         <li>7 días de mayor visibilidad.</li>
         <li>Prioridad en recomendaciones compatibles.</li>
@@ -91,7 +91,7 @@ export default async function BoostPage() {
     <section className="commercialFinePrint">
       <h2>Condiciones claras</h2>
       <p>El beneficio dura 168 horas desde su activación. Si ya tienes un impulso pagado, la nueva compra se encola y no pierdes el tiempo restante. Si tienes una recompensa por invitación activa, el impulso pagado pasa primero y tu tiempo gratuito se conserva.</p>
-      <p>El impulso cuesta US$1.99 con PayPal o S/6.99 con Yape. Las opciones disponibles se muestran antes de iniciar el pago.</p>
+      <p>El impulso cuesta S/6.99 con Yape. La opción disponible se muestra antes de iniciar el pago.</p>
       <p>Puedes revisar el estado, la cola y las estadísticas reales en <Link href="/me/boost">tu centro de impulso</Link>. Las recompensas por invitación se revisan con un periodo de observación y límites mensuales.</p>
       <p><Link href="/invitar">Invita a un amigo y gana 3 días gratis</Link> · <Link href="/reembolsos">Política de pagos y reembolsos</Link></p>
     </section>

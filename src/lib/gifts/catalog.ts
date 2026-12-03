@@ -1,7 +1,7 @@
 export const GIFT_PRODUCTS = [
-  { sku: 'GIFT_THEME_PREMIUM', name: 'Tema premium de Navidad', amountMinor: 50 },
-  { sku: 'GIFT_CALENDAR_GOLD', name: 'Calendario dorado', amountMinor: 100 },
-  { sku: 'GIFT_SECRET_SANTA_PREMIUM', name: 'Tema premium de Amigo Secreto', amountMinor: 100 },
+  { sku: 'GIFT_THEME_PREMIUM', name: 'Tema premium de Navidad', amountMinor: 199 },
+  { sku: 'GIFT_CALENDAR_GOLD', name: 'Calendario dorado', amountMinor: 299 },
+  { sku: 'GIFT_SECRET_SANTA_PREMIUM', name: 'Tema premium de Amigo Secreto', amountMinor: 299 },
   { sku: 'GIFT_MEMORY_BOOK_HD', name: 'Álbum conmemorativo HD', amountMinor: 699 },
 ] as const;
 

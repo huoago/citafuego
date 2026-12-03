@@ -2,9 +2,9 @@
 update public.gift_products as product
 set price_minor_pen = prices.minor, active = false
 from (values
-  ('GIFT_THEME_PREMIUM', 50),
-  ('GIFT_CALENDAR_GOLD', 100),
-  ('GIFT_SECRET_SANTA_PREMIUM', 100),
+  ('GIFT_THEME_PREMIUM', 199),
+  ('GIFT_CALENDAR_GOLD', 299),
+  ('GIFT_SECRET_SANTA_PREMIUM', 299),
   ('GIFT_MEMORY_BOOK_HD', 699)
 ) as prices(sku, minor)
 where product.id = prices.sku;

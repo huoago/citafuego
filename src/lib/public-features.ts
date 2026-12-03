@@ -40,7 +40,7 @@ export const publicFeatures: PublicFeature[] = [
     slug: '/boost',
     label: 'Promocionar',
     eyebrow: 'Impulso de perfil',
-    title: 'Perfil destacado – 7 días por US$1.99.',
+    title: 'Perfil destacado – 7 días por S/6.99.',
     summary: 'Pago único, sin renovación automática y sin promesas de likes ni matches.',
     icon: '⚡',
     bullets: ['168 horas de prioridad', 'Pago único', 'Sin renovación automática', 'Estadísticas reales'],

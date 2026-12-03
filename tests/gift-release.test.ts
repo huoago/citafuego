@@ -8,8 +8,8 @@ import { PRODUCT_VERSION } from '../src/lib/product-version.ts';
 
 test('the four new PEN prices match the inactive database catalog', () => {
   assert.equal(PRODUCT_VERSION, '0.0.0.3.5');
-  assert.deepEqual(GIFT_PRODUCTS.map((product) => product.amountMinor), [50, 100, 100, 699]);
-  assert.equal(GIFT_PRODUCTS.reduce((total, product) => total + product.amountMinor, 0), 949);
+  assert.deepEqual(GIFT_PRODUCTS.map((product) => product.amountMinor), [199, 299, 299, 699]);
+  assert.equal(GIFT_PRODUCTS.reduce((total, product) => total + product.amountMinor, 0), 1496);
   const sql = readFileSync('supabase/migrations/20261203193000_gift_release_safety.sql', 'utf8');
   for (const { sku, amountMinor } of GIFT_PRODUCTS) {
     assert.match(sql, new RegExp("[(]'" + sku + "', " + amountMinor + "[)]"));
