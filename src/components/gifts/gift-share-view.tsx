@@ -2,6 +2,7 @@
 import {useEffect,useState,useCallback,useRef} from 'react';
 import Link from 'next/link';
 import {giftsApi,type GiftPublic,type GiftMessage} from '@/lib/gifts/client';
+import {useGiftPoster} from '@/components/gifts/gift-poster';
 
 const STICKERS=['🎄','⭐','🎁','❤️','✨','🎅','☃️','🕯️','🎶','🍪','🦌','🌟','💚','❄️','🥂','🎉'];
 
@@ -29,6 +30,7 @@ export function GiftShareView({slug}:{slug:string}){
   const [notice,setNotice]=useState('');
   const sidRef=useRef<string>('');
   const [copied,setCopied]=useState(false);
+  const poster=useGiftPoster();
 
   const load=useCallback(async()=>{
     try{
@@ -91,7 +93,10 @@ export function GiftShareView({slug}:{slug:string}){
       <button className="giftShareBtn" onClick={()=>share('x')}>X</button>
       <button className="giftShareBtn" onClick={()=>share('native')}>Compartir</button>
       <button className="giftShareBtn" onClick={()=>share('copy')}>{copied?'✓ Copiado':'Copiar enlace'}</button>
+      <button className="giftShareBtn" disabled={poster.busy} onClick={()=>poster.downloadPoster({slug,title:`Calendario de ${data.creatorNickname}`,ratio:'9:16'})}>{poster.busy?'Generando…':'Póster 9:16'}</button>
+      <button className="giftShareBtn" disabled={poster.busy} onClick={()=>poster.downloadPoster({slug,title:`Calendario de ${data.creatorNickname}`,ratio:'1:1'})}>Póster 1:1</button>
     </div>
+    {poster.notice?<p className="giftHint">{poster.notice}</p>:null}
     <div className="giftGrid">
       {data.slots?.map(s=>{
         const msg=messages.find(m=>m.position===s.position);

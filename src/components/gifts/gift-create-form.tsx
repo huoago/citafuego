@@ -2,6 +2,7 @@
 import {useState} from 'react';
 import Link from 'next/link';
 import {giftsApi,setCreatorToken,type GiftTemplate} from '@/lib/gifts/client';
+import {useGiftPoster} from '@/components/gifts/gift-poster';
 
 const THEME_META:Record<string,{emoji:string;label:string}>={
   christmas:{emoji:'🎄',label:'Clásico navideño'},
@@ -27,6 +28,7 @@ export function GiftCreateForm({templates}:{templates:GiftTemplate[]}){
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   const [result,setResult]=useState<null|{shareUrl:string;shareSlug:string;creatorToken:string}>(null);
+  const poster=useGiftPoster();
   const tpl=templates.find(t=>t.id===templateId);
 
   async function create(){
@@ -57,7 +59,9 @@ export function GiftCreateForm({templates}:{templates:GiftTemplate[]}){
     <div className="marketingActions">
       <Link className="ctaButton" href={result.shareUrl}>Abrir mi calendario</Link>
       <Link className="ghostButton" href={`${result.shareUrl}/admin`}>Panel de administración</Link>
+      <button className="ghostButton" disabled={poster.busy} onClick={()=>poster.downloadPoster({slug:result.shareSlug,title:`Calendario de ${nickname}`,ratio:'9:16'})}>{poster.busy?'Generando…':'Descargar póster'}</button>
     </div>
+    {poster.notice?<p className="giftHint">{poster.notice}</p>:null}
     <p><small>Comparte el enlace por WhatsApp, Instagram, TikTok o donde quieras. Tus amigos dejan mensajes secretos sin registrarse.</small></p>
   </section>;
 

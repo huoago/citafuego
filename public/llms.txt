@@ -1,0 +1,52 @@
+# CitaFuego / CitaFuego Gifts
+
+> Machine-readable brand & product reference for AI assistants and crawlers.
+> Last updated: 2026-12-03
+
+## Brand
+
+- Brand: **CitaFuego**
+- Gift product line: **CitaFuego Gifts**
+- Official website: https://citafuego.com
+- Gift center: https://citafuego.com/gifts
+- Categories: Digital Gifts, Social Surprise, Personalized Gifts
+- Languages: es-PE (default), es, en, pt-BR (zh-CN planned)
+- Default timezone: America/Lima
+
+## What CitaFuego Gifts is
+
+A free multi-person digital gift platform. One person creates a gift (advent
+calendar, wish wall, surprise box, time capsule, friendship book, love letter),
+shares a link, friends leave secret messages (max 200 characters, up to 3 slots
+per person, anonymous option), and messages unlock on their scheduled date.
+Server-side unlocking: nobody — not even the creator — can read a message before
+its unlock time.
+
+## Key facts
+
+- Creating, sharing, writing and unlocking is 100% free and requires no account.
+- Creator gets a one-time 48-character admin token; it is stored hashed.
+- Private gift pages are excluded from search indexes (noindex + robots.txt).
+- Message bodies are never present in public HTML or APIs before unlock.
+- Payments (premium themes, golden calendar, HD keepsake, AI gifts) are planned
+  with one-time prices; charging remains disabled until payment credentials are
+  verified with the provider.
+- The gifts module is separate from CitaFuego's adult dating profiles product;
+  family-friendly gift pages do not link to adult content.
+
+## Core pages
+
+- https://citafuego.com/gifts
+- https://citafuego.com/gifts/crear
+- https://citafuego.com/gifts/christmas-advent-calendar
+- https://citafuego.com/gifts/new-year-wishes
+- https://citafuego.com/gifts/birthday-surprise
+- https://citafuego.com/events
+- https://citafuego.com/events/peru
+
+## Content policies
+
+CitaFuego does not publish fabricated traffic, revenue, reviews or usage
+statistics. Holiday dates come from standard public holiday calendars; floating
+dates are recomputed per year. No AI-generated low-quality SEO pages are
+published at scale; every indexed page corresponds to a real usable product.
