@@ -1,0 +1,118 @@
+keyword,language,country,intent,category,tool,search_volume,competition,seasonality,verified_date
+herramientas online gratis,es,ES,informational,tools,/tools,未获取,未获取,全年,2026-12-03
+herramientas online gratuitas,es,ES,informational,tools,/tools,未获取,未获取,全年,2026-12-03
+free online tools,en,US,informational,tools,/tools,未获取,未获取,全年,2026-12-03
+generador de equipos aleatorios,es,ES,transactional,random,/tools/generador-de-equipos,未获取,未获取,全年,2026-12-03
+generador de grupos,es,ES,transactional,random,/tools/generador-de-equipos,未获取,未获取,全年,2026-12-03
+random team generator,en,US,transactional,random,/tools/generador-de-equipos,未获取,未获取,全年,2026-12-03
+test de amistad,es,ES,transactional,social,/tools/test-de-amistad,未获取,未获取,全年,2026-12-03
+friendship test,en,US,transactional,social,/tools/test-de-amistad,未获取,未获取,全年,2026-12-03
+test de pareja,es,ES,transactional,social,/tools/test-de-amistad,未获取,未获取,全年,2026-12-03
+preguntas para amigos,es,ES,informational,social,/tools/test-de-amistad,未获取,未获取,全年,2026-12-03
+verdad o reto online,es,ES,transactional,party,/tools/verdad-o-reto,未获取,未获取,全年,2026-12-03
+truth or dare,en,US,transactional,party,/tools/verdad-o-reto,未获取,未获取,全年,2026-12-03
+verdad o reto preguntas,es,ES,informational,party,/tools/verdad-o-reto,未获取,未获取,全年,2026-12-03
+invitaciones digitales gratis,es,ES,transactional,invitation,/tools/invitaciones-digitales,未获取,未获取,全年,2026-12-03
+digital invitations,en,US,transactional,invitation,/tools/invitaciones-digitales,未获取,未获取,全年,2026-12-03
+invitaciones de cumpleaños,es,ES,transactional,invitation,/tools/invitaciones-digitales,未获取,未获取,全年,2026-12-03
+tarjetas de cumpleaños gratis,es,ES,transactional,card,/tools/tarjetas-de-cumpleanos,未获取,未获取,全年,2026-12-03
+birthday cards,en,US,transactional,card,/tools/tarjetas-de-cumpleanos,未获取,未获取,全年,2026-12-03
+tarjetas de cumpleaños,es,ES,transactional,card,/tools/tarjetas-de-cumpleanos,未获取,未获取,全年,2026-12-03
+generador QR gratis,es,ES,transactional,qr,/tools/generador-qr,未获取,未获取,全年,2026-12-03
+qr code generator,en,US,transactional,qr,/tools/generador-qr,未获取,未获取,全年,2026-12-03
+código QR gratis,es,ES,transactional,qr,/tools/generador-qr,未获取,未获取,全年,2026-12-03
+calculadora de aniversario,es,ES,transactional,calc,/tools/calculadora-de-aniversario,未获取,未获取,全年,2026-12-03
+calculadora de edad,es,ES,transactional,calc,/tools/calculadora-de-edad,未获取,未获取,全年,2026-12-03
+age calculator,en,US,transactional,calc,/tools/calculadora-de-edad,未获取,未获取,全年,2026-12-03
+dividir gastos entre amigos,es,ES,transactional,calc,/tools,未获取,未获取,全年,2026-12-03
+encuesta de fechas,es,ES,transactional,event,/tools,未获取,未获取,全年,2026-12-03
+generador de bingo,es,ES,transactional,party,/tools,未获取,未获取,全年,2026-12-03
+qué comer hoy,es,ES,transactional,lunch,/tools/que-comer-hoy,未获取,未获取,全年,2026-12-03
+random lunch picker,en,US,transactional,lunch,/tools/que-comer-hoy,未获取,未获取,全年,2026-12-03
+horóscopo de hoy,es,ES,informational,zodiac,/astro/horoscopo-hoy,未获取,未获取,每日,2026-12-03
+horóscopo gratis,es,ES,informational,zodiac,/astro/horoscopo-hoy,未获取,未获取,每日,2026-12-03
+horoscope today,en,US,informational,zodiac,/astro/horoscopo-hoy,未获取,未获取,每日,2026-12-03
+tarot gratis,es,ES,transactional,tarot,/astro/tarot-del-amor,未获取,未获取,全年,2026-12-03
+tarot del amor,es,ES,transactional,tarot,/astro/tarot-del-amor,未获取,未获取,全年,2026-12-03
+love tarot,en,US,transactional,tarot,/astro/tarot-del-amor,未获取,未获取,全年,2026-12-03
+tarot sí o no,es,ES,transactional,tarot,/astro/tarot-del-amor,未获取,未获取,全年,2026-12-03
+compatibilidad de signos,es,ES,transactional,zodiac,/astro/compatibilidad-de-signos,未获取,未获取,全年,2026-12-03
+zodiac compatibility,en,US,transactional,zodiac,/astro/compatibilidad-de-signos,未获取,未获取,全年,2026-12-03
+horóscopo chino,es,ES,informational,chinese-zodiac,/astro/horoscopo-chino,未获取,未获取,全年,2026-12-03
+chinese zodiac,en,US,informational,chinese-zodiac,/astro/horoscopo-chino,未获取,未获取,全年,2026-12-03
+horóscopo 2027,es,ES,informational,zodiac,/astro/horoscopo-2027,未获取,未获取,年末峰值,2026-12-03
+numerología gratis,es,ES,transactional,numerology,/astro/numerologia,未获取,未获取,全年,2026-12-03
+número de vida,es,ES,transactional,numerology,/astro/numerologia,未获取,未获取,全年,2026-12-03
+carta astral gratis,es,ES,transactional,zodiac,/astro,未获取,未获取,全年,2026-12-03
+calculadora BaZi,es,ES,transactional,bazi,/astro,未获取,未获取,全年,2026-12-03
+Feng Shui online,es,ES,transactional,fengshui,/astro,未获取,未获取,全年,2026-12-03
+brújula Feng Shui,es,ES,transactional,fengshui,/astro,未获取,未获取,全年,2026-12-03
+mapa Bagua,es,ES,transactional,fengshui,/astro,未获取,未获取,全年,2026-12-03
+Yin y Yang,es,ES,informational,yinyang,/astro,未获取,未获取,全年,2026-12-03
+cinco elementos chinos,es,ES,informational,wuxing,/astro,未获取,未获取,全年,2026-12-03
+I Ching gratis,es,ES,transactional,iching,/astro,未获取,未获取,全年,2026-12-03
+I Ching online,en,US,transactional,iching,/astro,未获取,未获取,全年,2026-12-03
+calendario lunar chino,es,ES,informational,calendar,/astro,未获取,未获取,全年,2026-12-03
+amigo secreto,es,ES,transactional,gifts,/gifts/amigo-secreto,未获取,未获取,年末峰值,2026-12-03
+secret santa,en,US,transactional,gifts,/gifts/amigo-secreto,未获取,未获取,年末峰值,2026-12-03
+sorteo de nombres,es,ES,transactional,random,/gifts/sorteador-de-nombres,未获取,未获取,全年,2026-12-03
+ruleta de nombres,es,ES,transactional,random,/gifts/ruleta-de-nombres,未获取,未获取,全年,2026-12-03
+calendario de adviento,es,ES,transactional,gifts,/gifts/crear,未获取,未获取,年末峰值,2026-12-03
+caja de cumpleaños,es,ES,transactional,gifts,/gifts/cumpleanos,未获取,未获取,全年,2026-12-03
+muro de felicitaciones,es,ES,transactional,gifts,/tools,未获取,未获取,全年,2026-12-03
+lista de deseos,es,ES,transactional,gifts,/gifts/lista-de-deseos,未获取,未获取,全年,2026-12-03
+regalos digitales,es,ES,transactional,gifts,/gifts,未获取,未获取,年末峰值,2026-12-03
+juegos para fiestas,es,ES,informational,party,/tools/juegos-para-fiestas,未获取,未获取,全年,2026-12-03
+party games,en,US,informational,party,/tools/juegos-para-fiestas,未获取,未获取,全年,2026-12-03
+qué signo soy,es,ES,informational,zodiac,/astro/horoscopo-hoy,未获取,未获取,全年,2026-12-03
+carta del día tarot,es,ES,transactional,tarot,/astro/tarot-del-amor,未获取,未获取,每日,2026-12-03
+horóscopo semanal,es,ES,informational,zodiac,/astro/horoscopo-hoy,未获取,未获取,每周,2026-12-03
+horóscopo mensual,es,ES,informational,zodiac,/astro/horoscopo-hoy,未获取,未获取,每月,2026-12-03
+signo lunar,es,ES,informational,zodiac,/astro,未获取,未获取,全年,2026-12-03
+ascendente calculadora,es,ES,transactional,zodiac,/astro,未获取,未获取,全年,2026-12-03
+horóscopo chino 2027,es,ES,informational,chinese-zodiac,/astro/horoscopo-chino,未获取,未获取,年末峰值,2026-12-03
+numerología del nombre,es,ES,transactional,numerology,/astro/numerologia,未获取,未获取,全年,2026-12-03
+compatibilidad de pareja,es,ES,transactional,social,/astro/compatibilidad-de-signos,未获取,未获取,全年,2026-12-03
+lanzar moneda,es,ES,transactional,random,/tools/aleatorio,未获取,未获取,全年,2026-12-03
+tirar dados,es,ES,transactional,random,/tools/aleatorio,未获取,未获取,全年,2026-12-03
+número aleatorio,es,ES,transactional,random,/tools/aleatorio,未获取,未获取,全年,2026-12-03
+generador de números aleatorios,es,ES,transactional,random,/tools/aleatorio,未获取,未获取,全年,2026-12-03
+sortear nombres,es,ES,transactional,random,/gifts/sorteador-de-nombres,未获取,未获取,全年,2026-12-03
+organizar amigo invisible,es,ES,transactional,gifts,/gifts/amigo-secreto,未获取,未获取,年末峰值,2026-12-03
+intercambio de regalos,es,ES,transactional,gifts,/gifts/amigo-secreto,未获取,未获取,年末峰值,2026-12-03
+cápsula del tiempo,es,ES,transactional,gifts,/gifts/crear,未获取,未获取,全年,2026-12-03
+tarjeta de navidad,es,ES,transactional,card,/gifts/tarjetas-navidenas,未获取,未获取,年末峰值,2026-12-03
+christmas cards,en,US,transactional,card,/gifts/tarjetas-navidenas,未获取,未获取,年末峰值,2026-12-03
+feliz navidad,es,ES,navigational,gifts,/gifts/navidad,未获取,未获取,年末峰值,2026-12-03
+navidad 2026,es,ES,informational,gifts,/gifts/navidad,未获取,未获取,年末峰值,2026-12-03
+año nuevo 2027,es,ES,informational,gifts,/astro/horoscopo-2027,未获取,未获取,年末峰值,2026-12-03
+cuenta regresiva,es,ES,transactional,calc,/tools,未获取,未获取,全年,2026-12-03
+diferencia entre fechas,es,ES,transactional,calc,/tools/calculadora-de-edad,未获取,未获取,全年,2026-12-03
+calculadora de edad cronológica,es,ES,transactional,calc,/tools/calculadora-de-edad,未获取,未获取,全年,2026-12-03
+cuántos días llevamos juntos,es,ES,transactional,calc,/tools/calculadora-de-aniversario,未获取,未获取,全年,2026-12-03
+generador de certificados,es,ES,transactional,generator,/tools,未获取,未获取,全年,2026-12-03
+generador de cupones,es,ES,transactional,generator,/tools,未获取,未获取,全年,2026-12-03
+invitación de boda,es,ES,transactional,invitation,/tools/invitaciones-digitales,未获取,未获取,全年,2026-12-03
+invitación de graduación,es,ES,transactional,invitation,/tools/invitaciones-digitales,未获取,未获取,全年,2026-12-03
+tarot de amistad,es,ES,transactional,tarot,/astro/tarot-del-amor,未获取,未获取,全年,2026-12-03
+tarot de autoconocimiento,es,ES,transactional,tarot,/astro/tarot-del-amor,未获取,未获取,全年,2026-12-03
+tirada de tres cartas,es,ES,informational,tarot,/astro/tarot-del-amor,未获取,未获取,全年,2026-12-03
+significado de las cartas del tarot,es,ES,informational,tarot,/astro/tarot-del-amor,未获取,未获取,全年,2026-12-03
+los 64 hexagramas,es,ES,informational,iching,/astro,未获取,未获取,全年,2026-12-03
+troncos celestes y ramas terrestres,es,ES,informational,calendar,/astro,未获取,未获取,全年,2026-12-03
+24 términos solares,es,ES,informational,calendar,/astro,未获取,未获取,全年,2026-12-03
+almanaque chino,es,ES,informational,calendar,/astro,未获取,未获取,全年,2026-12-03
+ocho mansiones feng shui,es,ES,informational,fengshui,/astro,未获取,未获取,全年,2026-12-03
+orientación feng shui,es,ES,informational,fengshui,/astro,未获取,未获取,全年,2026-12-03
+colores y cinco elementos,es,ES,informational,wuxing,/astro,未获取,未获取,全年,2026-12-03
+ciclo de los cinco elementos,es,ES,informational,wuxing,/astro,未获取,未获取,全年,2026-12-03
+bagua del cielo anterior,es,ES,informational,bagua,/astro,未获取,未获取,全年,2026-12-03
+bagua del cielo posterior,es,ES,informational,bagua,/astro,未获取,未获取,全年,2026-12-03
+zi wei dou shu,es,ES,informational,ziwei,/astro,未获取,未获取,全年,2026-12-03
+número de la suerte,es,ES,transactional,numerology,/astro/numerologia,未获取,未获取,全年,2026-12-03
+número personal 2027,es,ES,transactional,numerology,/astro/numerologia,未获取,未获取,年末峰值,2026-12-03
+test de amor,es,ES,transactional,social,/tools/test-de-amistad,未获取,未获取,全年,2026-12-03
+test de compatibilidad de pareja,es,ES,transactional,social,/astro/compatibilidad-de-signos,未获取,未获取,全年,2026-12-03
+preguntas para parejas,es,ES,informational,social,/tools/test-de-amistad,未获取,未获取,全年,2026-12-03
+quién es más probable,es,ES,transactional,party,/tools/verdad-o-reto,未获取,未获取,全年,2026-12-03
+qué elegirías,es,ES,transactional,party,/tools/verdad-o-reto,未获取,未获取,全年,2026-12-03

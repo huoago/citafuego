@@ -1,0 +1,49 @@
+name,date,country,language,category,source,note
+Año Nuevo,2026-01-01,Peru,es,general,calendar,固定日期
+Año Nuevo,2026-01-01,Mexico,es,general,calendar,固定日期
+Año Nuevo,2026-01-01,Colombia,es,general,calendar,固定日期
+Año Nuevo,2026-01-01,Argentina,es,general,calendar,固定日期
+Año Nuevo,2026-01-01,Chile,es,general,calendar,固定日期
+Año Nuevo,2026-01-01,Brazil,pt,general,calendar,固定日期
+Año Nuevo,2026-01-01,USA,en,general,calendar,固定日期
+Año Nuevo,2026-01-01,Spain,es,general,calendar,固定日期
+Año Nuevo,2026-01-01,China,zh,general,calendar,固定日期
+San Valentín,2026-02-14,global,es,general,calendar,固定日期
+Día de la Mujer,2026-03-08,global,es,general,calendar,固定日期
+Día del Trabajo,2026-05-01,Peru,es,general,calendar,固定日期
+Día del Trabajo,2026-05-01,Mexico,es,general,calendar,固定日期
+Día del Trabajo,2026-05-01,Colombia,es,general,calendar,固定日期
+Día del Trabajo,2026-05-01,Argentina,es,general,calendar,固定日期
+Día del Trabajo,2026-05-01,Chile,es,general,calendar,固定日期
+Día del Trabajo,2026-05-01,Brazil,pt,general,calendar,固定日期
+Día del Trabajo,2026-05-01,Spain,es,general,calendar,固定日期
+Día de la Independencia (EE.UU.),2026-07-04,USA,en,general,calendar,固定日期
+Día de la Independencia (Perú),2026-07-28,Peru,es,general,calendar,固定日期
+Día de la Independencia (Perú),2026-07-29,Peru,es,general,calendar,固定日期
+Día de la Independencia (Colombia),2026-07-20,Colombia,es,general,calendar,固定日期
+Día de la Independencia (Argentina),2026-07-09,Argentina,es,general,calendar,固定日期
+Día de la Independencia (Chile),2026-09-18,Chile,es,general,calendar,固定日期
+Día de la Independencia (Brasil),2026-09-07,Brazil,pt,general,calendar,固定日期
+Día de la Independencia (México),2026-09-16,Mexico,es,general,calendar,固定日期
+Fiesta Nacional de España,2026-10-12,Spain,es,general,calendar,固定日期
+Halloween,2026-10-31,USA,en,general,calendar,固定日期
+Día de Muertos,2026-11-01,Mexico,es,general,calendar,固定日期
+Día de Muertos,2026-11-02,Mexico,es,general,calendar,固定日期
+Nochebuena,2026-12-24,global,es,general,calendar,固定日期
+Navidad,2026-12-25,global,es,general,calendar,固定日期
+Año Nuevo,2027-01-01,global,es,general,calendar,固定日期
+Año Nuevo Chino (2026),2026-02-17,China,zh,traditional,almanac,农历正月初一
+Año Nuevo Chino (2027),2027-02-06,China,zh,traditional,almanac,农历正月初一
+Pascua (2026),2026-04-05,global,es,religious,calendar,可移动（计算）
+Pascua (2027),2027-03-28,global,es,religious,calendar,可移动（计算）
+Día de la Madre (Perú),2026-05-10,Peru,es,family,calendar,五月第二个星期日
+Día del Padre (Perú),2026-06-21,Peru,es,family,calendar,六月第三个星期日
+Día de la Madre (México),2026-05-10,Mexico,es,family,calendar,固定日期
+Día de la Madre (Colombia),2026-05-10,Colombia,es,family,calendar,五月第二个星期日
+Día de la Madre (España),2026-05-03,Spain,es,family,calendar,五月第一个星期日
+Día de la Madre (EE.UU.),2026-05-10,USA,en,family,calendar,五月第二个星期日
+Día del Niño (Perú),2026-08-16,Peru,es,family,calendar,八月第三个星期日
+Día del Niño (México),2026-04-30,Mexico,es,family,calendar,固定日期
+Día del Niño (Colombia),2026-04-25,Colombia,es,family,calendar,四月最后一个星期六
+Acción de Gracias (EE.UU.),2026-11-26,USA,en,general,calendar,十一月第四个星期四
+Navidad,2027-12-25,global,es,general,calendar,固定日期
