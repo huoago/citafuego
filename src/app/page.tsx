@@ -2,6 +2,7 @@
 import {HomeDirectoryEnhancements} from '@/components/public/HomeDirectoryEnhancements';
 import {GoogleContinueLink} from '@/components/auth/google-continue-link';
 import {PublicDirectoryPreview} from '@/components/showcase/public-directory-preview';
+import {GiftsHomePromo} from '@/components/gifts/gifts-home-promo';
 import {publicMetadata} from '@/lib/seo';
 import type {Metadata} from 'next';
 import styles from './home.module.css';
@@ -35,6 +36,7 @@ export default function LandingPage(){
     <div className={styles.trustStrip}>🔥 CitaFuego · Solo adultos 18+ · perfiles y contenido sujetos a controles de seguridad y moderación</div>
 
     <div className={styles.shell}>
+      <GiftsHomePromo/>
       <HomeDirectoryEnhancements/>
 
       <section className={styles.directorySection} aria-label="Ejemplos ilustrativos de perfiles">

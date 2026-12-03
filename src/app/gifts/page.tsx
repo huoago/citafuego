@@ -1,0 +1,60 @@
+import Link from 'next/link';
+import type { Metadata } from 'next';
+import { publicMetadata, absoluteUrl } from '@/lib/seo';
+import { createClient } from '@/lib/supabase/server';
+
+export const dynamic='force-dynamic';
+export const metadata: Metadata = publicMetadata({
+  title: 'Regalos digitales con amigos | CitaFuego Gifts',
+  description: 'Crea calendarios de Adviento, muros de deseos, cajas sorpresa y cápsulas del tiempo gratis. Invita a tus amigos a dejar mensajes secretos sin registro.',
+  path: '/gifts',
+});
+
+type Template={id:string;kind:string;label:Record<string,string>;description:Record<string,string>;defaultSlots:number;isPremium:boolean;themeCss:string};
+
+export default async function GiftsCenterPage(){
+  const supabase=await createClient();
+  const {data}=await supabase.rpc('gift_list_templates');
+  const templates=(Array.isArray((data as {templates?:Template[]}|null)?.templates)?((data as {templates:Template[]}).templates):[]) as Template[];
+  const featured=templates.filter(t=>['advent_christmas_24','new_year_wish_wall','birthday_surprise_box'].includes(t.id));
+  const more=templates.filter(t=>!featured.includes(t));
+  const breadcrumb={'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'CitaFuego','item':absoluteUrl('/')},{'@type':'ListItem','position':2,'name':'Regalos digitales','item':absoluteUrl('/gifts')}]};
+  return <main className="legalPage">
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumb)}} />
+    <p className="eyebrow">CitaFuego Gifts · Gratis · Sin registro</p>
+    <h1>Regalos digitales que tus amigos llenan de mensajes</h1>
+    <p>Crea un regalo, comparte un enlace y deja que las personas que quieres dejen mensajes secretos. Cada uno se abre en su fecha: uno por día hasta Navidad, el día del cumpleaños o cuando tú decidas.</p>
+    <div className="marketingActions"><Link className="ctaButton" href="/gifts/crear">Crear mi regalo gratis</Link><Link className="ghostButton" href="/events">Calendario de eventos</Link></div>
+    <h2>Productos destacados</h2>
+    <div className="giftTemplateGrid">
+      {featured.map(t=><Link key={t.id} className="giftTemplateCard" href={`/gifts/crear?tpl=${t.id}`}>
+        <span className="giftTemplateEmoji">{t.themeCss==='christmas'?'🎄':t.themeCss==='newyear'?'🎆':'🎂'}</span>
+        <strong>{t.label.es}</strong>
+        <small>{t.description.es}</small>
+        <span className="giftTemplateMeta">{t.defaultSlots} casillas · gratis</span>
+      </Link>)}
+    </div>
+    <h2>Todos los regalos</h2>
+    <div className="giftTemplateGrid">
+      {more.map(t=><Link key={t.id} className="giftTemplateCard" href={`/gifts/crear?tpl=${t.id}`}>
+        <span className="giftTemplateEmoji">🎁</span>
+        <strong>{t.label.es}</strong>
+        <small>{t.description.es}</small>
+        <span className="giftTemplateMeta">{t.defaultSlots} casillas · gratis</span>
+      </Link>)}
+    </div>
+    <h2>¿Cómo funciona?</h2>
+    <ol>
+      <li><strong>Crea</strong> un calendario o caja sorpresa en menos de un minuto (sin registro).</li>
+      <li><strong>Comparte</strong> el enlace por WhatsApp, Instagram, TikTok o donde quieras.</li>
+      <li><strong>Tus amigos dejan mensajes secretos</strong> en las casillas libres (máx. 200 caracteres, hasta 3 por persona).</li>
+      <li><strong>Desbloquea</strong> un mensaje cada día. Nadie puede leerlos antes de su fecha: ni tú, ni nosotros.</li>
+    </ol>
+    <h2>Preguntas frecuentes</h2>
+    <p><strong>¿Es gratis?</strong> Sí: crear, compartir, escribir y desbloquear es 100% gratis y sin registro. Las funciones premium opcionales (temas extra, calendario dorado, álbum HD) se habilitarán con precios claros más adelante.</p>
+    <p><strong>¿Mis amigos necesitan cuenta?</strong> No. Solo abren el enlace y escriben su mensaje.</p>
+    <p><strong>¿Pueden leer los mensajes antes de tiempo?</strong> No. El contenido se guarda cifrado de acceso en el servidor y solo se entrega cuando llega la fecha de desbloqueo, incluso para quien creó el regalo.</p>
+    <p><strong>¿Qué pasa si perdí mi clave de administración?</strong> Guarda la clave que se muestra al crear. Si la pierdes, tu calendario sigue funcionando, pero no podrás administrarlo.</p>
+    <p><Link href="/gifts/christmas-advent-calendar">Calendario de Adviento con amigos</Link> · <Link href="/gifts/new-year-wishes">Muro de deseos de Año Nuevo</Link> · <Link href="/gifts/birthday-surprise">Caja sorpresa de cumpleaños</Link> · <Link href="/privacidad">Privacidad</Link></p>
+  </main>;
+}

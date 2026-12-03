@@ -16,9 +16,18 @@ export default function sitemap():MetadataRoute.Sitemap{
     {url:absoluteUrl('/callao'),changeFrequency:'weekly',priority:0.9},
     ...CALLAO_DISTRICTS.map((district)=>({url:absoluteUrl(`/callao/${district.slug}`),changeFrequency:'weekly' as const,priority:0.8})),
   ];
+  const giftsRoutes:MetadataRoute.Sitemap=[
+    {url:absoluteUrl('/gifts'),changeFrequency:'weekly',priority:0.9},
+    {url:absoluteUrl('/gifts/crear'),changeFrequency:'monthly',priority:0.8},
+    {url:absoluteUrl('/gifts/christmas-advent-calendar'),changeFrequency:'weekly',priority:0.8},
+    {url:absoluteUrl('/gifts/new-year-wishes'),changeFrequency:'weekly',priority:0.8},
+    {url:absoluteUrl('/gifts/birthday-surprise'),changeFrequency:'weekly',priority:0.8},
+    {url:absoluteUrl('/events'),changeFrequency:'weekly',priority:0.8},
+    {url:absoluteUrl('/events/peru'),changeFrequency:'weekly',priority:0.7},
+  ];
   const guideRoutes:MetadataRoute.Sitemap=[
     {url:absoluteUrl('/guias'),changeFrequency:'weekly',priority:0.8},
     ...SEO_GUIDES.map((guide)=>({url:absoluteUrl(`/guias/${guide.slug}`),changeFrequency:'monthly' as const,priority:0.7})),
   ];
-  return [...staticRoutes,...limaRoutes,...callaoRoutes,...guideRoutes];
+  return [...staticRoutes,...limaRoutes,...callaoRoutes,...giftsRoutes,...guideRoutes];
 }

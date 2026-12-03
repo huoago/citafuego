@@ -4,6 +4,9 @@ import {GlobalAccountActions} from '@/components/global-account-actions';
 const primary=[
   {href:'/',label:'Inicio'},
   {href:'/explorar',label:'Explorar'},
+  {href:'/gifts',label:'Regalos'},
+  {href:'/events',label:'Eventos'},
+  {href:'/gifts/crear',label:'Crear sorpresa'},
   {href:'/como-funciona',label:'Cómo funciona'},
   {href:'/safety',label:'Seguridad'},
   {href:'/help',label:'Ayuda'},
