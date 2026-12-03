@@ -77,7 +77,8 @@ test('PayPal integration uses Orders v2, verifies capture and merchant and valid
   assert.match(capture, /captureInternalOrder/);
   assert.match(read('src/lib/commercial/payments.ts'), /capture\.payeeMerchantId !== config\.merchantId/);
   assert.match(webhook, /signature_verified/);
-  assert.match(webhook, /finalize_boost_order/);
+  assert.match(webhook, /finalizePaypalCapture/);
+  assert.match(read('src/lib/commercial/payments.ts'), /finalize_boost_order/);
   assert.match(webhook, /refund_boost_order/);
   assert.match(webhook, /webhook_events/);
 });

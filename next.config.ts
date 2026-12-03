@@ -13,6 +13,14 @@ const securityHeaders=[
   {key:'Content-Security-Policy',value:csp},
 ];
 
+const yapeSecurityHeaders=securityHeaders.map((header)=>header.key !== 'Content-Security-Policy' ? header : {
+  ...header,
+  value: header.value
+    .replace("script-src 'self'", "script-src 'self' https://sdk.mercadopago.com")
+    .replace("connect-src 'self'", "connect-src 'self' https://api.mercadopago.com https://sdk.mercadopago.com")
+    .replace("frame-src https://challenges.cloudflare.com", "frame-src https://challenges.cloudflare.com https://sdk.mercadopago.com"),
+});
+
 const privateRouteHeaders=[{key:'X-Robots-Tag',value:'noindex, nofollow, noarchive, nosnippet'}];
 const privateRoutePatterns=[
   '/admin/:path*',
@@ -88,6 +96,7 @@ const nextConfig:NextConfig={
   async headers(){
     return [
       {source:'/:path*',headers:securityHeaders},
+      {source:'/boost/yape',headers:yapeSecurityHeaders},
       ...privateRoutePatterns.map((source)=>({source,headers:privateRouteHeaders})),
     ];
   },

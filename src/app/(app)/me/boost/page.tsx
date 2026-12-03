@@ -1,5 +1,8 @@
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
+import { isModuleEnabled } from '@/lib/features/modules';
+import { getYapeConfiguration } from '@/lib/mercado-pago/yape';
+import { getSupabaseServerSecret } from '@/lib/supabase/service';
 import { getPaypalReadiness } from '@/lib/paypal/config';
 import { BoostPurchaseButton } from '@/components/commercial/boost-purchase-button';
 import { PurchaseTracker } from '@/components/analytics/purchase-tracker';
@@ -31,7 +34,9 @@ function paymentMessage(value: string | undefined) {
 export default async function MyBoostPage({ searchParams }: { searchParams: Promise<{ payment?: string; reason?: string; order?: string }> }) {
   const params = await searchParams;
   const notice = paymentMessage(params.payment);
-  const readiness = getPaypalReadiness();
+  const paymentReady = await isModuleEnabled('PAID_BOOST_ENABLED') && Boolean(getSupabaseServerSecret());
+  const paypalReady = paymentReady && getPaypalReadiness().checkoutAllowed;
+  const yapeReady = paymentReady && Boolean(getYapeConfiguration());
   const supabase = await createClient();
   const { data, error } = await supabase.rpc('get_my_boost_dashboard');
   if (error) {
@@ -90,7 +95,8 @@ export default async function MyBoostPage({ searchParams }: { searchParams: Prom
 
     <section className="boostPurchaseSection">
       <div><p className="eyebrow">Ampliar</p><h2>Activar otro periodo de 7 días</h2><p>El nuevo pago se añade a la cola. No se solapa con el impulso actual ni con tus recompensas gratuitas.</p></div>
-      <BoostPurchaseButton eligibility={dashboard.purchase} paymentReady={readiness.configured && readiness.webhookConfigured && readiness.merchantConfigured} compact />
+      <BoostPurchaseButton eligibility={dashboard.purchase} paymentReady={paypalReady} compact />
+      {yapeReady && dashboard.purchase.eligible && <Link className="ghostButton" href="/boost/yape">Pagar con Yape · S/6.99</Link>}
     </section>
 
     <div className="boostHistoryCard">

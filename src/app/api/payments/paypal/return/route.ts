@@ -18,6 +18,7 @@ export async function GET(request: Request) {
   const { data, error } = await supabase
     .from('payment_orders')
     .select('id,user_id,product_id,provider,provider_order_id,amount_minor,currency,status')
+    .eq('provider', 'paypal')
     .eq('provider_order_id', token)
     .eq('user_id', userId)
     .maybeSingle();

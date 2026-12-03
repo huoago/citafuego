@@ -5,6 +5,7 @@ import { getAuthenticatedUserId } from '@/lib/auth/server';
 import { createClient } from '@/lib/supabase/server';
 import { createPaypalOrder, PaypalError } from '@/lib/paypal/client';
 import { getPaypalReadiness } from '@/lib/paypal/config';
+import { getSupabaseServerSecret } from '@/lib/supabase/service';
 import { CommercialError } from '@/lib/commercial/payments';
 
 export const dynamic = 'force-dynamic';
@@ -24,7 +25,7 @@ export async function POST(request: Request) {
   if (!userId) return failure('not_authenticated', 401);
 
   const readiness = getPaypalReadiness();
-  if (!readiness.configured || !readiness.webhookConfigured || !readiness.merchantConfigured) return failure('paypal_not_configured', 503);
+  if (!readiness.checkoutAllowed || !getSupabaseServerSecret()) return failure('paypal_not_configured', 503);
 
   const parsed = schema.safeParse(await request.json().catch(() => ({})));
   if (!parsed.success) return failure('invalid_request', 400);

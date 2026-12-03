@@ -1,15 +1,18 @@
 import { NextResponse } from 'next/server';
+import { isModuleEnabled } from '@/lib/features/modules';
+import { getYapeConfiguration, yapePriceMinor } from '@/lib/mercado-pago/yape';
+import { getSupabaseServerSecret } from '@/lib/supabase/service';
 
-// Yape (S/6.99) requires the operator's Yape Empresas / payment-processor
-// credentials. Until those exist, the channel stays closed: no QR is rendered
-// and no order can be marked paid. This endpoint never fabricates readiness.
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
-  const configured = Boolean(process.env.YAPE_MERCHANT_ACCOUNT && process.env.YAPE_VERIFY_SECRET);
+  const config = getYapeConfiguration();
+  const available = Boolean(config && getSupabaseServerSecret() && await isModuleEnabled('PAID_BOOST_ENABLED'));
   return NextResponse.json({
     channel: 'yape',
-    configured,
-    pricePEN: 6.99,
-    available: false,
-    reason: configured ? 'configured_but_not_verified' : 'missing_merchant_credentials',
-  });
+    configured: Boolean(config),
+    pricePEN: yapePriceMinor / 100,
+    available,
+    environment: config ? (config.live ? 'live' : 'test') : null,
+  }, { headers: { 'cache-control': 'no-store' } });
 }
