@@ -24,10 +24,10 @@
 
 ## 未完成（P1 计划）
 
-1. **hreflang / 多语言 URL**：当前只有 es-PE；es/en/pt-BR/zh-CN 语言前缀路由 + hreflang + x-default 在 P1 实施。
+1. **hreflang / 多语言**：✅ **已完成 es/en/pt-BR** —— /en/gifts(+3) + /en/events 与 /pt 对应页上线（200），核心页双向 hreflang + x-default 已渲染（Next 16 使用 hrefLang 属性）；sitemap 97 条。zh-CN 受既有站点策略约束（公开 UI 禁中文的测试门禁），待策略变更后实施。
 2. **Bing Webmaster Tools 验证**：需要所有者 Bing 账号（本机无会话）——列为待授权。
-3. **IndexNow**：已生成 key + 公开 key 文件（public/2573eab8…txt），部署后即可提交 URL（本轮部署后执行）。
-4. **GSC 索引增长核验**：新页面提交后等待 Google 抓取（外部时间）。
+3. **IndexNow**：已部署 key 文件并提交 3 批共 23 个新页面（200/202）。
+4. **GSC 索引增长核验**：新页面已 sitemap+IndexNow 双通道通知，等待 Google 抓取（外部时间）。
 5. **关键词库扩展至 200+**：需要 Google Keyword Planner 授权数据（未授权，不编造）。
 
 ## 结论
