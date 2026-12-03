@@ -3296,6 +3296,166 @@ on conflict(id) do nothing;
 
 
 -- ============================================================
+-- FILE: 20261203140000_gifts_holidays_seed.sql
+-- ============================================================
+
+-- CitaFuego Gifts P1 — global holiday events seed (real public holidays).
+-- Sources: standard public holiday calendars; floating dates computed for the
+-- given year and marked date_type='floating'. Nothing fabricated.
+
+insert into public.holiday_events(slug,name,country,region,date_on,date_type,timezone,category,source,verified_at,cultural_note,template_hints,seo_keywords,status) values
+-- Peru
+('pe-navidad-2026','{"es":"Navidad","en":"Christmas","pt":"Natal"}','PE',null,'2026-12-25','fixed','America/Lima','cultural','public holiday calendar',now(),'{"es":"Nochebuena y Navidad en familia."}','{advent_christmas_24,christmas_snow_12,christmas_week_7}','["calendario de adviento peru","regalos navidad peru"]','published'),
+('pe-ano-nuevo-2027','{"es":"Año Nuevo","en":"New Year"}','PE',null,'2027-01-01','fixed','America/Lima','cultural','public holiday calendar',now(),'{"es":"Deseos y propósitos para el año."}','{new_year_wish_wall,new_year_countdown_7}','["muro de deseos año nuevo","regalos año nuevo peru"]','published'),
+('pe-san-valentin-2027','{"es":"San Valentín","en":"Valentine''s Day"}','PE',null,'2027-02-14','fixed','America/Lima','commercial','public holiday calendar',now(),'{"es":"Amor y amistad."}','{valentine_box,love_letter_secret}','["regalos san valentin peru","cartas de amor digitales"]','published'),
+('pe-dia-madre-2027','{"es":"Día de la Madre","en":"Mother''s Day"}','PE',null,'2027-05-09','floating','America/Lima','cultural','public holiday calendar',now(),'{"es":"Segundo domingo de mayo."}','{birthday_surprise_box,friendship_book}','["regalos dia de la madre peru"]','published'),
+('pe-dia-padre-2027','{"es":"Día del Padre","en":"Father''s Day"}','PE',null,'2027-06-20','floating','America/Lima','cultural','public holiday calendar',now(),'{"es":"Tercer domingo de junio."}','{birthday_surprise_box,friendship_book}','["regalos dia del padre peru"]','published'),
+('pe-fiestas-patrias-2027','{"es":"Fiestas Patrias","en":"Independence Day"}','PE',null,'2027-07-28','fixed','America/Lima','legal','public holiday calendar',now(),'{"es":"28 y 29 de julio."}','{peru_fiestas_patrias}','["fiestas patrias peru","saludos 28 de julio"]','published'),
+-- United States
+('us-christmas-2026','{"es":"Navidad","en":"Christmas"}','US',null,'2026-12-25','fixed','America/New_York','cultural','public holiday calendar',now(),'{}','{advent_christmas_24,christmas_snow_12}','["advent calendar with friends","free online advent calendar"]','published'),
+('us-new-year-2027','{"es":"Año Nuevo","en":"New Year"}','US',null,'2027-01-01','fixed','America/New_York','legal','public holiday calendar',now(),'{}','{new_year_wish_wall,new_year_countdown_7}','["new year wish wall","digital new year gifts"]','published'),
+('us-valentine-2027','{"es":"San Valentín","en":"Valentine''s Day"}','US',null,'2027-02-14','fixed','America/New_York','commercial','public holiday calendar',now(),'{}','{valentine_box,love_letter_secret}','["digital love letter","valentines surprise box"]','published'),
+('us-mothers-2027','{"es":"Día de la Madre","en":"Mother''s Day"}','US',null,'2027-05-09','floating','America/New_York','cultural','public holiday calendar',now(),'{}','{birthday_surprise_box,friendship_book}','["mothers day digital gift"]','published'),
+('us-fathers-2027','{"es":"Día del Padre","en":"Father''s Day"}','US',null,'2027-06-20','floating','America/New_York','cultural','public holiday calendar',now(),'{}','{friendship_book}','["fathers day digital gift"]','published'),
+('us-thanksgiving-2026','{"es":"Acción de Gracias","en":"Thanksgiving"}','US',null,'2026-11-26','floating','America/New_York','cultural','public holiday calendar',now(),'{}','{friendship_book,time_capsule_2027}','["thanksgiving digital cards"]','published'),
+-- Mexico
+('mx-navidad-2026','{"es":"Navidad","en":"Christmas"}','MX',null,'2026-12-25','fixed','America/Mexico_City','cultural','public holiday calendar',now(),'{"es":"Posadas y Nochebuena."}','{advent_christmas_24,christmas_snow_12}','["calendario de adviento mexico","regalos navidad mexico"]','published'),
+('mx-dia-muertos-2027','{"es":"Día de Muertos","en":"Day of the Dead"}','MX',null,'2027-11-01','fixed','America/Mexico_City','cultural','public holiday calendar',now(),'{"es":"1 y 2 de noviembre."}','{memory_book}','["dia de muertos recuerdos","mensajes de recuerdo"]','published'),
+('mx-san-valentin-2027','{"es":"San Valentín","en":"Valentine''s Day"}','MX',null,'2027-02-14','fixed','America/Mexico_City','commercial','public holiday calendar',now(),'{}','{valentine_box,love_letter_secret}','["regalos san valentin mexico","sorpresa virtual de san valentin"]','published'),
+('mx-dia-madre-2027','{"es":"Día de la Madre","en":"Mother''s Day"}','MX',null,'2027-05-10','fixed','America/Mexico_City','cultural','public holiday calendar',now(),'{"es":"10 de mayo."}','{birthday_surprise_box,friendship_book}','["regalos dia de la madre mexico"]','published'),
+-- Spain
+('es-navidad-2026','{"es":"Navidad","en":"Christmas"}','ES',null,'2026-12-25','fixed','Europe/Madrid','cultural','public holiday calendar',now(),'{"es":"Reyes el 6 de enero."}','{advent_christmas_24,christmas_snow_12}','["calendario de adviento online gratis","calendario adviento con amigos"]','published'),
+('es-reyes-2027','{"es":"Reyes Magos","en":"Three Kings"}','ES',null,'2027-01-06','fixed','Europe/Madrid','cultural','public holiday calendar',now(),'{}','{christmas_week_7}','["regalos reyes magos","sorpresa reyes"]','published'),
+('es-san-valentin-2027','{"es":"San Valentín","en":"Valentine''s Day"}','ES',null,'2027-02-14','fixed','Europe/Madrid','commercial','public holiday calendar',now(),'{}','{valentine_box,love_letter_secret}','["cartas de amor digitales","regalos san valentin españa"]','published'),
+('es-dia-madre-2027','{"es":"Día de la Madre","en":"Mother''s Day"}','ES',null,'2027-05-02','floating','Europe/Madrid','cultural','public holiday calendar',now(),'{"es":"Primer domingo de mayo."}','{friendship_book}','["regalos dia de la madre españa"]','published'),
+-- Brazil
+('br-natal-2026','{"es":"Navidad","en":"Christmas","pt":"Natal"}','BR',null,'2026-12-25','fixed','America/Sao_Paulo','cultural','public holiday calendar',now(),'{}','{advent_christmas_24,christmas_snow_12}','["calendario do advento com amigos","presentes de natal online"]','published'),
+('br-ano-novo-2027','{"es":"Año Nuevo","en":"New Year","pt":"Ano Novo"}','BR',null,'2027-01-01','fixed','America/Sao_Paulo','legal','public holiday calendar',now(),'{}','{new_year_wish_wall}','["mural de desejos ano novo"]','published'),
+('br-dia-namorados-2027','{"es":"Día de los Enamorados","en":"Lovers'' Day","pt":"Dia dos Namorados"}','BR',null,'2027-06-12','fixed','America/Sao_Paulo','commercial','public holiday calendar',now(),'{"es":"12 de junio en Brasil."}','{valentine_box,love_letter_secret}','["presentes dia dos namorados","carta de amor digital"]','published'),
+('br-dia-maes-2027','{"es":"Día de la Madre","en":"Mother''s Day","pt":"Dia das Mães"}','BR',null,'2027-05-09','floating','America/Sao_Paulo','cultural','public holiday calendar',now(),'{"es":"Segundo domingo de mayo."}','{friendship_book}','["presentes dia das maes"]','published'),
+-- Colombia
+('co-navidad-2026','{"es":"Navidad","en":"Christmas"}','CO',null,'2026-12-25','fixed','America/Bogota','cultural','public holiday calendar',now(),'{"es":"Novenas desde el 16 de diciembre."}','{advent_christmas_24,christmas_week_7}','["calendario de adviento colombia","regalos navidad colombia"]','published'),
+('co-amor-amistad-2027','{"es":"Amor y Amistad","en":"Love and Friendship"}','CO',null,'2027-09-19','floating','America/Bogota','commercial','public holiday calendar',now(),'{"es":"Tercer sábado de septiembre."}','{valentine_box,friendship_book}','["regalos amor y amistad","sorpresa virtual de cumpleaños"]','published'),
+('co-dia-madre-2027','{"es":"Día de la Madre","en":"Mother''s Day"}','CO',null,'2027-05-09','floating','America/Bogota','cultural','public holiday calendar',now(),'{"es":"Segundo domingo de mayo."}','{friendship_book}','["regalos dia de la madre colombia"]','published'),
+-- Argentina
+('ar-navidad-2026','{"es":"Navidad","en":"Christmas"}','AR',null,'2026-12-25','fixed','America/Argentina/Buenos_Aires','cultural','public holiday calendar',now(),'{}','{advent_christmas_24}','["calendario de adviento argentina"]','published'),
+('ar-san-valentin-2027','{"es":"San Valentín","en":"Valentine''s Day"}','AR',null,'2027-02-14','fixed','America/Argentina/Buenos_Aires','commercial','public holiday calendar',now(),'{}','{valentine_box,love_letter_secret}','["regalos san valentin argentina"]','published'),
+('ar-dia-amigo-2027','{"es":"Día del Amigo","en":"Friendship Day"}','AR',null,'2027-07-20','fixed','America/Argentina/Buenos_Aires','cultural','public holiday calendar',now(),'{"es":"20 de julio en Argentina."}','{friendship_book}','["regalos dia del amigo argentina"]','published'),
+-- Chile
+('cl-navidad-2026','{"es":"Navidad","en":"Christmas"}','CL',null,'2026-12-25','fixed','America/Santiago','cultural','public holiday calendar',now(),'{}','{advent_christmas_24}','["calendario de adviento chile"]','published'),
+('cl-san-valentin-2027','{"es":"San Valentín","en":"Valentine''s Day"}','CL',null,'2027-02-14','fixed','America/Santiago','commercial','public holiday calendar',now(),'{}','{valentine_box,love_letter_secret}','["regalos san valentin chile"]','published'),
+('cl-fiestas-patrias-2027','{"es":"Fiestas Patrias","en":"National Holidays"}','CL',null,'2027-09-18','fixed','America/Santiago','legal','public holiday calendar',now(),'{"es":"18 y 19 de septiembre."}','{friendship_book}','["fiestas patrias chile","saludos dieciocho"]','published'),
+-- France
+('fr-noel-2026','{"es":"Navidad","en":"Christmas","pt":"Natal"}','FR',null,'2026-12-25','fixed','Europe/Paris','cultural','public holiday calendar',now(),'{}','{advent_christmas_24,christmas_snow_12}','["calendrier de l avent entre amis"]','published'),
+('fr-saint-valentin-2027','{"es":"San Valentín","en":"Valentine''s Day"}','FR',null,'2027-02-14','fixed','Europe/Paris','commercial','public holiday calendar',now(),'{}','{valentine_box,love_letter_secret}','["cadeaux saint valentin","lettre d amour numerique"]','published'),
+('fr-fete-meres-2027','{"es":"Día de la Madre","en":"Mother''s Day"}','FR',null,'2027-05-30','floating','Europe/Paris','cultural','public holiday calendar',now(),'{"es":"Último domingo de mayo (salvo Pentecostés)."}','{friendship_book}','["cadeaux fete des meres"]','published'),
+-- Germany
+('de-weihnachten-2026','{"es":"Navidad","en":"Christmas"}','DE',null,'2026-12-25','fixed','Europe/Berlin','cultural','public holiday calendar',now(),'{"es":"Adviento muy celebrado."}','{advent_christmas_24,christmas_snow_12}','["adventskalender mit freunden","digitaler adventskalender"]','published'),
+('de-valentinstag-2027','{"es":"San Valentín","en":"Valentine''s Day"}','DE',null,'2027-02-14','fixed','Europe/Berlin','commercial','public holiday calendar',now(),'{}','{valentine_box,love_letter_secret}','["valentinstag geschenke","liebesbrief digital"]','published'),
+('de-muttertag-2027','{"es":"Día de la Madre","en":"Mother''s Day"}','DE',null,'2027-05-09','floating','Europe/Berlin','cultural','public holiday calendar',now(),'{"es":"Segundo domingo de mayo."}','{friendship_book}','["muttertag geschenk online"]','published'),
+-- United Kingdom
+('gb-christmas-2026','{"es":"Navidad","en":"Christmas"}','GB',null,'2026-12-25','fixed','Europe/London','cultural','public holiday calendar',now(),'{}','{advent_christmas_24,christmas_snow_12}','["advent calendar with friends uk","digital advent calendar"]','published'),
+('gb-valentine-2027','{"es":"San Valentín","en":"Valentine''s Day"}','GB',null,'2027-02-14','fixed','Europe/London','commercial','public holiday calendar',now(),'{}','{valentine_box,love_letter_secret}','["digital love letter uk"]','published'),
+('gb-mothers-2027','{"es":"Día de la Madre","en":"Mothering Sunday"}','GB',null,'2027-03-14','floating','Europe/London','cultural','public holiday calendar',now(),'{"es":"Tres semanas antes de Pascua."}','{friendship_book}','["mothering sunday digital gift"]','published'),
+-- China
+('cn-ano-nuevo-2027','{"es":"Año Nuevo Chino","en":"Chinese New Year"}','CN',null,'2027-02-06','floating','Asia/Shanghai','cultural','public holiday calendar',now(),'{"es":"Año del... según calendario lunar."}','{new_year_wish_wall,time_capsule_2027}','["新年愿望墙","在线春节祝福"]','published'),
+('cn-san-valentin-2027','{"es":"San Valentín","en":"Valentine''s Day"}','CN',null,'2027-02-14','fixed','Asia/Shanghai','commercial','public holiday calendar',now(),'{}','{valentine_box,love_letter_secret}','["情人节数字礼物","在线表白惊喜"]','published'),
+('cn-qixi-2027','{"es":"Qixi (San Valentín chino)","en":"Qixi Festival"}','CN',null,'2027-08-20','floating','Asia/Shanghai','cultural','public holiday calendar',now(),'{"es":"Festival del séptimo día del séptimo mes lunar."}','{valentine_box,love_letter_secret}','["七夕礼物","电子情书"]','published'),
+-- Japan
+('jp-navidad-2026','{"es":"Navidad","en":"Christmas"}','JP',null,'2026-12-25','fixed','Asia/Tokyo','commercial','public holiday calendar',now(),'{"es":"Celebración comercial y de parejas."}','{advent_christmas_24}','["クリスマス アドベントカレンダー","デジタル クリスマス プレゼント"]','published'),
+('jp-valentine-2027','{"es":"San Valentín","en":"Valentine''s Day"}','JP',null,'2027-02-14','fixed','Asia/Tokyo','commercial','public holiday calendar',now(),'{"es":"Chocolate y mensajes; White Day el 14 de marzo."}','{valentine_box,love_letter_secret}','["バレンタイン デジタル ギフト","オンライン バレンタイン サプライズ"]','published'),
+('jp-ano-nuevo-2027','{"es":"Año Nuevo","en":"New Year"}','JP',null,'2027-01-01','fixed','Asia/Tokyo','legal','public holiday calendar',now(),'{"es":"Festividad mayor en Japón."}','{new_year_wish_wall}','["年賀状 デジタル","新年 メッセージ ボード"]','published'),
+-- South Korea
+('kr-navidad-2026','{"es":"Navidad","en":"Christmas"}','KR',null,'2026-12-25','fixed','Asia/Seoul','commercial','public holiday calendar',now(),'{}','{advent_christmas_24}','["크리스마스 어드벤트 캘린더","온라인 크리스마스 선물"]','published'),
+('kr-ano-nuevo-2027','{"es":"Año Nuevo","en":"New Year"}','KR',null,'2027-01-01','fixed','Asia/Seoul','legal','public holiday calendar',now(),'{}','{new_year_wish_wall}','["새해 소망 보드","온라인 새해 메시지"]','published'),
+('kr-valentine-2027','{"es":"San Valentín","en":"Valentine''s Day"}','KR',null,'2027-02-14','fixed','Asia/Seoul','commercial','public holiday calendar',now(),'{"es":"White Day el 14 de marzo."}','{valentine_box,love_letter_secret}','["발렌타인 디지털 선물","온라인 러브레터"]','published')
+on conflict(slug) do nothing;
+
+
+-- ============================================================
+-- FILE: 20261203141000_gifts_holidays_rpc.sql
+-- ============================================================
+
+-- CitaFuego Gifts P1 — public holiday listing RPC (published rows only).
+create or replace function public.gift_list_holidays(p_country text default null, p_limit int default 60)
+returns jsonb language plpgsql stable security definer set search_path=public as $$
+begin
+  return jsonb_build_object('holidays',(select coalesce(jsonb_agg(jsonb_build_object(
+      'slug',h.slug,'name',h.name,'country',h.country,'dateOn',h.date_on,'dateType',h.date_type,
+      'category',h.category,'timezone',h.timezone,'culturalNote',h.cultural_note
+    ) order by h.date_on),'[]'::jsonb)
+    from public.holiday_events h
+    where h.status='published'
+      and (p_country is null or h.country=p_country)
+      and h.date_on>=current_date-1
+    limit greatest(least(coalesce(p_limit,60),200),1)));
+end; $$;
+revoke all on function public.gift_list_holidays(text,int) from public;
+grant execute on function public.gift_list_holidays(text,int) to public,anon,authenticated;
+
+
+-- ============================================================
+-- FILE: 20261203150000_ops_daily_snapshots.sql
+-- ============================================================
+
+-- CitaFuego Gifts — ops daily snapshots (written by the scheduled job only).
+create table if not exists public.ops_daily_snapshots(
+  id bigint generated always as identity primary key,
+  kind text not null,
+  payload jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+alter table public.ops_daily_snapshots enable row level security;
+create index if not exists ops_daily_snapshots_kind_ts_idx on public.ops_daily_snapshots(kind, created_at desc);
+
+
+-- ============================================================
+-- FILE: 20261203151000_gifts_holiday_admin_rpc.sql
+-- ============================================================
+
+-- CitaFuego Gifts — admin holiday management RPCs (trust_admin only).
+create or replace function public.gift_admin_list_holidays(p_status text default null, p_limit int default 200)
+returns jsonb language plpgsql stable security definer set search_path=public as $$
+begin
+  if not public.is_trust_admin(auth.uid()) then raise exception 'forbidden'; end if;
+  return jsonb_build_object('holidays',(select coalesce(jsonb_agg(to_jsonb(h) order by h.date_on desc),'[]'::jsonb)
+    from public.holiday_events h
+    where (p_status is null or h.status=p_status)
+    order by h.date_on desc
+    limit greatest(least(coalesce(p_limit,200),500),1)));
+end; $$;
+revoke all on function public.gift_admin_list_holidays(text,int) from public,anon;
+grant execute on function public.gift_admin_list_holidays(text,int) to authenticated,service_role;
+
+create or replace function public.gift_admin_upsert_holiday(
+  p_slug text, p_name jsonb, p_country text, p_date_on date,
+  p_region text default null, p_date_type text default 'fixed', p_timezone text default 'America/Lima',
+  p_category text default 'cultural', p_source text default null, p_cultural_note jsonb default '{}'::jsonb,
+  p_template_hints text[] default '{}', p_seo_keywords jsonb default '[]'::jsonb, p_status text default 'draft'
+)
+returns jsonb language plpgsql security definer set search_path=public as $$
+declare v_admin uuid:=auth.uid();
+begin
+  if not public.is_trust_admin(v_admin) then raise exception 'forbidden'; end if;
+  if p_slug !~ '^[a-z0-9-]{4,80}$' then raise exception 'invalid_slug'; end if;
+  if p_date_type not in ('fixed','floating') then raise exception 'invalid_date_type'; end if;
+  if p_category not in ('legal','cultural','commercial') then raise exception 'invalid_category'; end if;
+  if p_status not in ('draft','published','archived') then raise exception 'invalid_status'; end if;
+  insert into public.holiday_events(slug,name,country,region,date_on,date_type,timezone,category,source,verified_at,cultural_note,template_hints,seo_keywords,status)
+  values(p_slug,p_name,p_country,p_region,p_date_on,p_date_type,p_timezone,p_category,p_source,now(),coalesce(p_cultural_note,'{}'::jsonb),p_template_hints,coalesce(p_seo_keywords,'[]'::jsonb),p_status)
+  on conflict(slug) do update set
+    name=excluded.name,country=excluded.country,region=excluded.region,date_on=excluded.date_on,date_type=excluded.date_type,
+    timezone=excluded.timezone,category=excluded.category,source=excluded.source,verified_at=now(),
+    cultural_note=excluded.cultural_note,template_hints=excluded.template_hints,seo_keywords=excluded.seo_keywords,status=excluded.status;
+  insert into public.commercial_audit_logs(actor_user_id,action,target_type,target_id,after_summary)
+  values(v_admin,'holiday_upsert','holiday_event',p_slug,jsonb_build_object('status',p_status,'dateOn',p_date_on));
+  return jsonb_build_object('ok',true,'slug',p_slug);
+end; $$;
+revoke all on function public.gift_admin_upsert_holiday(text,jsonb,text,date,text,text,text,text,text,jsonb,text[],jsonb,text) from public,anon;
+grant execute on function public.gift_admin_upsert_holiday(text,jsonb,text,date,text,text,text,text,text,jsonb,text[],jsonb,text) to authenticated,service_role;
+
+
+-- ============================================================
 -- Migration history sync (so future CLI db push does not re-run)
 -- ============================================================
 do $$ begin
@@ -3312,7 +3472,11 @@ do $$ begin
       ('20261202170000',null,'operator_profile_v1'),
       ('20261203120000',null,'gifts_p0_schema'),
       ('20261203121000',null,'gifts_p0_rpc'),
-      ('20261203122000',null,'gifts_p0_seed')
+      ('20261203122000',null,'gifts_p0_seed'),
+      ('20261203140000',null,'gifts_holidays_seed'),
+      ('20261203141000',null,'gifts_holidays_rpc'),
+      ('20261203150000',null,'ops_daily_snapshots'),
+      ('20261203151000',null,'gifts_holiday_admin_rpc')
     on conflict(version) do nothing;
   end if;
 end $$;

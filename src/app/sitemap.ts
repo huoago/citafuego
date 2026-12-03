@@ -22,6 +22,12 @@ export default function sitemap():MetadataRoute.Sitemap{
     {url:absoluteUrl('/gifts/christmas-advent-calendar'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/gifts/new-year-wishes'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/gifts/birthday-surprise'),changeFrequency:'weekly',priority:0.8},
+    {url:absoluteUrl('/gifts/valentines-day'),changeFrequency:'weekly',priority:0.8},
+    {url:absoluteUrl('/gifts/love-letters'),changeFrequency:'weekly',priority:0.8},
+    {url:absoluteUrl('/gifts/time-capsule'),changeFrequency:'weekly',priority:0.8},
+    {url:absoluteUrl('/gifts/friendship-book'),changeFrequency:'weekly',priority:0.8},
+    {url:absoluteUrl('/gifts/birthday-countdown'),changeFrequency:'weekly',priority:0.8},
+    {url:absoluteUrl('/gifts/wedding-wishes'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/events'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/events/peru'),changeFrequency:'weekly',priority:0.7},
   ];
