@@ -39,7 +39,7 @@ export default async function DistrictPage({params}:{params:Promise<{distrito:st
     <p className="eyebrow">Citas en Lima</p>
     <h1>Citas en {data.name}</h1>
     <p>{data.summary}</p>
-    <div className="marketingActions"><Link className="ctaButton" href="/registro">Crear mi perfil gratis</Link><GoogleContinueLink/><Link className="ghostButton" href="/boost">Impulso de perfil · US$1.99</Link></div>
+    <div className="marketingActions"><Link className="ctaButton" href="/registro">Crear mi perfil gratis</Link><GoogleContinueLink/><Link className="ghostButton" href="/boost">Impulso de perfil · S/6.99</Link></div>
     <h2>Zonas conocidas para un primer encuentro</h2>
     <ul>{data.areas.map((area)=><li key={area}>{area}</li>)}</ul>
     <h2>Consejos de seguridad</h2>

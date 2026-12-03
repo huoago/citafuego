@@ -40,7 +40,7 @@ export default async function FeaturesAdminPage() {
       <thead><tr><th>Integración</th><th>Estado</th></tr></thead>
       <tbody>
         <tr><td>Google login</td><td>{google ? 'Configurado' : 'No configurado (google:false)'}</td></tr>
-        <tr><td>PayPal (US$1.99)</td><td>{paypal.configured && paypal.webhookConfigured && paypal.merchantConfigured ? 'Configurado' : 'No configurado · compra cerrada'}</td></tr>
+        <tr><td>PayPal (S/6.99)</td><td>{paypal.configured && paypal.webhookConfigured && paypal.merchantConfigured ? 'Configurado' : 'No configurado · compra cerrada'}</td></tr>
         <tr><td>Yape (S/6.99)</td><td>{yape ? 'Credenciales presentes · sin verificar' : 'No configurado · cerrado'}</td></tr>
         <tr><td>Google Pay / Apple Pay</td><td>Cerrados (sin elegibilidad de procesador verificada)</td></tr>
         <tr><td>Search Console / GA4</td><td>No conectados</td></tr>

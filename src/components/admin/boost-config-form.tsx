@@ -48,7 +48,7 @@ export function BoostConfigForm({ items }: { items: ConfigItem[] }) {
 
   return <form className="adminPanel boostConfigForm" onSubmit={submit}>
     <h3>Cambiar parámetro operativo</h3>
-    <p className="muted">El precio de US$1.99 y las duraciones de 168/72 horas son inmutables desde el panel. Cada cambio queda en el registro de auditoría.</p>
+    <p className="muted">El precio de S/6.99 y las duraciones de 168/72 horas son inmutables desde el panel. Cada cambio queda en el registro de auditoría.</p>
     <div className="adminFormGrid">
       <label>Parámetro<select value={key} onChange={(event) => changeKey(event.target.value)}>{editable.map((item) => <option key={item.key} value={item.key}>{item.key}</option>)}</select></label>
       <label>Valor<input value={value} onChange={(event) => setValue(event.target.value)} required inputMode={typeof current?.value === 'number' ? 'decimal' : 'text'} /></label>

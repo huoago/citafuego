@@ -51,7 +51,7 @@ export default async function ExplorarPage({ searchParams }: { searchParams: Pro
       <Link href="/ciudades">Ver todas las ciudades</Link>
       <Link href="/perfiles-destacados">Perfiles destacados</Link>
       <Link href="/lima">Perfiles en Lima</Link>
-      <Link href="/boost">Promocionar mi perfil · US$1.99</Link>
+      <Link href="/boost">Promocionar mi perfil · S/6.99</Link>
     </nav>
 
     <section className="marketingCard">
