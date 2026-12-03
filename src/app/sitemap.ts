@@ -50,6 +50,8 @@ export default function sitemap():MetadataRoute.Sitemap{
     {url:absoluteUrl('/tools/poster'),changeFrequency:'weekly',priority:0.7},
     {url:absoluteUrl('/tools/embed'),changeFrequency:'monthly',priority:0.6},
     {url:absoluteUrl('/tools/muro-de-felicitaciones'),changeFrequency:'weekly',priority:0.8},
+    {url:absoluteUrl('/astro/cinco-elementos'),changeFrequency:'weekly',priority:0.7},
+    {url:absoluteUrl('/astro/iching'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/gifts/christmas-advent-calendar'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/gifts/new-year-wishes'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/gifts/birthday-surprise'),changeFrequency:'weekly',priority:0.8},
