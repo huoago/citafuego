@@ -114,7 +114,7 @@ test('commercial routes and user surfaces exist without fake checkout state', ()
   assert.doesNotMatch(boost, /\bcountdown\b|contador|personas comprando|descuento/i);
 
   const button = read('src/components/commercial/boost-purchase-button.tsx');
-  assert.match(button, /Activar impulso por US\$1\.99/);
+  assert.match(button, /Activar impulso por S\/6\.99/);
   assert.doesNotMatch(button, /setTimeout|countdown|personas comprando/i);
 });
 

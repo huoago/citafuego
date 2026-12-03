@@ -82,7 +82,7 @@ export function BoostPurchaseButton({ eligibility, paymentReady, compact = false
 
   return <div className={`boostPurchase${compact ? ' compact' : ''}`} data-boost-purchase>
     <button type="button" className="ctaButton boostBuyButton" disabled={disabled} onClick={() => void buy()}>
-      {busy ? 'Abriendo PayPal…' : 'Activar impulso por US$1.99'}
+      {busy ? 'Abriendo PayPal…' : 'Activar impulso por S/6.99'}
     </button>
     <small>Pago único · 7 días · Sin renovación automática</small>
     {!paymentReady ? <p className="boostNotice">PayPal se está configurando. El botón permanecerá bloqueado hasta verificar el entorno y el webhook.</p> : null}

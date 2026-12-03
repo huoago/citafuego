@@ -11,7 +11,7 @@ export const metadata: Metadata = publicMetadata({
 const guides = [
   { href: '/guias/como-crear-un-buen-perfil-de-citas', title: 'Cómo crear un perfil personal efectivo', text: 'Fotos, presentación e intereses que muestran quién eres.' },
   { href: '/guias/seguridad-en-citas-online', title: 'Seguridad y privacidad', text: 'Cómo proteger tus datos y reconocer perfiles falsos.' },
-  { href: '/boost', title: 'Promocionar tu perfil', text: 'Cómo funciona el impulso de 7 días por US$1.99.' },
+  { href: '/boost', title: 'Promocionar tu perfil', text: 'Cómo funciona el impulso de 7 días por S/6.99.' },
   { href: '/invite', title: 'Invitar y ganar', text: 'Invita a un amigo y obtén 3 días de visibilidad gratis.' },
 ];
 

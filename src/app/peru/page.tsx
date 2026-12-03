@@ -28,7 +28,7 @@ export default function PeruDirectoryPage() {
     <div className="marketingActions">
       <Link className="ctaButton" href="/registro">Crear mi perfil gratis</Link>
       <GoogleContinueLink />
-      <Link className="ghostButton" href="/boost">Impulso de perfil · US$1.99</Link>
+      <Link className="ghostButton" href="/boost">Impulso de perfil · S/6.99</Link>
     </div>
 
     <h2>Dónde está disponible CitaFuego</h2>
@@ -46,7 +46,7 @@ export default function PeruDirectoryPage() {
       <li>Completas tu página personal: bio, intereses, ciudad, distrito y, si quieres, fotos y video de vida.</li>
       <li>Tu página entra al directorio público solo después de pasar la revisión de contenido.</li>
       <li>Tú controlas la visibilidad, qué datos se muestran y si los buscadores pueden indexarla.</li>
-      <li>Puedes guardar perfiles, seguir a otras personas y promocionar tu página 7 días por US$1.99 o invitar a alguien y ganar 3 días tras la revisión.</li>
+      <li>Puedes guardar perfiles, seguir a otras personas y promocionar tu página 7 días por S/6.99 o invitar a alguien y ganar 3 días tras la revisión.</li>
     </ol>
 
     <h2>Seguridad</h2>
@@ -54,7 +54,7 @@ export default function PeruDirectoryPage() {
 
     <h2>Preguntas frecuentes</h2>
     <h3>¿CitaFuego es gratis?</h3>
-    <p>Sí. Registro, página personal, fotos, guardar y seguir son gratuitos. La promoción de 7 días es opcional y cuesta US$1.99 una sola vez.</p>
+    <p>Sí. Registro, página personal, fotos, guardar y seguir son gratuitos. La promoción de 7 días es opcional y cuesta S/6.99 una sola vez.</p>
     <h3>¿Necesito una foto para publicar?</h3>
     <p>Puedes empezar sin foto, pero una foto aprobada es necesaria para que tu página aparezca en el directorio y para que una promoción tenga efecto.</p>
     <h3>¿CitaFuego garantiza visitas o seguidores?</h3>
