@@ -84,3 +84,11 @@
 .giftAdSlotHint{font-size:0.82rem;opacity:0.75;margin:0.2rem 0}
 .giftAdSlotCta{display:inline-block;margin-top:0.4rem;background:#7f1d1d;color:#fff;text-decoration:none;padding:0.4rem 0.9rem;border-radius:999px;font-weight:600}
 @media(prefers-color-scheme:dark){.giftAdSlot{background:#1c1c1c;border-color:#444}.giftAdSlotVacant{background:repeating-linear-gradient(45deg,#181818,#181818 12px,#1f1f1f 12px,#1f1f1f 24px);color:#a8a29e}}
+
+.giftTicTac{display:grid;grid-template-columns:repeat(3,1fr);gap:0.4rem;max-width:280px;margin:1rem auto}
+.giftTicTac button{aspect-ratio:1;font-size:2.4rem;background:var(--surface,#fff);border:1px solid var(--border,#e5e0d8);border-radius:12px;cursor:pointer}
+.giftTicTac .x{color:#2563eb}.giftTicTac .o{color:#dc2626}
+.giftMemory{display:grid;grid-template-columns:repeat(4,1fr);gap:0.4rem;max-width:320px;margin:1rem auto}
+.giftMemory button{aspect-ratio:1;font-size:1.6rem;background:var(--surface,#fff);border:1px solid var(--border,#e5e0d8);border-radius:10px;cursor:pointer}
+.giftMemory .matched{opacity:0.4}
+@media(prefers-color-scheme:dark){.giftTicTac button,.giftMemory button{background:#1c1c1c;border-color:#444}}
