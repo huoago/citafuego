@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { CanvasStudio } from '@/components/gifts/canvas-studio';
+import { DESIGN_EDITIONS } from '@/lib/shop/studio-products';
 import { absoluteUrl, publicMetadata } from '@/lib/seo';
 import '../creative.css';
 
@@ -19,6 +20,10 @@ export default function CanvasPage() {
     <p>{description}</p>
     <p>Añade una capa y arrástrala. Arrastra el fondo para mover la vista. Selecciona varias capas con Mayús. El área de color marca el espacio que se descarga.</p>
     <CanvasStudio />
+    <h2>Encarga un diseño de edición única</h2>
+    <ul>{DESIGN_EDITIONS.map((product) => <li key={product.sku}>
+      <Link href={'/shop/' + product.slug}>{product.name}</Link>
+    </li>)}</ul>
     <h2>¿Dónde queda mi diseño?</h2>
     <p>Tu diseño y tus fotos se quedan en este navegador. Descarga el JSON para abrir el proyecto en otro equipo. El proyecto puede contener las fotos que añadiste.</p>
     <p><Link href="/gifts/tarjetas-navidenas">Tarjetas navideñas</Link> · <Link href="/gifts/album">Álbum de recuerdos</Link></p>

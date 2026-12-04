@@ -3,19 +3,19 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { publicMetadata } from '@/lib/seo';
 import { shopProductBySlug, formatPEN, SHOP_CATEGORIES } from '@/lib/shop/catalog';
-import { ShopProductGenerator } from '@/components/shop/shop-product-generator';
+import { hasShopGenerator } from '@/lib/shop/product-delivery';
 import { ShopCheckoutButton } from '@/components/shop/shop-checkout-button';
 import { AddToCartButton } from '@/components/shop/add-to-cart-button';
+import { isDesignEdition, isStudioMedia } from '@/lib/shop/studio-products';
+import { studioMediaOffer } from '@/lib/shop/studio-media';
 
 export const dynamic = 'force-dynamic';
-
-const READY = new Set(['LOVE_LETTER_PREMIUM', 'EVENT_BIRTHDAY_INVITATION', 'EVENT_WEDDING_INVITATION', 'DESIGN_WALLPAPER_PACK', 'EDU_GREEN_30_DAYS', 'LOVE_DATE_CARDS', 'EDU_FLAG_CAPITAL_CARDS', 'EVENT_PARTY_GAME_PACK']);
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const p = shopProductBySlug(slug);
   if (!p) return {};
-  return publicMetadata({ title: `${p.name} · ${formatPEN(p.priceMinor)} | CitaFuego Shop`, description: p.desc, path: `/shop/${p.slug}` });
+  return publicMetadata({ title: `${p.name} | CitaFuego Shop`, description: p.desc, path: `/shop/${p.slug}` });
 }
 
 export default async function ShopProductPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -23,26 +23,28 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
   const p = shopProductBySlug(slug);
   if (!p) notFound();
   const cat = SHOP_CATEGORIES.find((c) => c.id === p.category);
-  const ready = READY.has(p.sku);
+  const ready = hasShopGenerator(p.sku);
+  const media = isStudioMedia(p.sku);
+  const price = media ? await studioMediaOffer(p.sku) : p.priceMinor;
+  const edition = media || isDesignEdition(p.sku);
 
   return <main className="legalPage">
     <p className="eyebrow">🛍️ CitaFuego Shop · {cat?.label}</p>
     <h1>{p.name}</h1>
     <p className="giftLead">{p.desc}</p>
     <div className="adminMetricGrid">
-      <div className="adminMetric"><small>Precio</small><strong>{formatPEN(p.priceMinor)}</strong></div>
+      <div className="adminMetric"><small>Precio</small><strong>{price === null ? 'Pendiente' : formatPEN(price)}</strong></div>
       <div className="adminMetric"><small>Formato</small><strong>{p.formats}</strong></div>
       <div className="adminMetric"><small>Tipo de entrega</small><strong>{p.delivery === 'instant' ? 'Descarga inmediata' : p.delivery === 'personalized' ? 'Generación personalizada' : p.delivery === 'interactive' ? 'Enlace interactivo' : 'IA'}</strong></div>
     </div>
     <p>SKU: <code>{p.sku}</code> · {p.en}</p>
-    {ready ? <AddToCartButton sku={p.sku} /> : null}
-    {ready ? (
+    {!media && ready ? <AddToCartButton sku={p.sku} /> : null}
+    {ready && price !== null ? (
       <div className="giftPanel">
-        <h2>Genera tu producto (muestra real)</h2>
-        <p>Personaliza y descarga el archivo. Tras la compra, recibirás el mismo generador desbloqueado con tu entrega.</p>
-        <ShopProductGenerator sku={p.sku} />
-        <h3>Compra y entrega</h3>
-        <ShopCheckoutButton sku={p.sku} priceLabel={formatPEN(p.priceMinor)} />
+        <h2>Compra y entrega</h2>
+        <p>{edition ? 'Tras la confirmación de Yape podrás encargar y descargar una edición exclusiva desde la orden.'
+          : 'Tras la confirmación de Yape podrás abrir el generador y descargar tu archivo desde la orden.'}</p>
+        <ShopCheckoutButton key={p.sku} skus={[p.sku]} amountMinor={price} />
       </div>
     ) : (
       <div className="adminNotice warn"><strong>Disponible próximamente.</strong> Este producto está en catálogo pero su generación/entrega real aún no está habilitada. No se puede comprar todavía.</div>

@@ -17,13 +17,14 @@ export async function createShopYapePayment(config: Configuration, orderId: stri
       installments: 1,
       payment_method_id: 'yape',
       payer: { email },
+      notification_url: 'https://citafuego.com/api/shop/checkout/webhook',
       external_reference: `${shopReferencePrefix}${orderId}`,
     }),
     cache: 'no-store',
     signal: AbortSignal.timeout(15_000),
   });
   const body: unknown = await response.json().catch(() => null);
-  const payment = z.object({ id: z.union([z.number().transform(String), z.string()]) }).safeParse(body);
+  const payment = z.object({ id: z.union([z.number().int().safe().positive().transform(String), z.string().regex(/^\d{1,24}$/)]) }).safeParse(body);
   if (payment.success) return String(payment.data.id);
   throw new Error('yape_provider_unavailable');
 }
@@ -45,6 +46,8 @@ export async function reconcileShopYapePayment(config: Configuration, paymentId:
   const payment = z.object({
     id: z.union([z.number().int().safe().positive().transform(String), z.string().regex(/^\d{1,24}$/)]),
     status: z.string(),
+    currency_id: z.literal('PEN'),
+    payment_method_id: z.literal('yape'),
     live_mode: z.boolean(),
     collector_id: z.union([z.number().transform(String), z.string()]),
     transaction_amount: z.number(),

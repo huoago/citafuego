@@ -7,7 +7,7 @@ export default function VideoStatusPage() {
   return <main className="legalPage">
     <p><Link href="/gifts">CitaFuego Gifts</Link></p>
     <h1>Video con IA</h1>
-    <p>El generador de video con Seedance aún no está disponible. La generación para clientes requiere validar el acceso al modelo, el presupuesto y la entrega del video.</p>
-    <p><Link className="ctaButton" href="/gifts/canvas">Abrir el Estudio Canvas</Link></p>
+    <p>Video vertical de cinco segundos. Describe la escena y descarga tu edición desde tu orden cuando esté lista.</p>
+    <p><Link className="ctaButton" href="/shop/video-seedance">Consultar disponibilidad</Link></p>
   </main>;
 }

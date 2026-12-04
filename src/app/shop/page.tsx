@@ -14,9 +14,8 @@ export default function ShopHome(){
       const items = SHOP_PRODUCTS.filter((p) => p.category === c.id);
       return <section key={c.id} className="giftsToolMatrix">
         <h2>{c.label} <small className="giftHint">({items.length})</small></h2>
-        <div className="giftsToolGrid">{items.map((p) => <Link key={p.sku} className="giftsToolCard" href={`/shop/${p.slug}`}><strong>{p.name}</strong><small>{p.desc}</small><b>{formatPEN(p.priceMinor)}</b></Link>)}</div>
+        <div className="giftsToolGrid">{items.map((p) => <Link key={p.sku} className="giftsToolCard" href={`/shop/${p.slug}`}><strong>{p.name}</strong><small>{p.desc}</small>{p.priceMinor > 0 && <b>{formatPEN(p.priceMinor)}</b>}</Link>)}</div>
       </section>;
     })}
-    <p className="giftHint">60 productos en catálogo. Los marcados con generador ya están listos; el resto se habilita al completar su generación y entrega real.</p>
   </main>;
 }

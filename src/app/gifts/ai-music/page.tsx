@@ -7,7 +7,7 @@ export default function MusicStatusPage() {
   return <main className="legalPage">
     <p><Link href="/gifts">CitaFuego Gifts</Link></p>
     <h1>Música con IA</h1>
-    <p>El generador de música con Suno aún no está disponible. La generación para clientes requiere validar la autorización comercial y los costes.</p>
-    <p><Link className="ctaButton" href="/gifts/canvas">Abrir el Estudio Canvas</Link></p>
+    <p>Encarga una canción original a partir de tu historia. La canción se revisa antes de entregarse en MP3.</p>
+    <p><Link className="ctaButton" href="/shop/cancion-suno">Consultar disponibilidad</Link></p>
   </main>;
 }

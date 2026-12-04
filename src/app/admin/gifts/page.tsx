@@ -14,6 +14,7 @@ export default function AdminGiftsPage(){
     <p>Módulo de regalos digitales. Las métricas se cargan bajo demanda y solo incluyen eventos reales; los mensajes privados no se muestran en esta sección.</p>
     <p><Link className="adminButton" href="/admin/gifts/holidays">Gestionar festividades</Link> <Link className="adminButton" href="/admin/gifts/ads">Anuncios (广告招商)</Link> <Link className="adminButton" href="/admin/gifts/messages">Mensajes de contacto</Link></p>
     <p>Versión del producto {PRODUCT_VERSION}</p>
+    <p><Link className="adminButton" href="/admin/gifts/ediciones">Ediciones pendientes de la tienda</Link></p>
     <h2>Catálogo en soles</h2>
     <ul>{GIFT_PRODUCTS.map((product) => <li key={product.sku}>{product.name} · {formatGiftPrice(product.amountMinor)}</li>)}</ul>
     <p>Las compras del catálogo están desactivadas. La autorización comercial y el coste real de Suno y Seedance están pendientes de validación.</p>

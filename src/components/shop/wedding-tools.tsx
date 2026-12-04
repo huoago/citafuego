@@ -1,0 +1,76 @@
+'use client';
+import { useState } from 'react';
+import { jsPDF } from 'jspdf';
+
+const WEDDING_CHECKLIST: readonly { section: string; items: string[] }[] = [
+  { section: 'Presupuesto y fechas', items: ['Definir presupuesto total', 'Elegir fecha', 'Hacer lista de invitados', 'Reservar lugar', 'Contratar fotógrafo'] },
+  { section: 'Invitaciones y comunicación', items: ['Diseñar invitaciones', 'Enviar invitaciones', 'Confirmar asistencias (RSVP)', 'Crear mesa de regalos', 'Preparar mapa o indicaciones'] },
+  { section: 'Vestuario y estética', items: ['Elegir vestido', 'Elegir traje', 'Coordinación de damas y caballeros', 'Prueba de peinado y maquillaje', 'Flores y decoración'] },
+  { section: 'Ceremonia', items: ['Confirmar oficiante', 'Elegir lecturas y votos', 'Elegir música', 'Ensayar la ceremonia', 'Preparar anillos'] },
+  { section: 'Recepción', items: ['Elegir menú', 'Pastel de bodas', 'Música o DJ', 'Plan de asientos', 'Brindis y discursos'] },
+  { section: 'Última semana', items: ['Confirmar proveedores', 'Empacar lo necesario', 'Designar coordinador del día', 'Descansar y disfrutar'] },
+];
+
+export function WeddingPlanner(){
+  const [busy,setBusy]=useState(false); const [notice,setNotice]=useState('');
+  function download(){
+    setBusy(true);setNotice('');
+    try{
+      const doc=new jsPDF({unit:'mm',format:'a4'});
+      const W=210,H=297,M=18;
+      doc.setFillColor(157,23,77);doc.rect(0,0,W,H,'F');
+      doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(22);
+      doc.text('Planificador de boda',W/2,130,{align:'center'});
+      doc.addPage();doc.setTextColor(30,30,30);
+      let y=22;
+      WEDDING_CHECKLIST.forEach((s)=>{
+        if(y>H-30){doc.addPage();y=22;}
+        doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(157,23,77);
+        doc.text(s.section,M,y);y+=7;
+        doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(50,50,50);
+        s.items.forEach((it)=>{
+          if(y>H-16){doc.addPage();y=22;}
+          doc.rect(M,y-3,4,4);
+          doc.text(it,M+7,y);
+          y+=7;
+        });
+        y+=4;
+      });
+      doc.save('planificador-boda.pdf');
+      setNotice('Planificador descargado (PDF).');
+    }catch(e){setNotice('Error: '+String((e as Error).message));}
+    finally{setBusy(false);}
+  }
+  return <div className="giftPanel"><p>Checklist de planificación de boda con casillas de verificación.</p><button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
+}
+
+export function TableCards(){
+  const [busy,setBusy]=useState(false); const [notice,setNotice]=useState('');
+  function download(){
+    setBusy(true);setNotice('');
+    try{
+      const doc=new jsPDF({unit:'mm',format:'a4'});
+      const W=210,H=297,M=15;
+      doc.setFillColor(30,64,175);doc.rect(0,0,W,H,'F');
+      doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(20);
+      doc.text('Tarjetas de mesa',W/2,130,{align:'center'});
+      doc.addPage();doc.setTextColor(30,30,30);
+      // 12 printable name cards (2 cols x 6 rows)
+      const cw=80,ch=32,gx=8,gy=6;
+      for(let i=0;i<12;i++){
+        const col=i%2,row=Math.floor(i/2);
+        const x=M+col*(cw+gx),y=15+row*(ch+gy);
+        doc.setDrawColor(180,180,180);doc.setLineWidth(0.3);
+        doc.roundedRect(x,y,cw,ch,3,3);
+        doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(30,64,175);
+        doc.text(`Mesa ${i+1}`,x+cw/2,y+12,{align:'center'});
+        doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90,90,90);
+        doc.text('Nombre del invitado',x+cw/2,y+22,{align:'center'});
+      }
+      doc.save('tarjetas-mesa-boda.pdf');
+      setNotice('Tarjetas descargadas (PDF).');
+    }catch(e){setNotice('Error: '+String((e as Error).message));}
+    finally{setBusy(false);}
+  }
+  return <div className="giftPanel"><p>12 tarjetas de mesa imprimibles con nombre y número de mesa.</p><button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
+}

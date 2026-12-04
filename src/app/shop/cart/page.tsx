@@ -1,9 +1,10 @@
 'use client';
 import Link from 'next/link';
-import { ShopCartProvider, useShopCartCtx } from '@/lib/shop/cart';
+import { useShopCartCtx } from '@/lib/shop/cart';
 import { formatPEN } from '@/lib/shop/catalog';
+import { ShopCheckoutButton } from '@/components/shop/shop-checkout-button';
 
-function CartContent() {
+export default function CartPage() {
   const cart = useShopCartCtx();
   if (!cart) return null;
   return <main className="legalPage">
@@ -18,13 +19,9 @@ function CartContent() {
           <div style={{textAlign:'right'}}><b>{formatPEN(p.priceMinor)}</b><br/><button className="ghostButton" onClick={() => cart.remove(p.sku)}>Quitar</button></div>
         </div>)}
         <p className="giftHint"><strong>Total: {cart.totalLabel}</strong> · {cart.products.length} producto(s)</p>
-        <p className="giftHint">La compra combinada (un solo pago Yape para todo el carrito) se habilita en la próxima actualización. Por ahora, compra cada producto desde su página.</p>
+        <ShopCheckoutButton key={cart.products.map(p=>p.sku).sort().join(',')} skus={cart.products.map(p=>p.sku)} amountMinor={cart.totalMinor} />
         <Link className="ctaButton" href="/shop">Seguir comprando</Link>
       </div>
     )}
   </main>;
-}
-
-export default function CartPage() {
-  return <ShopCartProvider><CartContent /></ShopCartProvider>;
 }

@@ -62,9 +62,12 @@ const privateRoutePatterns=[
   '/gifts/amigo-secreto/e/:path*',
   '/gifts/ai-music',
   '/gifts/ai-video',
+  '/shop/edition/:path*',
+  '/shop/:slug/descarga',
 ];
 
 const nextConfig:NextConfig={
+  experimental:{serverActions:{bodySizeLimit:'4300kb'}},
   reactStrictMode:true,
   poweredByHeader:false,
   images:{
@@ -100,6 +103,7 @@ const nextConfig:NextConfig={
     return [
       {source:'/:path*',headers:securityHeaders},
       {source:'/boost/yape',headers:yapeSecurityHeaders},
+      {source:'/shop/:path*',headers:yapeSecurityHeaders},
       ...privateRoutePatterns.map((source)=>({source,headers:privateRouteHeaders})),
       ...['/gifts/s/:path*', '/gifts/amigo-secreto/e/:path*'].map((source)=>({
         source,headers:[{key:'Referrer-Policy',value:'no-referrer'}],
