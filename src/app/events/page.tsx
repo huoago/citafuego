@@ -29,7 +29,7 @@ export default async function EventsPage(){
   const upcoming=holidays.filter(h=>new Date(h.dateOn)<=new Date('2027-03-01')).slice(0,12);
   const breadcrumb={'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'CitaFuego','item':absoluteUrl('/')},{'@type':'ListItem','position':2,'name':'Eventos','item':absoluteUrl('/events')}]};
   const countryLabel=(c:string)=>c==='PE'?'🇵🇪 Perú':c==='US'?'🇺🇸 EE.UU.':c==='MX'?'🇲🇽 México':c==='ES'?'🇪🇸 España':c==='BR'?'🇧🇷 Brasil':c==='CO'?'🇨🇴 Colombia':c==='AR'?'🇦🇷 Argentina':c==='CL'?'🇨🇱 Chile':c==='FR'?'🇫🇷 Francia':c==='DE'?'🇩🇪 Alemania':c==='GB'?'🇬🇧 Reino Unido':c==='CN'?'🇨🇳 China':c==='JP'?'🇯🇵 Japón':c==='KR'?'🇰🇷 Corea':c;
-  return <main className="legalPage">
+  return <main className="legalPage publicShowcase">
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumb)}} />
     <p className="eyebrow">CitaFuego Gifts · Eventos</p>
     <h1>Fechas especiales para regalar</h1>

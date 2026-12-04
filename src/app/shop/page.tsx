@@ -8,7 +8,7 @@ export const metadata: Metadata = publicMetadata({ title: 'Tienda de productos d
 const icons = { festivos: 'gift', amor: 'heart', eventos: 'calendar', diseno: 'canvas', astro: 'star', educacion: 'book' } satisfies Record<string, InterfaceIconName>;
 
 export default function ShopHome(){
-  return <main className="legalPage">
+  return <main className="legalPage publicShowcase">
     <h1>Tienda de productos digitales</h1>
     <p className="giftLead">Regalos personalizados, invitaciones, álbumes y material educativo.</p>
     <nav className="interfaceTiles interfaceTilesCompact" aria-label="Categorías de la tienda">

@@ -32,7 +32,7 @@ const groups: { id: string; title: string; tools: Tool[] }[] = [
 ];
 
 export default function AstroHome() {
-  return <main className="legalPage astroPage">
+  return <main className="legalPage astroPage publicShowcase">
     <h1>Astrología y cultura oriental</h1>
     <p className="giftLead">Calcula una carta con tus datos de nacimiento, explora calendarios y tradiciones o elige una lectura para reflexionar. Las herramientas son gratuitas y funcionan sin registro.</p>
     <nav className="astroDirectoryNav" aria-label="Categorías de astrología">

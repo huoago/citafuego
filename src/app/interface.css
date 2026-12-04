@@ -227,26 +227,6 @@
   border-color: #8d9096;
 }
 
-.giftsHomePromo.giftsHomePromo {
-  background: var(--interface-paper);
-  border: 1px solid var(--interface-border);
-  color: var(--interface-ink);
-  box-shadow: none;
-}
-
-.giftsHomePromo .giftsHomePromoCopy h2,
-.giftsHomePromo .giftsHomePromoCopy p {
-  color: var(--interface-ink);
-}
-
-.giftsHomePromo .giftCountdownPill,
-.giftsHomePromoVisual .giftDoor {
-  background: var(--interface-surface);
-  color: var(--interface-ink);
-  border: 1px solid var(--interface-border);
-  box-shadow: none;
-}
-
 @media (max-width: 520px) {
   .interfaceTiles { gap: 9px; }
   .interfaceTilesCompact .interfaceTile { min-height: 88px; padding: 10px 5px; }

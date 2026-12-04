@@ -42,7 +42,10 @@ export default async function GiftsMessagesAdmin(){
           <td>{new Date(m.created_at).toLocaleString('es-PE',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</td>
           <td>{m.name??'—'}<br/><small className="adminCode">{m.email??''}</small></td>
           <td>{m.subject??'—'}</td>
-          <td>{m.body?.slice(0,160)}</td>
+          <td>{m.body && m.body.length > 160 ? <details>
+            <summary>{m.body.slice(0, 160)}…</summary>
+            <p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{m.body}</p>
+          </details> : m.body}</td>
           <td><span className="adminBadge">{m.status}</span></td>
           <td>{m.email?<details><summary className="adminButton">Responder</summary>
             <form action={reply} className="adminPanel">

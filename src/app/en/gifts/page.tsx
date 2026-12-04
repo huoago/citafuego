@@ -21,12 +21,13 @@ export const metadata: Metadata = {
 const breadcrumb={'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'CitaFuego','item':absoluteUrl('/')},{'@type':'ListItem','position':2,'name':'Digital gifts','item':absoluteUrl('/en/gifts')}]};
 
 export default function GiftsEnPage(){
-  return <main className="legalPage">
+  return <main className="legalPage publicShowcase">
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumb)}} />
-    <p className="eyebrow">CitaFuego Gifts · Free · No sign-up</p>
-    <h1>Digital gifts your friends fill with messages</h1>
-    <p>Create a gift, share one link and let the people you love leave secret messages. Each one opens on its date: one per day until Christmas, on the birthday, or whenever you decide.</p>
-    <div className="marketingActions"><Link className="ctaButton" href="/gifts/crear">Create my gift free</Link><Link className="ghostButton" href="/en/events">Events calendar</Link></div>
+    <header className="publicGiftIntro">
+      <h1>Digital gifts your friends fill with messages</h1>
+      <p>Create a gift, share one link and let the people you love leave secret messages. Each one opens on the date you choose.</p>
+      <div className="marketingActions"><Link className="ctaButton" href="/gifts/crear">Create my gift free</Link><Link className="ghostButton" href="/en/events">Events calendar</Link></div>
+    </header>
     <h2>Featured products</h2>
     <div className="giftTemplateGrid">
       <Link className="giftTemplateCard" href="/en/gifts/christmas-advent-calendar"><span className="giftTemplateEmoji">🎄</span><strong>Advent Calendar with Friends</strong><small>24 secret messages, one per day until Christmas. Start before December 1.</small></Link>

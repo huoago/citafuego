@@ -35,12 +35,13 @@ export default async function GiftsCenterPage(){
   const featured=templates.filter(t=>['advent_christmas_24','new_year_wish_wall','birthday_surprise_box'].includes(t.id));
   const more=templates.filter(t=>!featured.includes(t));
   const breadcrumb={'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'CitaFuego','item':absoluteUrl('/')},{'@type':'ListItem','position':2,'name':'Regalos digitales','item':absoluteUrl('/gifts')}]};
-  return <main className="legalPage">
+  return <main className="legalPage publicShowcase">
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumb)}} />
-    <p className="eyebrow">CitaFuego Gifts · Gratis · Sin registro</p>
-    <h1>Regalos digitales que tus amigos llenan de mensajes</h1>
-    <p>Crea un regalo, comparte un enlace y deja que las personas que quieres dejen mensajes secretos. Cada uno se abre en su fecha: uno por día hasta Navidad, el día del cumpleaños o cuando tú decidas.</p>
-    <div className="marketingActions"><Link className="ctaButton" href="/gifts/crear">Crear mi regalo gratis</Link><Link className="ghostButton" href="/events">Calendario de eventos</Link></div>
+    <header className="publicGiftIntro">
+      <h1>Regalos digitales que tus amigos llenan de mensajes</h1>
+      <p>Crea un regalo, comparte un enlace y deja que las personas que quieres dejen mensajes secretos. Cada uno se abre en la fecha que tú eliges.</p>
+      <div className="marketingActions"><Link className="ctaButton" href="/gifts/crear">Crear mi regalo gratis</Link><Link className="ghostButton" href="/events">Calendario de eventos</Link></div>
+    </header>
     <GiftsToolMatrix />
     <CreativeLinks />
     <p><Link href="/gifts/temas">Ver muestras de temas y regalos</Link></p>

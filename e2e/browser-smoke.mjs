@@ -1,6 +1,9 @@
 import { chromium } from 'playwright';
 
-const base=(process.env.E2E_BASE_URL||'http://127.0.0.1:3000').replace(/\/$/,'');
+const appUrl = new URL(process.env.E2E_BASE_URL || 'http://localhost:3000');
+// Next normalizes the loopback IP to localhost in its same-origin guard.
+if (appUrl.hostname === '127.0.0.1') appUrl.hostname = 'localhost';
+const base = appUrl.href.replace(/\/$/, '');
 function expect(value,message){if(!value)throw new Error(message);}
 
 const publicRoutes=['/','/iniciar-sesion','/registro','/community-guidelines','/help','/como-funciona','/explorar','/lima','/lima/miraflores','/guias','/guias/seguridad-en-citas-online','/safety','/seguridad-privacidad','/privacidad','/terminos','/verificacion','/blog-info','/stories-info','/premium-info','/para-ti-info','/random-connect','/match-intelligence'];
@@ -18,13 +21,23 @@ async function assertAstro(page) {
   const carousel = page.locator('[data-home-carousel]');
   await page.clock.install();
   await page.goto(base + '/', { waitUntil: 'networkidle' });
-  await carousel.getByRole('heading', { name: 'Calendario de Adviento con Amigos' }).waitFor();
-  await page.clock.fastForward(9_100);
-  await carousel.getByRole('heading', { name: 'Astrología y cultura oriental' }).waitFor();
+  await carousel.getByRole('heading', { name: 'Amigo Secreto entre amigos' }).waitFor();
+  const slides = await carousel.locator('.homeFeaturePanel').evaluateAll(panels => panels.map(panel => {
+    const { x, width, height } = panel.getBoundingClientRect();
+    return { x, width, height, viewport: document.documentElement.clientWidth };
+  }));
+  expect(slides.length === 4 && slides.every(slide => slide.x === 0 && slide.width === slide.viewport && slide.height === slides[0].height),
+    `carousel panels are not equally sized and full-width: ${JSON.stringify(slides)}`);
+  for (const name of ['Horóscopo 2027 y carta natal', 'Agendas y calendarios personalizados', 'Tu 2026 en un álbum', 'Amigo Secreto entre amigos']) {
+    await page.clock.fastForward(3_100);
+    await carousel.getByRole('heading', { name }).waitFor();
+  }
   await carousel.getByRole('button', { name: 'Tienda', exact: true }).click();
-  await carousel.getByRole('link', { name: 'Ver tienda' }).waitFor();
-  await page.clock.fastForward(9_100);
-  expect(await carousel.getByRole('link', { name: 'Ver tienda' }).isVisible(), 'selected slide did not remain paused');
+  const planner = carousel.getByRole('link', { name: 'Ver agendas' });
+  await planner.waitFor();
+  expect(await planner.getAttribute('href') === '/shop/agenda-digital', 'the planner card links to an incorrect product');
+  await page.clock.fastForward(3_100);
+  expect(await planner.isVisible(), 'selected slide did not remain paused');
   await carousel.getByRole('button', { name: 'Astrología', exact: true }).click();
   await carousel.getByRole('link', { name: 'Explorar informes' }).click();
   await page.getByRole('heading', { name: 'Cartas e informes personalizados' }).waitFor();
@@ -69,7 +82,7 @@ async function assertAstro(page) {
   expect(await page.locator('.astroTable tbody tr').count() === 24, 'solar terms missing calendar rows');
 }
 
-async function assertGiftTiles(page) {
+async function assertGiftTiles(page, expectedColumns) {
   const grid = page.getByRole('region', { name: 'Herramientas de regalos gratis' });
   expect(await grid.getByRole('link').count() === 6, 'The gift shortcut grid must contain six links');
   for (const name of giftTiles) {
@@ -77,7 +90,24 @@ async function assertGiftTiles(page) {
       `Gift shortcut ${name} is missing its accessible icon treatment`);
   }
   const columns = await grid.locator('.interfaceTiles').evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' ').length);
-  expect(columns === 3, `The gift shortcut grid has ${columns} columns`);
+  expect(columns === expectedColumns, `The gift shortcut grid has ${columns} columns instead of ${expectedColumns}`);
+}
+
+async function assertServiceRail(page) {
+  const rail = page.locator('[data-service-rail]');
+  const first = await rail.boundingBox();
+  await page.evaluate(() => window.scrollTo({ top: 850, behavior: 'instant' }));
+  const scroll = await page.evaluate(() => window.scrollY);
+  const after = await rail.boundingBox();
+  expect(first && after && scroll > 400 && first.x === after.x && first.y === after.y, 'service rail moved when the page scrolled');
+  await rail.getByRole('link', { name: 'Dejar un mensaje' }).click();
+  await page.waitForURL('**/contacto#comentarios');
+  await page.getByLabel('Tu correo electrónico').fill('browser-check@example.test');
+  await page.getByLabel('Asunto').fill('   ');
+  await page.getByLabel('Mensaje', { exact: true }).fill('This route check never writes to the mailbox.');
+  await page.getByRole('button', { name: 'Enviar mensaje' }).click();
+  await page.getByRole('alert').filter({ hasText: 'Revisa el correo' }).waitFor();
+  expect(await page.getByLabel('Tu correo electrónico').inputValue() === 'browser-check@example.test', 'feedback form lost data after validation error');
 }
 
 async function assertGlobalNavigation(page,route){
@@ -105,7 +135,7 @@ try{
   expect(await page.locator('meta[name="twitter:card"]').count()===1,'home Twitter card missing');
   expect(await page.locator('[data-preview-profile]').count()===4,'compact directory preview cards missing');
   await assertGlobalNavigation(page,'/');
-  await assertGiftTiles(page);
+  await assertGiftTiles(page, 6);
 
   await page.getByRole('button',{name:'Mujeres',exact:true}).click();
   expect(await page.locator('[data-preview-profile]:visible').count()===2,'gender directory filter failed');
@@ -175,6 +205,7 @@ try{
   await language.locator('summary').click();
   await language.getByRole('button', { name: 'Español' }).click();
   await page.getByRole('link', { name: 'Calendario', exact: true }).waitFor();
+  await assertServiceRail(page);
   await assertAstro(page);
   await desktop.close();
 
@@ -182,15 +213,20 @@ try{
   const mobilePage=await mobile.newPage();
   await mobilePage.goto(`${base}/`,{waitUntil:'networkidle'});
   await assertGlobalNavigation(mobilePage,'mobile /');
-  await assertGiftTiles(mobilePage);
+  await assertGiftTiles(mobilePage, 3);
   const mobileLanguage = mobilePage.locator('.globalSiteLanguage');
   await mobileLanguage.locator('summary').tap();
   await mobileLanguage.getByRole('button', { name: 'English' }).tap();
   await mobilePage.getByRole('link', { name: 'Calendar', exact: true }).waitFor();
   await mobilePage.locator('[data-home-carousel]').getByRole('button', { name: 'Astrology', exact: true }).tap();
-  await mobilePage.getByRole('heading', { name: 'Astrology and East Asian traditions' }).waitFor();
+  await mobilePage.getByRole('heading', { name: '2027 horoscope and birth chart' }).waitFor();
   const dimensions=await mobilePage.evaluate(()=>({width:window.innerWidth,scroll:document.documentElement.scrollWidth}));
   expect(dimensions.scroll<=dimensions.width+2,`mobile home horizontally overflows: ${JSON.stringify(dimensions)}`);
+  const mobileRail = mobilePage.locator('[data-service-rail]');
+  await mobileRail.locator('summary').tap();
+  await mobileRail.getByRole('link', { name: 'Leave feedback' }).tap();
+  await mobilePage.waitForURL('**/contacto#comentarios');
+  await mobilePage.getByLabel('Your email address').waitFor();
   await mobilePage.goto(`${base}/lima`,{waitUntil:'domcontentloaded'});
   expect(await mobilePage.getByRole('heading',{name:'Perfiles personales en Lima'}).count()===1,'mobile Lima hub missing');
   await assertGlobalNavigation(mobilePage,'mobile /lima');
