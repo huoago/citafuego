@@ -39,6 +39,8 @@
   overflow-y: auto;
 }
 
+.globalSiteActions [hidden] { display: none !important; }
+
 .globalSiteLanguage {
   position: relative;
   flex: none;
@@ -107,6 +109,7 @@
 }
 
 @media (max-width: 620px) {
+  .globalSiteNav .globalSiteActions .globalSitePrimaryButton { display: none; }
   .globalSiteLanguage summary { min-height: 38px; padding-inline: 6px; }
   .globalSiteLanguage summary svg:last-child { display: none; }
 }
