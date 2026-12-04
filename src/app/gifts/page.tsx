@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { CreativeLinks } from '@/components/gifts/creative-links';
 import { GiftsToolMatrix } from '@/components/gifts/gifts-tool-matrix';
 import { PRODUCT_VERSION } from '@/lib/product-version';
+import { InterfaceTile } from '@/components/interface/tile';
 
 export const dynamic='force-dynamic';
 export const metadata: Metadata = {
@@ -43,22 +44,14 @@ export default async function GiftsCenterPage(){
     <CreativeLinks />
     <p><Link href="/gifts/temas">Ver muestras de temas y regalos</Link></p>
     <h2>Productos destacados</h2>
-    <div className="giftTemplateGrid">
-      {featured.map(t=><Link key={t.id} className="giftTemplateCard" href={`/gifts/crear?tpl=${t.id}`}>
-        <span className="giftTemplateEmoji">{t.themeCss==='christmas'?'🎄':t.themeCss==='newyear'?'🎆':'🎂'}</span>
-        <strong>{t.label.es}</strong>
-        <small>{t.description.es}</small>
-        <span className="giftTemplateMeta">{t.defaultSlots} casillas · gratis</span>
-      </Link>)}
+    <div className="interfaceTiles">
+      {featured.map(t=><InterfaceTile key={t.id} href={`/gifts/crear?tpl=${t.id}`} icon={t.id === 'birthday_surprise_box' ? 'cake' : 'calendar'}
+        name={t.label.es} description={t.description.es} detail={`${t.defaultSlots} casillas · gratis`}/>)}
     </div>
     <h2>Todos los regalos</h2>
-    <div className="giftTemplateGrid">
-      {more.map(t=><Link key={t.id} className="giftTemplateCard" href={`/gifts/crear?tpl=${t.id}`}>
-        <span className="giftTemplateEmoji">🎁</span>
-        <strong>{t.label.es}</strong>
-        <small>{t.description.es}</small>
-        <span className="giftTemplateMeta">{t.defaultSlots} casillas · gratis</span>
-      </Link>)}
+    <div className="interfaceTiles">
+      {more.map(t=><InterfaceTile key={t.id} href={`/gifts/crear?tpl=${t.id}`} icon="gift" name={t.label.es}
+        description={t.description.es} detail={`${t.defaultSlots} casillas · gratis`}/>)}
     </div>
     <h2>¿Cómo funciona?</h2>
     <ol>

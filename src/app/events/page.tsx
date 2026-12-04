@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { publicMetadata, absoluteUrl } from '@/lib/seo';
 import { createClient } from '@/lib/supabase/server';
+import { InterfaceTile } from '@/components/interface/tile';
 
 export const dynamic='force-dynamic';
 export const metadata: Metadata = {
@@ -44,13 +45,13 @@ export default async function EventsPage(){
       </div>
     </>:null}
     <h2>Productos por temporada</h2>
-    <div className="giftTemplateGrid">
-      <Link className="giftTemplateCard" href="/gifts/crear?tpl=advent_christmas_24"><span className="giftTemplateEmoji">🎄</span><strong>Navidad · Calendario de Adviento</strong><small>24 días de mensajes secretos hasta el 25 de diciembre. Recomendado: crearlo antes del 1 de diciembre.</small></Link>
-      <Link className="giftTemplateCard" href="/gifts/crear?tpl=new_year_wish_wall"><span className="giftTemplateEmoji">🎆</span><strong>Año Nuevo · Muro de deseos</strong><small>Todos dejan su deseo y se revelan juntos al empezar el año.</small></Link>
-      <Link className="giftTemplateCard" href="/gifts/crear?tpl=birthday_surprise_box"><span className="giftTemplateEmoji">🎂</span><strong>Cumpleaños · Caja sorpresa</strong><small>Disponible todo el año: la caja se abre el gran día.</small></Link>
-      <Link className="giftTemplateCard" href="/gifts/crear?tpl=valentine_box"><span className="giftTemplateEmoji">💌</span><strong>San Valentín · 14 de febrero</strong><small>Mensajes de amor y amistad para el día de los enamorados.</small></Link>
-      <Link className="giftTemplateCard" href="/gifts/crear?tpl=time_capsule_2027"><span className="giftTemplateEmoji">🌌</span><strong>Cápsula del tiempo</strong><small>Sella mensajes hoy y ábrelos en una fecha futura.</small></Link>
-      <Link className="giftTemplateCard" href="/events/peru"><span className="giftTemplateEmoji">🇵🇪</span><strong>Fiestas Patrias (Perú)</strong><small>Muro de saludos patrios para julio.</small></Link>
+    <div className="interfaceTiles">
+      <InterfaceTile href="/gifts/crear?tpl=advent_christmas_24" icon="calendar" name="Navidad" description="Calendario de Adviento"/>
+      <InterfaceTile href="/gifts/crear?tpl=new_year_wish_wall" icon="star" name="Año Nuevo" description="Muro de deseos"/>
+      <InterfaceTile href="/gifts/crear?tpl=birthday_surprise_box" icon="cake" name="Cumpleaños" description="Caja sorpresa"/>
+      <InterfaceTile href="/gifts/crear?tpl=valentine_box" icon="heart" name="San Valentín" description="14 de febrero"/>
+      <InterfaceTile href="/gifts/crear?tpl=time_capsule_2027" icon="box" name="Cápsula del tiempo" description="Mensajes para abrir más adelante"/>
+      <InterfaceTile href="/events/peru" icon="gift" name="Fiestas Patrias" description="Perú"/>
     </div>
     <h2>Planificación recomendada</h2>
     <p>Invita con 60 días de anticipación para eventos grandes (Navidad, Año Nuevo, San Valentín), 30 días para cumpleaños y 7–14 días para cajas sorpresa espontáneas. Los mensajes se pueden dejar en cualquier momento antes de la fecha de apertura.</p>

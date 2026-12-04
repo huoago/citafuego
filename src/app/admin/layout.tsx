@@ -5,6 +5,7 @@ import {AdminNav} from '@/components/admin/admin-nav';
 import {AdminLanguageSwitch} from '@/components/admin/admin-language-switch';
 import {AdminFormMode} from '@/components/admin/admin-form-mode';
 import {AdminContextControls} from '@/components/admin/admin-context-controls';
+import {InterfaceIcon} from '@/components/interface/icon';
 import {ALL_ADMIN_ROLES,getAdminAccess} from '@/lib/admin/auth';
 import '../interaction.css';
 import '../growth.css';
@@ -21,6 +22,7 @@ import './admin-backoffice.css';
 import './admin-v3.css';
 import './admin-logo.css';
 import './admin-mobile.css';
+import './admin-interface.css';
 
 export const dynamic='force-dynamic';
 
@@ -40,6 +42,7 @@ export default async function AdminLayout({children}:{children:ReactNode}){
     <header className="adminHeader">
       <div><p className="adminEyebrow">CitaFuego · Backoffice de producción</p><h1>Administración</h1><small>Roles activos: {access.roles.join(', ')}</small></div>
       <div className="adminHeaderTools">
+        {superAdmin && <Link className="adminButton" href="/admin/email/buzon"><InterfaceIcon name="mail"/>Buzón de correo</Link>}
         <AdminLanguageSwitch/>
         <AdminFormMode/>
         <div className="adminHeaderBadges"><span className="adminStatus ok">Producción</span>{superAdmin?<span className="adminStatus super">Super Admin</span>:null}</div>

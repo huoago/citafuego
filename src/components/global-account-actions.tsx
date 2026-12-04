@@ -38,6 +38,8 @@ export function GlobalAccountActions(){
     <a data-account-auth hidden href="/perfil" className="globalSitePrimaryButton globalAccountPrimary">Mi perfil</a>
     <details className="globalSiteMenu"><summary aria-label="Abrir menú">☰</summary><div className="globalSiteMenuPanel">
       <a href="/">Inicio</a>
+      <a href="/gifts">Regalos</a>
+      <a href="/shop">Tienda</a>
       <a data-account-guest href="/iniciar-sesion">Iniciar sesión</a>
       <a data-account-guest href="/registro">Crear perfil</a>
       <a data-account-guest href="/explorar">Explorar</a>

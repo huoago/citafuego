@@ -1,0 +1,177 @@
+:root {
+  --interface-paper: #fbfbfa;
+  --interface-surface: #fff;
+  --interface-ink: #202124;
+  --interface-muted: #525459;
+  --interface-border: #d9dadd;
+  --interface-hover: #f0f0ef;
+  --interface-radius: 16px;
+  --interface-focus: #2257a4;
+  --cf19-bg: #fbfbfa;
+  --cf19-surface-raised: #f5f5f4;
+  --cf19-surface-soft: #eeeeed;
+  --cf19-text: #202124;
+  --cf19-body: #3c3e42;
+  --cf19-muted: #525459;
+  --cf19-border: #d9dadd;
+}
+
+.interfaceIcon {
+  flex: none;
+  vertical-align: middle;
+}
+
+.globalSiteNav {
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.globalSiteNav .globalSiteBrandMark,
+.globalSiteNav .globalSitePrimaryButton {
+  background: #26272a;
+  box-shadow: none;
+}
+
+.globalSiteNav .globalSiteMenuPanel {
+  border-color: var(--interface-border);
+  box-shadow: 0 6px 24px rgb(32 33 36 / 10%);
+}
+
+.interfaceTiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 12px;
+  margin: 14px 0 22px;
+}
+
+.interfaceTilesCompact {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 44rem;
+}
+
+.interfaceCategory {
+  scroll-margin-top: calc(var(--cf-site-nav-height) + 12px);
+}
+
+.interfaceTile,
+.giftTemplateGrid .giftTemplateCard,
+.giftsToolGrid .giftsToolCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 112px;
+  padding: 14px 12px;
+  background: var(--interface-surface);
+  color: var(--interface-ink);
+  border: 1px solid var(--interface-border);
+  border-radius: var(--interface-radius);
+  box-shadow: none;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.interfaceTile > strong {
+  font-size: clamp(.9rem, 2vw, 1.05rem);
+  font-weight: 650;
+  line-height: 1.22;
+}
+
+.interfaceTile > .interfaceIcon {
+  width: 29px;
+  height: 29px;
+}
+
+.interfaceTile > small,
+.giftsToolGrid .giftsToolCard > small,
+.giftTemplateGrid .giftTemplateCard > small {
+  color: var(--interface-muted);
+  opacity: 1;
+  line-height: 1.4;
+}
+
+.interfaceTilesCompact .interfaceTile {
+  background: var(--interface-paper);
+}
+
+.interfaceTile:hover,
+.giftsToolGrid .giftsToolCard:hover,
+.giftTemplateGrid .giftTemplateCard:hover {
+  background: var(--interface-hover);
+  color: var(--interface-ink);
+  border-color: #93969c;
+  text-decoration: none;
+  transform: none;
+}
+
+.interfaceTile:focus-visible,
+.giftsToolGrid .giftsToolCard:focus-visible,
+.giftTemplateGrid .giftTemplateCard:focus-visible {
+  outline: 2px solid var(--interface-focus);
+  outline-offset: 3px;
+}
+
+.giftTemplateGrid .giftTemplateCard[aria-pressed="true"],
+.giftTemplateGrid .giftTemplateCard.selected {
+  border-color: #303237;
+  outline: 2px solid #303237;
+  outline-offset: -2px;
+}
+
+.legalPage :is(.giftPanel, .softPanel, .giftShareBtn),
+.giftPage .giftShareBtn {
+  border-radius: var(--interface-radius);
+}
+
+.legalPage,
+.giftPage {
+  color: var(--interface-ink);
+}
+
+.legalPage .ctaButton,
+.authPage .ctaButton {
+  background: var(--interface-ink);
+  color: #fff;
+  box-shadow: none;
+}
+
+.authPage .authCard,
+.appMain :is(.settingsPanel, .onboardingCard, .softPanel, .matchTile) {
+  border-radius: var(--interface-radius);
+  box-shadow: none;
+}
+
+.legalPage .formStack :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) {
+  background: var(--interface-surface);
+  color: var(--interface-ink);
+  border-color: #8d9096;
+}
+
+.giftsHomePromo.giftsHomePromo {
+  background: var(--interface-paper);
+  border: 1px solid var(--interface-border);
+  color: var(--interface-ink);
+  box-shadow: none;
+}
+
+.giftsHomePromo .giftsHomePromoCopy h2,
+.giftsHomePromo .giftsHomePromoCopy p {
+  color: var(--interface-ink);
+}
+
+.giftsHomePromo .giftCountdownPill,
+.giftsHomePromoVisual .giftDoor {
+  background: var(--interface-surface);
+  color: var(--interface-ink);
+  border: 1px solid var(--interface-border);
+  box-shadow: none;
+}
+
+@media (max-width: 520px) {
+  .interfaceTiles { gap: 9px; }
+  .interfaceTilesCompact .interfaceTile { min-height: 88px; padding: 10px 5px; }
+  .interfaceTile > .interfaceIcon { width: 25px; height: 25px; }
+}

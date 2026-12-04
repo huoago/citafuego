@@ -5,7 +5,7 @@ const address = z.string().email().max(254);
 const entry = z.object({
   id: z.string().uuid(), to: z.array(z.string()),
   from: z.string(), subject: z.string().nullish(),
-  created_at: z.string(), text: z.string().nullish(),
+  created_at: z.string(), text: z.string().nullish(), reply_to: z.array(z.string()).nullish(),
 });
 type Entry = z.infer<typeof entry>;
 
@@ -29,12 +29,26 @@ function emailOnly(value: string) {
   return (value.match(/<([^<>]+)>$/)?.[1] ?? value).trim().toLowerCase();
 }
 
-export async function listMailbox(direction: 'inbox'|'sent') {
+export async function listMailbox(direction: 'inbox'|'sent', after?: string) {
   const config = mailboxConfig();
-  if (!config) return [];
-  const path = direction === 'sent' ? '/emails?limit=40' : '/emails/receiving?limit=40&to=' + encodeURIComponent(config.mailbox);
-  const list = z.object({ data: z.array(entry) }).parse(await provider(path, config));
-  return list.data.filter((email) => belongsToMailbox(email, direction, config.mailbox));
+  if (!config) return { emails: [], next: undefined };
+  const query = new URLSearchParams({ limit: '25' });
+  if (direction === 'inbox') query.set('to', config.mailbox);
+  if (after && z.string().uuid().safeParse(after).success) query.set('after', after);
+  const endpoint = direction === 'sent' ? '/emails' : '/emails/receiving';
+  const result = z.object({ data: z.array(entry), has_more: z.boolean().optional() })
+    .parse(await provider(endpoint + '?' + query, config));
+  return {
+    emails: result.data.filter((email) => belongsToMailbox(email, direction, config.mailbox)),
+    next: result.has_more ? result.data.at(-1)?.id : undefined,
+  };
+}
+
+export function mailboxReply(email: Entry) {
+  const recipient = address.safeParse(emailOnly(email.reply_to?.[0] ?? email.from));
+  if (!recipient.success) return null;
+  const subject = (email.subject ?? '').replace(/[\r\n]/g, ' ').trim();
+  return { to: recipient.data, subject: (/^Re:/i.test(subject) ? subject : 'Re: ' + subject).slice(0, 160) };
 }
 
 function belongsToMailbox(email: Entry, direction: 'inbox'|'sent', mailbox: string) {
