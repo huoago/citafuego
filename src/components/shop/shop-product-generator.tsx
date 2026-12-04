@@ -17,6 +17,7 @@ import { FamilyGamePack, BabyBook } from '@/components/shop/family-baby';
 import { GraduationBook, FarewellBook, PetBook } from '@/components/shop/memory-books';
 import { CertificatePack } from '@/components/shop/certificate-pack';
 import { AstroYearReport, NumerologyReport, CoupleReport, ChineseZodiacReport } from '@/components/shop/astro-reports';
+import { TarotReport, BusinessCard } from '@/components/shop/astro-reports2';
 
 // Dispatches the real generator for "ready" products (30).
 export function ShopProductGenerator({ sku }: { sku: string }) {
@@ -55,6 +56,8 @@ export function ShopProductGenerator({ sku }: { sku: string }) {
     case 'ASTRO_NUMEROLOGY_REPORT': return <NumerologyReport />;
     case 'ASTRO_COUPLE_REPORT': return <CoupleReport />;
     case 'ASTRO_CHINESE_ZODIAC': return <ChineseZodiacReport />;
+    case 'ASTRO_TAROT_REPORT': return <TarotReport />;
+    case 'DESIGN_BUSINESS_CARD': return <BusinessCard />;
     default: return null;
   }
 }
