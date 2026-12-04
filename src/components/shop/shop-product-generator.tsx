@@ -11,6 +11,7 @@ import { TravelEnglish, TravelSpanish } from '@/components/shop/travel-books';
 import { CoupleChallenge } from '@/components/shop/couple-challenge';
 import { DigitalPlanner, HabitTracker } from '@/components/shop/planner-tools';
 import { BudgetTemplate, WishBook } from '@/components/shop/budget-wishbook';
+import { WeddingPlanner, TableCards } from '@/components/shop/wedding-tools';
 
 // Dispatches the real generator for "ready" products.
 export function ShopProductGenerator({ sku }: { sku: string }) {
@@ -33,6 +34,8 @@ export function ShopProductGenerator({ sku }: { sku: string }) {
     case 'DESIGN_HABIT_TRACKER': return <HabitTracker />;
     case 'DESIGN_BUDGET_TEMPLATE': return <BudgetTemplate />;
     case 'LOVE_WISH_BOOK': return <WishBook />;
+    case 'EVENT_WEDDING_PLANNER': return <WeddingPlanner />;
+    case 'EVENT_TABLE_CARDS': return <TableCards />;
     default: return null;
   }
 }
