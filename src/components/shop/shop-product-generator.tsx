@@ -5,6 +5,7 @@ import { PosterGenerator } from '@/components/tools/poster-generator';
 import { GreenHandbook, DateCards } from '@/components/shop/instant-products';
 import { FlagCapitalCards } from '@/components/shop/flag-cards';
 import { PartyGamePack } from '@/components/shop/party-game-pack';
+import { AnimalBook } from '@/components/shop/animal-book';
 
 // Dispatches the real generator for "ready" products.
 export function ShopProductGenerator({ sku }: { sku: string }) {
@@ -17,6 +18,7 @@ export function ShopProductGenerator({ sku }: { sku: string }) {
     case 'LOVE_DATE_CARDS': return <DateCards />;
     case 'EDU_FLAG_CAPITAL_CARDS': return <FlagCapitalCards />;
     case 'EVENT_PARTY_GAME_PACK': return <PartyGamePack />;
+    case 'EDU_ANIMAL_BOOK': return <AnimalBook />;
     default: return null;
   }
 }
