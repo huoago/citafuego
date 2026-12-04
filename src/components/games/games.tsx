@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { shuffle, cryptoIndex } from '@/lib/tools/engine';
 
 // --- Tic Tac Toe (local 2-player + simple minimax AI) ---
 function minimax(b:string[], ai:string, hu:string): number {
@@ -40,13 +41,13 @@ export function MemoryGame(){
   const [flipped,setFlipped]=useState<number[]>([]);
   const [matched,setMatched]=useState<number[]>([]);
   const [moves,setMoves]=useState(0);
-  function start(){const deck=[...EMOJIS,...EMOJIS].sort(()=>Math.random()-0.5);setCards(deck);setFlipped([]);setMatched([]);setMoves(0);}
-  useEffect(()=>{start();},[]);
+  function start(){const deck=shuffle([...EMOJIS,...EMOJIS]);setCards(deck);setFlipped([]);setMatched([]);setMoves(0);}
   function flip(i:number){if(flipped.length===2||flipped.includes(i)||matched.includes(i))return;const nf=[...flipped,i];setFlipped(nf);if(nf.length===2){setMoves(m=>m+1);if(cards[nf[0]]===cards[nf[1]]){setMatched(m=>[...m,...nf]);setFlipped([]);}else{setTimeout(()=>setFlipped([]),700);}}}
+  if(!cards.length)return <div className="giftPanel"><button className="ctaButton" onClick={start}>Comenzar partida</button></div>;
   return <div className="giftPanel">
     <p className="giftHint">Movimientos: {moves} · {matched.length/2}/{EMOJIS.length} pares</p>
     <div className="giftMemory">{cards.map((c,i)=><button key={i} onClick={()=>flip(i)} className={matched.includes(i)?'matched':flipped.includes(i)?'flipped':''}>{matched.includes(i)||flipped.includes(i)?c:'❓'}</button>)}</div>
-    {matched.length===cards.length&&cards.length?<div className="giftSecretCard"><h2>¡Completado en {moves} movimientos!</h2></div>:null}
+    {matched.length===cards.length?<div className="giftSecretCard"><h2>¡Completado en {moves} movimientos!</h2></div>:null}
     <button className="ctaButton" onClick={start}>Nueva partida</button>
   </div>;
 }
@@ -55,7 +56,7 @@ export function MemoryGame(){
 export function RockPaperScissors(){
   const [pick,setPick]=useState('');const [cpu,setCpu]=useState('');const [score,setScore]=useState({u:0,c:0});
   const opts=['✊','✋','✌️'];
-  function play(u:number){const c=Math.floor(Math.random()*3);setPick(opts[u]);setCpu(opts[c]);const r=(u-c+3)%3;if(r===1)setScore(s=>({...s,u:s.u+1}));else if(r===2)setScore(s=>({...s,c:s.c+1}));}
+  function play(u:number){const c=cryptoIndex(3);setPick(opts[u]);setCpu(opts[c]);const r=(u-c+3)%3;if(r===1)setScore(s=>({...s,u:s.u+1}));else if(r===2)setScore(s=>({...s,c:s.c+1}));}
   return <div className="giftPanel">
     <div className="giftShareBar">{opts.map((o,i)=><button key={o} className="giftShareBtn" onClick={()=>play(i)}>{o}</button>)}</div>
     {pick?<div className="giftSecretCard"><h2>{pick} vs {cpu}</h2></div>:null}

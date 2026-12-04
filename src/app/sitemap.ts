@@ -62,6 +62,7 @@ export default function sitemap():MetadataRoute.Sitemap{
     {url:absoluteUrl('/games/tres-en-raya'),changeFrequency:'weekly',priority:0.7},
     {url:absoluteUrl('/games/memoria'),changeFrequency:'weekly',priority:0.7},
     {url:absoluteUrl('/games/piedra-papel-tijera'),changeFrequency:'weekly',priority:0.7},
+    {url:absoluteUrl('/shop'),changeFrequency:'weekly',priority:0.9},
     {url:absoluteUrl('/gifts/christmas-advent-calendar'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/gifts/new-year-wishes'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/gifts/birthday-surprise'),changeFrequency:'weekly',priority:0.8},
