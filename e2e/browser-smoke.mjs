@@ -92,6 +92,26 @@ try{
   for(const token of ['/admin','/api','/chat','/perfil','/matches','/premium','/onboarding']){
     expect(!urls.some(url=>{const pathname=new URL(url).pathname;return pathname==='/perfiles-destacados'?false:pathname.startsWith(token);}),`private ${token} URL leaked into sitemap`);
   }
+  await page.goto(base + '/en/gifts?source=language#selection');
+  const language = page.locator('.globalSiteLanguage');
+  await language.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await language.getByRole('button', { name: 'Português' }).click();
+  await page.waitForURL('**/pt/gifts?source=language#selection');
+  await page.locator('html[lang="pt"]').waitFor({ state: 'attached' });
+  await language.locator('summary').click();
+  await language.getByRole('button', { name: '简体中文' }).click();
+  await page.waitForURL('**/zh/gifts?source=language#selection');
+  expect(await page.getByRole('heading', { name: '和朋友一起制作数字礼物' }).isVisible(), 'Chinese gifts page did not render');
+  await page.goto(base + '/');
+  await language.locator('summary[aria-label="语言 · 简体中文"]').waitFor();
+  expect(await page.getByRole('link', { name: '惊喜日历', exact: true }).isVisible(), 'Chinese preference did not persist');
+  await language.locator('summary').click();
+  await page.keyboard.press('Escape');
+  expect(!(await language.getByRole('button', { name: 'Español' }).isVisible()), 'Escape did not close the language menu');
+  await language.locator('summary').click();
+  await language.getByRole('button', { name: 'Español' }).click();
+  await page.getByRole('link', { name: 'Calendario', exact: true }).waitFor();
   await desktop.close();
 
   const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
@@ -99,6 +119,10 @@ try{
   await mobilePage.goto(`${base}/`,{waitUntil:'networkidle'});
   await assertGlobalNavigation(mobilePage,'mobile /');
   await assertGiftTiles(mobilePage);
+  const mobileLanguage = mobilePage.locator('.globalSiteLanguage');
+  await mobileLanguage.locator('summary').tap();
+  await mobileLanguage.getByRole('button', { name: 'English' }).tap();
+  await mobilePage.getByRole('link', { name: 'Calendar', exact: true }).waitFor();
   const dimensions=await mobilePage.evaluate(()=>({width:window.innerWidth,scroll:document.documentElement.scrollWidth}));
   expect(dimensions.scroll<=dimensions.width+2,`mobile home horizontally overflows: ${JSON.stringify(dimensions)}`);
   await mobilePage.goto(`${base}/lima`,{waitUntil:'domcontentloaded'});

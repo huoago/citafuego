@@ -18,6 +18,7 @@ export default function sitemap():MetadataRoute.Sitemap{
   ];
   const giftsRoutes:MetadataRoute.Sitemap=[
     {url:absoluteUrl('/gifts'),changeFrequency:'weekly',priority:0.9},
+    {url:absoluteUrl('/zh/gifts'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/gifts/canvas'),changeFrequency:'monthly',priority:0.8},
     {url:absoluteUrl('/gifts/album'),changeFrequency:'monthly',priority:0.8},
     {url:absoluteUrl('/gifts/crear'),changeFrequency:'monthly',priority:0.8},

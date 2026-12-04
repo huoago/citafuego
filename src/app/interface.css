@@ -35,6 +35,80 @@
 .globalSiteNav .globalSiteMenuPanel {
   border-color: var(--interface-border);
   box-shadow: 0 6px 24px rgb(32 33 36 / 10%);
+  max-height: calc(100dvh - var(--cf-site-nav-height) - 12px);
+  overflow-y: auto;
+}
+
+.globalSiteLanguage {
+  position: relative;
+  flex: none;
+}
+
+.globalSiteLanguage summary {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 9px;
+  color: var(--interface-ink);
+  background: var(--interface-surface);
+  border: 1px solid var(--interface-border);
+  border-radius: 11px;
+  font-size: 12px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.globalSiteLanguage summary::-webkit-details-marker { display: none; }
+.globalSiteLanguage[open] summary { background: var(--interface-hover); }
+
+.globalSiteLanguagePanel {
+  position: absolute;
+  z-index: 1;
+  inset: calc(100% + 7px) 0 auto auto;
+  width: min(206px, calc(100vw - 24px));
+  padding: 6px;
+  background: var(--interface-surface);
+  border: 1px solid var(--interface-border);
+  border-radius: 13px;
+  box-shadow: 0 6px 24px rgb(32 33 36 / 12%);
+}
+
+.globalSiteLanguagePanel button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--interface-ink);
+  text-align: start;
+}
+
+.globalSiteLanguagePanel button:hover,
+.globalSiteLanguagePanel button[aria-pressed="true"] { background: var(--interface-hover); }
+.globalSiteLanguagePanel p {
+  margin: 5px 8px;
+  color: var(--interface-muted);
+  font-size: 12px;
+}
+
+@media (max-width: 1170px) {
+  .globalSiteNav .globalSitePrimary { display: none; }
+  .globalSiteNav .globalSiteNavInner { justify-content: space-between; }
+}
+
+@media (min-width: 1171px) {
+  .globalSiteNav .globalSitePrimary a { padding-inline: 7px; }
+}
+
+@media (max-width: 620px) {
+  .globalSiteLanguage summary { min-height: 38px; padding-inline: 6px; }
+  .globalSiteLanguage summary svg:last-child { display: none; }
 }
 
 .interfaceTiles {
