@@ -18,6 +18,7 @@ import { GraduationBook, FarewellBook, PetBook } from '@/components/shop/memory-
 import { CertificatePack } from '@/components/shop/certificate-pack';
 import { AstroYearReport, NumerologyReport, CoupleReport, ChineseZodiacReport } from '@/components/shop/astro-reports';
 import { TarotReport, BusinessCard } from '@/components/shop/astro-reports2';
+import { IChingHandbook, FengShuiReport } from '@/components/shop/iching-fengshui';
 
 // Dispatches the real generator for "ready" products (30).
 export function ShopProductGenerator({ sku }: { sku: string }) {
@@ -58,6 +59,8 @@ export function ShopProductGenerator({ sku }: { sku: string }) {
     case 'ASTRO_CHINESE_ZODIAC': return <ChineseZodiacReport />;
     case 'ASTRO_TAROT_REPORT': return <TarotReport />;
     case 'DESIGN_BUSINESS_CARD': return <BusinessCard />;
+    case 'ASTRO_ICHING_BOOK': return <IChingHandbook />;
+    case 'ASTRO_FENG_SHUI_REPORT': return <FengShuiReport />;
     default: return null;
   }
 }
