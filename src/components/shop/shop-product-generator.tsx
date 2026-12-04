@@ -12,6 +12,7 @@ import { CoupleChallenge } from '@/components/shop/couple-challenge';
 import { DigitalPlanner, HabitTracker } from '@/components/shop/planner-tools';
 import { BudgetTemplate, WishBook } from '@/components/shop/budget-wishbook';
 import { WeddingPlanner, TableCards } from '@/components/shop/wedding-tools';
+import { GardenPlanner, FriendshipBook } from '@/components/shop/garden-friendship';
 
 // Dispatches the real generator for "ready" products.
 export function ShopProductGenerator({ sku }: { sku: string }) {
@@ -36,6 +37,8 @@ export function ShopProductGenerator({ sku }: { sku: string }) {
     case 'LOVE_WISH_BOOK': return <WishBook />;
     case 'EVENT_WEDDING_PLANNER': return <WeddingPlanner />;
     case 'EVENT_TABLE_CARDS': return <TableCards />;
+    case 'EDU_GARDEN_PLANNER': return <GardenPlanner />;
+    case 'FRIENDSHIP_BOOK': return <FriendshipBook />;
     default: return null;
   }
 }
