@@ -3,6 +3,7 @@ import { LoveLetter } from '@/components/apps/love-letter';
 import { InvitationGenerator } from '@/components/tools/invitation-generator';
 import { PosterGenerator } from '@/components/tools/poster-generator';
 import { GreenHandbook, DateCards } from '@/components/shop/instant-products';
+import { FlagCapitalCards } from '@/components/shop/flag-cards';
 
 // Dispatches the real generator for "ready" products.
 export function ShopProductGenerator({ sku }: { sku: string }) {
@@ -13,6 +14,7 @@ export function ShopProductGenerator({ sku }: { sku: string }) {
     case 'DESIGN_WALLPAPER_PACK': return <PosterGenerator />;
     case 'EDU_GREEN_30_DAYS': return <GreenHandbook />;
     case 'LOVE_DATE_CARDS': return <DateCards />;
+    case 'EDU_FLAG_CAPITAL_CARDS': return <FlagCapitalCards />;
     default: return null;
   }
 }
