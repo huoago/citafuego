@@ -5,6 +5,7 @@ import { publicMetadata } from '@/lib/seo';
 import { shopProductBySlug, formatPEN, SHOP_CATEGORIES } from '@/lib/shop/catalog';
 import { ShopProductGenerator } from '@/components/shop/shop-product-generator';
 import { ShopCheckoutButton } from '@/components/shop/shop-checkout-button';
+import { AddToCartButton } from '@/components/shop/add-to-cart-button';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,6 +35,7 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
       <div className="adminMetric"><small>Tipo de entrega</small><strong>{p.delivery === 'instant' ? 'Descarga inmediata' : p.delivery === 'personalized' ? 'Generación personalizada' : p.delivery === 'interactive' ? 'Enlace interactivo' : 'IA'}</strong></div>
     </div>
     <p>SKU: <code>{p.sku}</code> · {p.en}</p>
+    {ready ? <AddToCartButton sku={p.sku} /> : null}
     {ready ? (
       <div className="giftPanel">
         <h2>Genera tu producto (muestra real)</h2>
