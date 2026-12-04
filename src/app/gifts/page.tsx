@@ -20,6 +20,7 @@ export const metadata: Metadata = {
       'es-PE': '/gifts',
       en: '/en/gifts',
       pt: '/pt/gifts',
+      'zh-Hans': '/zh/gifts',
       'x-default': '/gifts',
     },
   },

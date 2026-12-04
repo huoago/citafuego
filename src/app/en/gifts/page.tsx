@@ -12,6 +12,7 @@ export const metadata: Metadata = {
     languages: {
       es: '/gifts',
       pt: '/pt/gifts',
+      'zh-Hans': '/zh/gifts',
       'x-default': '/gifts',
     },
   },
