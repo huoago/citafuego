@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { jsPDF } from 'jspdf';
 import { zodiacFromDate, lifePathNumber, nameNumber, chineseZodiac } from '@/lib/tools/engine';
-import { zodiacCompatibility, chineseZodiacCompatibility, ZODIAC_NAMES, CHINESE_ZODIAC_NAMES } from '@/lib/astro/compatibility';
+import { zodiacCompatibility, ZODIAC_NAMES } from '@/lib/astro/compatibility';
 
 const YEAR_THEMES: Record<string, string> = {
   Aries: 'Liderar con calma y acción', Tauro: 'Estabilidad con nuevos sabores', 'Géminis': 'Comunicar para conectar',
