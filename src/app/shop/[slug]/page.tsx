@@ -9,7 +9,7 @@ import { AddToCartButton } from '@/components/shop/add-to-cart-button';
 
 export const dynamic = 'force-dynamic';
 
-const READY = new Set(['LOVE_LETTER_PREMIUM', 'EVENT_BIRTHDAY_INVITATION', 'EVENT_WEDDING_INVITATION', 'DESIGN_WALLPAPER_PACK', 'EDU_GREEN_30_DAYS', 'LOVE_DATE_CARDS', 'EDU_FLAG_CAPITAL_CARDS', 'EVENT_PARTY_GAME_PACK', 'EDU_ANIMAL_BOOK', 'EDU_OCEAN_BOOK', 'EDU_PLANT_BOOK']);
+const READY = new Set(['LOVE_LETTER_PREMIUM', 'EVENT_BIRTHDAY_INVITATION', 'EVENT_WEDDING_INVITATION', 'DESIGN_WALLPAPER_PACK', 'EDU_GREEN_30_DAYS', 'LOVE_DATE_CARDS', 'EDU_FLAG_CAPITAL_CARDS', 'EVENT_PARTY_GAME_PACK', 'EDU_ANIMAL_BOOK', 'EDU_OCEAN_BOOK', 'EDU_PLANT_BOOK', 'EDU_TRAVEL_ENGLISH', 'EDU_TRAVEL_SPANISH']);
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;

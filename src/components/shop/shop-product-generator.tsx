@@ -7,6 +7,7 @@ import { FlagCapitalCards } from '@/components/shop/flag-cards';
 import { PartyGamePack } from '@/components/shop/party-game-pack';
 import { AnimalBook } from '@/components/shop/animal-book';
 import { OceanBook, PlantBook } from '@/components/shop/encyclopedias';
+import { TravelEnglish, TravelSpanish } from '@/components/shop/travel-books';
 
 // Dispatches the real generator for "ready" products.
 export function ShopProductGenerator({ sku }: { sku: string }) {
@@ -22,6 +23,8 @@ export function ShopProductGenerator({ sku }: { sku: string }) {
     case 'EDU_ANIMAL_BOOK': return <AnimalBook />;
     case 'EDU_OCEAN_BOOK': return <OceanBook />;
     case 'EDU_PLANT_BOOK': return <PlantBook />;
+    case 'EDU_TRAVEL_ENGLISH': return <TravelEnglish />;
+    case 'EDU_TRAVEL_SPANISH': return <TravelSpanish />;
     default: return null;
   }
 }
