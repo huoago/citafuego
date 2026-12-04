@@ -44,6 +44,6 @@ export default function AstroHome() {
         <InterfaceTile key={href} href={href} icon={icon} name={name} description={description} />)}
       </div>
     </section>)}
-    <p className="astroNote">Las interpretaciones se ofrecen como tradición cultural, entretenimiento y reflexión personal.</p>
+    <p className="astroNote">Las interpretaciones se ofrecen como tradición cultural, entretenimiento y reflexión personal. <Link href="/astro-calculation-licenses.txt">Fuentes de cálculo y licencias</Link>.</p>
   </main>;
 }
