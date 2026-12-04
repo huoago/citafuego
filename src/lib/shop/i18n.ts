@@ -1,4 +1,7 @@
 // Product name translations (pt = Portuguese, zh = Chinese) for the shop catalog.
+export const SHOP_TITLE = {es:'Tienda de productos digitales',en:'Digital product shop',pt:'Loja de produtos digitais',zh:'数字商城'};
+export const SHOP_ASTRO_TITLE = {es:'Astrología y cultura',en:'Astrology and culture',pt:'Astrologia e cultura',zh:'星座与传统文化'};
+
 export const PRODUCT_I18N: Record<string, { pt: string; zh: string }> = {
   GIFT_THEME_PREMIUM: { pt: 'Tema premium de Natal', zh: '高级圣诞皮肤' },
   GIFT_CALENDAR_GOLD: { pt: 'Calendário dourado', zh: '金色圣诞日历' },

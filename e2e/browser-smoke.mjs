@@ -75,11 +75,17 @@ async function assertAstro(page) {
   await assertReportDownload(page, 'zi-wei');
 
   await page.goto(base + '/astro/calendario-lunar');
-  await page.locator('.astroForm:not([inert])').waitFor();
+  await page.locator('.astroForm:not([inert])').filter({ has:page.getByLabel('Fecha gregoriana', { exact:true }) }).waitFor();
   await page.getByLabel('Fecha gregoriana').fill('2024-02-10');
   await page.getByRole('button', { name: 'Consultar calendario lunar' }).click();
   await page.getByText(/Año 2024 · Mes 1 · Día 1 · Dragón/).waitFor();
   expect(await page.locator('.astroTable tbody tr').count() === 24, 'solar terms missing calendar rows');
+  await page.getByText('Convertir una fecha lunar a gregoriana', { exact:true }).click();
+  await page.getByLabel('Año lunar').fill('2027');
+  await page.getByLabel('Mes lunar').fill('1');
+  await page.getByLabel('Día lunar').fill('1');
+  await page.getByRole('button', { name:'Calcular fecha gregoriana' }).click();
+  await page.getByRole('heading', { name:'Fecha lunar · 2027-02-06' }).waitFor();
 
   await page.goto(base + '/astro/horoscopo-2027');
   await page.getByLabel('Elige tu signo').selectOption('0');
