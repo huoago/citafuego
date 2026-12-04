@@ -6,6 +6,65 @@ function expect(value,message){if(!value)throw new Error(message);}
 const publicRoutes=['/','/iniciar-sesion','/registro','/community-guidelines','/help','/como-funciona','/explorar','/lima','/lima/miraflores','/guias','/guias/seguridad-en-citas-online','/safety','/seguridad-privacidad','/privacidad','/terminos','/verificacion','/blog-info','/stories-info','/premium-info','/para-ti-info','/random-connect','/match-intelligence'];
 const giftTiles = ['Amigo Secreto', 'Sorteador', 'Calendario', 'Ruleta', 'Tarjetas', 'Cumpleaños'];
 
+async function assertReportDownload(page, name) {
+  const nextDownload = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Descargar informe PDF' }).click();
+  const download = await nextDownload;
+  expect(download.suggestedFilename() === `citafuego-${name}.pdf`, `incorrect ${name} report download`);
+  expect(await download.failure() === null, `${name} report PDF did not finish downloading`);
+}
+
+async function assertAstro(page) {
+  const carousel = page.locator('[data-home-carousel]');
+  await page.clock.install();
+  await page.goto(base + '/', { waitUntil: 'networkidle' });
+  await carousel.getByRole('heading', { name: 'Calendario de Adviento con Amigos' }).waitFor();
+  await page.clock.fastForward(9_100);
+  await carousel.getByRole('heading', { name: 'Astrología y cultura oriental' }).waitFor();
+  await carousel.getByRole('button', { name: 'Tienda', exact: true }).click();
+  await carousel.getByRole('link', { name: 'Ver tienda' }).waitFor();
+  await page.clock.fastForward(9_100);
+  expect(await carousel.getByRole('link', { name: 'Ver tienda' }).isVisible(), 'selected slide did not remain paused');
+  await carousel.getByRole('button', { name: 'Astrología', exact: true }).click();
+  await carousel.getByRole('link', { name: 'Explorar informes' }).click();
+  await page.getByRole('heading', { name: 'Cartas e informes personalizados' }).waitFor();
+
+  await page.getByRole('link', { name: /Carta BaZi/ }).click();
+  await page.locator('[name="first-date"]').fill('2024-02-04');
+  await page.locator('[name="first-time"]').fill('03:28');
+  await page.getByRole('button', { name: 'Calcular mi carta BaZi' }).click();
+  await page.getByRole('heading', { name: 'Tu carta BaZi' }).waitFor();
+  expect(await page.getByText('甲辰', { exact: true }).isVisible(), 'BaZi after Lichun missing the expected pillar');
+  await assertReportDownload(page, 'bazi');
+  await page.getByLabel('Comparar con otra persona').check();
+  await page.locator('[name="second-date"]').fill('1998-07-08');
+  await page.getByRole('button', { name: 'Comparar cartas BaZi' }).click();
+  await page.getByRole('heading', { name: 'Afinidad simbólica' }).waitFor();
+
+  await page.goto(base + '/astro/carta-natal');
+  await page.locator('[name="natal-date"]').fill('2000-01-01');
+  await page.locator('[name="natal-time"]').fill('07:00');
+  await page.getByRole('button', { name: 'Calcular carta natal' }).click();
+  await page.getByRole('img', { name: /Rueda zodiacal/ }).waitFor();
+  expect(await page.getByText('Ascendente Capricornio', { exact: true }).isVisible(), 'expected Lima ascendant is missing');
+  await assertReportDownload(page, 'carta-natal');
+
+  await page.goto(base + '/astro/zi-wei');
+  await page.locator('[name="date"]').fill('1998-07-08');
+  await page.locator('[name="time"]').fill('13:00');
+  await page.getByLabel('Parámetro tradicional').selectOption('male');
+  await page.getByRole('button', { name: 'Calcular carta Zi Wei' }).click();
+  await page.getByRole('heading', { name: 'Tus doce palacios' }).waitFor();
+  expect(await page.locator('.astroPalaces article').count() === 12, 'Zi Wei did not render 12 palaces');
+  await assertReportDownload(page, 'zi-wei');
+
+  await page.goto(base + '/astro/calendario-lunar');
+  await page.getByLabel('Fecha gregoriana').fill('2024-02-10');
+  await page.getByRole('button', { name: 'Consultar calendario lunar' }).click();
+  await page.getByText(/Año 2024 · Mes 1 · Día 1 · Dragón/).waitFor();
+  expect(await page.locator('.astroTable tbody tr').count() === 24, 'solar terms missing calendar rows');
+}
+
 async function assertGiftTiles(page) {
   const grid = page.getByRole('region', { name: 'Herramientas de regalos gratis' });
   expect(await grid.getByRole('link').count() === 6, 'The gift shortcut grid must contain six links');
@@ -112,6 +171,7 @@ try{
   await language.locator('summary').click();
   await language.getByRole('button', { name: 'Español' }).click();
   await page.getByRole('link', { name: 'Calendario', exact: true }).waitFor();
+  await assertAstro(page);
   await desktop.close();
 
   const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
@@ -123,6 +183,8 @@ try{
   await mobileLanguage.locator('summary').tap();
   await mobileLanguage.getByRole('button', { name: 'English' }).tap();
   await mobilePage.getByRole('link', { name: 'Calendar', exact: true }).waitFor();
+  await mobilePage.locator('[data-home-carousel]').getByRole('button', { name: 'Astrology', exact: true }).tap();
+  await mobilePage.getByRole('heading', { name: 'Astrology and East Asian traditions' }).waitFor();
   const dimensions=await mobilePage.evaluate(()=>({width:window.innerWidth,scroll:document.documentElement.scrollWidth}));
   expect(dimensions.scroll<=dimensions.width+2,`mobile home horizontally overflows: ${JSON.stringify(dimensions)}`);
   await mobilePage.goto(`${base}/lima`,{waitUntil:'domcontentloaded'});

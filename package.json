@@ -20,8 +20,11 @@
   "dependencies": {
     "@supabase/ssr": "^0.12.4",
     "@supabase/supabase-js": "^2.110.8",
+    "astronomy-engine": "2.1.19",
+    "iztro": "2.6.5",
     "jose": "^6.1.0",
     "jspdf": "^4.2.1",
+    "lunar-typescript": "1.8.7",
     "next": "16.3.1",
     "qrcode": "^1.5.4",
     "react": "^19.2.8",

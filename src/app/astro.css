@@ -1,0 +1,136 @@
+.homeFeatureCarousel {
+  margin: 12px 0 20px;
+  color: var(--interface-ink);
+}
+
+.homeFeatureCarousel [hidden] { display: none !important; }
+
+.homeFeatureNav, .homeFeatureTabs, .homeFeatureArrows {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.homeFeatureNav { flex-wrap: wrap; margin-bottom: 8px; }
+.homeFeatureTabs { flex: 1; flex-wrap: wrap; }
+
+.homeFeatureCarousel .homeFeatureNav button {
+  min-height: 38px;
+  min-width: 38px;
+  padding: 6px 10px;
+  background: var(--interface-surface);
+  color: var(--interface-ink);
+  border: 1px solid var(--interface-border);
+  border-radius: 10px;
+  font-size: .86rem;
+}
+
+.homeFeatureCarousel .homeFeatureNav button[aria-pressed="true"] {
+  background: #26272a;
+  border-color: #26272a;
+  color: #fff;
+}
+
+.homeFeatureCarousel .giftsHomePromo { margin: 0; }
+
+.homeFeaturePanel {
+  display: grid;
+  grid-template-columns: 1fr minmax(110px, .38fr);
+  align-items: center;
+  gap: 22px;
+  min-height: 265px;
+  padding: clamp(18px, 4vw, 40px);
+  background: var(--interface-paper);
+  border: 1px solid var(--interface-border);
+  border-radius: 18px;
+  color: var(--interface-ink);
+}
+
+.homeFeaturePanel h2 { margin-top: 0; font-size: clamp(1.5rem, 3.2vw, 2.5rem); line-height: 1.12; }
+.homeFeaturePanel p { max-width: 54ch; }
+.homeFeatureIcon {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: min(100%, 136px);
+  aspect-ratio: 1;
+  border: 1px solid var(--interface-border);
+  border-radius: 26px;
+  background: var(--interface-surface);
+}
+.homeFeatureIcon .interfaceIcon { width: 54%; height: 54%; }
+
+.astroPage { color: var(--interface-ink); }
+.astroPage > .astroBack { display: inline-block; margin-bottom: 12px; }
+.astroDirectoryNav { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
+.astroDirectoryNav a {
+  padding: 9px 13px;
+  border: 1px solid var(--interface-border);
+  border-radius: 10px;
+  color: var(--interface-ink);
+  background: var(--interface-surface);
+}
+
+.astroForm, .astroResult {
+  margin: 20px 0;
+  padding: clamp(16px, 3vw, 28px);
+  background: var(--interface-surface);
+  color: var(--interface-ink);
+  border: 1px solid var(--interface-border);
+  border-radius: 16px;
+}
+
+.astroForm fieldset { margin: 0 0 14px; padding: 0; border: 0; min-width: 0; }
+.astroForm legend { margin-bottom: 8px; font-weight: 750; }
+.astroForm .astroField { max-width: 26rem; margin-bottom: 14px; }
+.astroFields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 12px; }
+.astroField, .astroFields label { display: grid; align-content: start; gap: 5px; }
+.astroForm :is(input:not([type="checkbox"]), select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  color: var(--interface-ink);
+  background: var(--interface-paper);
+  border: 1px solid #8d9096;
+  border-radius: 10px;
+  padding: 6px 9px;
+  font: inherit;
+  color-scheme: light;
+}
+.astroForm .astroCheckbox { display: flex; align-items: center; gap: 8px; margin: 14px 0; }
+.astroNote { color: var(--interface-muted); font-size: .92rem; }
+.astroError { color: #8b1826; background: #fff1f2; padding: 10px; border-radius: 9px; }
+.astroResult { scroll-margin-top: calc(var(--cf-site-nav-height) + 12px); }
+.astroResult > h2:first-child { margin-top: 0; }
+.astroPillars, .astroThemes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); gap: 10px; margin: 14px 0; }
+.astroPillars article, .astroThemes article {
+  padding: 13px;
+  min-width: 0;
+  border: 1px solid var(--interface-border);
+  border-radius: 12px;
+  background: var(--interface-paper);
+}
+.astroPillars b { display: block; font-size: 1.44rem; }
+.astroPalaces h3 { margin: 0; font-size: 1rem; }
+.astroPillars p { margin: 5px 0; }
+.astroThemes h3 { margin: 0 0 5px; }
+.astroThemes p { margin: 0; }
+.astroElements { max-width: 26rem; }
+.astroElements label { display: grid; grid-template-columns: 5em 1fr 2em; align-items: center; gap: 8px; }
+.astroElements meter { width: 100%; }
+.astroChartLayout { display: grid; grid-template-columns: minmax(170px, 1fr) minmax(245px, 1fr); align-items: start; gap: 18px; }
+.astroWheel { width: 100%; max-width: 360px; place-self: center; background: var(--interface-paper); border-radius: 50%; }
+.astroTable { width: 100%; border-collapse: collapse; font-size: .93rem; }
+.astroTable caption { text-align: start; margin-bottom: 8px; font-weight: 720; }
+.astroTable :is(th, td) { border-bottom: 1px solid var(--interface-border); padding: 7px 4px; text-align: start; }
+.astroTable tr[aria-current] { background: var(--interface-hover); }
+.astroAspects { margin: 12px 0; }
+.astroAspects summary { cursor: pointer; }
+
+@media (max-width: 620px) {
+  .homeFeatureTabs { order: 1; flex: 1 0 100%; }
+  .homeFeatureArrows { margin-left: auto; }
+  .homeFeaturePanel { grid-template-columns: 1fr minmax(42px, 62px); min-height: 225px; gap: 12px; }
+  .homeFeatureIcon { border-radius: 15px; }
+  .astroChartLayout { grid-template-columns: 1fr; }
+}
