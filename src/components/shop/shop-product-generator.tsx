@@ -21,6 +21,7 @@ import { TarotReport, BusinessCard } from '@/components/shop/astro-reports2';
 import { IChingHandbook, FengShuiReport } from '@/components/shop/iching-fengshui';
 import { BirthdayPrintPack, TeamBuildingPack } from '@/components/shop/event-packs';
 import { WorldTravelBook, LoveStoryBook } from '@/components/shop/travel-lovestory';
+import { PhotoCollage, SelfDiscoveryBook } from '@/components/shop/collage-self';
 
 // Dispatches the real generator for "ready" products (30).
 export function ShopProductGenerator({ sku }: { sku: string }) {
@@ -67,6 +68,8 @@ export function ShopProductGenerator({ sku }: { sku: string }) {
     case 'EVENT_TEAM_BUILDING_PACK': return <TeamBuildingPack />;
     case 'EDU_WORLD_TRAVEL_BOOK': return <WorldTravelBook />;
     case 'LOVE_STORY_BOOK': return <LoveStoryBook />;
+    case 'DESIGN_PHOTO_COLLAGE': return <PhotoCollage />;
+    case 'ASTRO_SELF_DISCOVERY': return <SelfDiscoveryBook />;
     default: return null;
   }
 }
