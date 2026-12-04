@@ -8,7 +8,7 @@ import { ShopCheckoutButton } from '@/components/shop/shop-checkout-button';
 
 export const dynamic = 'force-dynamic';
 
-const READY = new Set(['LOVE_LETTER_PREMIUM', 'EVENT_BIRTHDAY_INVITATION', 'EVENT_WEDDING_INVITATION', 'DESIGN_WALLPAPER_PACK', 'EDU_GREEN_30_DAYS', 'LOVE_DATE_CARDS', 'EDU_FLAG_CAPITAL_CARDS']);
+const READY = new Set(['LOVE_LETTER_PREMIUM', 'EVENT_BIRTHDAY_INVITATION', 'EVENT_WEDDING_INVITATION', 'DESIGN_WALLPAPER_PACK', 'EDU_GREEN_30_DAYS', 'LOVE_DATE_CARDS', 'EDU_FLAG_CAPITAL_CARDS', 'EVENT_PARTY_GAME_PACK']);
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
