@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { InteriorIntro } from '@/components/public/interior-intro';
 import type { Metadata } from 'next';
 import { publicMetadata, absoluteUrl } from '@/lib/seo';
 
@@ -22,9 +23,7 @@ const breadcrumb={'@context':'https://schema.org','@type':'BreadcrumbList','item
 export default function EventsEnPage(){
   return <main className="legalPage publicShowcase">
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumb)}} />
-    <p className="eyebrow">CitaFuego Gifts · Events</p>
-    <h1>Special dates for gifting</h1>
-    <p>Digital gifts work best when prepared ahead: your friends need time to leave their secret messages. Use this calendar to plan the next surprise.</p>
+    <InteriorIntro title="Special dates for gifting" description="Choose a date and give your friends time to leave their secret messages." theme="gifts"/>
     <div className="giftTemplateGrid">
       <Link className="giftTemplateCard" href="/gifts/crear?tpl=advent_christmas_24"><span className="giftTemplateEmoji">🎄</span><strong>Christmas · Advent Calendar</strong><small>24 days of secret messages until December 25. Recommended: create before December 1.</small></Link>
       <Link className="giftTemplateCard" href="/gifts/crear?tpl=new_year_wish_wall"><span className="giftTemplateEmoji">🎆</span><strong>New Year · Wish Wall</strong><small>Everyone leaves a wish, revealed together when the year starts.</small></Link>

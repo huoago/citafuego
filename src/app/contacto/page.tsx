@@ -4,6 +4,7 @@ import { publicMetadata } from '@/lib/seo';
 import { createClient } from '@/lib/supabase/server';
 import { mailboxConfig } from '@/lib/gifts/resend-mailbox';
 import { ContactFeedbackForm } from '@/components/contact-feedback-form';
+import { InteriorIntro } from '@/components/public/interior-intro';
 
 export const dynamic='force-dynamic';
 export const metadata: Metadata = publicMetadata({
@@ -22,8 +23,7 @@ export default async function ContactPage() {
   const mailbox=mailboxConfig()?.mailbox;
   const publicMailbox=mailbox && /^(contacto|contact|soporte|support|hola|hello)@/i.test(mailbox) ? mailbox : undefined;
   return <main className="legalPage publicShowcase">
-    <p className="eyebrow">CitaFuego · Soporte</p>
-    <h1>Contacto y soporte</h1>
+    <InteriorIntro theme="studio" title="Contacto y soporte" description="Envíanos un mensaje o consulta el canal que corresponda a tu caso."/>
     <p>Usa el canal adecuado para que tu caso llegue al equipo correcto. No compartas contraseñas, códigos de verificación, datos completos de tarjeta ni contenido íntimo.</p>
     {publicMailbox && <p>Correo de CitaFuego: <a href={`mailto:${publicMailbox}`}>{publicMailbox}</a></p>}
     <ContactFeedbackForm/>

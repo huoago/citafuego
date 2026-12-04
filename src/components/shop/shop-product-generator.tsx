@@ -16,12 +16,10 @@ import { GardenPlanner, FriendshipBook } from '@/components/shop/garden-friendsh
 import { FamilyGamePack, BabyBook } from '@/components/shop/family-baby';
 import { GraduationBook, FarewellBook, PetBook } from '@/components/shop/memory-books';
 import { CertificatePack } from '@/components/shop/certificate-pack';
-import { AstroYearReport, NumerologyReport, CoupleReport, ChineseZodiacReport } from '@/components/shop/astro-reports';
-import { TarotReport, BusinessCard } from '@/components/shop/astro-reports2';
-import { IChingHandbook, FengShuiReport } from '@/components/shop/iching-fengshui';
+import { BusinessCard } from '@/components/shop/astro-reports2';
 import { BirthdayPrintPack, TeamBuildingPack } from '@/components/shop/event-packs';
 import { WorldTravelBook, LoveStoryBook } from '@/components/shop/travel-lovestory';
-import { PhotoCollage, SelfDiscoveryBook } from '@/components/shop/collage-self';
+import { PhotoCollage } from '@/components/shop/collage-self';
 import { FamilyYearBook, StickerPack } from '@/components/shop/family-stickers';
 
 // Dispatches the real generator for "ready" products (30).
@@ -57,20 +55,12 @@ export function ShopProductGenerator({ sku }: { sku: string }) {
     case 'DESIGN_CERTIFICATE_PACK': return <CertificatePack />;
     case 'DESIGN_SOCIAL_TEMPLATES': return <PosterGenerator />;
     case 'DESIGN_CUSTOM_CALENDAR': return <DigitalPlanner />;
-    case 'ASTRO_YEAR_REPORT': return <AstroYearReport />;
-    case 'ASTRO_NUMEROLOGY_REPORT': return <NumerologyReport />;
-    case 'ASTRO_COUPLE_REPORT': return <CoupleReport />;
-    case 'ASTRO_CHINESE_ZODIAC': return <ChineseZodiacReport />;
-    case 'ASTRO_TAROT_REPORT': return <TarotReport />;
     case 'DESIGN_BUSINESS_CARD': return <BusinessCard />;
-    case 'ASTRO_ICHING_BOOK': return <IChingHandbook />;
-    case 'ASTRO_FENG_SHUI_REPORT': return <FengShuiReport />;
     case 'EVENT_BIRTHDAY_PRINT_PACK': return <BirthdayPrintPack />;
     case 'EVENT_TEAM_BUILDING_PACK': return <TeamBuildingPack />;
     case 'EDU_WORLD_TRAVEL_BOOK': return <WorldTravelBook />;
     case 'LOVE_STORY_BOOK': return <LoveStoryBook />;
     case 'DESIGN_PHOTO_COLLAGE': return <PhotoCollage />;
-    case 'ASTRO_SELF_DISCOVERY': return <SelfDiscoveryBook />;
     case 'FAMILY_YEAR_BOOK': return <FamilyYearBook />;
     case 'DESIGN_STICKER_PACK': return <StickerPack />;
     default: return null;

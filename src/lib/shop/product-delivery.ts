@@ -1,4 +1,5 @@
 import { isDesignEdition, isStudioMedia } from './studio-products';
+import { isAstroProduct } from '../astro/report-catalog';
 
 const GENERATOR_PRODUCTS = new Set([
   'LOVE_LETTER_PREMIUM',
@@ -31,26 +32,18 @@ const GENERATOR_PRODUCTS = new Set([
   'DESIGN_CERTIFICATE_PACK',
   'DESIGN_SOCIAL_TEMPLATES',
   'DESIGN_CUSTOM_CALENDAR',
-  'ASTRO_YEAR_REPORT',
-  'ASTRO_NUMEROLOGY_REPORT',
-  'ASTRO_COUPLE_REPORT',
-  'ASTRO_CHINESE_ZODIAC',
-  'ASTRO_TAROT_REPORT',
   'DESIGN_BUSINESS_CARD',
-  'ASTRO_ICHING_BOOK',
-  'ASTRO_FENG_SHUI_REPORT',
   'EVENT_BIRTHDAY_PRINT_PACK',
   'EVENT_TEAM_BUILDING_PACK',
   'EDU_WORLD_TRAVEL_BOOK',
   'LOVE_STORY_BOOK',
   'DESIGN_PHOTO_COLLAGE',
-  'ASTRO_SELF_DISCOVERY',
   'FAMILY_YEAR_BOOK',
   'DESIGN_STICKER_PACK',
 ]);
 
 export function hasShopGenerator(sku: string) {
-  return GENERATOR_PRODUCTS.has(sku) || isDesignEdition(sku) || isStudioMedia(sku);
+  return GENERATOR_PRODUCTS.has(sku) || isAstroProduct(sku) || isDesignEdition(sku) || isStudioMedia(sku);
 }
 
 export const SHOP_BUYER_COOKIE = 'cf_shop_buyer';

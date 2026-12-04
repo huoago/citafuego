@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { MemoryBookStudio } from '@/components/gifts/memory-book-studio';
 import { absoluteUrl, publicMetadata } from '@/lib/seo';
+import { InteriorIntro } from '@/components/public/interior-intro';
 import '../creative.css';
 
 const path = '/gifts/album';
@@ -13,9 +14,7 @@ const schema = { '@context': 'https://schema.org', '@type': 'WebApplication', na
 export default function AlbumPage() {
   return <main className="legalPage">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
-    <p><Link href="/gifts">CitaFuego Gifts</Link></p>
-    <h1>{title}</h1>
-    <p>{description}</p>
+    <InteriorIntro theme="studio" title={title} description={description} back={{href:'/gifts',label:'Regalos'}}/>
     <p>Escribe o pega los mensajes que quieras incluir y elige un tema. Las fotos se procesan en tu navegador. Cada página se puede revisar antes de descargarla.</p>
     <MemoryBookStudio />
     <h2>¿Qué mensajes puedo incluir?</h2>

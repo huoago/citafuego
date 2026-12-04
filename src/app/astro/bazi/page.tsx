@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { AstroToolPage } from '@/components/astro/tool-page';
 import { BaziReport } from '@/components/astro/bazi-report';
 import { publicMetadata } from '@/lib/seo';
 
@@ -9,11 +9,8 @@ export const metadata = publicMetadata({
 });
 
 export default function BaziPage() {
-  return <main className="legalPage astroPage">
-    <Link className="astroBack" href="/astro">‹ Astrología y cultura oriental</Link>
-    <h1>Carta BaZi <span lang="zh-Hans">八字</span></h1>
-    <p className="giftLead">Calcula tus pilares de nacimiento y explora los cinco elementos de la tradición china. Puedes consultar tu carta individual o comparar dos cartas.</p>
-    <p className="astroNote">La fecha y hora se procesan en este navegador. Lectura de tradición cultural y reflexión personal.</p>
-    <BaziReport />
-  </main>;
+  return <AstroToolPage title={{es:"Carta BaZi",en:"BaZi Four Pillars",pt:"Quatro Pilares do BaZi",zh:"八字四柱"}}
+    description="Calcula los cuatro pilares y explora los cinco elementos. Abre una carta individual o compara dos cartas.">
+    <BaziReport/>
+  </AstroToolPage>;
 }

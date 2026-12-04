@@ -8,7 +8,10 @@ import { useSiteLanguage } from '@/components/site-language';
 import { supportCopy } from '@/lib/public-support-copy';
 import { sitePath } from '@/lib/site-language';
 
-const pages = new Set(['/', '/gifts', '/astro', '/shop', '/events', '/contacto', '/help']);
+const pages = new Set(['/', '/gifts', '/astro', '/shop', '/events', '/contacto', '/help', '/safety', '/explorar',
+  '/gifts/crear', '/gifts/amigo-secreto', '/gifts/album', '/gifts/canvas', '/gifts/tarjetas-navidenas',
+  '/gifts/christmas-advent-calendar', '/gifts/new-year-wishes', '/gifts/birthday-surprise', '/gifts/cumpleanos',
+  '/gifts/ruleta-de-nombres', '/gifts/sorteador-de-nombres', '/gifts/temas']);
 const destinations = [
   { label: 'feedback', href: '/contacto#comentarios', icon: 'write' },
   { label: 'contact', href: '/contacto', icon: 'mail' },
@@ -20,7 +23,8 @@ export function SiteServiceRail() {
   const pathname = usePathname() ?? '/';
   const locale = useSiteLanguage();
   const mobile = useRef<HTMLDetailsElement>(null);
-  if (!pages.has(sitePath(pathname).base)) return null;
+  const { base } = sitePath(pathname);
+  if (!pages.has(base) && !/^\/(astro|shop)\/[^/]+$/.test(base)) return null;
 
   const title = supportCopy.title[locale];
   const links = destinations.map(({ label, href, icon }) => <Link key={label} href={href} prefetch={false}

@@ -1,6 +1,5 @@
 'use client';
 import { useState } from 'react';
-import { jsPDF } from 'jspdf';
 
 export function PhotoCollage(){
   const [busy,setBusy]=useState(false); const [notice,setNotice]=useState('');
@@ -35,30 +34,4 @@ export function PhotoCollage(){
     {notice?<p className="giftHint">{notice}</p>:null}
     <p className="giftHint">Tus fotos se procesan solo en tu navegador.</p>
   </div>;
-}
-
-export function SelfDiscoveryBook(){
-  const [busy,setBusy]=useState(false); const [notice,setNotice]=useState('');
-  const QUESTIONS=['¿Qué actividad te hace perder la noción del tiempo?','¿Cuál es tu mayor fortaleza?','¿Qué te gustaría mejorar?','¿Qué te da energía y qué te la quita?','¿Cuál es un valor innegociable para ti?','¿Qué sueño has postergado?','¿A quién admiras y por qué?','¿Qué hábito te acerca a tu mejor versión?','¿Qué miedo te gustaría superar?','¿Qué significa el éxito para ti?','¿Cómo describes tu propósito?','¿Qué te gustaría que dijeran de ti?'];
-  function dl(){
-    setBusy(true);setNotice('');
-    try{
-      const doc=new jsPDF({unit:'mm',format:'a4'});
-      const W=210,H=297,M=18;
-      doc.setFillColor(76,29,149);doc.rect(0,0,W,H,'F');
-      doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(20);
-      doc.text('Manual de autoexploración',W/2,130,{align:'center'});
-      doc.addPage();doc.setTextColor(30,30,30);
-      let y=22;
-      QUESTIONS.forEach((q,i)=>{
-        if(y>H-30){doc.addPage();y=22;}
-        doc.setFillColor(243,232,255);doc.roundedRect(M,y-9,W-M*2,24,3,3,'F');
-        doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(91,33,182);
-        doc.text(`${i+1}. ${q}`,M+8,y+2);
-        y+=28;
-      });
-      doc.save('manual-autoexploracion.pdf');setNotice('Manual descargado (PDF).');
-    }catch(e){setNotice('Error: '+String((e as Error).message));}finally{setBusy(false);}
-  }
-  return <div className="giftPanel"><p>{QUESTIONS.length} preguntas de autoconocimiento y reflexión.</p><button className="ctaButton" disabled={busy} onClick={dl}>{busy?'Generando…':'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
 }

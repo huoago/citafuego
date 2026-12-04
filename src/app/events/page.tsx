@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { InteriorIntro } from '@/components/public/interior-intro';
 import type { Metadata } from 'next';
 import { publicMetadata, absoluteUrl } from '@/lib/seo';
 import { createClient } from '@/lib/supabase/server';
@@ -31,9 +32,7 @@ export default async function EventsPage(){
   const countryLabel=(c:string)=>c==='PE'?'🇵🇪 Perú':c==='US'?'🇺🇸 EE.UU.':c==='MX'?'🇲🇽 México':c==='ES'?'🇪🇸 España':c==='BR'?'🇧🇷 Brasil':c==='CO'?'🇨🇴 Colombia':c==='AR'?'🇦🇷 Argentina':c==='CL'?'🇨🇱 Chile':c==='FR'?'🇫🇷 Francia':c==='DE'?'🇩🇪 Alemania':c==='GB'?'🇬🇧 Reino Unido':c==='CN'?'🇨🇳 China':c==='JP'?'🇯🇵 Japón':c==='KR'?'🇰🇷 Corea':c;
   return <main className="legalPage publicShowcase">
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumb)}} />
-    <p className="eyebrow">CitaFuego Gifts · Eventos</p>
-    <h1>Fechas especiales para regalar</h1>
-    <p>Los regalos digitales funcionan mejor cuando se preparan con anticipación: tus amigos necesitan tiempo para dejar sus mensajes secretos. Usa este calendario para planificar la próxima sorpresa.</p>
+    <InteriorIntro title="Fechas especiales para regalar" description="Elige una fecha y prepara tu próxima sorpresa con tiempo para recibir mensajes." theme="gifts"/>
     {upcoming.length>0?<>
       <h2>Próximas fechas (14 países · verificado el 2026-12-03)</h2>
       <div className="giftTemplateGrid">

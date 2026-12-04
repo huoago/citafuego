@@ -7,6 +7,7 @@ const primary=[
   {href:'/explorar',label:{es:'Explorar',en:'Explore',pt:'Explorar',zh:'探索'}},
   {href:'/gifts',label:{es:'Regalos',en:'Gifts',pt:'Presentes',zh:'礼物'}},
   {href:'/shop',label:{es:'Tienda',en:'Shop',pt:'Loja',zh:'商城'}},
+  {href:'/astro',label:{es:'Astro',en:'Astro',pt:'Astro',zh:'星座文化'}},
   {href:'/events',label:{es:'Eventos',en:'Events',pt:'Eventos',zh:'活动'}},
   {href:'/gifts/crear',label:{es:'Crear sorpresa',en:'Create a gift',pt:'Criar surpresa',zh:'制作惊喜'}},
   {href:'/como-funciona',label:{es:'Cómo funciona',en:'How it works',pt:'Como funciona',zh:'使用说明'}},

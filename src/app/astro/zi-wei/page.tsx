@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { AstroToolPage } from '@/components/astro/tool-page';
 import { ZiWeiReport } from '@/components/astro/zi-wei-report';
 import { publicMetadata } from '@/lib/seo';
 
@@ -9,11 +9,8 @@ export const metadata = publicMetadata({
 });
 
 export default function ZiWeiPage() {
-  return <main className="legalPage astroPage">
-    <Link className="astroBack" href="/astro">‹ Astrología y cultura oriental</Link>
-    <h1>Zi Wei Dou Shu <span lang="zh-Hans">紫微斗数</span></h1>
-    <p className="giftLead">Consulta los doce palacios y las estrellas mayores de esta carta tradicional china. Puedes guardar el resultado como informe PDF.</p>
-    <p className="astroNote">Los datos de nacimiento se procesan en tu navegador.</p>
-    <ZiWeiReport />
-  </main>;
+  return <AstroToolPage title={{es:"Zi Wei Dou Shu",en:"Zi Wei Dou Shu",pt:"Zi Wei Dou Shu",zh:"紫微斗数"}}
+    description="Consulta los doce palacios y estrellas mayores de la carta tradicional china y descarga tu informe.">
+    <ZiWeiReport/>
+  </AstroToolPage>;
 }

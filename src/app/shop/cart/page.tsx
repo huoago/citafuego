@@ -3,13 +3,13 @@ import Link from 'next/link';
 import { useShopCartCtx } from '@/lib/shop/cart';
 import { formatPEN } from '@/lib/shop/catalog';
 import { ShopCheckoutButton } from '@/components/shop/shop-checkout-button';
+import { InteriorIntro } from '@/components/public/interior-intro';
 
 export default function CartPage() {
   const cart = useShopCartCtx();
   if (!cart) return null;
   return <main className="legalPage">
-    <p className="eyebrow">🛒 CitaFuego Shop · Carrito</p>
-    <h1>Tu carrito</h1>
+    <InteriorIntro theme="shop" title="Tu carrito" back={{href:'/shop',label:'Tienda'}}/>
     {!cart.products.length ? (
       <p>No tienes productos. <Link href="/shop">Ver la tienda</Link>.</p>
     ) : (

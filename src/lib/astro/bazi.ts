@@ -1,4 +1,4 @@
-import { Solar } from 'lunar-typescript';
+import { Lunar, Solar } from 'lunar-typescript';
 import { birthTimes, type BirthInput } from './birth-input.ts';
 
 const elements = ['Madera', 'Fuego', 'Tierra', 'Metal', 'Agua'] as const;
@@ -19,6 +19,17 @@ const focus: Record<Element, [personal: string, relationships: string, projects:
 function lunarAt(date: Date) {
   return Solar.fromYmdHms(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(),
     date.getUTCHours(), date.getUTCMinutes(), date.getUTCSeconds()).getLunar();
+}
+
+export function chineseZodiacDetails(date: string) {
+  const { civil } = birthTimes({ date, offset: 480 });
+  const lunar = lunarAt(civil);
+  const ganZhi = lunar.getYearInGanZhi();
+  const stemIndex = '甲乙丙丁戊己庚辛壬癸'.indexOf(ganZhi[0]);
+  const animal = animals['子丑寅卯辰巳午未申酉戌亥'.indexOf(ganZhi[1])];
+  return { animal, ganZhi, stem: stems[stemIndex], element: elements[Math.floor(stemIndex / 2)], polarity: stemIndex % 2 ? 'Yin' : 'Yang',
+    year: lunar.getYear(), month: Math.abs(lunar.getMonth()), day: lunar.getDay(), leap: lunar.getMonth() < 0,
+    newYear: Lunar.fromYmd(lunar.getYear(), 1, 1).getSolar().toYmd() };
 }
 
 function pillar(label: string, symbols: string, wuxing: string, hidden: string[]) {
@@ -76,6 +87,17 @@ const solarTermNames = {
   小暑: 'Calor menor', 大暑: 'Calor mayor', 立秋: 'Inicio del otoño', 处暑: 'Fin del calor', 白露: 'Rocío blanco', 秋分: 'Equinoccio de septiembre',
   寒露: 'Rocío frío', 霜降: 'Primera escarcha', 立冬: 'Inicio del invierno', 小雪: 'Nieve menor', 大雪: 'Nieve mayor', 冬至: 'Solsticio de diciembre',
 } as const;
+
+export function lunarToGregorian(year: number, month: number, day: number, intercalary: boolean) {
+  if (![year, month, day].every(Number.isInteger) || year < 1901 || year > 2099 || month < 1 || month > 12 || day < 1 || day > 30) {
+    throw new Error('Ingresa un año de 1901 a 2099, mes de 1 a 12 y día de 1 a 30.');
+  }
+  try {
+    const date = Lunar.fromYmd(year, intercalary ? -month : month, day).getSolar().toYmd();
+    birthTimes({date,offset:480});
+    return date;
+  } catch { throw new Error('Esa fecha lunar no existe o está fuera del intervalo admitido.'); }
+}
 
 export function lunarCalendar(date: string) {
   const { civil } = birthTimes({ date, offset: 480 });

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { InteriorIntro } from '@/components/public/interior-intro';
 import type { Metadata } from 'next';
 import { publicMetadata, absoluteUrl } from '@/lib/seo';
 
@@ -22,9 +23,7 @@ const breadcrumb={'@context':'https://schema.org','@type':'BreadcrumbList','item
 export default function EventsPtPage(){
   return <main className="legalPage publicShowcase">
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumb)}} />
-    <p className="eyebrow">CitaFuego Gifts · Eventos</p>
-    <h1>Datas especiais para presentear</h1>
-    <p>Presentes digitais funcionam melhor quando preparados com antecedência: seus amigos precisam de tempo para deixar mensagens secretas. Use este calendário para planejar a próxima surpresa.</p>
+    <InteriorIntro title="Datas especiais para presentear" description="Escolha uma data e dê tempo para seus amigos deixarem mensagens secretas." theme="gifts"/>
     <div className="giftTemplateGrid">
       <Link className="giftTemplateCard" href="/gifts/crear?tpl=advent_christmas_24"><span className="giftTemplateEmoji">🎄</span><strong>Natal · Calendário do Advento</strong><small>24 dias de mensagens secretas até 25 de dezembro. Recomendado: criar antes de 1º de dezembro.</small></Link>
       <Link className="giftTemplateCard" href="/gifts/crear?tpl=new_year_wish_wall"><span className="giftTemplateEmoji">🎆</span><strong>Ano Novo · Mural de Desejos</strong><small>Todos deixam um desejo, revelados juntos quando o ano começa.</small></Link>

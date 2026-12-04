@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { AstroToolPage } from '@/components/astro/tool-page';
 import { LunarCalendar } from '@/components/astro/lunar-calendar';
 import { publicMetadata } from '@/lib/seo';
 
@@ -9,10 +9,8 @@ export const metadata = publicMetadata({
 });
 
 export default function LunarCalendarPage() {
-  return <main className="legalPage astroPage">
-    <Link className="astroBack" href="/astro">‹ Astrología y cultura oriental</Link>
-    <h1>Calendario lunar chino</h1>
-    <p className="giftLead">Convierte una fecha del calendario gregoriano y consulta los 24 términos solares <span lang="zh-Hans">二十四节气</span> del año.</p>
-    <LunarCalendar />
-  </main>;
+  return <AstroToolPage title={{es:"Calendario lunar chino",en:"Chinese lunar calendar",pt:"Calendário lunar chinês",zh:"农历与二十四节气"}}
+    description="Convierte fechas entre los calendarios gregoriano y lunar y consulta los 24 términos solares.">
+    <LunarCalendar/>
+  </AstroToolPage>;
 }

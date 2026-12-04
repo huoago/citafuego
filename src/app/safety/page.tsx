@@ -1,16 +1,13 @@
 import Link from 'next/link';
 import { PublicFeatureNav } from '@/components/public/PublicFeatureNav';
+import { InteriorIntro } from '@/components/public/interior-intro';
 
 export default function SafetyPage(){
   return <div className="v15InfoShell v15SafetyShell">
     <PublicFeatureNav />
     <main className="v15InfoMain">
-      <section className="v15InfoHero v15SafetyHero">
-        <Link href="/" className="v15BackHome">← Volver al inicio</Link>
-        <p className="v15Eyebrow">Seguridad primero</p>
-        <h1>Centro de seguridad</h1>
-        <p className="v15InfoLead">CitaFuego es exclusivamente para mayores de 18 años. Mantén tus límites claros, protege tus datos y usa Reportar o Bloquear ante cualquier conducta insegura.</p>
-      </section>
+      <InteriorIntro theme="studio" title="Centro de seguridad"
+        description="CitaFuego es para mayores de 18 años. Protege tus datos y usa Reportar o Bloquear ante conductas inseguras." back={{href:'/',label:'Volver al inicio'}}/>
 
       <section className="v15SafetyGrid">
         <article className="v15SafetyCard">

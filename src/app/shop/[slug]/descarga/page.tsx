@@ -9,6 +9,9 @@ import { shopProductBySlug } from '@/lib/shop/catalog';
 import { hasShopGenerator, SHOP_BUYER_COOKIE } from '@/lib/shop/product-delivery';
 import { isDesignEdition, isStudioMedia } from '@/lib/shop/studio-products';
 import { createServiceClient } from '@/lib/supabase/service';
+import { isAstroProduct } from '@/lib/astro/report-catalog';
+import { PurchasedAstroReport } from '@/components/astro/purchased-report';
+import { InteriorIntro } from '@/components/public/interior-intro';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
@@ -39,14 +42,16 @@ export default async function ShopDownloadPage({ params, searchParams }: {
     } catch {}
   }
 
-  return <main className="legalPage">
-    <h1>{product.name}</h1>
+  return <main className="legalPage compactInterior">
+    <InteriorIntro title={product.name} theme="shop" back={{href:`/shop/${product.slug}`,label:'Volver al producto'}}/>
     {entitled ? (
       <section className="giftPanel">
         <h2>Personaliza y descarga tu compra</h2>
         {(isDesignEdition(product.sku) || isStudioMedia(product.sku)) && credentials.success
           ? <StudioEditionForm order={credentials.data.order} sku={product.sku}/>
-          : <ShopProductGenerator sku={product.sku}/>}
+          : isAstroProduct(product.sku) && credentials.success
+            ? <PurchasedAstroReport product={product.sku} edition={credentials.data.order}/>
+            : <ShopProductGenerator sku={product.sku}/>}
       </section>
     ) : (
       <section className="giftPanel">

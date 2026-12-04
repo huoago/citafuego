@@ -1,35 +1,30 @@
 'use client';
+
 import { useState } from 'react';
-import { ZODIAC } from '@/lib/tools/engine';
+import { useSiteLanguage } from '@/components/site-language';
+import { chartZodiac } from '@/lib/astro/natal-chart';
+import { annualReport } from '@/lib/astro/cultural-reports';
+import { CulturalReportTool, ReportContent } from './cultural-report-tool';
 
-// Deterministic 2027 annual themes per sign (original cultural/entertainment content).
-const YEAR2027: Record<string, { theme: string; growth: string; reflect: string }> = {
-  Aries: { theme: 'Un año para liderar con calma', growth: 'Canaliza tu energía en proyectos propios.', reflect: '¿Qué quieres iniciar este año?' },
-  Tauro: { theme: 'Estabilidad con nuevos sabores', growth: 'Abre espacio a un cambio pequeño pero real.', reflect: '¿Qué hábito quieres construir?' },
-  'Géminis': { theme: 'Comunicación que construye puentes', growth: 'Escucha tanto como hablas.', reflect: '¿Con quién quieres reconectar?' },
-  'Cáncer': { theme: 'Cuidar y cuidarte', growth: 'Pon límites amorosos a tu tiempo.', reflect: '¿Qué necesitas soltar?' },
-  Leo: { theme: 'Brillar sin apagar a otros', growth: 'Comparte el protagonismo.', reflect: '¿A quién quieres impulsar?' },
-  Virgo: { theme: 'Orden con flexibilidad', growth: 'Suelta el perfeccionismo que no suma.', reflect: '¿Qué puedes delegar?' },
-  Libra: { theme: 'Equilibrio entre dar y recibir', growth: 'Toma una decisión que has postergado.', reflect: '¿Qué relación quieres equilibrar?' },
-  Escorpio: { theme: 'Transformación consciente', growth: 'Convierte una dificultad en aprendizaje.', reflect: '¿Qué quieres transformar?' },
-  Sagitario: { theme: 'Expansión con rumbo', growth: 'Elige una meta y da el primer paso.', reflect: '¿Qué aventura te llama?' },
-  Capricornio: { theme: 'Cimientos sólidos y ambición sana', growth: 'Avanza sin sacrificar tu descanso.', reflect: '¿Qué meta a largo plazo priorizas?' },
-  Acuario: { theme: 'Ideas que se vuelven realidad', growth: 'Baja una idea grande a pasos concretos.', reflect: '¿Qué cambio quieres impulsar?' },
-  Piscis: { theme: 'Intuición con acción', growth: 'Da forma a un sueño con un plan simple.', reflect: '¿Qué sueño quieres materializar?' },
-};
+const signLabel = { es: 'Elige tu signo', en: 'Choose your sign', pt: 'Escolha seu signo', zh: '选择你的星座' };
+const choose = { es: 'Selecciona', en: 'Select', pt: 'Selecione', zh: '请选择' };
+const birthLabel = { es: 'Calcular con mis datos de nacimiento', en: 'Calculate with my birth information', pt: 'Calcular com meus dados de nascimento', zh: '按出生日期和时间计算' };
+const chineseSigns = ['白羊座','金牛座','双子座','巨蟹座','狮子座','处女座','天秤座','天蝎座','射手座','摩羯座','水瓶座','双鱼座'];
+const englishSigns = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+const portugueseSigns = ['Áries','Touro','Gêmeos','Câncer','Leão','Virgem','Libra','Escorpião','Sagitário','Capricórnio','Aquário','Peixes'];
 
-export function Horoscope2027(){
-  const [sign,setSign]=useState('');
-  const data = sign ? YEAR2027[sign] : null;
-  const z = ZODIAC.find((x)=>x.name===sign);
-  return <div className="giftPanel">
-    <label>Elige tu signo<select value={sign} onChange={e=>setSign(e.target.value)}><option value="">…</option>{ZODIAC.map(x=><option key={x.name} value={x.name}>{x.emoji} {x.name}</option>)}</select></label>
-    {data&&z?<div className="giftSecretCard">
-      <h2>{z.emoji} {z.name} · 2027</h2>
-      <p><strong>{data.theme}</strong></p>
-      <p>{data.growth}</p>
-      <p className="giftHint">Reflexión: {data.reflect}</p>
-      <p className="giftHint">Elemento: {z.element}. Entretenimiento y autorreflexión; no es predicción científica.</p>
-    </div>:null}
-  </div>;
+export function Horoscope2027() {
+  const locale = useSiteLanguage();
+  const [sign, setSign] = useState('');
+  const report = sign === '' ? null : annualReport(Number(sign));
+  return <>
+    <div className="astroForm">
+      <label className="astroField">{signLabel[locale]}<select value={sign} onChange={event => setSign(event.target.value)}>
+        <option value="">{choose[locale]}</option>
+        {chartZodiac.map(({name, glyph}, index) => <option key={name} value={index}>{glyph} {locale === 'zh' ? chineseSigns[index] : locale === 'en' ? englishSigns[index] : locale === 'pt' ? portugueseSigns[index] : name}</option>)}
+      </select></label>
+    </div>
+    {report && <section className="astroResult" aria-labelledby="annual-result"><h2 id="annual-result">{report.title} · {report.subtitle}</h2><ReportContent report={report}/></section>}
+    <details className="astroResult"><summary>{birthLabel[locale]}</summary><CulturalReportTool product="ASTRO_YEAR_REPORT"/></details>
+  </>;
 }

@@ -26,8 +26,8 @@ async function assertAstro(page) {
     const { x, width, height } = panel.getBoundingClientRect();
     return { x, width, height, viewport: document.documentElement.clientWidth };
   }));
-  expect(slides.length === 4 && slides.every(slide => slide.x === 0 && slide.width === slide.viewport && slide.height === slides[0].height),
-    `carousel panels are not equally sized and full-width: ${JSON.stringify(slides)}`);
+  expect(slides.length === 4 && slides.every(slide => slide.x > 0 && slide.width < slide.viewport && slide.height === slides[0].height && slide.height <= 325),
+    `carousel panels are not equally sized and compact: ${JSON.stringify(slides)}`);
   for (const name of ['Horóscopo 2027 y carta natal', 'Agendas y calendarios personalizados', 'Tu 2026 en un álbum', 'Amigo Secreto entre amigos']) {
     await page.clock.fastForward(3_100);
     await carousel.getByRole('heading', { name }).waitFor();
@@ -80,6 +80,48 @@ async function assertAstro(page) {
   await page.getByRole('button', { name: 'Consultar calendario lunar' }).click();
   await page.getByText(/Año 2024 · Mes 1 · Día 1 · Dragón/).waitFor();
   expect(await page.locator('.astroTable tbody tr').count() === 24, 'solar terms missing calendar rows');
+
+  await page.goto(base + '/astro/horoscopo-2027');
+  await page.getByLabel('Elige tu signo').selectOption('0');
+  await page.getByRole('heading', { name: 'Diciembre', exact: true }).waitFor();
+  expect(await page.locator('.interiorIntro h1').count() === 1, 'annual guide does not use the shared compact heading');
+
+  await page.goto(base + '/astro/cielo');
+  await page.getByLabel('Tipo de evento').selectOption('eclipses');
+  await page.getByText('Eclipse solar total', { exact: true }).waitFor();
+
+  await page.goto(base + '/astro/horoscopo-chino');
+  await page.locator('.astroForm:not([inert])').waitFor();
+  await page.getByLabel('Fecha de nacimiento').fill('2027-02-05');
+  await page.getByRole('button', { name: 'Generar informe' }).click();
+  await page.getByText(/Caballo · Fuego Yang/).waitFor();
+  await page.getByLabel('Fecha de nacimiento').fill('2027-02-06');
+  await page.getByRole('button', { name: 'Generar informe' }).click();
+  await page.getByText(/Cabra · Fuego Yin/).waitFor();
+
+  await page.goto(base + '/astro/iching');
+  const hexagrams = page.getByLabel('Elegir hexagrama');
+  expect(await hexagrams.locator('option').count() === 64, 'the public I Ching index must contain 64 entries');
+  await hexagrams.selectOption('64');
+  await page.getByRole('heading', { name: /64\. Antes de la culminación/ }).waitFor();
+}
+
+async function assertAstroProducts(page) {
+  const reports = ['informe-astrologico-2027','carta-astral','informe-pareja-astrologico','informe-tarot-amor','informe-numerologia',
+    'informe-horoscopo-chino','informe-bazi','informe-feng-shui','manual-iching','manual-autoexploracion'];
+  for (const slug of reports) {
+    const path = '/shop/' + slug;
+    await page.goto(base + path);
+    const tool = page.getByRole('link', { name:'Abrir herramienta gratuita' });
+    expect((await tool.getAttribute('href'))?.startsWith('/astro/'), `${slug} has no working free tool`);
+    const promise = page.waitForEvent('download');
+    await page.getByRole('button', { name:'Descargar ejemplo PDF' }).click();
+    const download = await promise;
+    expect(/^citafuego-ejemplo-.+\.pdf$/.test(download.suggestedFilename()) && await download.failure() === null, `${slug} sample PDF failed`);
+    await page.goto(base + path + '/descarga');
+    await page.getByText(/Consulta la orden en el navegador/).waitFor();
+    expect(!(await page.getByRole('button', { name:'Descargar informe PDF' }).isVisible()), `${slug} did not enforce purchase access`);
+  }
 }
 
 async function assertGiftTiles(page, expectedColumns) {
@@ -207,6 +249,7 @@ try{
   await page.getByRole('link', { name: 'Calendario', exact: true }).waitFor();
   await assertServiceRail(page);
   await assertAstro(page);
+  await assertAstroProducts(page);
   await desktop.close();
 
   const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
