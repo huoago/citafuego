@@ -11,7 +11,7 @@
  *   ALIYUN_ACCESS_KEY_ID, ALIYUN_ACCESS_KEY_SECRET (required)
  *   DNS_DOMAIN (default citafuego.com)
  *   DNS_ACTION (add | delete)
- *   DNS_RECORDS (JSON array: [{rr, type, value, ttl?}])
+ *   DNS_RECORDS (JSON array: [{rr, type, value, ttl?, priority?}])
  */
 import { createHmac, randomUUID } from 'node:crypto';
 
@@ -79,6 +79,11 @@ for (const r of records) {
     console.error(`Unsupported record type ${r.type}`);
     process.exit(1);
   }
+  if (action === 'add' && String(r.type).toUpperCase() === 'MX'
+      && (!Number.isInteger(r.priority ?? 10) || (r.priority ?? 10) < 1 || (r.priority ?? 10) > 50)) {
+    console.error('MX priority must be an integer from 1 to 50');
+    process.exit(1);
+  }
 }
 
 if (action === 'add') {
@@ -89,6 +94,7 @@ if (action === 'add') {
       Type: String(r.type).toUpperCase(),
       Value: String(r.value),
       ...(r.ttl ? { TTL: String(r.ttl) } : {}),
+      ...(String(r.type).toUpperCase() === 'MX' ? { Priority: String(r.priority ?? 10) } : {}),
     });
     console.log(`ADDED ${r.type} ${r.rr}.${domain} -> ${r.value.slice(0, 60)} (RecordId ${body.RecordId})`);
   }
