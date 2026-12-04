@@ -6,6 +6,14 @@ type Locale='es'|'zh';
 const STORAGE_KEY='citafuego-admin-locale';
 
 const exact:Record<string,string>={
+  'Buzón de correo':'邮件收发','Buzón de CitaFuego':'CitaFuego 邮箱','Carpetas del buzón':'邮件文件夹',
+  'Recibidos':'收件箱','Enviados':'已发送','Redactar':'写邮件','Responder':'回复','Enviar correo':'发送邮件',
+  'Para':'收件人','De':'发件人','Asunto':'主题','Mensaje':'正文','Sin asunto':'无主题','Más mensajes':'更多邮件',
+  'Email y acceso social':'邮件与社交登录','Operador legal':'经营主体','Órdenes de tienda':'商城订单','Canales de Alipay':'支付宝收款通道',
+  'Identificación fiscal':'税务识别号','Razón social / titular':'经营主体名称','Domicilio fiscal':'登记地址',
+  'País':'国家','Ciudad':'城市','Guardar perfil del operador':'保存经营主体资料','Proveedor':'收款平台',
+  'Orden':'订单','Importe':'金额','Admisión recomendada':'优先申请','Requiere alta del comercio':'需入驻审核',
+  'Requiere contratación':'需签约','Requisitos oficiales':'官方申请条件',
   'Administración':'管理后台','CitaFuego · Backoffice de producción':'CitaFuego · 生产后台','Roles activos:':'当前角色：','Producción':'生产','Super Admin':'超级管理员',
   'Operación':'运营','Dashboard':'仪表板','Usuarios':'用户','Fotos':'照片','Verificaciones':'验证','Reportes':'报告','Moderación':'审核','Sanciones':'制裁','Apelaciones':'申诉',
   'Crecimiento':'增长','Recomendación':'推荐','Invitaciones / Boost':'邀请/推广','Ubicaciones':'地点','Comercial':'商业','Publicidad':'广告','Membresías':'会员资格','Pagos':'付款','Comercialización':'商业化',

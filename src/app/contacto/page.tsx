@@ -33,7 +33,7 @@ export default async function ContactPage() {
 
     <h2>Datos del operador</h2>
     {published?<div className="operatorCard">
-      <p><strong>{op?.legalName}</strong>{op?.ruc?<> · RUC {op.ruc}</>:null}</p>
+      <p><strong>{op?.legalName}</strong>{op?.ruc?<> · {op.country === 'PE' ? 'RUC' : 'Identificación fiscal'} {op.ruc}</>:null}</p>
       {op?.address?<p>{op.address}{op?.city?`, ${op.city}`:''}{op?.country?` · ${op.country}`:''}</p>:null}
       {op?.supportEmail?<p>Soporte: <a href={`mailto:${op.supportEmail}`}>{op.supportEmail}</a>{op.businessHours?` · ${op.businessHours}`:''}</p>:null}
       {op?.supportPhone?<p>Teléfono: {op.supportPhone}</p>:null}

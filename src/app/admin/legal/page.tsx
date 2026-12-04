@@ -30,7 +30,7 @@ export default async function AdminLegalPage(){
       p_ruc:String(formData.get('ruc')??''),
       p_address:String(formData.get('address')??''),
       p_city:String(formData.get('city')??''),
-      p_country:String(formData.get('country')??'PE'),
+      p_country:String(formData.get('country')??'PE').trim().toUpperCase(),
       p_support_email:String(formData.get('support_email')??''),
       p_support_phone:String(formData.get('support_phone')??''),
       p_business_hours:String(formData.get('business_hours')??''),
@@ -48,17 +48,18 @@ export default async function AdminLegalPage(){
   return <main className="adminPage">
     <div className="pageHeader"><p className="eyebrow">Administración</p><h1>Operador legal</h1></div>
     <div className="adminNotice warn">
-      <strong>No inventar datos.</strong> Estos campos solo deben llenarse con la razón social, RUC, domicilio y canales reales aportados por el titular. Mientras no estén publicados, el sitio muestra el aviso honesto y el cobro real permanece bloqueado. Las actualizaciones quedan en el registro de auditoría comercial.
+      Introduce los datos del titular que opera la tienda. Usa el RUC si la entidad es peruana o el código unificado de crédito social si es de China continental. El sitio muestra estos datos al publicar el perfil.
     </div>
     <form className="adminPanel" action={saveProfile}>
       <div className="adminSplit">
         <div className="adminField"><label>Razón social / titular</label><input name="legal_name" defaultValue={s(p.legalName)} placeholder="Ej. Nombre S.A.C." /></div>
-        <div className="adminField"><label>RUC</label><input name="ruc" defaultValue={s(p.ruc)} placeholder="11 dígitos" maxLength={11} /></div>
+        <div className="adminField"><label htmlFor="operator-tax-code">Identificación fiscal</label><input id="operator-tax-code" name="ruc" defaultValue={s(p.ruc)} placeholder="RUC o código de registro" maxLength={32} /></div>
       </div>
       <div className="adminField"><label>Domicilio fiscal</label><input name="address" defaultValue={s(p.address)} /></div>
       <div className="adminSplit">
         <div className="adminField"><label>Ciudad</label><input name="city" defaultValue={s(p.city)} /></div>
-        <div className="adminField"><label>País</label><input name="country" defaultValue={s(p.country)||'PE'} maxLength={2} /></div>
+        <div className="adminField"><label htmlFor="operator-country">País</label><input id="operator-country" name="country" defaultValue={s(p.country)||'PE'} maxLength={2} pattern="[A-Za-z]{2}" list="operator-country-options"/>
+          <datalist id="operator-country-options"><option value="PE">Perú</option><option value="CN">China</option></datalist></div>
       </div>
       <div className="adminSplit">
         <div className="adminField"><label>Correo de soporte</label><input name="support_email" type="email" defaultValue={s(p.supportEmail)} /></div>

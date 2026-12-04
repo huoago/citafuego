@@ -1,0 +1,258 @@
+.adminLayout,
+.adminDenied {
+  --admin-canvas: #f7f7f6;
+  --admin-surface: #fff;
+  --admin-ink: #202124;
+  --admin-muted: #525459;
+  --admin-line: #d5d6d9;
+  --admin-action: #27292d;
+  --admin-selection: #efefed;
+  --admin-link: #16477e;
+  color-scheme: light;
+  color: var(--admin-ink);
+  background: var(--admin-canvas);
+}
+
+.adminLayout .adminContent {
+  --surface: var(--admin-surface);
+  --text: var(--admin-ink);
+  --muted: var(--admin-muted);
+  --border: var(--admin-line);
+  color: var(--admin-ink);
+}
+
+.adminLayout .adminHeader {
+  align-items: center;
+}
+
+.adminLayout .adminSidebar,
+.adminLayout .adminMobileNav,
+.adminLayout .adminContent :is(.adminPage, .adminPanel, .softPanel, .adminMetric,
+  .adminMetricGrid > article, .adminTechMetric, .adminTableWrap, .adminContextControls,
+  .adminFilters, .adminHealthProbe, .adminTechTelemetry, .adminContentItem),
+.adminDenied .adminDeniedCard {
+  background: var(--admin-surface);
+  border-color: var(--admin-line);
+  color: var(--admin-ink);
+  border-radius: 15px;
+  box-shadow: none;
+}
+
+.adminLayout .adminContent .adminPage {
+  min-height: 0;
+  padding: clamp(12px, 2.2vw, 22px);
+}
+
+.adminLayout :is(.adminHeader, .adminSidebar, .adminContent) :is(h1, h2, h3, h4, legend),
+.adminDenied .adminDeniedCard h1 {
+  color: var(--admin-ink);
+}
+
+.adminLayout :is(.adminSidebar, .adminHeader, .adminContent) :is(small, time, em, dt),
+.adminLayout .adminContent :is(.muted, .eyebrow, .adminEmpty, .adminNotice) small {
+  color: var(--admin-muted);
+}
+
+.adminLayout .adminContent :is(label, caption, summary) {
+  color: var(--admin-ink);
+}
+
+.adminLayout .adminContent :is(.muted, .eyebrow) {
+  color: var(--admin-muted) !important;
+}
+
+.adminLayout .adminContent .adminCommandHero {
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-line);
+  color: var(--admin-ink);
+  border-radius: 15px;
+  box-shadow: none;
+}
+
+.adminLayout .adminContent .adminCommandHero::after,
+.adminLayout .adminContent .adminTechMetric::after {
+  content: none;
+}
+
+.adminLayout .adminContent .adminCommandHero :is(h2, p) {
+  color: var(--admin-ink) !important;
+}
+
+.adminLayout .adminContent .adminCommandPulse {
+  background: #eef5f1;
+  border-color: #bdcec4;
+  color: #185138;
+}
+
+.adminLayout .adminContent .adminCommandPulse span {
+  background: #287251;
+  box-shadow: none;
+  animation: none;
+}
+
+.adminLayout .adminContent .adminTable {
+  color: var(--admin-ink);
+}
+
+.adminLayout .adminContent .adminTable th {
+  background: #f3f3f2;
+  color: #36393f;
+}
+
+.adminLayout .adminContent .adminTable tr > :is(th, td) {
+  border-color: var(--admin-line);
+}
+
+.adminLayout .adminContent a:not([class]) {
+  color: var(--admin-link);
+}
+
+.adminLayout .adminContent :is(.adminButton, .ghostButton),
+.adminLayout .adminHeader .adminButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-line);
+  color: var(--admin-ink);
+  box-shadow: none;
+  text-decoration: none;
+}
+
+.adminLayout .adminContent .adminButton.primary {
+  background: var(--admin-action);
+  border-color: var(--admin-action);
+  color: #fff;
+}
+
+.adminLayout .adminContent .adminButton.danger {
+  background: #a52132;
+  border-color: #a52132;
+  color: #fff;
+}
+
+.adminLayout :is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid #2257a4;
+  outline-offset: 3px;
+}
+
+.adminLayout .adminContent :is(.adminForm, .formStack) label {
+  color: var(--admin-ink);
+}
+
+.adminLayout .adminContent .adminForm fieldset {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.adminLayout .adminContent .adminForm fieldset legend {
+  margin-bottom: 10px;
+  font-weight: 700;
+}
+
+.adminLayout .adminContent :is(.adminForm, .formStack) :is(input:not([type="hidden"]), select, textarea) {
+  color: var(--admin-ink) !important;
+  -webkit-text-fill-color: var(--admin-ink) !important;
+  background: var(--admin-surface) !important;
+  border-color: #92959b !important;
+}
+
+.adminLayout .adminContent :is(.adminForm, .formStack) :is(input[disabled], select[disabled], textarea[disabled]) {
+  color: #525459 !important;
+  -webkit-text-fill-color: #525459 !important;
+  background: #eee !important;
+}
+
+.adminLayout .adminNavItems a.active,
+.adminLayout .adminMobileNavGroup a.active,
+.adminLayout .adminMailboxNav a[aria-current] {
+  background: var(--admin-selection);
+  border-color: #a4a7ae;
+  color: var(--admin-ink);
+  font-weight: 750;
+}
+
+.adminLayout .adminNavQuickLink {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border: 1px solid var(--admin-line);
+  border-radius: 10px;
+  margin-bottom: 8px;
+  color: var(--admin-ink);
+  text-decoration: none;
+}
+
+.adminLayout .adminNavQuickLink:hover,
+.adminLayout .adminNavQuickLink[aria-current] {
+  background: var(--admin-selection);
+}
+
+.adminLayout .adminNavQuickLink .interfaceIcon,
+.adminLayout .adminButton .interfaceIcon {
+  width: 18px;
+  height: 18px;
+}
+
+.adminLayout .adminMailbox {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.adminLayout .adminMailboxNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.adminLayout .adminMailboxList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.adminLayout .adminMailboxList a {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) minmax(150px, 1.6fr) auto;
+  align-items: baseline;
+  padding: 12px 10px;
+  gap: 7px 12px;
+  border-bottom: 1px solid var(--admin-line);
+  border-radius: 6px;
+  color: var(--admin-ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.adminLayout .adminMailboxList a:hover,
+.adminLayout .adminMailboxList a[aria-current] {
+  background: var(--admin-selection);
+}
+
+.adminLayout .adminMailboxMessage {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--admin-ink);
+}
+
+.adminLayout .adminMailbox :is(p, h2, h3) {
+  margin-block: 0 7px;
+}
+
+.adminLayout .adminContent :is(.adminMailbox, .adminPanel, .adminTableWrap) caption {
+  padding: 8px 10px;
+  text-align: left;
+}
+
+@media (max-width: 650px) {
+  .adminLayout .adminHeader { align-items: flex-start; }
+  .adminLayout .adminMailboxList a { grid-template-columns: minmax(0, 1fr); }
+}

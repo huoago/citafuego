@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import {useMemo,useState} from 'react';
+import {InterfaceIcon} from '@/components/interface/icon';
 
 type NavItem={href:string;label:string;roles?:string[]};
 type NavGroup={id:string;label:string;icon:string;items:NavItem[]};
@@ -41,7 +42,7 @@ const groups:NavGroup[]=[
     {href:'/admin/legal',label:'Operador legal',roles:['super_admin']},
     {href:'/admin/health',label:'Salud',roles:['super_admin','trust_safety','support','analyst','seo']},
     {href:'/admin/risk',label:'Riesgo',roles:['super_admin','trust_safety','analyst']},
-    {href:'/admin/email',label:'Email',roles:['super_admin','support']},
+    {href:'/admin/email',label:'Email y acceso social',roles:['super_admin','support']},
     {href:'/admin/realtime',label:'Realtime',roles:['super_admin','analyst']},
     {href:'/admin/integrations',label:'Integraciones',roles:['super_admin']},
     {href:'/admin/access',label:'Accesos',roles:['super_admin']},
@@ -49,10 +50,16 @@ const groups:NavGroup[]=[
   ]},
 ];
 
-function activePath(pathname:string,href:string){return href==='/admin'?pathname==='/admin':pathname.startsWith(href)}
+const mailbox = '/admin/email/buzon';
+function activePath(pathname:string,href:string){
+  if (href === '/admin/email' && pathname === mailbox) return false;
+  return pathname === href || (href !== '/admin' && pathname.startsWith(href + '/'));
+}
 
 export function AdminNav({roles}:{roles:string[]}){
   const pathname=usePathname();
+  const canOpenMailbox=roles.includes('super_admin');
+  const mailboxActive=activePath(pathname,mailbox);
   const visibleGroups=useMemo(()=>groups.map(group=>({...group,items:group.items.filter(item=>!item.roles||item.roles.some(role=>roles.includes(role)))})).filter(group=>group.items.length),[roles]);
   const currentGroup=visibleGroups.find(group=>group.items.some(item=>activePath(pathname,item.href)))?.id??visibleGroups[0]?.id??'';
   const currentItem=visibleGroups.flatMap(group=>group.items).find(item=>activePath(pathname,item.href));
@@ -63,8 +70,9 @@ export function AdminNav({roles}:{roles:string[]}){
 
   return <>
     <details className="adminMobileNav" data-admin-mobile-nav>
-      <summary><span className="adminMobileNavIcon" aria-hidden="true">☰</span><span><b>Menú administrativo</b><small>{currentItem?.label??'Dashboard'} · {itemCount} funciones</small></span><span className="adminMobileNavChevron" aria-hidden="true">⌄</span></summary>
+      <summary><span className="adminMobileNavIcon" aria-hidden="true">☰</span><span><b>Menú administrativo</b><small>{mailboxActive?'Buzón de correo':currentItem?.label??'Dashboard'} · {itemCount} funciones</small></span><span className="adminMobileNavChevron" aria-hidden="true">⌄</span></summary>
       <div className="adminMobileNavPanel">
+        {canOpenMailbox && <Link className="adminNavQuickLink" href={mailbox} aria-current={mailboxActive?'page':undefined}><InterfaceIcon name="mail"/>Buzón de correo</Link>}
         {visibleGroups.map(group=><section key={group.id} className="adminMobileNavGroup"><h2><span aria-hidden="true">{group.icon}</span>{group.label}</h2><div>{group.items.map(item=><Link href={item.href} key={item.href} className={activePath(pathname,item.href)?'active':''}>{item.label}</Link>)}</div></section>)}
       </div>
     </details>
@@ -72,6 +80,7 @@ export function AdminNav({roles}:{roles:string[]}){
       <Link href="/admin" className="adminSidebarBrand" aria-label="CitaFuego Admin">
         <span className="adminMascotLogo" aria-hidden="true"/><span><b>CitaFuego</b><small>Admin</small></span>
       </Link>
+      {canOpenMailbox && <Link className="adminNavQuickLink" href={mailbox} aria-current={mailboxActive?'page':undefined}><InterfaceIcon name="mail"/>Buzón de correo</Link>}
       <nav className="adminNav">
         {visibleGroups.map(group=>{const expanded=expandedFor(group.id);return <section className="adminNavGroup" key={group.id}>
           <button type="button" className={`adminNavGroupButton ${currentGroup===group.id?'current':''}`} onClick={()=>toggle(group.id)} aria-expanded={expanded} aria-controls={`admin-nav-${group.id}`}>

@@ -4,6 +4,18 @@ const base=(process.env.E2E_BASE_URL||'http://127.0.0.1:3000').replace(/\/$/,'')
 function expect(value,message){if(!value)throw new Error(message);}
 
 const publicRoutes=['/','/iniciar-sesion','/registro','/community-guidelines','/help','/como-funciona','/explorar','/lima','/lima/miraflores','/guias','/guias/seguridad-en-citas-online','/safety','/seguridad-privacidad','/privacidad','/terminos','/verificacion','/blog-info','/stories-info','/premium-info','/para-ti-info','/random-connect','/match-intelligence'];
+const giftTiles = ['Amigo Secreto', 'Sorteador', 'Calendario', 'Ruleta', 'Tarjetas', 'Cumpleaños'];
+
+async function assertGiftTiles(page) {
+  const grid = page.getByRole('region', { name: 'Herramientas de regalos gratis' });
+  expect(await grid.getByRole('link').count() === 6, 'The gift shortcut grid must contain six links');
+  for (const name of giftTiles) {
+    expect(await grid.getByRole('link', { name, exact: true }).locator('svg[aria-hidden="true"]').count() === 1,
+      `Gift shortcut ${name} is missing its accessible icon treatment`);
+  }
+  const columns = await grid.locator('.interfaceTiles').evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' ').length);
+  expect(columns === 3, `The gift shortcut grid has ${columns} columns`);
+}
 
 async function assertGlobalNavigation(page,route){
   expect(await page.locator('[data-global-site-nav]').count()===1,`${route} does not render exactly one global site navigation`);
@@ -30,6 +42,7 @@ try{
   expect(await page.locator('meta[name="twitter:card"]').count()===1,'home Twitter card missing');
   expect(await page.locator('[data-preview-profile]').count()===4,'compact directory preview cards missing');
   await assertGlobalNavigation(page,'/');
+  await assertGiftTiles(page);
 
   await page.getByRole('button',{name:'Mujeres',exact:true}).click();
   expect(await page.locator('[data-preview-profile]:visible').count()===2,'gender directory filter failed');
@@ -66,6 +79,10 @@ try{
   const protectedResponse=await desktop.request.get(`${base}/perfil`,{maxRedirects:0});
   expect([302,303,307,308].includes(protectedResponse.status()),`/perfil returned ${protectedResponse.status()} instead of auth redirect`);
   expect((protectedResponse.headers()['x-robots-tag']||'').toLowerCase().includes('noindex'),'/perfil missing noindex header');
+  for (const route of ['/admin/email/buzon', '/admin/payments/shop', '/admin/payments/alipay']) {
+    const guestResponse = await desktop.request.get(base + route, { maxRedirects: 0 });
+    expect([302, 303, 307, 308].includes(guestResponse.status()), `${route} must send guests to login`);
+  }
 
   const sitemapResponse=await desktop.request.get(`${base}/sitemap.xml`);
   expect(sitemapResponse.status()===200,'sitemap unavailable');
@@ -81,6 +98,7 @@ try{
   const mobilePage=await mobile.newPage();
   await mobilePage.goto(`${base}/`,{waitUntil:'networkidle'});
   await assertGlobalNavigation(mobilePage,'mobile /');
+  await assertGiftTiles(mobilePage);
   const dimensions=await mobilePage.evaluate(()=>({width:window.innerWidth,scroll:document.documentElement.scrollWidth}));
   expect(dimensions.scroll<=dimensions.width+2,`mobile home horizontally overflows: ${JSON.stringify(dimensions)}`);
   await mobilePage.goto(`${base}/lima`,{waitUntil:'domcontentloaded'});
