@@ -39,7 +39,6 @@ export function LoveStoryBook(){
   const [photos,setPhotos]=useState<string[]>([]);
   const [text,setText]=useState('');
   function onPhotos(files:FileList){
-    const arr:string[]=[];
     Array.from(files).slice(0,20).forEach(f=>{const r=new FileReader();r.onload=()=>setPhotos(p=>[...p,String(r.result)]);r.readAsDataURL(f);});
   }
   async function dl(){
