@@ -14,6 +14,7 @@ import { BudgetTemplate, WishBook } from '@/components/shop/budget-wishbook';
 import { WeddingPlanner, TableCards } from '@/components/shop/wedding-tools';
 import { GardenPlanner, FriendshipBook } from '@/components/shop/garden-friendship';
 import { FamilyGamePack, BabyBook } from '@/components/shop/family-baby';
+import { GraduationBook, FarewellBook, PetBook } from '@/components/shop/memory-books';
 
 // Dispatches the real generator for "ready" products.
 export function ShopProductGenerator({ sku }: { sku: string }) {
@@ -42,6 +43,9 @@ export function ShopProductGenerator({ sku }: { sku: string }) {
     case 'FRIENDSHIP_BOOK': return <FriendshipBook />;
     case 'EDU_FAMILY_GAME_PACK': return <FamilyGamePack />;
     case 'BABY_GROWTH_BOOK': return <BabyBook />;
+    case 'EVENT_GRADUATION_BOOK': return <GraduationBook />;
+    case 'EVENT_FAREWELL_BOOK': return <FarewellBook />;
+    case 'PET_MEMORY_BOOK': return <PetBook />;
     default: return null;
   }
 }
