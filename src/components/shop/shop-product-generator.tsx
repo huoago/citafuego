@@ -16,7 +16,7 @@ import { GardenPlanner, FriendshipBook } from '@/components/shop/garden-friendsh
 import { FamilyGamePack, BabyBook } from '@/components/shop/family-baby';
 import { GraduationBook, FarewellBook, PetBook } from '@/components/shop/memory-books';
 import { CertificatePack } from '@/components/shop/certificate-pack';
-import { AstroYearReport } from '@/components/shop/astro-reports';
+import { AstroYearReport, NumerologyReport, CoupleReport, ChineseZodiacReport } from '@/components/shop/astro-reports';
 
 // Dispatches the real generator for "ready" products (30).
 export function ShopProductGenerator({ sku }: { sku: string }) {
@@ -52,6 +52,9 @@ export function ShopProductGenerator({ sku }: { sku: string }) {
     case 'DESIGN_SOCIAL_TEMPLATES': return <PosterGenerator />;
     case 'DESIGN_CUSTOM_CALENDAR': return <DigitalPlanner />;
     case 'ASTRO_YEAR_REPORT': return <AstroYearReport />;
+    case 'ASTRO_NUMEROLOGY_REPORT': return <NumerologyReport />;
+    case 'ASTRO_COUPLE_REPORT': return <CoupleReport />;
+    case 'ASTRO_CHINESE_ZODIAC': return <ChineseZodiacReport />;
     default: return null;
   }
 }
