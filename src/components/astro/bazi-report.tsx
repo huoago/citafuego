@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState, type FormEvent } from 'react';
-import { BirthFields, readBirthFields } from './birth-fields';
+import { BirthFields, readBirthFields, useAstroBrowserReady } from './birth-fields';
 import { downloadAstroReport } from './report-pdf';
 import { calculateBazi, compareBazi } from '@/lib/astro/bazi';
 import { offsetLabel, type BirthInput } from '@/lib/astro/birth-input';
@@ -31,6 +31,7 @@ function pdfPillars(chart: Chart) {
 }
 
 export function BaziReport() {
+  const browserReady = useAstroBrowserReady();
   const [compare, setCompare] = useState(false);
   const [report, setReport] = useState<{ chart: Chart; input: BirthInput; second?: Chart }>();
   const [error, setError] = useState('');
@@ -70,7 +71,8 @@ export function BaziReport() {
   }
 
   return <>
-    <form className="astroForm" onSubmit={submit}>
+    <noscript><p>Activa JavaScript para calcular la carta en tu navegador.</p></noscript>
+    <form className="astroForm" inert={!browserReady} onSubmit={submit}>
       <fieldset><legend>{compare ? 'Primera persona' : 'Datos de nacimiento'}</legend><BirthFields prefix="first" /></fieldset>
       <label className="astroCheckbox"><input type="checkbox" checked={compare} onChange={event => { setCompare(event.target.checked); setReport(undefined); setError(''); }} /> Comparar con otra persona</label>
       {compare && <fieldset><legend>Segunda persona</legend><BirthFields prefix="second" /></fieldset>}

@@ -30,6 +30,7 @@ async function assertAstro(page) {
   await page.getByRole('heading', { name: 'Cartas e informes personalizados' }).waitFor();
 
   await page.getByRole('link', { name: /Carta BaZi/ }).click();
+  await page.locator('.astroForm:not([inert])').waitFor();
   await page.locator('[name="first-date"]').fill('2024-02-04');
   await page.locator('[name="first-time"]').fill('03:28');
   await page.getByRole('button', { name: 'Calcular mi carta BaZi' }).click();
@@ -42,6 +43,7 @@ async function assertAstro(page) {
   await page.getByRole('heading', { name: 'Afinidad simbólica' }).waitFor();
 
   await page.goto(base + '/astro/carta-natal');
+  await page.locator('.astroForm:not([inert])').waitFor();
   await page.locator('[name="natal-date"]').fill('2000-01-01');
   await page.locator('[name="natal-time"]').fill('07:00');
   await page.getByRole('button', { name: 'Calcular carta natal' }).click();
@@ -50,6 +52,7 @@ async function assertAstro(page) {
   await assertReportDownload(page, 'carta-natal');
 
   await page.goto(base + '/astro/zi-wei');
+  await page.locator('.astroForm:not([inert])').waitFor();
   await page.locator('[name="date"]').fill('1998-07-08');
   await page.locator('[name="time"]').fill('13:00');
   await page.getByLabel('Parámetro tradicional').selectOption('male');
@@ -59,6 +62,7 @@ async function assertAstro(page) {
   await assertReportDownload(page, 'zi-wei');
 
   await page.goto(base + '/astro/calendario-lunar');
+  await page.locator('.astroForm:not([inert])').waitFor();
   await page.getByLabel('Fecha gregoriana').fill('2024-02-10');
   await page.getByRole('button', { name: 'Consultar calendario lunar' }).click();
   await page.getByText(/Año 2024 · Mes 1 · Día 1 · Dragón/).waitFor();

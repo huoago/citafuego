@@ -3,7 +3,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { chartZodiac, calculateNatalChart } from '@/lib/astro/natal-chart';
 import { offsetLabel } from '@/lib/astro/birth-input';
-import { BirthFields, readBirthFields } from './birth-fields';
+import { BirthFields, readBirthFields, useAstroBrowserReady } from './birth-fields';
 import { downloadAstroReport } from './report-pdf';
 
 const locations = [
@@ -47,6 +47,7 @@ function Wheel({ chart }: { chart: Chart }) {
 }
 
 export function NatalReport() {
+  const browserReady = useAstroBrowserReady();
   const [location, setLocation] = useState('0');
   const chosen = locations[Number(location)];
   const [report, setReport] = useState<{ chart: Chart; label: string }>();
@@ -90,7 +91,8 @@ export function NatalReport() {
   }
 
   return <>
-    <form className="astroForm" onSubmit={submit}>
+    <noscript><p>Activa JavaScript para calcular la carta en tu navegador.</p></noscript>
+    <form className="astroForm" inert={!browserReady} onSubmit={submit}>
       <label className="astroField">Lugar de nacimiento <select name="location" value={location} onChange={event => setLocation(event.target.value)}>
         {locations.map((city, index) => <option key={city.name} value={index}>{city.name}</option>)}<option value="custom">Introducir coordenadas</option>
       </select></label>

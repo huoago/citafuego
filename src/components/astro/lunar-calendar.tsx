@@ -3,8 +3,10 @@
 import { useState, type FormEvent } from 'react';
 import { lunarCalendar } from '@/lib/astro/bazi';
 import { birthDateMax, birthDateMin } from '@/lib/astro/birth-input';
+import { useAstroBrowserReady } from './birth-fields';
 
 export function LunarCalendar() {
+  const browserReady = useAstroBrowserReady();
   const [result, setResult] = useState<{ date: string; calendar: ReturnType<typeof lunarCalendar> }>();
   const [error, setError] = useState('');
 
@@ -18,7 +20,8 @@ export function LunarCalendar() {
   }
 
   return <>
-    <form className="astroForm" onSubmit={submit}>
+    <noscript><p>Activa JavaScript para consultar el calendario.</p></noscript>
+    <form className="astroForm" inert={!browserReady} onSubmit={submit}>
       <label className="astroField">Fecha gregoriana <input max={birthDateMax} min={birthDateMin} name="date" required type="date" /></label>
       <button className="ctaButton" type="submit">Consultar calendario lunar</button>
     </form>

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { InterfaceIcon } from '@/components/interface/icon';
 import { useSiteLanguage } from '@/components/site-language';
 import { homeFeatureCopy } from '@/lib/home-feature-copy';
@@ -13,48 +13,53 @@ const features = [
   { id: 'studio', icon: 'canvas', href: '/gifts/canvas', secondary: '/gifts/album' },
 ] as const;
 const count = features.length + 1;
+const reducedMotionQuery = '(prefers-reduced-motion: reduce)';
+function subscribeToMotion(listener: () => void) {
+  const media = window.matchMedia(reducedMotionQuery);
+  media.addEventListener('change', listener);
+  return () => media.removeEventListener('change', listener);
+}
 
 export function HomeFeatureCarousel({ children }: { children: ReactNode }) {
   const language = useSiteLanguage();
   const copy = homeFeatureCopy[language];
   const [active, setActive] = useState(0);
-  const [playing, setPlaying] = useState(true);
+  const reducedMotion = useSyncExternalStore(subscribeToMotion, () => window.matchMedia(reducedMotionQuery).matches, () => false);
+  const [playPreference, setPlayPreference] = useState<boolean>();
+  const playing = playPreference ?? !reducedMotion;
   const [hovered, setHovered] = useState(false);
 
   useEffect(() => {
     if (!playing || hovered) return;
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let timer: number | undefined;
     const restart = () => {
       window.clearInterval(timer);
-      if (!document.hidden && !motion.matches) {
+      if (!document.hidden) {
         timer = window.setInterval(() => setActive(index => (index + 1) % count), 9000);
       }
     };
     restart();
-    motion.addEventListener('change', restart);
     document.addEventListener('visibilitychange', restart);
     return () => {
       window.clearInterval(timer);
-      motion.removeEventListener('change', restart);
       document.removeEventListener('visibilitychange', restart);
     };
   }, [hovered, playing]);
 
   function select(index: number) {
-    setPlaying(false);
+    setPlayPreference(false);
     setActive((index + count) % count);
   }
 
   return <section className="homeFeatureCarousel" aria-label={copy.label} data-home-carousel
     onFocusCapture={event => {
       // The rotation control manages its own state, including on keyboard activation.
-      if (!(event.target instanceof HTMLElement) || !event.target.closest('[data-carousel-play]')) setPlaying(false);
+      if (!(event.target instanceof HTMLElement) || !event.target.closest('[data-carousel-play]')) setPlayPreference(false);
     }}
     onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
     <div className="homeFeatureNav">
       <button type="button" data-carousel-play aria-label={playing ? copy.pause : copy.play}
-        onClick={() => setPlaying(value => !value)}><span aria-hidden="true">{playing ? 'Ⅱ' : '▶'}</span></button>
+        onClick={() => setPlayPreference(!playing)}><span aria-hidden="true">{playing ? 'Ⅱ' : '▶'}</span></button>
       <div className="homeFeatureTabs">
         {[copy.gifts, ...features.map(feature => copy[feature.id][0])].map((label, index) =>
           <button type="button" key={index} aria-pressed={active === index}

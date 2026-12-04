@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { calculateZiWei } from '@/lib/astro/zi-wei';
 import { birthDateMax, birthDateMin } from '@/lib/astro/birth-input';
+import { useAstroBrowserReady } from './birth-fields';
 import { downloadAstroReport } from './report-pdf';
 
 type Chart = ReturnType<typeof calculateZiWei>;
@@ -13,6 +14,7 @@ const prompts = [
 ];
 
 export function ZiWeiReport() {
+  const browserReady = useAstroBrowserReady();
   const [chart, setChart] = useState<Chart>();
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -44,7 +46,8 @@ export function ZiWeiReport() {
   }
 
   return <>
-    <form className="astroForm" onSubmit={submit}>
+    <noscript><p>Activa JavaScript para calcular la carta en tu navegador.</p></noscript>
+    <form className="astroForm" inert={!browserReady} onSubmit={submit}>
       <div className="astroFields">
         <label>Fecha de nacimiento <input name="date" type="date" min={birthDateMin} max={birthDateMax} required /></label>
         <label>Hora de nacimiento <input name="time" type="time" required /></label>
