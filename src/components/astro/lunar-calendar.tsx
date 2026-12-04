@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { lunarCalendar } from '@/lib/astro/bazi';
+import { lunarCalendar, lunarToGregorian } from '@/lib/astro/bazi';
 import { birthDateMax, birthDateMin } from '@/lib/astro/birth-input';
 import { useAstroBrowserReady } from './birth-fields';
 
@@ -10,12 +10,15 @@ export function LunarCalendar() {
   const [result, setResult] = useState<{ date: string; calendar: ReturnType<typeof lunarCalendar> }>();
   const [error, setError] = useState('');
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>, reverse = false) {
     event.preventDefault();
     setError('');
     setResult(undefined);
-    const date = String(new FormData(event.currentTarget).get('date'));
-    try { setResult({ date, calendar: lunarCalendar(date) }); }
+    const data = new FormData(event.currentTarget);
+    try {
+      const date = reverse ? lunarToGregorian(Number(data.get('year')), Number(data.get('month')), Number(data.get('day')), data.has('leap')) : String(data.get('date'));
+      setResult({ date, calendar: lunarCalendar(date) });
+    }
     catch (cause) { setError(cause instanceof Error ? cause.message : 'No se pudo consultar el calendario.'); }
   }
 
@@ -25,6 +28,18 @@ export function LunarCalendar() {
       <label className="astroField">Fecha gregoriana <input max={birthDateMax} min={birthDateMin} name="date" required type="date" /></label>
       <button className="ctaButton" type="submit">Consultar calendario lunar</button>
     </form>
+    <details className="astroAspects">
+      <summary>Convertir una fecha lunar a gregoriana</summary>
+      <form className="astroForm" inert={!browserReady} onSubmit={event => submit(event, true)}>
+        <div className="astroFields">
+          <label>Año lunar<input type="number" name="year" min="1901" max="2099" required/></label>
+          <label>Mes lunar<input type="number" name="month" min="1" max="12" required/></label>
+          <label>Día lunar<input type="number" name="day" min="1" max="30" required/></label>
+        </div>
+        <label className="astroCheckbox"><input type="checkbox" name="leap"/> Mes intercalar</label>
+        <button className="ctaButton" type="submit">Calcular fecha gregoriana</button>
+      </form>
+    </details>
     {error && <p className="astroError" role="alert">{error}</p>}
     {result && <section className="astroResult" aria-labelledby="lunar-date-heading">
       <h2 id="lunar-date-heading">Fecha lunar · {result.date}</h2>

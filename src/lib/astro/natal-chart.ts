@@ -18,12 +18,38 @@ const signThemes = [
 ];
 
 export const chartZodiac = zodiac.map((name, index) => ({ name, glyph: glyphs[index] }));
+export const zodiacTheme = (index: number) => signThemes[index];
 
 function zodiacPosition(raw: number) {
   const longitude = normalize(raw);
   const signIndex = Math.floor(longitude / 30);
   const minutes = Math.floor((longitude % 30) * 60);
   return { longitude, sign: zodiac[signIndex], signIndex, degrees: `${Math.floor(minutes / 60)}° ${String(minutes % 60).padStart(2, '0')}′` };
+}
+
+export function planetPositions(instant: Date) {
+  return [
+    { name: 'Sol', ...zodiacPosition(SunPosition(instant).elon) },
+    { name: 'Luna', ...zodiacPosition(EclipticGeoMoon(instant).lon) },
+    ...planets.map(([body, name]) => ({ name, ...zodiacPosition(Ecliptic(GeoVector(body, instant, true)).elon) })),
+  ];
+}
+
+type Position = ReturnType<typeof planetPositions>[number];
+
+function measureAspect(first: Position, second: Position, maximumOrb = 8) {
+  const difference = Math.abs(first.longitude - second.longitude);
+  const separation = Math.min(difference, 360 - difference);
+  return aspectTypes.filter(([angle, orb]) => Math.abs(separation - angle) <= Math.min(orb, maximumOrb))
+    .map(([angle, , name]) => ({ first: first.name, second: second.name, name, orb: Math.abs(separation - angle) }));
+}
+
+export function synastry(first: BirthInput, second: BirthInput) {
+  if (!first.time || !second.time) throw new Error('Ingresa ambas horas de nacimiento y el desfase UTC correspondiente.');
+  const personA = planetPositions(birthTimes(first).instant);
+  const personB = planetPositions(birthTimes(second).instant);
+  const aspects = personA.flatMap(a => personB.flatMap(b => measureAspect(a, b, 5))).sort((a, b) => a.orb - b.orb);
+  return { personA, personB, aspects };
 }
 
 export function calculateNatalChart(input: BirthInput & { latitude: number; longitude: number }) {
@@ -42,17 +68,8 @@ export function calculateNatalChart(input: BirthInput & { latitude: number; long
   const intersection = Math.atan2(-normalX, normalY);
   const east = -Math.sin(sidereal) * Math.cos(intersection) + Math.cos(sidereal) * Math.cos(tilt) * Math.sin(intersection);
   const ascendant = zodiacPosition(intersection / radians + (east < 0 ? 180 : 0));
-  const positions = [
-    { name: 'Sol', ...zodiacPosition(SunPosition(instant).elon) },
-    { name: 'Luna', ...zodiacPosition(EclipticGeoMoon(instant).lon) },
-    ...planets.map(([body, name]) => ({ name, ...zodiacPosition(Ecliptic(GeoVector(body, instant, true)).elon) })),
-  ].map(position => ({ ...position, house: (position.signIndex - ascendant.signIndex + 12) % 12 + 1 }));
-  const aspects = positions.flatMap((first, index) => positions.slice(index + 1).flatMap(second => {
-    const difference = Math.abs(first.longitude - second.longitude);
-    const separation = Math.min(difference, 360 - difference);
-    return aspectTypes.filter(([angle, orb]) => Math.abs(separation - angle) <= orb)
-      .map(([angle, , name]) => ({ first: first.name, second: second.name, name, orb: Math.abs(separation - angle) }));
-  })).sort((a, b) => a.orb - b.orb);
+  const positions = planetPositions(instant).map(position => ({ ...position, house: (position.signIndex - ascendant.signIndex + 12) % 12 + 1 }));
+  const aspects = positions.flatMap((first, index) => positions.slice(index + 1).flatMap(second => measureAspect(first, second))).sort((a, b) => a.orb - b.orb);
   const themes = [
     { title: 'Sol y expresión', description: `El Sol en ${positions[0].sign} se vincula simbólicamente con ${signThemes[positions[0].signIndex]}. ¿En qué actividad eliges mostrar esa parte de ti?` },
     { title: 'Luna y hábitos', description: `La Luna en ${positions[1].sign} propone reflexionar sobre ${signThemes[positions[1].signIndex]}. ¿Qué hábito te ayuda a recuperar el equilibrio?` },

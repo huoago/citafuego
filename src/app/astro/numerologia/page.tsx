@@ -1,7 +1,11 @@
 import type { Metadata } from 'next';
 import { publicMetadata } from '@/lib/seo';
-import { Numerology } from '@/components/astro/astro-tools';
+import { AstroToolPage } from '@/components/astro/tool-page';
+import { CulturalReportTool } from '@/components/astro/cultural-report-tool';
 
 export const metadata: Metadata = publicMetadata({ title: 'Numerología gratis: número de vida | CitaFuego Astro', description: 'Calcula tu número de vida y del nombre con la reducción numerológica tradicional. Entretenimiento cultural.', path: '/astro/numerologia' });
 
-export default function Page(){return <main className="legalPage"><p className="eyebrow">🔢 CitaFuego Astro · Gratis. Sin registro.</p><h1>Numerología: número de vida</h1><p>Calcula tu número de vida y del nombre. Entretenimiento cultural y de autoconocimiento.</p><Numerology/></main>;}
+export default function Page(){return <AstroToolPage title={{es:'Numerología',en:'Numerology',pt:'Numerologia',zh:'数字命理'}}
+  description="Calcula el camino de vida, el año personal y los números del nombre con pasos de reducción visibles.">
+  <CulturalReportTool product="ASTRO_NUMEROLOGY_REPORT"/>
+</AstroToolPage>;}

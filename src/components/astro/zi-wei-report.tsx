@@ -39,6 +39,8 @@ export function ZiWeiReport() {
       await downloadAstroReport('Carta Zi Wei Dou Shu', `${chart.date} · Fecha lunar ${chart.lunarDate}`, [
         { title: 'Indicadores tradicionales', lines: [`Estrella rectora natal: ${chart.soul}`, `Estrella rectora corporal: ${chart.body}`] },
         { title: 'Doce palacios y estrellas mayores', lines: chart.palaces.map(palace => `${palace.name} (${palace.stem} ${palace.branch}): ${palace.stars.join(', ') || 'sin estrella mayor en este palacio'}`) },
+        { title: 'Ciclos tradicionales de diez años', lines: [...chart.palaces].sort((a,b)=>a.ageRange[0]-b.ageRange[0]).map(palace =>
+          `${palace.ageRange.join('–')} · ${palace.name}${palace.transformations.length ? ` · ${palace.transformations.join(', ')}` : ''}`) },
         { title: 'Preguntas para reflexionar', lines: prompts },
       ], 'zi-wei');
     } catch { setError('La descarga falló. Vuelve a intentarlo.'); }
@@ -66,6 +68,8 @@ export function ZiWeiReport() {
         <h3>{palace.name} <span lang="zh-Hans">{palace.symbol}</span></h3>
         <p>{palace.stem} {palace.branch}{palace.body ? ' · Palacio corporal' : ''}</p>
         <p>{palace.stars.join(', ') || 'Sin estrella mayor en este palacio'}</p>
+        <p>Ciclo de edad tradicional: {palace.ageRange.join('–')}</p>
+        {palace.transformations.length > 0 && <small>Transformaciones: {palace.transformations.join(', ')}</small>}
       </article>)}</div>
       <h3>Preguntas para reflexionar</h3><ul>{prompts.map(prompt => <li key={prompt}>{prompt}</li>)}</ul>
       <button className="ctaButton" type="button" disabled={saving} onClick={save}>{saving ? 'Preparando PDF…' : 'Descargar informe PDF'}</button>

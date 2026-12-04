@@ -5,6 +5,7 @@ import { getPublicProfilesPage,getDirectoryAvailability } from '@/lib/showcase/s
 import { DirectoryGrid } from '@/components/showcase/directory-grid';
 import { DirectoryFilters } from '@/components/showcase/directory-filters';
 import { GoogleContinueLink } from '@/components/auth/google-continue-link';
+import { InteriorIntro } from '@/components/public/interior-intro';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,11 +29,8 @@ export default async function ExplorarPage({ searchParams }: { searchParams: Pro
   const profiles = await getPublicProfilesPage({ query, city, verified, sort, hasVideo, ageMin: ageMin ? Number(ageMin) : undefined, ageMax: ageMax ? Number(ageMax) : undefined, language, offset: 0, limit: 24 });
 
   return <main className="directoryPage">
-    <header className="directoryHeader">
-      <p className="eyebrow">Directorio · CitaFuego</p>
-      <h1>Descubre personas, historias y estilos de vida</h1>
-      <p className="lead">Perfiles personales publicados por sus titulares después de pasar la revisión de contenido. No hay precios por hora ni servicios: solo personas mostrando quiénes son.</p>
-    </header>
+    <InteriorIntro theme="studio" title="Descubre personas, historias y estilos de vida"
+      description="Explora perfiles públicos publicados por sus titulares y revisados por CitaFuego."/>
 
     <DirectoryFilters basePath="/explorar" current={{ query, city, sort, verified, hasVideo, ageMin, ageMax, language }} />
 

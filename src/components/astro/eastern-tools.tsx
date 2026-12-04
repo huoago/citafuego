@@ -1,7 +1,9 @@
 'use client';
 import { useState } from 'react';
 import { WU_XING_ES, WU_XING_ZH, WU_XING_SHENG, WU_XING_KE, wuxingRelation, BAGUA_XIAN_TIAN, BAGUA_HOU_TIAN, YIN_YANG } from '@/lib/astro/wuxing';
-import { tossSixLines, trigramsFromLines } from '@/lib/astro/iching';
+import { tossSixLines, hexagramFor, hexagrams, resolveLines, type Line, type Toss } from '@/lib/astro/iching';
+import { hexagramDescription, iChingReport } from '@/lib/astro/cultural-reports';
+import { ReportContent } from './cultural-report-tool';
 
 export function FiveElements(){
   const [a,setA]=useState('');const [b,setB]=useState('');
@@ -26,26 +28,40 @@ export function FiveElements(){
   </div>;
 }
 
-export function IChingToss(){
-  const [toss,setToss]=useState<ReturnType<typeof tossSixLines>|null>(null);
-  const [history,setHistory]=useState<string[]>([]);
-  function draw(){
-    const t=tossSixLines();
-    setToss(t);
-    const base=trigramsFromLines(t.base);const chg=trigramsFromLines(t.changed);
-    setHistory(h=>[...h,`${base.lower.symbol}${base.upper.symbol} → ${chg.lower.symbol}${chg.upper.symbol} (${t.moving} líneas móviles)`]);
-  }
-  return <div className="giftPanel">
-    <button className="ctaButton" onClick={draw}>Lanzar las 3 monedas (6 veces)</button>
-    {toss?<div>
-      <div className="giftStickerRow">{toss.lines.map((l,i)=><span key={i} className="giftParticipantChip">{l===6?'⚋ 6':l===7?'⚊ 7':l===8?'⚋ 8':'⚊ 9'}</span>)}</div>
-      {(()=>{const base=trigramsFromLines(toss.base);const chg=trigramsFromLines(toss.changed);return <div className="giftSecretCard">
-        <h2>{base.lower.symbol}{base.upper.symbol} → {chg.lower.symbol}{chg.upper.symbol}</h2>
-        <p>本卦: {base.lower.name} ({base.lower.zh}) sobre {base.upper.name} ({base.upper.zh})</p>
-        <p>变卦: {chg.lower.name} ({chg.lower.zh}) sobre {chg.upper.name} ({chg.upper.zh}) · {toss.moving} línea(s) móvil(es)</p>
-      </div>;})()}
-    </div>:<p className="giftHint">Método de las tres monedas: cada línea se forma con 3 lanzamientos (caras/sellos). 6=老阴, 7=少阳, 8=少阴, 9=老阳. Las líneas 6 y 9 cambian para formar la 变卦.</p>}
-    {history.length?<div className="giftStickerRow">{history.map((h,i)=><span key={i} className="giftParticipantChip">{h}</span>)}</div>:null}
-    <p className="giftHint">El cálculo de 本卦/变卦 es correcto según el método tradicional. Entretenimiento y reflexión cultural; no predice el futuro.</p>
-  </div>;
+export function IChingToss({ edition }: { edition?: string } = {}) {
+  const [toss, setToss] = useState<Toss>();
+  const [manual, setManual] = useState<Line[]>([7, 7, 7, 7, 7, 7]);
+  const [selected, setSelected] = useState(1);
+  const entry = hexagrams[selected - 1];
+  const initial = toss ? hexagramFor(toss.base) : undefined;
+  const changed = toss ? hexagramFor(toss.changed) : undefined;
+  return <>
+    <section className="astroForm">
+      <h2>Tirada de tres monedas</h2>
+      <p>Seis líneas, de abajo hacia arriba. Los valores 6 y 9 cambian; 7 y 8 permanecen.</p>
+      <button className="ctaButton" type="button" onClick={() => setToss(tossSixLines())}>Lanzar las tres monedas</button>
+      <details className="astroAspects"><summary>Introducir mis seis líneas</summary>
+        <div className="astroFields">{manual.map((line, i) => <label key={i}>Línea {i + 1}<select value={line} onChange={event => {
+          const value = Number(event.target.value) as Line;
+          setManual(previous => previous.map((item, index) => index === i ? value : item));
+        }}>{[6, 7, 8, 9].map(value => <option key={value}>{value}</option>)}</select></label>)}</div>
+        <button type="button" className="ghostButton" onClick={() => setToss(resolveLines(manual))}>Interpretar mis líneas</button>
+      </details>
+      {toss && initial && changed && <div className="astroReadingCard" aria-live="polite">
+        <strong>{toss.lines.join(' · ')} (de abajo a arriba)</strong>
+        <p>Principal: {initial.symbol} {initial.number}. {initial.name}</p>
+        <p>Resultante: {changed.symbol} {changed.number}. {changed.name} · {toss.moving} líneas móviles</p>
+      </div>}
+    </section>
+    <section className="astroResult">
+      <h2>Índice de los 64 hexagramas</h2>
+      <div className="astroForm"><label className="astroField">Elegir hexagrama<select value={selected} onChange={event => setSelected(Number(event.target.value))}>
+        {hexagrams.map(item => <option value={item.number} key={item.number}>{item.number}. {item.name} {item.chinese}</option>)}
+      </select></label></div>
+      <article className="astroReadingCard"><h3>{entry.symbol} {entry.number}. {entry.name} <span lang="zh-Hant">{entry.chinese}</span></h3>
+        {hexagramDescription(entry).map(line => <p key={line}>{line}</p>)}
+      </article>
+    </section>
+    {edition && toss && <section className="astroResult"><h2>Manual y lectura completa</h2><ReportContent report={iChingReport(toss)} edition={edition}/></section>}
+  </>;
 }

@@ -8,6 +8,11 @@ import { ShopCheckoutButton } from '@/components/shop/shop-checkout-button';
 import { AddToCartButton } from '@/components/shop/add-to-cart-button';
 import { isDesignEdition, isStudioMedia } from '@/lib/shop/studio-products';
 import { studioMediaOffer } from '@/lib/shop/studio-media';
+import { InteriorIntro } from '@/components/public/interior-intro';
+import { astroProducts, isAstroProduct, viewFreeTool } from '@/lib/astro/report-catalog';
+import { SiteText } from '@/components/site-language';
+import { AstrologicalSample } from '@/components/astro/astrological-sample';
+import { PRODUCT_I18N } from '@/lib/shop/i18n';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,17 +32,21 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
   const media = isStudioMedia(p.sku);
   const price = media ? await studioMediaOffer(p.sku) : p.priceMinor;
   const edition = media || isDesignEdition(p.sku);
+  const astro = isAstroProduct(p.sku) ? p.sku : undefined;
+  const translation = PRODUCT_I18N[p.sku];
 
   return <main className="legalPage">
-    <p className="eyebrow">🛍️ CitaFuego Shop · {cat?.label}</p>
-    <h1>{p.name}</h1>
-    <p className="giftLead">{p.desc}</p>
+    <InteriorIntro title={translation ? { es:p.name, en:p.en, ...translation } : p.name} description={astro ? astroProducts[astro].summary : p.desc}
+      theme={astro ? 'astro' : 'shop'} back={{href:'/shop',label:cat?.label ?? 'Tienda'}}/>
     <div className="adminMetricGrid">
       <div className="adminMetric"><small>Precio</small><strong>{price === null ? 'Pendiente' : formatPEN(price)}</strong></div>
       <div className="adminMetric"><small>Formato</small><strong>{p.formats}</strong></div>
       <div className="adminMetric"><small>Tipo de entrega</small><strong>{p.delivery === 'instant' ? 'Descarga inmediata' : p.delivery === 'personalized' ? 'Generación personalizada' : p.delivery === 'interactive' ? 'Enlace interactivo' : 'IA'}</strong></div>
     </div>
-    <p>SKU: <code>{p.sku}</code> · {p.en}</p>
+    {astro && <div className="homeFeatureActions astroProductActions">
+      <Link href={astroProducts[astro].tool} className="homeFeaturePrimary"><SiteText copy={viewFreeTool}/></Link>
+      <AstrologicalSample product={astro}/>
+    </div>}
     {!media && ready ? <AddToCartButton sku={p.sku} /> : null}
     {ready && price !== null ? (
       <div className="giftPanel">

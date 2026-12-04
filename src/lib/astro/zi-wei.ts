@@ -27,7 +27,10 @@ export function calculateZiWei(date: string, time: string, convention: 'male' | 
     palaces: chart.palaces.map(palace => {
       const [name, symbol] = palaces[palace.name] ?? [palace.name, ''];
       return { name, symbol, branch: palace.earthlyBranch, stem: palace.heavenlyStem,
-        stars: palace.majorStars.map(star => stars[star.name] ?? star.name), body: palace.isBodyPalace };
+        stars: palace.majorStars.map(star => stars[star.name] ?? star.name),
+        transformations: [...palace.majorStars, ...palace.minorStars].filter(star => star.mutagen).map(star => `${stars[star.name] ?? star.name} (${star.mutagen})`),
+        ageRange: palace.decadal.range,
+        body: palace.isBodyPalace };
     }),
   };
 }

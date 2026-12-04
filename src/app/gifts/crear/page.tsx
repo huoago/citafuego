@@ -4,6 +4,7 @@ import { publicMetadata } from '@/lib/seo';
 import { createClient } from '@/lib/supabase/server';
 import { GiftCreateForm } from '@/components/gifts/gift-create-form';
 import type { GiftTemplate } from '@/lib/gifts/client';
+import { InteriorIntro } from '@/components/public/interior-intro';
 
 export const dynamic='force-dynamic';
 export const metadata: Metadata = publicMetadata({
@@ -17,8 +18,7 @@ export default async function CreateGiftPage(){
   const {data}=await supabase.rpc('gift_list_templates');
   const templates=((data as {templates?:GiftTemplate[]}|null)?.templates??[]) as GiftTemplate[];
   return <main className="legalPage">
-    <p className="eyebrow">CitaFuego Gifts</p>
-    <h1>Crear sorpresa</h1>
+    <InteriorIntro theme="gifts" title="Crear sorpresa" description="Elige un calendario, una caja sorpresa o un muro de deseos." back={{href:'/gifts',label:'Regalos'}}/>
     <GiftCreateForm templates={templates}/>
     <p><Link href="/gifts">Volver al centro de regalos</Link></p>
   </main>;

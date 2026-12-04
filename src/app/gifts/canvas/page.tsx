@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { CanvasStudio } from '@/components/gifts/canvas-studio';
 import { DESIGN_EDITIONS } from '@/lib/shop/studio-products';
 import { absoluteUrl, publicMetadata } from '@/lib/seo';
+import { InteriorIntro } from '@/components/public/interior-intro';
 import '../creative.css';
 
 const path = '/gifts/canvas';
@@ -15,9 +16,7 @@ const schema = { '@context': 'https://schema.org', '@type': 'WebApplication', na
 export default function CanvasPage() {
   return <main className="legalPage">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
-    <p><Link href="/gifts">CitaFuego Gifts</Link></p>
-    <h1>{title}</h1>
-    <p>{description}</p>
+    <InteriorIntro theme="studio" title={title} description={description} back={{href:'/gifts',label:'Regalos'}}/>
     <p>Añade una capa y arrástrala. Arrastra el fondo para mover la vista. Selecciona varias capas con Mayús. El área de color marca el espacio que se descarga.</p>
     <CanvasStudio />
     <h2>Encarga un diseño de edición única</h2>

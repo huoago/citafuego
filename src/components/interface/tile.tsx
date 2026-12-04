@@ -1,8 +1,9 @@
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { InterfaceIcon, type InterfaceIconName } from './icon';
 
 export function InterfaceTile({ href, name, icon, description, detail }: {
-  href: string; name: string; icon: InterfaceIconName; description?: string; detail?: string;
+  href: string; name: ReactNode; icon: InterfaceIconName; description?: string; detail?: string;
 }) {
   return <Link className="interfaceTile" href={href}>
     <InterfaceIcon name={icon} />

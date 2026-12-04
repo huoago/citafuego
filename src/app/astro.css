@@ -64,6 +64,13 @@
 .astroTable tr[aria-current] { background: var(--interface-hover); }
 .astroAspects { margin: 12px 0; }
 .astroAspects summary { cursor: pointer; }
+.astroForm > .ctaButton { margin-top: 14px; }
+.astroResult > button { margin-block: 8px; }
+.astroReportSections { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 12px; margin: 12px 0; }
+.astroReadingCard { padding: 13px 16px; border: 1px solid var(--interface-border); border-radius: 12px; background: var(--interface-paper); color: var(--interface-ink); overflow-wrap: anywhere; }
+.astroReadingCard h3 { margin: 0 0 7px; }
+.astroReadingCard p { margin: 4px 0; }
+.astroProductActions { margin: 12px 0 18px; }
 
 @media (max-width: 620px) {
   .astroChartLayout { grid-template-columns: 1fr; }

@@ -30,7 +30,7 @@ function pdfPillars(chart: Chart) {
   return chart.pillars.map(pillar => `${pillar.label}: ${pillar.spelling} (${pillar.animal}), ${pillar.elements.join(' / ')}, ${pillar.polarity}`);
 }
 
-export function BaziReport() {
+export function BaziReport({ edition }: { edition?: string } = {}) {
   const browserReady = useAstroBrowserReady();
   const [compare, setCompare] = useState(false);
   const [report, setReport] = useState<{ chart: Chart; input: BirthInput; second?: Chart }>();
@@ -43,8 +43,8 @@ export function BaziReport() {
     setError('');
     setReport(undefined);
     const data = new FormData(event.currentTarget);
-    const input = readBirthFields(data, 'first');
     try {
+      const input = readBirthFields(data, 'first');
       const chart = calculateBazi(input);
       const second = compare ? calculateBazi(readBirthFields(data, 'second')) : undefined;
       setReport({ chart, input, second });
@@ -65,7 +65,7 @@ export function BaziReport() {
         { title: 'Método', lines: [pillarNotes, ...(input.time ? [] : ['Sin hora de nacimiento. Se muestran tres pilares y se usa el mediodía local para los términos solares.'])] },
       ];
       if (second) sections.splice(2, 0, { title: 'Segunda carta y afinidad', lines: [...pdfPillars(second), compareBazi(chart, second)] });
-      await downloadAstroReport('Carta BaZi', `${input.date} · ${input.time || 'Hora desconocida'} · ${offsetLabel(input.offset)}`, sections, 'bazi');
+      await downloadAstroReport('Carta BaZi', `${input.date} · ${input.time || 'Hora desconocida'} · ${offsetLabel(input.offset)}`, sections, 'bazi', { edition });
     } catch { setError('La descarga falló. Vuelve a intentarlo.'); }
     finally { setSaving(false); }
   }
@@ -76,7 +76,7 @@ export function BaziReport() {
       <fieldset><legend>{compare ? 'Primera persona' : 'Datos de nacimiento'}</legend><BirthFields prefix="first" /></fieldset>
       <label className="astroCheckbox"><input type="checkbox" checked={compare} onChange={event => { setCompare(event.target.checked); setReport(undefined); setError(''); }} /> Comparar con otra persona</label>
       {compare && <fieldset><legend>Segunda persona</legend><BirthFields prefix="second" /></fieldset>}
-      <p className="astroNote">Usa el desfase de tu lugar de nacimiento en esa fecha. Para Lima, el valor habitual es UTC-05:00.</p>
+      <p className="astroNote">Selecciona la zona del lugar de nacimiento o el desfase UTC documentado.</p>
       <button className="ctaButton" type="submit">{compare ? 'Comparar cartas BaZi' : 'Calcular mi carta BaZi'}</button>
     </form>
     {error && <p className="astroError" role="alert">{error}</p>}

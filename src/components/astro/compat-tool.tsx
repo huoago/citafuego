@@ -16,13 +16,13 @@ export function CompatibilityTool(){
       <label>Signo 2<select value={b} onChange={e=>setB(e.target.value)}><option value="">…</option>{ZODIAC_NAMES.map(z=><option key={z} value={z}>{z}</option>)}</select></label>
     </div>
     <button className="ctaButton" onClick={calc}>Calcular compatibilidad</button>
-    {out?<div className="giftSecretCard"><h2>{out.score}/100</h2><p>{out.text}</p><p className="giftHint">{out.note}</p></div>:null}
+    {out?<div className="astroReadingCard" role="status"><p>{out.text}</p><p className="astroNote">{out.note}</p></div>:null}
     <h3>Compatibilidad de signo chino (生肖)</h3>
     <div className="giftRow2">
       <label>Signo 1<select value={ca} onChange={e=>setCa(e.target.value)}><option value="">…</option>{CHINESE_ZODIAC_NAMES.map(z=><option key={z} value={z}>{z}</option>)}</select></label>
       <label>Signo 2<select value={cb} onChange={e=>setCb(e.target.value)}><option value="">…</option>{CHINESE_ZODIAC_NAMES.map(z=><option key={z} value={z}>{z}</option>)}</select></label>
     </div>
     <button className="ctaButton" onClick={calcC}>Calcular compatibilidad china</button>
-    {cout?<div className="giftSecretCard"><h2>{cout.score}/100</h2><p>{cout.text}</p><p className="giftHint">Basado en grupos tradicionales (三合/六合). Entretenimiento cultural.</p></div>:null}
+    {cout?<div className="astroReadingCard" role="status"><p>{cout.text}</p><p className="astroNote">Basado en grupos tradicionales (三合/六合). Entretenimiento cultural.</p></div>:null}
   </div>;
 }

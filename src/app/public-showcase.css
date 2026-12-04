@@ -5,25 +5,28 @@
 }
 
 @media (min-width: 1100px) {
-  body:has(.publicShowcase) { --showcase-end: calc(var(--showcase-pad) + var(--service-rail-width) + 16px); }
+  body:has(.publicShowcase, [data-service-rail]) { --showcase-end: calc(var(--showcase-pad) + var(--service-rail-width) + 16px); }
 }
 
-body:has(.publicShowcase) .globalSiteNavInner {
+body:has(.publicShowcase, [data-service-rail]) .globalSiteNavInner {
   width: auto;
   margin-inline: var(--showcase-pad);
 }
 
 .publicShowcase.legalPage,
+body:has([data-service-rail]) main.legalPage,
+.compactInterior.legalPage,
+body:has([data-service-rail]) :is(.directoryPage, .v15InfoMain),
 .publicShowcase .homeShowcaseContent {
   width: 100%;
   max-width: none;
   padding-inline: var(--showcase-pad) var(--showcase-end);
 }
 
-.publicShowcase.legalPage { padding-block: clamp(26px, 4vw, 56px) 64px; }
+.publicShowcase.legalPage, .compactInterior.legalPage, body:has([data-service-rail]) :is(main.legalPage, .directoryPage, .v15InfoMain) { padding-block: clamp(18px, 2.2vw, 36px) 64px; }
 .publicShowcase.legalPage > :is(p, ol) { max-width: 76ch; }
 .publicShowcase .interfaceTilesCompact { max-width: none; }
-.publicShowcase .homeShowcaseContent { padding-block: clamp(22px, 3vw, 40px) 64px; }
+.publicShowcase .homeShowcaseContent { padding-block: clamp(12px, 1.4vw, 24px) 64px; }
 
 @media (min-width: 1000px) {
   .publicShowcase .giftsToolMatrix > .interfaceTilesCompact { grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -75,6 +78,8 @@ body:has(.publicShowcase) .globalSiteNavInner {
 .homeFeatureCarousel {
   position: relative;
   isolation: isolate;
+  margin: 14px var(--showcase-end) 0 var(--showcase-pad);
+  border-radius: 15px;
   color: #fff8f5;
   background: #1d1522;
 }
@@ -85,8 +90,9 @@ body:has(.publicShowcase) .globalSiteNavInner {
   grid-area: 1 / 1;
   display: grid;
   align-content: center;
-  min-height: clamp(390px, 58svh, 680px);
-  padding: clamp(30px, 5vw, 96px) var(--showcase-end) clamp(30px, 5vw, 96px) var(--showcase-pad);
+  min-height: clamp(205px, 28svh, 285px);
+  padding: clamp(18px, 2.7vw, 42px);
+  border-radius: 15px 15px 0 0;
   background-color: var(--feature-base);
   background-image: linear-gradient(90deg, rgb(16 12 21 / 96%) 0%, rgb(16 12 21 / 87%) 29%, rgb(16 12 21 / 43%) 60%, rgb(16 12 21 / 12%) 100%), var(--feature-photo);
   background-position: center, right 55%;
@@ -102,8 +108,8 @@ body:has(.publicShowcase) .globalSiteNavInner {
 .homeFeature-studio { --feature-base: #472840; --feature-photo: url('/showcase/studio.webp'); }
 
 .homeFeatureCopy { max-width: min(46rem, 64%); }
-.homeFeatureCopy h2 { color: #fff8f5; margin: 0; font-size: clamp(2rem, 4.4vw, 5rem); font-weight: 800; line-height: 1.07; letter-spacing: -.025em; }
-.homeFeatureCopy p { color: #fff2ed; max-width: 52ch; margin: 18px 0 26px; font-size: clamp(1rem, 1.5vw, 1.24rem); line-height: 1.55; }
+.homeFeatureCopy h2 { color: #fff8f5; margin: 0; font-size: clamp(1.52rem, 2.65vw, 2.9rem); font-weight: 800; line-height: 1.12; letter-spacing: -.02em; }
+.homeFeatureCopy p { color: #fff2ed; max-width: 58ch; margin: 9px 0 14px; font-size: clamp(.9rem, 1.1vw, 1.06rem); line-height: 1.44; }
 .homeFeatureActions { display: flex; flex-wrap: wrap; gap: 10px; }
 
 .homeFeatureActions a {
@@ -122,11 +128,11 @@ body:has(.publicShowcase) .globalSiteNavInner {
 .homeFeatureActions .homeFeatureSecondary:hover { background: #41314b; color: #fff8f5; }
 
 .homeFeatureNav, .homeFeatureTabs, .homeFeatureArrows { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-.homeFeatureNav { padding: 9px var(--showcase-end) 9px var(--showcase-pad); background: #241d2f; }
+.homeFeatureNav { padding: 6px clamp(12px, 2.7vw, 42px); border-radius: 0 0 15px 15px; background: #241d2f; }
 .homeFeatureTabs { flex: 1; }
 .homeFeatureCarousel .homeFeatureNav button {
   min-width: 42px;
-  min-height: 44px;
+  min-height: 38px;
   padding: 5px 10px;
   border: 1px solid #756581;
   border-radius: 9px;
@@ -141,15 +147,21 @@ body:has(.publicShowcase) .globalSiteNavInner {
 }
 
 .publicGiftIntro {
-  min-height: clamp(250px, 33svh, 400px);
+  min-height: clamp(155px, 22svh, 235px);
   display: grid;
   align-content: center;
-  padding: clamp(20px, 4vw, 58px);
+  padding: clamp(16px, 2.8vw, 42px);
   border-radius: 18px;
   background: linear-gradient(90deg, rgb(32 15 23 / 98%), rgb(32 15 23 / 82%) 44%, rgb(35 18 26 / 24%) 100%), #54212d url('/showcase/gifts.webp') right 51% / cover;
 }
 .publicGiftIntro :is(h1, p) { max-width: 56ch; color: #fff8f5; }
-.publicGiftIntro h1 { margin: 0; max-width: 27ch; font-size: clamp(1.8rem, 3.6vw, 3.9rem); line-height: 1.13; }
+.publicGiftIntro h1 { margin: 0; max-width: 30ch; font-size: clamp(1.5rem, 2.65vw, 2.75rem); line-height: 1.13; }
+.interiorIntro { margin-bottom: 18px; }
+.interiorIntro p { margin: 8px 0 0; }
+.interiorIntro .interiorBack { color: #ffe6d9; font-size: .87rem; width: fit-content; margin-bottom: 8px; }
+.interiorIntro[data-theme="astro"] { background-image: linear-gradient(90deg, #171322 4%, rgb(23 19 34 / 89%) 45%, rgb(23 19 34 / 34%)), url('/showcase/astro.webp'); }
+.interiorIntro[data-theme="shop"] { background-image: linear-gradient(90deg, #182720 4%, rgb(24 39 32 / 92%) 46%, rgb(24 39 32 / 33%)), url('/showcase/shop.webp'); }
+.interiorIntro[data-theme="studio"] { background-image: linear-gradient(90deg, #2e1c2b 4%, rgb(46 28 43 / 93%) 46%, rgb(46 28 43 / 38%)), url('/showcase/studio.webp'); }
 .publicGiftIntro .marketingActions { justify-content: flex-start; }
 .publicGiftIntro .ghostButton { background: #fff8f5; color: #291c25; }
 
@@ -196,12 +208,12 @@ body:has(.publicShowcase) .globalSiteNavInner {
 
 @media (max-width: 620px) {
   .homeFeaturePanel {
-    min-height: 420px;
+    min-height: 235px;
     align-content: end;
     background-image: linear-gradient(0deg, rgb(16 12 21 / 98%) 0%, rgb(16 12 21 / 93%) 34%, rgb(16 12 21 / 24%) 100%), var(--feature-photo);
   }
   .homeFeatureCopy { max-width: 100%; }
-  .homeFeatureCopy p { margin: 12px 0 18px; }
+  .homeFeatureCopy p { margin: 8px 0 12px; }
   .homeFeatureTabs { order: 1; flex: 1 0 100%; }
   .homeFeatureArrows { margin-left: auto; }
   .publicGiftIntro { background-image: linear-gradient(90deg, rgb(32 15 23 / 98%), rgb(32 15 23 / 77%) 100%), url('/showcase/gifts.webp'); }
