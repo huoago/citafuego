@@ -1,4 +1,5 @@
-// CitaFuego Shop catalog — 60 digital products (deduplicated), 6 categories.
+import { DESIGN_EDITIONS, STUDIO_MUSIC, STUDIO_VIDEO } from './studio-products';
+
 // Prices: operator-approved fixed prices + suggested initial prices for new SKUs.
 // Boost is a separate promotion service, not counted here.
 export type DeliveryType = 'instant' | 'personalized' | 'interactive' | 'ai';
@@ -8,6 +9,14 @@ export type ShopProduct = {
 };
 
 export const SHOP_PRODUCTS: readonly ShopProduct[] = [
+  ...DESIGN_EDITIONS.map((edition): ShopProduct => ({
+    ...edition, en: 'One-of-a-kind design', category: 'diseno', delivery: 'personalized',
+    formats: 'SVG', desc: 'Diseño original con tu dedicatoria y composición gráfica propia para cada compra.',
+  })),
+  { sku: STUDIO_MUSIC, slug: 'cancion-suno', name: 'Canción personalizada con Suno', en: 'Personalized song',
+    category: 'amor', priceMinor: 0, delivery: 'ai', formats: 'MP3', desc: 'Canción creada a partir de tu historia y revisada antes de la entrega.' },
+  { sku: STUDIO_VIDEO, slug: 'video-seedance', name: 'Video personalizado con Seedance', en: 'Personalized video',
+    category: 'diseno', priceMinor: 0, delivery: 'ai', formats: 'MP4', desc: 'Video vertical de cinco segundos creado a partir de tu descripción.' },
   // A. Festivos y regalos sorpresa
   { sku: 'GIFT_THEME_PREMIUM', slug: 'tema-premium-navidad', name: 'Tema premium de Navidad', en: 'Premium Christmas theme', category: 'festivos', priceMinor: 199, delivery: 'interactive', formats: 'Web', desc: '5 temas premium aplicables a tu calendario de Adviento.' },
   { sku: 'GIFT_CALENDAR_GOLD', slug: 'calendario-dorado', name: 'Calendario dorado', en: 'Golden calendar', category: 'festivos', priceMinor: 299, delivery: 'interactive', formats: 'Web + PNG', desc: 'Calendario de Adviento con tema dorado y póster en alta resolución.' },

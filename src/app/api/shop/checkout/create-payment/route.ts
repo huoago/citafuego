@@ -1,39 +1,51 @@
-import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { getYapeConfiguration } from '@/lib/mercado-pago/yape';
-import { createShopYapePayment } from '@/lib/mercado-pago/yape-shop';
-import { createClient } from '@/lib/supabase/server';
+import { createShopYapePayment, reconcileShopYapePayment } from '@/lib/mercado-pago/yape-shop';
+import { createServiceClient } from '@/lib/supabase/service';
+import { getShopCheckoutConfiguration } from '@/lib/shop/sales';
 
 export const dynamic = 'force-dynamic';
-
 const schema = z.object({
-  sku: z.string().regex(/^[A-Z0-9_]{3,64}$/),
-  session: z.string().min(1).max(128).optional(),
-  token: z.string().trim().min(8).max(256),
-  email: z.string().trim().email().max(254),
-  idempotencyKey: z.string().min(8).max(200),
+  skus: z.array(z.string().regex(/^[A-Z0-9_]{3,64}$/)).min(1).max(50),
+  session: z.string().uuid(), idempotencyKey: z.string().uuid(),
+  token: z.string().trim().min(8).max(256), email: z.string().trim().email().max(254),
+  expectedAmountMinor: z.number().int().positive().max(100_000_000),
+});
+const orderSchema = z.object({
+  orderId:z.string().uuid(), amountMinor:z.number().int().positive(),
+  status:z.enum(['created','captured','failed','refunded','disputed']), currency:z.literal('PEN'),
 });
 
 export async function POST(request: Request) {
-  if (request.headers.get('origin') !== new URL(request.url).origin) return NextResponse.json({ error: 'invalid_origin' }, { status: 403 });
-  const config = getYapeConfiguration();
-  if (!config) return NextResponse.json({ error: 'yape_not_configured' }, { status: 503 });
+  if (request.headers.get('origin') !== new URL(request.url).origin) return Response.json({ error: 'invalid_origin' }, { status: 403 });
+  const config = await getShopCheckoutConfiguration();
+  if (!config) return Response.json({ error: 'shop_checkout_unavailable' }, { status: 503 });
   const input = schema.safeParse(await request.json().catch(() => null));
-  if (!input.success) return NextResponse.json({ error: 'invalid_request' }, { status: 400 });
-
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc('create_shop_order', {
-    p_sku: input.data.sku, p_idempotency_key: input.data.idempotencyKey, p_session: input.data.session ?? 'anon',
+  if (!input.success || new Set(input.data.skus).size !== input.data.skus.length) {
+    return Response.json({ error: 'invalid_request' }, { status: 400 });
+  }
+  if (!input.data.skus.every(sku=>config.saleSkus.has(sku))) {
+    return Response.json({ error: 'product_unavailable' }, { status: 409 });
+  }
+  if (input.data.expectedAmountMinor < config.minimumMinor) return Response.json({ error: 'minimum_not_met' }, { status: 409 });
+  const service = createServiceClient();
+  const { data, error } = await service.rpc('create_shop_cart_order', {
+    p_skus: input.data.skus, p_idempotency_key: input.data.idempotencyKey, p_session: input.data.session,
   });
-  if (error) return NextResponse.json({ error: 'order_creation_failed' }, { status: 503 });
-  const order = data as { ok?: boolean; orderId?: string; amountMinor?: number; currency?: string; alreadyExists?: boolean } | null;
-  if (!order?.ok || !order.orderId) return NextResponse.json({ error: 'order_failed' }, { status: 409 });
-
+  const order = orderSchema.safeParse(data);
+  if (error || !order.success) return Response.json({ error: 'order_creation_failed' }, { status: 409 });
+  const { orderId, amountMinor, status } = order.data;
+  if (status !== 'created') return Response.json({ orderId, amountMinor, status });
+  if (amountMinor !== input.data.expectedAmountMinor || amountMinor < config.minimumMinor) {
+    return Response.json({ error: 'price_mismatch' }, { status: 409 });
+  }
   try {
-    const description = `CitaFuego Shop — ${input.data.sku}`;
-    const paymentId = await createShopYapePayment(config, order.orderId, input.data.token, input.data.email, order.amountMinor!, description);
-    return NextResponse.json({ ok: true, orderId: order.orderId, paymentId, amountMinor: order.amountMinor, currency: order.currency });
+    const id = await createShopYapePayment(config.payment, orderId, input.data.token, input.data.email, amountMinor, 'CitaFuego Shop');
+    const {error:linkError}=await service.from('gift_orders').update({provider_order_id:id})
+      .eq('id',orderId).eq('provider','yape').is('provider_order_id',null);
+    if(linkError) throw Error('payment_link_failed');
+    const status = await reconcileShopYapePayment(config.payment, id, orderId);
+    return Response.json({ orderId, status, amountMinor });
   } catch {
-    return NextResponse.json({ error: 'yape_provider_unavailable' }, { status: 503 });
+    return Response.json({ orderId, status:'processing' }, { status: 202 });
   }
 }
