@@ -2,6 +2,13 @@ import type { SiteLanguage } from './site-language';
 
 type FeatureCopy = [tab: string, title: string, description: string, primary: string, secondary: string];
 
+export const creativeToolCopy: Record<SiteLanguage, [string, string, string, string, string]> = {
+  es: ['Estudio creativo', 'Estudio Canvas', 'Álbum de recuerdos', 'Música con Suno', 'Video con Seedance'],
+  en: ['Creative studio', 'Canvas studio', 'Memory book', 'Music with Suno', 'Video with Seedance'],
+  pt: ['Estúdio criativo', 'Estúdio Canvas', 'Álbum de memórias', 'Música com Suno', 'Vídeo com Seedance'],
+  zh: ['创作工作室', 'Canvas 设计', '数字纪念册', 'Suno 音乐', 'Seedance 视频'],
+};
+
 export const homeFeatureCopy: Record<SiteLanguage, {
   label: string; pause: string; play: string; previous: string; next: string;
   gifts: FeatureCopy; astro: FeatureCopy; shop: FeatureCopy; studio: FeatureCopy;

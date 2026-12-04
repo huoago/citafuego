@@ -83,8 +83,8 @@ export default function RootLayout({children}:Readonly<{children:React.ReactNode
     <script dangerouslySetInnerHTML={{__html:serviceWorkerRegistration}} />
     <SiteLanguageProvider>
       <GlobalSiteNav/>
-      <SiteServiceRail/>
       {children}
+      <SiteServiceRail/>
     </SiteLanguageProvider>
     <GoogleAnalytics/>
     <AnalyticsConsentBanner/>

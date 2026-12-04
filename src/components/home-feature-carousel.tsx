@@ -54,15 +54,15 @@ export function HomeFeatureCarousel() {
     onFocusCapture={event => {
       // The rotation control manages its own state, including on keyboard activation.
       if (!(event.target instanceof HTMLElement) || !event.target.closest('[data-carousel-play]')) setPlayPreference(false);
-    }}
-    onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
+    }}>
     <div className="homeFeatureStage" aria-live={playing ? 'off' : 'polite'}>
       {features.map((feature, index) => {
         const [tab, title, description, primary, secondary] = copy[feature.id];
         const shown = active === index;
         return <section key={feature.id} id={`home-feature-${index}`} aria-label={tab} aria-hidden={!shown} inert={!shown}
           data-active={shown} className={`homeFeaturePanel homeFeature-${feature.id}`}>
-          <div className="homeFeatureCopy" lang={language === 'zh' ? 'zh-Hans' : language}>
+          <div className="homeFeatureCopy" lang={language === 'zh' ? 'zh-Hans' : language}
+            onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
             <h2>{title}</h2>
             <p>{description}</p>
             <div className="homeFeatureActions">
@@ -73,7 +73,7 @@ export function HomeFeatureCarousel() {
         </section>;
       })}
     </div>
-    <div className="homeFeatureNav">
+    <div className="homeFeatureNav" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
       <button type="button" data-carousel-play aria-label={playing ? copy.pause : copy.play}
         onClick={() => setPlayPreference(!playing)}><span aria-hidden="true">{playing ? 'Ⅱ' : '▶'}</span></button>
       <div className="homeFeatureTabs">

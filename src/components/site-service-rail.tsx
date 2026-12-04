@@ -39,7 +39,7 @@ export function SiteServiceRail() {
         mobile.current.querySelector('summary')?.focus();
       }
     }}>
-      <summary><InterfaceIcon name="mail"/>{title}</summary>
+      <summary aria-label={title}><InterfaceIcon name="mail"/><span>{title}</span></summary>
       <nav aria-label={title}>{links}</nav>
     </details>
   </aside>;

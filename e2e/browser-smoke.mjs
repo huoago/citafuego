@@ -1,6 +1,9 @@
 import { chromium } from 'playwright';
 
-const base=(process.env.E2E_BASE_URL||'http://127.0.0.1:3000').replace(/\/$/,'');
+const appUrl = new URL(process.env.E2E_BASE_URL || 'http://localhost:3000');
+// Next normalizes the loopback IP to localhost in its same-origin guard.
+if (appUrl.hostname === '127.0.0.1') appUrl.hostname = 'localhost';
+const base = appUrl.href.replace(/\/$/, '');
 function expect(value,message){if(!value)throw new Error(message);}
 
 const publicRoutes=['/','/iniciar-sesion','/registro','/community-guidelines','/help','/como-funciona','/explorar','/lima','/lima/miraflores','/guias','/guias/seguridad-en-citas-online','/safety','/seguridad-privacidad','/privacidad','/terminos','/verificacion','/blog-info','/stories-info','/premium-info','/para-ti-info','/random-connect','/match-intelligence'];
@@ -93,7 +96,7 @@ async function assertGiftTiles(page, expectedColumns) {
 async function assertServiceRail(page) {
   const rail = page.locator('[data-service-rail]');
   const first = await rail.boundingBox();
-  await page.evaluate(() => window.scrollTo(0, 850));
+  await page.evaluate(() => window.scrollTo({ top: 850, behavior: 'instant' }));
   const scroll = await page.evaluate(() => window.scrollY);
   const after = await rail.boundingBox();
   expect(first && after && scroll > 400 && first.x === after.x && first.y === after.y, 'service rail moved when the page scrolled');

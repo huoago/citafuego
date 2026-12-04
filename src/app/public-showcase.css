@@ -189,6 +189,8 @@ body:has(.publicShowcase) .globalSiteNavInner {
   .siteServiceMobile { display: block; }
   .siteServiceMobile summary { list-style: none; cursor: pointer; border-radius: 15px; }
   .siteServiceMobile summary::-webkit-details-marker { display: none; }
+  .siteServiceMobile:not([open]) summary { justify-content: center; width: 46px; }
+  .siteServiceMobile:not([open]) summary > span { display: none; }
   .publicShowcase.legalPage, .publicShowcase .homeShowcaseContent { padding-bottom: 76px; }
 }
 
