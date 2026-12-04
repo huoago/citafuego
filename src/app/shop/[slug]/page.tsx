@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { publicMetadata } from '@/lib/seo';
 import { shopProductBySlug, formatPEN, SHOP_CATEGORIES } from '@/lib/shop/catalog';
 import { ShopProductGenerator } from '@/components/shop/shop-product-generator';
+import { ShopCheckoutButton } from '@/components/shop/shop-checkout-button';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,6 +39,8 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
         <h2>Genera tu producto (muestra real)</h2>
         <p>Personaliza y descarga el archivo. Tras la compra, recibirás el mismo generador desbloqueado con tu entrega.</p>
         <ShopProductGenerator sku={p.sku} />
+        <h3>Compra y entrega</h3>
+        <ShopCheckoutButton sku={p.sku} priceLabel={formatPEN(p.priceMinor)} />
       </div>
     ) : (
       <div className="adminNotice warn"><strong>Disponible próximamente.</strong> Este producto está en catálogo pero su generación/entrega real aún no está habilitada. No se puede comprar todavía.</div>
