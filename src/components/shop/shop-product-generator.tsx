@@ -9,6 +9,7 @@ import { AnimalBook } from '@/components/shop/animal-book';
 import { OceanBook, PlantBook } from '@/components/shop/encyclopedias';
 import { TravelEnglish, TravelSpanish } from '@/components/shop/travel-books';
 import { CoupleChallenge } from '@/components/shop/couple-challenge';
+import { DigitalPlanner, HabitTracker } from '@/components/shop/planner-tools';
 
 // Dispatches the real generator for "ready" products.
 export function ShopProductGenerator({ sku }: { sku: string }) {
@@ -27,6 +28,8 @@ export function ShopProductGenerator({ sku }: { sku: string }) {
     case 'EDU_TRAVEL_ENGLISH': return <TravelEnglish />;
     case 'EDU_TRAVEL_SPANISH': return <TravelSpanish />;
     case 'LOVE_100_DAY_CHALLENGE': return <CoupleChallenge />;
+    case 'DESIGN_DIGITAL_PLANNER': return <DigitalPlanner />;
+    case 'DESIGN_HABIT_TRACKER': return <HabitTracker />;
     default: return null;
   }
 }
