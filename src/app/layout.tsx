@@ -15,6 +15,7 @@ import './commercial.css';
 import './showcase.css';
 import './gifts.css';
 import './interface.css';
+import './astro.css';
 import { GlobalSiteNav } from '@/components/global-site-nav';
 import { SiteLanguageProvider } from '@/components/site-language';
 import { AnalyticsConsentBanner, GoogleAnalytics } from '@/components/analytics/google-analytics';

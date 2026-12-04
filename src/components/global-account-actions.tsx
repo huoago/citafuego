@@ -40,6 +40,7 @@ export function GlobalAccountActions(){
     <details className="globalSiteMenu"><summary aria-label="Abrir menú">☰</summary><div className="globalSiteMenuPanel">
       <SiteNavLink href="/" copy={{es:'Inicio',en:'Home',pt:'Início',zh:'首页'}}/>
       <SiteNavLink href="/gifts" copy={{es:'Regalos',en:'Gifts',pt:'Presentes',zh:'礼物'}}/>
+      <SiteNavLink href="/astro" copy={{es:'Astrología y cultura oriental',en:'Astrology and East Asian traditions',pt:'Astrologia e cultura oriental',zh:'星座及东方传统文化'}}/>
       <SiteNavLink href="/shop" copy={{es:'Tienda',en:'Shop',pt:'Loja',zh:'商城'}}/>
       <SiteNavLink href="/events" copy={{es:'Eventos',en:'Events',pt:'Eventos',zh:'活动'}}/>
       <SiteNavLink href="/explorar" copy={{es:'Explorar',en:'Explore',pt:'Explorar',zh:'探索'}}/>
