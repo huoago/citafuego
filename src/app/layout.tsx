@@ -16,8 +16,10 @@ import './showcase.css';
 import './gifts.css';
 import './interface.css';
 import './astro.css';
+import './public-showcase.css';
 import { GlobalSiteNav } from '@/components/global-site-nav';
 import { SiteLanguageProvider } from '@/components/site-language';
+import { SiteServiceRail } from '@/components/site-service-rail';
 import { AnalyticsConsentBanner, GoogleAnalytics } from '@/components/analytics/google-analytics';
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_NAME, SITE_URL } from '@/lib/seo';
 
@@ -81,6 +83,7 @@ export default function RootLayout({children}:Readonly<{children:React.ReactNode
     <script dangerouslySetInnerHTML={{__html:serviceWorkerRegistration}} />
     <SiteLanguageProvider>
       <GlobalSiteNav/>
+      <SiteServiceRail/>
       {children}
     </SiteLanguageProvider>
     <GoogleAnalytics/>

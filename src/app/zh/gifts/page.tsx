@@ -11,11 +11,13 @@ export const metadata: Metadata = {
 };
 
 export default function ChineseGifts() {
-  return <main className="legalPage" lang="zh-Hans">
-    <h1>和朋友一起制作数字礼物</h1>
-    <p>创建惊喜日历、生日礼盒或节日贺卡。分享链接，邀请朋友留言，到约定的日期拆开祝福。</p>
-    <Link className="ctaButton" href="/gifts/crear">开始制作</Link>
-    <p>部分制作工具暂时使用西班牙语。</p>
+  return <main className="legalPage publicShowcase" lang="zh-Hans">
+    <header className="publicGiftIntro">
+      <h1>和朋友一起制作数字礼物</h1>
+      <p>创建惊喜日历、生日礼盒或节日贺卡。分享链接，邀请朋友留言，到约定的日期拆开祝福。</p>
+      <div className="marketingActions"><Link className="ctaButton" href="/gifts/crear">开始制作</Link><Link className="ghostButton" href="/events">活动日历</Link></div>
+    </header>
     <GiftsToolMatrix/>
+    <p>部分制作工具暂时使用西班牙语。</p>
   </main>;
 }

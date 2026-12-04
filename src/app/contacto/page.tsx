@@ -2,6 +2,8 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { publicMetadata } from '@/lib/seo';
 import { createClient } from '@/lib/supabase/server';
+import { mailboxConfig } from '@/lib/gifts/resend-mailbox';
+import { ContactFeedbackForm } from '@/components/contact-feedback-form';
 
 export const dynamic='force-dynamic';
 export const metadata: Metadata = publicMetadata({
@@ -17,10 +19,14 @@ export default async function ContactPage() {
   const {data}=await supabase.rpc('get_public_operator_profile');
   const op=(data??null) as OperatorInfo|null;
   const published=op?.published===true;
-  return <main className="legalPage">
+  const mailbox=mailboxConfig()?.mailbox;
+  const publicMailbox=mailbox && /^(contacto|contact|soporte|support|hola|hello)@/i.test(mailbox) ? mailbox : undefined;
+  return <main className="legalPage publicShowcase">
     <p className="eyebrow">CitaFuego · Soporte</p>
     <h1>Contacto y soporte</h1>
     <p>Usa el canal adecuado para que tu caso llegue al equipo correcto. No compartas contraseñas, códigos de verificación, datos completos de tarjeta ni contenido íntimo.</p>
+    {publicMailbox && <p>Correo de CitaFuego: <a href={`mailto:${publicMailbox}`}>{publicMailbox}</a></p>}
+    <ContactFeedbackForm/>
 
     <h2>Seguridad y abuso</h2>
     <p>Dentro de la plataforma, usa <strong>Reportar</strong> o <strong>Bloquear</strong> desde el perfil o el chat. Para riesgo inmediato, contacta a los servicios de emergencia de tu país. Para situaciones que no están dentro de la app, consulta el <Link href="/safety">Centro de seguridad</Link>.</p>

@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 const breadcrumb={'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'CitaFuego','item':absoluteUrl('/')},{'@type':'ListItem','position':2,'name':'Events','item':absoluteUrl('/en/events')}]};
 
 export default function EventsEnPage(){
-  return <main className="legalPage">
+  return <main className="legalPage publicShowcase">
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumb)}} />
     <p className="eyebrow">CitaFuego Gifts · Events</p>
     <h1>Special dates for gifting</h1>

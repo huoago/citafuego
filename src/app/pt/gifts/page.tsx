@@ -21,12 +21,13 @@ export const metadata: Metadata = {
 const breadcrumb={'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'CitaFuego','item':absoluteUrl('/')},{'@type':'ListItem','position':2,'name':'Presentes digitais','item':absoluteUrl('/pt/gifts')}]};
 
 export default function GiftsPtPage(){
-  return <main className="legalPage">
+  return <main className="legalPage publicShowcase">
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumb)}} />
-    <p className="eyebrow">CitaFuego Gifts · Grátis · Sem cadastro</p>
-    <h1>Presentes digitais que seus amigos preenchem com mensagens</h1>
-    <p>Crie um presente, compartilhe um link e deixe as pessoas que você ama escreverem mensagens secretas. Cada uma abre na sua data: uma por dia até o Natal, no aniversário ou quando você decidir.</p>
-    <div className="marketingActions"><Link className="ctaButton" href="/gifts/crear">Criar meu presente grátis</Link><Link className="ghostButton" href="/pt/events">Calendário de eventos</Link></div>
+    <header className="publicGiftIntro">
+      <h1>Presentes digitais que seus amigos preenchem com mensagens</h1>
+      <p>Crie um presente, compartilhe um link e deixe as pessoas que você ama escreverem mensagens secretas. Cada mensagem abre na data que você escolher.</p>
+      <div className="marketingActions"><Link className="ctaButton" href="/gifts/crear">Criar meu presente grátis</Link><Link className="ghostButton" href="/pt/events">Calendário de eventos</Link></div>
+    </header>
     <h2>Produtos em destaque</h2>
     <div className="giftTemplateGrid">
       <Link className="giftTemplateCard" href="/pt/gifts/christmas-advent-calendar"><span className="giftTemplateEmoji">🎄</span><strong>Calendário do Advento com Amigos</strong><small>24 mensagens secretas, uma por dia até o Natal. Comece antes de 1º de dezembro.</small></Link>

@@ -1,18 +1,17 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { InterfaceIcon } from '@/components/interface/icon';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useSiteLanguage } from '@/components/site-language';
 import { homeFeatureCopy } from '@/lib/home-feature-copy';
-import { localizedSitePath } from '@/lib/site-language';
 
 const features = [
-  { id: 'astro', icon: 'star', href: '/astro', secondary: '/astro/bazi' },
-  { id: 'shop', icon: 'bag', href: '/shop', secondary: '/gifts/temas' },
-  { id: 'studio', icon: 'canvas', href: '/gifts/canvas', secondary: '/gifts/album' },
+  { id: 'gifts', href: '/gifts/amigo-secreto', secondary: '/gifts/crear?tpl=advent_christmas_24' },
+  { id: 'astro', href: '/astro/horoscopo-2027', secondary: '/astro' },
+  { id: 'shop', href: '/shop/agenda-digital', secondary: '/shop/calendario-personalizado' },
+  { id: 'studio', href: '/gifts/album', secondary: '/gifts/canvas' },
 ] as const;
-const count = features.length + 1;
+const count = features.length;
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)';
 function subscribeToMotion(listener: () => void) {
   const media = window.matchMedia(reducedMotionQuery);
@@ -20,7 +19,7 @@ function subscribeToMotion(listener: () => void) {
   return () => media.removeEventListener('change', listener);
 }
 
-export function HomeFeatureCarousel({ children }: { children: ReactNode }) {
+export function HomeFeatureCarousel() {
   const language = useSiteLanguage();
   const copy = homeFeatureCopy[language];
   const [active, setActive] = useState(0);
@@ -35,7 +34,7 @@ export function HomeFeatureCarousel({ children }: { children: ReactNode }) {
     const restart = () => {
       window.clearInterval(timer);
       if (!document.hidden) {
-        timer = window.setInterval(() => setActive(index => (index + 1) % count), 9000);
+        timer = window.setInterval(() => setActive(index => (index + 1) % count), 3000);
       }
     };
     restart();
@@ -57,34 +56,35 @@ export function HomeFeatureCarousel({ children }: { children: ReactNode }) {
       if (!(event.target instanceof HTMLElement) || !event.target.closest('[data-carousel-play]')) setPlayPreference(false);
     }}
     onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
+    <div className="homeFeatureStage" aria-live={playing ? 'off' : 'polite'}>
+      {features.map((feature, index) => {
+        const [tab, title, description, primary, secondary] = copy[feature.id];
+        const shown = active === index;
+        return <section key={feature.id} id={`home-feature-${index}`} aria-label={tab} aria-hidden={!shown} inert={!shown}
+          data-active={shown} className={`homeFeaturePanel homeFeature-${feature.id}`}>
+          <div className="homeFeatureCopy" lang={language === 'zh' ? 'zh-Hans' : language}>
+            <h2>{title}</h2>
+            <p>{description}</p>
+            <div className="homeFeatureActions">
+              <Link className="homeFeaturePrimary" href={feature.href} prefetch={false}>{primary}</Link>
+              <Link className="homeFeatureSecondary" href={feature.secondary} prefetch={false}>{secondary}</Link>
+            </div>
+          </div>
+        </section>;
+      })}
+    </div>
     <div className="homeFeatureNav">
       <button type="button" data-carousel-play aria-label={playing ? copy.pause : copy.play}
         onClick={() => setPlayPreference(!playing)}><span aria-hidden="true">{playing ? 'Ⅱ' : '▶'}</span></button>
       <div className="homeFeatureTabs">
-        {[copy.gifts, ...features.map(feature => copy[feature.id][0])].map((label, index) =>
-          <button type="button" key={index} aria-pressed={active === index}
-            aria-controls={`home-feature-${index}`} onClick={() => select(index)}>{label}</button>)}
+        {features.map(({ id }, index) =>
+          <button type="button" key={id} aria-pressed={active === index}
+            aria-controls={`home-feature-${index}`} onClick={() => select(index)}>{copy[id][0]}</button>)}
       </div>
       <div className="homeFeatureArrows">
         <button type="button" aria-label={copy.previous} onClick={() => select(active - 1)}>‹</button>
         <button type="button" aria-label={copy.next} onClick={() => select(active + 1)}>›</button>
       </div>
     </div>
-    <div id="home-feature-0" hidden={active !== 0}>{children}</div>
-    {features.map((feature, index) => {
-      const [tab, title, description, primary, secondary] = copy[feature.id];
-      return <section key={feature.id} id={`home-feature-${index + 1}`} aria-label={tab} hidden={active !== index + 1}
-        className={`homeFeaturePanel homeFeature-${feature.id}`}>
-        <div>
-          <h2>{title}</h2>
-          <p>{description}</p>
-          <div className="marketingActions">
-            <Link className="ctaButton" href={localizedSitePath(feature.href, language)}>{primary}</Link>
-            <Link className="ghostButton" href={localizedSitePath(feature.secondary, language)}>{secondary}</Link>
-          </div>
-        </div>
-        <div className="homeFeatureIcon" aria-hidden="true"><InterfaceIcon name={feature.icon}/></div>
-      </section>;
-    })}
   </section>;
 }

@@ -2,7 +2,6 @@
 import {HomeDirectoryEnhancements} from '@/components/public/HomeDirectoryEnhancements';
 import {GoogleContinueLink} from '@/components/auth/google-continue-link';
 import {PublicDirectoryPreview} from '@/components/showcase/public-directory-preview';
-import {GiftsHomePromo} from '@/components/gifts/gifts-home-promo';
 import {HomeFeatureCarousel} from '@/components/home-feature-carousel';
 import {GiftsToolMatrix} from '@/components/gifts/gifts-tool-matrix';
 import {CreativeLinks} from '@/components/gifts/creative-links';
@@ -35,11 +34,11 @@ const districtLinks=[
 ] as const;
 
 export default function LandingPage(){
-  return <main className={styles.page} data-home-page>
+  return <main className={`${styles.page} publicShowcase`} data-home-page>
     <div className={styles.trustStrip}>🔥 CitaFuego · Solo adultos 18+ · perfiles y contenido sujetos a controles de seguridad y moderación</div>
 
-    <div className={styles.shell}>
-      <HomeFeatureCarousel><GiftsHomePromo/></HomeFeatureCarousel>
+    <HomeFeatureCarousel/>
+    <div className={`${styles.shell} homeShowcaseContent`}>
       <GiftsToolMatrix/>
       <CreativeLinks/>
       <HomeDirectoryEnhancements/>
