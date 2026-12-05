@@ -16,7 +16,7 @@ const focus: Record<Element, [personal: string, relationships: string, projects:
   Agua: ['escucha y adaptación', 'dejar tiempo para responder a temas delicados', 'observar antes de elegir una estrategia'],
 };
 
-function lunarAt(date: Date) {
+export function lunarAt(date: Date) {
   return Solar.fromYmdHms(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(),
     date.getUTCHours(), date.getUTCMinutes(), date.getUTCSeconds()).getLunar();
 }

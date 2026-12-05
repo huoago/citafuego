@@ -1,5 +1,8 @@
 import { AstroToolPage } from '@/components/astro/tool-page';
 import { publicMetadata } from '@/lib/seo';
+import { SiteText } from '@/components/site-language';
+import { chineseSourcesTitle } from '@/lib/astro/chinese-tool-directory';
+import Link from 'next/link';
 
 const title = 'Métodos y fuentes de CitaFuego Astro';
 const description = 'Referencias de astronomía, calendarios, cartas y tradiciones utilizadas para verificar o comparar las herramientas.';
@@ -15,6 +18,7 @@ const comparisons = [
 
 export default function MethodsPage() {
   return <AstroToolPage title={title} description={description}>
+    <nav className="astroDirectoryNav" aria-label="Fuentes de la tradición china"><Link href="/astro/tradicion-fuentes"><SiteText copy={chineseSourcesTitle}/></Link></nav>
     <div className="astroReportSections">{comparisons.map(item => <article key={item.title} className="astroReadingCard">
       <h2>{item.title}</h2><p>{item.method}</p>
       <ul>{item.refs.map(([label, href]) => <li key={href}><a href={href}>{label}</a></li>)}</ul>
