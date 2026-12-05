@@ -4,6 +4,8 @@ import type { InterfaceIconName } from '@/components/interface/icon';
 import { publicMetadata } from '@/lib/seo';
 import { InteriorIntro } from '@/components/public/interior-intro';
 import { astroBack } from '@/lib/astro/report-catalog';
+import { SiteText } from '@/components/site-language';
+import { chineseSourcesTitle, chineseToolCategory, chineseTools } from '@/lib/astro/chinese-tool-directory';
 
 export const metadata = publicMetadata({
   title: 'Astrología y cultura oriental: carta BaZi, Zi Wei y carta natal | CitaFuego Astro',
@@ -44,13 +46,19 @@ export default function AstroHome() {
   return <main className="legalPage astroPage publicShowcase">
     <InteriorIntro title={astroBack} description={{es:'Calendario astronómico, cartas de nacimiento y tradiciones culturales. Herramientas gratuitas sin registro.',en:'Astronomical calendar, birth charts, and cultural traditions. Free tools with no account required.',pt:'Calendário astronômico, mapas natais e tradições culturais. Ferramentas grátis sem cadastro.',zh:'查询天象、排出生星盘，或体验八字、易经与生肖等传统文化工具。免费使用，无需注册。'}}/>
     <nav className="astroDirectoryNav" aria-label="Categorías de astrología">
-      <Link href="#cielo">Astronomía</Link><Link href="#informes">Cartas e informes</Link><Link href="#tradicion">Tradiciones</Link><Link href="#lecturas">Tarot y horóscopos</Link><Link href="/shop#astro">Informes PDF de la tienda</Link>
+      <Link href="#cielo">Astronomía</Link><Link href="#informes">Cartas e informes</Link><Link href="#tradicion">Tradiciones</Link><Link href="#tradicion-china"><SiteText copy={chineseToolCategory}/></Link><Link href="#lecturas">Tarot y horóscopos</Link><Link href="/shop#astro">Informes PDF de la tienda</Link>
     </nav>
     {groups.map(group => <section className="interfaceCategory" id={group.id} key={group.id} aria-labelledby={`${group.id}-title`}>
       <h2 id={`${group.id}-title`}>{group.title}</h2>
       <div className="interfaceTiles">{group.tools.map(([icon, name, description, href]) =>
         <InterfaceTile key={href} href={href} icon={icon} name={name} description={description} />)}
       </div>
+      {group.id === 'tradicion' && <section className="interfaceCategory oracleSource" id="tradicion-china" aria-labelledby="tradicion-china-title">
+        <h2 id="tradicion-china-title"><SiteText copy={chineseToolCategory}/></h2>
+        <div className="interfaceTiles">{Object.values(chineseTools).map(tool => <InterfaceTile key={tool.path} href={tool.path} icon={tool.icon}
+          name={<SiteText copy={tool.title}/>} description={<SiteText copy={tool.description}/>}/>)}</div>
+        <p className="astroNote"><Link href="/astro/tradicion-fuentes"><SiteText copy={chineseSourcesTitle}/></Link></p>
+      </section>}
     </section>)}
     <p className="astroNote">Las interpretaciones se ofrecen como tradición cultural, entretenimiento y reflexión personal. <Link href="/astro-calculation-licenses.txt">Fuentes de cálculo y licencias</Link>.</p>
   </main>;

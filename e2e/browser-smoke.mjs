@@ -112,6 +112,66 @@ async function assertAstro(page) {
   await page.getByRole('heading', { name: /64\. Antes de la culminación/ }).waitFor();
 }
 
+async function assertTraditionalTools(page) {
+  await page.goto(base + '/astro');
+  await page.getByRole('heading', {name:'Adivinación y atlas de la tradición china'}).waitFor();
+  await page.getByRole('link', {name:/Liu Yao · I Ching/}).click();
+  await page.locator('.astroForm:not([inert])').waitFor();
+  await page.getByLabel(/Hora de consulta/).fill('16:00');
+  await page.getByLabel(/Fecha de consulta/).fill('2025-01-16');
+  await page.getByLabel('Método de consulta').selectOption('manual');
+  await page.getByRole('combobox', {name:'Línea 1',exact:true}).selectOption('9');
+  await page.getByRole('button',{name:'Generar carta Liu Yao'}).click();
+  await page.getByText('44. 姤',{exact:true}).waitFor();
+  expect(await page.locator('.oracleTable tbody tr').count() === 6,'Liu Yao must show all lines');
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button',{name:'Guardar consulta (JSON)'}).click();
+  expect((await downloadPromise).suggestedFilename() === 'citafuego-liu-yao.json','Liu Yao record did not download');
+  await page.getByLabel('Método de consulta').selectOption('yarrow');
+  await page.getByRole('button',{name:'Generar carta Liu Yao'}).click();
+  await page.getByText('Ver las 18 operaciones de milenrama',{exact:true}).click();
+  expect(await page.locator('.astroAspects ol ul li').count() === 18,'Yarrow trace must show three operations for each line');
+
+  await page.goto(base + '/astro/mei-hua');
+  await page.getByRole('button',{name:'Recrear el caso clásico del ciruelo'}).click();
+  for (const hex of ['49. 革','44. 姤','31. 咸']) await page.getByText(hex,{exact:true}).waitFor();
+  await page.getByLabel('Método de consulta').selectOption('numbers');
+  await page.getByLabel('Primer número').fill('8');
+  await page.getByLabel('Segundo número').fill('16');
+  await page.getByRole('button',{name:'Generar carta Mei Hua'}).click();
+  await page.getByRole('article').filter({has:page.getByRole('heading',{name:'Principal',exact:true})}).getByText('2. 坤',{exact:true}).waitFor();
+
+  await page.goto(base + '/astro/quiromancia-china');
+  await page.locator('.astroForm:not([inert])').waitFor();
+  const palm = page.locator('.oracleAtlasDrawing');
+  expect(await palm.getAttribute('data-mirrored') === 'true','right hand drawing should be mirrored');
+  await page.locator('.oracleAtlasDiagram').getByRole('button',{name:'Pliegue humano',exact:true}).click();
+  await page.getByRole('heading',{name:'Pliegue humano',exact:true}).waitFor();
+  await page.getByLabel('Anota lo que observas en esta zona').selectOption('clear');
+  await page.getByLabel(/Elige la mano/).selectOption('left');
+  expect(await palm.getAttribute('data-mirrored') === 'false','left hand drawing did not update');
+  expect(await page.getByLabel('Anota lo que observas en esta zona').inputValue() === '', 'left and right observations must be separate');
+  await page.getByLabel(/Elige la mano/).selectOption('right');
+  expect(await page.getByLabel('Anota lo que observas en esta zona').inputValue() === 'clear', 'right hand observation should still exist');
+
+  await page.goto(base + '/astro/fisonomia-china');
+  await page.getByLabel('Mapa del rostro').selectOption('palaces');
+  expect(await page.locator('.oracleAtlasChoices button').count() === 12,'face atlas must include the twelve historical palaces');
+  await page.locator('.oracleAtlasChoices').getByRole('button',{name:'Palacio Tianzhai',exact:true}).click();
+  await page.getByText('Ambos ojos',{exact:true}).waitFor();
+  await page.getByRole('link',{name:'Consultar ediciones y fuentes'}).click();
+  await page.getByRole('link',{name:/Brhiza\/mingyu/}).waitFor();
+  await page.locator('.globalSiteLanguage summary').click();
+  await page.getByRole('button',{name:'简体中文'}).click();
+  await page.getByRole('heading',{name:'传统卦术与相术 · 方法与古籍'}).waitFor();
+  await page.goto(base + '/astro/fisonomia-china');
+  await page.getByLabel('图谱索引').selectOption('palaces');
+  await page.locator('.oracleAtlasChoices').getByRole('button',{name:'田宅宫',exact:true}).click();
+  await page.getByText('两眼',{exact:true}).waitFor();
+  await page.locator('.globalSiteLanguage summary').click();
+  await page.getByRole('button',{name:'Español'}).click();
+}
+
 async function assertAstroProducts(page) {
   const reports = ['informe-astrologico-2027','carta-astral','informe-pareja-astrologico','informe-tarot-amor','informe-numerologia',
     'informe-horoscopo-chino','informe-bazi','informe-feng-shui','manual-iching','manual-autoexploracion'];
@@ -255,6 +315,7 @@ try{
   await page.getByRole('link', { name: 'Calendario', exact: true }).waitFor();
   await assertServiceRail(page);
   await assertAstro(page);
+  await assertTraditionalTools(page);
   await assertAstroProducts(page);
   await desktop.close();
 

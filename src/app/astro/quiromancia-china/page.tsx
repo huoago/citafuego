@@ -1,0 +1,11 @@
+import { AstroToolPage } from '@/components/astro/tool-page';
+import { PalmAtlasTool } from '@/components/astro/chinese-atlas';
+import { chineseTools } from '@/lib/astro/chinese-tool-directory';
+import { publicMetadata } from '@/lib/seo';
+
+const {title,description,path} = chineseTools.palm;
+export const metadata = publicMetadata({title:title.es,description:description.es,path});
+
+export default function Page() {
+  return <AstroToolPage title={title} description={description}><PalmAtlasTool/></AstroToolPage>;
+}
