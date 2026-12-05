@@ -120,7 +120,7 @@ async function assertTraditionalTools(page) {
   await page.getByLabel(/Hora de consulta/).fill('16:00');
   await page.getByLabel(/Fecha de consulta/).fill('2025-01-16');
   await page.getByLabel('Método de consulta').selectOption('manual');
-  await page.getByLabel('Línea 1', {exact:true}).selectOption('9');
+  await page.getByRole('combobox', {name:'Línea 1',exact:true}).selectOption('9');
   await page.getByRole('button',{name:'Generar carta Liu Yao'}).click();
   await page.getByText('44. 姤',{exact:true}).waitFor();
   expect(await page.locator('.oracleTable tbody tr').count() === 6,'Liu Yao must show all lines');
