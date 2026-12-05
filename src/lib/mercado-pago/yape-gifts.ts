@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { getYapeConfiguration } from './yape';
 import { requireServiceRole } from '@/lib/commercial/payments';
 import { GIFT_PRODUCTS } from '@/lib/gifts/catalog';
+import { storeYapeAccounting } from '@/lib/payments/operations';
 
 const giftReferencePrefix = 'cf-gift-yape:';
 
@@ -83,6 +84,10 @@ export async function reconcileGiftYapePayment(config: Configuration, paymentId:
   });
   if (error || (expectedOrderId && data === 'not_found') || typeof data !== 'string') {
     throw new Error('yape_reconciliation_failed');
+  }
+  if (config.live && data !== 'not_found') {
+    await storeYapeAccounting(service,orderId,body,{id:payment.id,collectorId:config.collectorId,live:true,references:[reference],amountMinor})
+      .catch(()=>{ /* Approved gift delivery is independent of the financial observation. */ });
   }
   return data;
 }
