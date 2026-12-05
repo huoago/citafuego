@@ -34,6 +34,7 @@ export default async function Payments(){
     <div className="adminSectionHeader"><div><p className="eyebrow">Comercial · operaciones</p><h2>Pagos</h2><p className="muted">Centro operativo para proveedores, órdenes, suscripciones, conciliación y estado comercial. Los secretos nunca se muestran en HTML.</p></div>{canConfigure?<div className="adminInlineActions"><Link className="ghostButton" href="/admin/integrations">Configurar proveedores</Link><Link className="ghostButton" href="/admin/memberships">Productos y precios</Link></div>:null}</div>
     <nav className="interfaceTiles" aria-label="Operaciones de pago">
       <InterfaceTile href="/admin/payments/shop" name="Órdenes de tienda" icon="bag"/>
+      <InterfaceTile href="/admin/payments/operations" name="Conciliación digital y costos" icon="payment"/>
       {canConfigure && <InterfaceTile href="/admin/payments/alipay" name="Canales de Alipay" icon="payment"/>}
     </nav>
     <div className={`adminNotice ${c.gateOpen?'':'warn'}`}><b>Gate comercial:</b> {c.qualifiedRealUsers??0}/{c.threshold??100} usuarios calificados · PAYMENTS_ENABLED: <b>{payEnabled?'ON':'OFF'}</b> · faltan {c.remaining??0}. {c.gateOpen&&payEnabled?'El procesamiento comercial está habilitado.':'La administración está disponible, pero el cobro real permanece bloqueado hasta cumplir el gate y habilitarlo expresamente.'}</div>

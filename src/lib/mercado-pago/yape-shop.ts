@@ -2,6 +2,7 @@ import 'server-only';
 import { z } from 'zod';
 import { getYapeConfiguration } from './yape';
 import { requireServiceRole } from '@/lib/commercial/payments';
+import { storeYapeAccounting } from '@/lib/payments/operations';
 
 const shopReferencePrefix = 'cf-shop-yape:';
 type Configuration = NonNullable<ReturnType<typeof getYapeConfiguration>>;
@@ -64,5 +65,9 @@ export async function reconcileShopYapePayment(config: Configuration, paymentId:
     p_order: orderId, p_payment_id: payment.id, p_status: payment.status, p_amount: amountMinor, p_refunded: refunded,
   });
   if (error || (expectedOrderId && data === 'not_found') || typeof data !== 'string') throw new Error('yape_reconciliation_failed');
+  if (config.live && data !== 'not_found') {
+    await storeYapeAccounting(service,orderId,body,{id:payment.id,collectorId:config.collectorId,live:true,references:[reference],amountMinor})
+      .catch(()=>{ /* The finance panel can retrieve a missing statement without issuing another entitlement. */ });
+  }
   return data;
 }
