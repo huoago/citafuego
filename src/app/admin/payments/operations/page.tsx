@@ -35,14 +35,26 @@ export default async function PaymentOperations({searchParams}:{searchParams:Pro
     paypal:paypal.configured?`Credenciales ${paypal.environment} · aprobación para tienda sin verificar`:'Sin credenciales de API',
     'dlocal-go':'Afiliación y precios pendientes de confirmar','yape-empresa':'QR · conciliación manual','culqi':'Afiliación y tarifas pendientes de confirmar',
     izipay:'Afiliación y condiciones comerciales pendientes de confirmar'};
-  const outcomes:Record<string,string>={verified:'Movimiento verificado en Mercado Pago. Se actualizó el registro contable.',unavailable:'No se pudo verificar el movimiento con los datos disponibles.'};
+  const outcomes:Record<string,string>={
+    verified:'Movimiento verificado en Mercado Pago. Se consultó el registro contable.',
+    unavailable:'No se pudo completar la consulta.',
+    channel_unavailable:'No hay un canal de Mercado Pago de producción configurado.',
+    order_unavailable:'El registro de pedidos no respondió.',
+    missing_reference:'La orden carece de una referencia válida de Yape en PEN.',
+    provider_access_denied:'Mercado Pago denegó el acceso al movimiento para la credencial configurada.',
+    provider_not_found:'Mercado Pago no encontró el movimiento con la credencial configurada.',
+    provider_unavailable:'El proveedor no completó la consulta. Inténtalo de nuevo.',
+    payment_mismatch:'Mercado Pago respondió, pero uno o más datos de identidad, comercio, entorno, referencia o importe no coinciden con la orden.',
+    provider_response_incomplete:'La respuesta del proveedor no contiene todos los campos necesarios para conciliar.',
+    accounting_unavailable:'El pago pasó la validación, pero no se pudo escribir la observación contable.',
+  };
   return <section>
     <div className="adminSectionHeader"><div><h2>Conciliación de pagos digitales</h2><p>Pedidos de tienda, regalos y productos digitales. Montos separados por moneda.</p></div><Link className="ghostButton" href="/admin/payments">Volver a pagos</Link></div>
     <section className="adminPanel"><h3>Canales</h3><div className="adminTableWrap"><table className="adminTable">
       <thead><tr><th scope="col">Canal</th><th scope="col">Estado técnico y comercial</th></tr></thead><tbody>{paymentChannels.map(channel=><tr key={channel.id}><td><a href={channel.url}>{channel.name}</a></td><td>{statuses[channel.id]}</td></tr>)}</tbody>
     </table></div></section>
     <form className="adminFilters"><label>Fecha de creación <select name="days" defaultValue={span}>{['30','90','365'].map(d=><option key={d} value={d}>Últimos {d} días</option>)}</select></label><button>Aplicar</button></form>
-    {check&&outcomes[check]&&<p role="status" className="adminNotice">{outcomes[check]}</p>}
+    {check&&Object.hasOwn(outcomes,check)&&<p role="status" className="adminNotice">{outcomes[check]}</p>}
     {!snapshot?<p role="alert" className="adminNotice danger">No se pudo cargar el registro contable.</p>:<>
       <section className="adminPanel"><h3>Resumen por canal y moneda</h3><div className="adminTableWrap"><table className="adminTable">
         <thead><tr><th>Canal</th><th>Órdenes / enviadas</th><th>Cobradas / fallidas / reembolsadas</th><th>Éxito histórico</th><th>Cobros brutos</th><th>Reembolsos del proveedor</th><th>Comisiones verificadas</th><th>Neto según proveedor</th><th>Liberadas</th></tr></thead>
