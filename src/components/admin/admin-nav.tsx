@@ -24,6 +24,9 @@ const groups:NavGroup[]=[
     {href:'/admin/search',label:'Google y SEO',roles:['super_admin','growth','analyst','seo']},
   ]},
   {id:'commercial',label:'Comercial',icon:'◎',items:[
+    {href:'/admin/analytics',label:'Panel de tienda',roles:['super_admin','finance','growth','analyst','content']},
+    {href:'/admin/merchant/products',label:'Precios y ofertas',roles:['super_admin','finance','analyst']},
+    {href:'/admin/merchant/ads',label:'Contenido de anuncios',roles:['super_admin','finance','growth','analyst','content']},
     {href:'/admin/ads',label:'Publicidad',roles:['super_admin','finance']},
     {href:'/admin/memberships',label:'Membresías',roles:['super_admin','finance','analyst']},
     {href:'/admin/payments',label:'Pagos',roles:['super_admin','finance','analyst']},

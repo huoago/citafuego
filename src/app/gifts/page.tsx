@@ -1,3 +1,4 @@
+import { GiftAdSlot } from '@/components/gifts/gift-ad-slot';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { publicMetadata, absoluteUrl } from '@/lib/seo';
@@ -5,7 +6,8 @@ import { createClient } from '@/lib/supabase/server';
 import { CreativeLinks } from '@/components/gifts/creative-links';
 import { GiftsToolMatrix } from '@/components/gifts/gifts-tool-matrix';
 import { PRODUCT_VERSION } from '@/lib/product-version';
-import { GIFT_PRODUCTS, formatGiftPrice, giftCheckoutEnabled } from '@/lib/gifts/catalog';
+import { formatGiftPrice, giftCheckoutEnabled } from '@/lib/gifts/catalog';
+import { giftPriceOffers } from '@/lib/gifts/price-offers';
 import { InterfaceTile } from '@/components/interface/tile';
 
 export const dynamic='force-dynamic';
@@ -30,6 +32,7 @@ export const metadata: Metadata = {
 type Template={id:string;kind:string;label:Record<string,string>;description:Record<string,string>;defaultSlots:number;isPremium:boolean;themeCss:string};
 
 export default async function GiftsCenterPage(){
+  const prices=await giftPriceOffers();
   const supabase=await createClient();
   const {data}=await supabase.rpc('gift_list_templates');
   const templates=(Array.isArray((data as {templates?:Template[]}|null)?.templates)?((data as {templates:Template[]}).templates):[]) as Template[];
@@ -43,6 +46,7 @@ export default async function GiftsCenterPage(){
       <p>Crea un regalo, comparte un enlace y deja que las personas que quieres dejen mensajes secretos. Cada uno se abre en la fecha que tú eliges.</p>
       <div className="marketingActions"><Link className="ctaButton" href="/gifts/crear">Crear mi regalo gratis</Link><Link className="ghostButton" href="/events">Calendario de eventos</Link></div>
     </header>
+    <GiftAdSlot slotKey="gifts-hub" showVacancy={false}/>
     <GiftsToolMatrix />
     <CreativeLinks />
     <p><Link href="/gifts/temas">Ver muestras de temas y regalos</Link></p>
@@ -64,7 +68,7 @@ export default async function GiftsCenterPage(){
       <li><strong>Desbloquea</strong> un mensaje cada día. Nadie puede leerlos antes de su fecha: ni tú, ni nosotros.</li>
     </ol>
     <h2>Preguntas frecuentes</h2>
-    <p><strong>¿Es gratis?</strong> Sí: crear, compartir, escribir y desbloquear es 100% gratis y sin registro. Las funciones premium opcionales ya están disponibles: {GIFT_PRODUCTS.filter(({ sku }) => giftCheckoutEnabled(sku)).map(({ name, amountMinor }) => `${name} ${formatGiftPrice(amountMinor)}`).join(', ')} (pago con Yape).</p>
+    <p><strong>¿Es gratis?</strong> Sí: crear, compartir, escribir y desbloquear es 100% gratis y sin registro. Las funciones premium opcionales ya están disponibles: {prices.filter(({ sku }) => giftCheckoutEnabled(sku)).map(({ name, amountMinor }) => `${name} ${formatGiftPrice(amountMinor)}`).join(', ')} (pago con Yape).</p>
     <p><strong>¿Mis amigos necesitan cuenta?</strong> No. Solo abren el enlace y escriben su mensaje.</p>
     <p><strong>¿Pueden leer los mensajes antes de tiempo?</strong> El calendario entrega los mensajes cuando llega su fecha de desbloqueo, incluso para quien creó el regalo.</p>
     <p><strong>¿Qué pasa si perdí mi clave de administración?</strong> Guarda la clave que se muestra al crear. Si la pierdes, tu calendario sigue funcionando, pero no podrás administrarlo.</p>

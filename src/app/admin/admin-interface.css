@@ -256,3 +256,12 @@
   .adminLayout .adminHeader { align-items: flex-start; }
   .adminLayout .adminMailboxList a { grid-template-columns: minmax(0, 1fr); }
 }
+
+.merchantEdit { margin-block: .65rem; }
+.merchantEdit summary { cursor: pointer; padding: .55rem; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.merchantEdit summary small { margin-inline-start: auto; }
+.merchantEdit .adminForm { padding: .55rem; }
+.merchantChart { margin: 0; }
+.merchantBars { display: flex; gap: 2px; min-height: 120px; height: 9rem; align-items: end; margin-top: .5rem; border-bottom: 1px solid #a0aaa9; }
+.merchantBars div { background: #287e76; flex: 1; min-width: 0; border-radius: 3px 3px 0 0; }
+.merchantChartAxis { display: flex; justify-content: space-between; margin-top: .35rem; }

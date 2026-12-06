@@ -1,17 +1,17 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { publicMetadata } from '@/lib/seo';
-import { GIFT_PRODUCTS, formatGiftPrice, giftCheckoutEnabled } from '@/lib/gifts/catalog';
-
-const giftPrices = GIFT_PRODUCTS.map(({ amountMinor }) => amountMinor);
+import { formatGiftPrice, giftCheckoutEnabled } from '@/lib/gifts/catalog';
+import { giftPriceOffers } from '@/lib/gifts/price-offers';
 
 export const metadata: Metadata = publicMetadata({
   title: 'Política de pagos y reembolsos',
-  description: `Condiciones de los productos de pago de CitaFuego: Impulso de perfil S/6.99 y regalos digitales (${formatGiftPrice(Math.min(...giftPrices))} a ${formatGiftPrice(Math.max(...giftPrices))}) con Yape/Mercado Pago. Pago único, sin renovación automática.`,
+  description: 'Condiciones de los productos de pago de CitaFuego con Yape/Mercado Pago. Pago único, sin renovación automática.',
   path: '/reembolsos',
 });
 
-export default function RefundsPage() {
+export default async function RefundsPage() {
+  const prices=await giftPriceOffers();
   return <main className="legalPage">
     <p className="eyebrow">Pagos · Versión 2026-12-03</p>
     <h1>Política de pagos y reembolsos</h1>
@@ -20,7 +20,7 @@ export default function RefundsPage() {
     <h2>1. Productos</h2>
     <ul>
       <li><strong>Impulso de perfil – 7 días</strong> (BOOST_7D): S/6.99.</li>
-      {GIFT_PRODUCTS.filter(({ sku }) => giftCheckoutEnabled(sku)).map(({ sku, name, amountMinor }) => (
+      {prices.filter(({ sku }) => giftCheckoutEnabled(sku)).map(({ sku, name, amountMinor }) => (
         <li key={sku}><strong>{name}</strong>: {formatGiftPrice(amountMinor)}.</li>
       ))}
     </ul>

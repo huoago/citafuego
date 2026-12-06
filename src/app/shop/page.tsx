@@ -1,6 +1,9 @@
+import { GiftAdSlot } from '@/components/gifts/gift-ad-slot';
 import type { Metadata } from 'next';
 import { publicMetadata } from '@/lib/seo';
-import { SHOP_PRODUCTS, SHOP_CATEGORIES, formatPEN } from '@/lib/shop/catalog';
+import { getDigitalPrices } from '@/lib/shop/prices-server';
+import { PriceLabel } from '@/components/shop/price-label';
+import { SHOP_PRODUCTS, SHOP_CATEGORIES } from '@/lib/shop/catalog';
 import { InterfaceTile } from '@/components/interface/tile';
 import type { InterfaceIconName } from '@/components/interface/icon';
 import { InteriorIntro } from '@/components/public/interior-intro';
@@ -10,10 +13,12 @@ import { SiteText } from '@/components/site-language';
 export const metadata: Metadata = publicMetadata({ title: 'Tienda de productos digitales | CitaFuego Shop', description: 'Productos digitales personalizados: regalos, invitaciones, álbumes, informes astrológicos y material educativo. Descarga o genera al instante.', path: '/shop' });
 const icons = { festivos: 'gift', amor: 'heart', eventos: 'calendar', diseno: 'canvas', astro: 'star', educacion: 'book' } satisfies Record<string, InterfaceIconName>;
 
-export default function ShopHome(){
+export default async function ShopHome(){
+  const prices=await getDigitalPrices();
   return <main className="legalPage publicShowcase">
     <InteriorIntro title={SHOP_TITLE}
       description="Regalos personalizados, invitaciones, álbumes, informes y material educativo." theme="shop"/>
+    <GiftAdSlot slotKey="shop" showVacancy={false}/>
     <nav className="interfaceTiles interfaceTilesCompact" aria-label="Categorías de la tienda">
       {SHOP_CATEGORIES.map((category) => <InterfaceTile key={category.id} href={'#' + category.id} name={category.id === 'astro' ? <SiteText copy={SHOP_ASTRO_TITLE}/> : category.label} icon={icons[category.id]}/>)}
     </nav>
@@ -23,7 +28,7 @@ export default function ShopHome(){
         <h2>{c.id === 'astro' ? <SiteText copy={SHOP_ASTRO_TITLE}/> : c.label}</h2>
         <div className="interfaceTiles">{items.map((p) => <InterfaceTile key={p.sku} href={'/shop/' + p.slug}
           name={PRODUCT_I18N[p.sku] ? <SiteText copy={{es:p.name,en:p.en,...PRODUCT_I18N[p.sku]}}/> : p.name} icon={icons[c.id]}
-          description={p.formats} detail={p.priceMinor > 0 ? formatPEN(p.priceMinor) : undefined}/>)}</div>
+          description={p.formats} detail={p.priceMinor>0 ? <PriceLabel offer={prices[p.sku]} base={p.priceMinor}/> : undefined}/>)}</div>
       </section>;
     })}
   </main>;

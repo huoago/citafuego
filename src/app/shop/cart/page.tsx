@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { SiteText } from '@/components/site-language';
 import { useShopCartCtx } from '@/lib/shop/cart';
-import { formatPEN } from '@/lib/shop/catalog';
+import { PriceLabel } from '@/components/shop/price-label';
 import { InteriorIntro } from '@/components/public/interior-intro';
 
 const selectAll={es:'Seleccionar todo',en:'Select all',pt:'Selecionar tudo',zh:'全选'};
@@ -25,7 +25,7 @@ export default function CartPage() {
               onChange={e=>cart.select(p.sku,e.target.checked)}/><span>{p.name}</span></label>
             <Link href={'/shop/'+p.slug}><SiteText copy={{es:'Ver producto',en:'View product',pt:'Ver produto',zh:'查看商品'}}/></Link>
           </div>
-          <strong>{formatPEN(p.priceMinor)}</strong>
+          <PriceLabel offer={cart.prices[p.sku]} base={p.priceMinor}/>
           <div className="marketingActions">
             <button type="button" className="ghostButton" onClick={()=>cart.saveForLater(p.sku)}>
               <SiteText copy={{es:'Mover a favoritos',en:'Move to favorites',pt:'Mover para favoritos',zh:'移入收藏'}}/>

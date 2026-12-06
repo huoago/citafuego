@@ -24,6 +24,8 @@ export default function CookiesPage() {
     <h2>Almacenamiento local</h2>
     <p>Usamos claves de sesión para evitar contar dos veces la misma impresión, recordar el identificador de una compra en curso y conservar preferencias de la interfaz. No almacenamos contenido de chats privados en el servidor de CitaFuego para marketing.</p>
 
+    <h2>Medición opcional</h2>
+    <p>Si aceptas la medición, contabilizamos vistas de páginas públicas, vistas de productos y clics de anuncios en el panel. Los recuentos agregados usan la ruta pública y el día, sin guardar parámetros de enlaces, identidades de visitantes ni contenido privado. Google Analytics 4 se activa con la misma preferencia cuando está disponible.</p>
     <h2>Cómo controlarlas</h2>
     <p>Puedes borrar cookies y almacenamiento local desde la configuración de tu navegador. Si borras la cookie de sesión, tendrás que iniciar sesión de nuevo. Si bloqueas todas las cookies, algunas funciones de cuenta y pago no funcionarán.</p>
     <p>Para solicitar acceso, corrección o eliminación de datos, consulta la <Link href="/privacidad">Política de privacidad</Link> y el canal de <Link href="/contacto">Contacto y soporte</Link>.</p>

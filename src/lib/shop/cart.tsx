@@ -2,6 +2,8 @@
 import { createContext,useContext,useSyncExternalStore,type ReactNode } from 'react';
 import { SHOP_PRODUCTS,formatPEN,type ShopProduct } from '@/lib/shop/catalog';
 
+import type { DigitalPrices } from './prices';
+
 type CartItem = { sku:string; selected:boolean };
 type Shelf = { items:CartItem[]; favorites:string[] };
 const key='cf-shop-cart';
@@ -30,18 +32,19 @@ function subscribe(onChange:()=>void) {
   return ()=>{window.removeEventListener('storage',storageChanged);window.removeEventListener(key,onChange);};
 }
 
-function productList(skus: string[]) {
-  return skus.map(sku=>SHOP_PRODUCTS.find(p=>p.sku===sku)).filter((p):p is ShopProduct=>Boolean(p));
+function productList(skus: string[], prices:DigitalPrices) {
+  return skus.map(sku=>SHOP_PRODUCTS.find(p=>p.sku===sku)).filter((p):p is ShopProduct=>Boolean(p))
+    .map(product=>({...product,priceMinor:prices[product.sku]?.amountMinor ?? product.priceMinor}));
 }
 
 function update(change:(state:Shelf)=>Shelf) {
   try { localStorage.setItem(key,JSON.stringify(change(parse(stored()))));window.dispatchEvent(new Event(key)); } catch {}
 }
 
-export function useShopCart() {
+export function useShopCart(prices:DigitalPrices) {
   const state=parse(useSyncExternalStore(subscribe,stored,()=>empty));
-  const products=productList(state.items.map(item=>item.sku));
-  const selected=productList(state.items.filter(item=>item.selected).map(item=>item.sku));
+  const products=productList(state.items.map(item=>item.sku),prices);
+  const selected=productList(state.items.filter(item=>item.selected).map(item=>item.sku),prices);
   const totalMinor=selected.reduce((total,product)=>total+product.priceMinor,0);
   function add(sku:string) {
     update(old=>old.items.some(item=>item.sku===sku) ? old : {...old,items:[...old.items,{sku,selected:true}]});
@@ -60,7 +63,7 @@ export function useShopCart() {
   function saveForLater(sku:string) {
     update(old=>({...old,items:old.items.filter(item=>item.sku!==sku),favorites:[...new Set([...old.favorites,sku])]}));
   }
-  return { products,selected,favorites:productList(state.favorites),totalMinor,totalLabel:formatPEN(totalMinor),
+  return { products,selected,favorites:productList(state.favorites,prices),prices,totalMinor,totalLabel:formatPEN(totalMinor),
     add,remove,removePurchased,select,selectAll,toggleFavorite,saveForLater,
     has:(sku:string)=>state.items.some(item=>item.sku===sku),
     hasFavorite:(sku:string)=>state.favorites.includes(sku),
@@ -68,8 +71,8 @@ export function useShopCart() {
 }
 
 const Ctx=createContext<ReturnType<typeof useShopCart> | null>(null);
-export function ShopCartProvider({children}: {children:ReactNode}) {
-  const cart=useShopCart();
+export function ShopCartProvider({children,prices}: {children:ReactNode;prices:DigitalPrices}) {
+  const cart=useShopCart(prices);
   return <Ctx.Provider value={cart}>{children}</Ctx.Provider>;
 }
 export function useShopCartCtx() { return useContext(Ctx); }

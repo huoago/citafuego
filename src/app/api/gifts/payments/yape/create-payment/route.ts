@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getGiftCheckoutConfiguration } from '@/lib/gifts/sales';
-import { createYapeGiftPayment, giftYapeProductAmount, reconcileGiftYapePayment } from '@/lib/mercado-pago/yape-gifts';
+import { createYapeGiftPayment, reconcileGiftYapePayment } from '@/lib/mercado-pago/yape-gifts';
 import { createServiceClient } from '@/lib/supabase/service';
 import { giftCheckoutEnabled } from '@/lib/gifts/catalog';
+import { giftPriceOffers } from '@/lib/gifts/price-offers';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,8 +27,9 @@ export async function POST(request: Request) {
   const input = schema.safeParse(await request.json().catch(() => null));
   if (!input.success) return NextResponse.json({ error: 'invalid_request' }, { status: 400 });
   if (!giftCheckoutEnabled(input.data.sku)) return NextResponse.json({ error: 'sku_unavailable' }, { status: 409 });
-  const amount = giftYapeProductAmount(input.data.sku);
-  if (amount === null) return NextResponse.json({ error: 'sku_unavailable' }, { status: 404 });
+  const quote = (await giftPriceOffers()).find(product=>product.sku===input.data.sku && product.sellable);
+  const amount=quote?.amountMinor;
+  if (amount === undefined) return NextResponse.json({ error: 'sku_unavailable' }, { status: 404 });
   if (input.data.expectedAmountMinor !== amount) return NextResponse.json({ error: 'price_mismatch' }, { status: 409 });
 
   let supabase: ReturnType<typeof createServiceClient>;

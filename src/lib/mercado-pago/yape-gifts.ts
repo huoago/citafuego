@@ -3,14 +3,9 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import { getYapeConfiguration } from './yape';
 import { requireServiceRole } from '@/lib/commercial/payments';
-import { GIFT_PRODUCTS } from '@/lib/gifts/catalog';
 import { storeYapeAccounting } from '@/lib/payments/operations';
 
 const giftReferencePrefix = 'cf-gift-yape:';
-
-export function giftYapeProductAmount(sku: string): number | null {
-  return GIFT_PRODUCTS.find((product) => product.sku === sku)?.amountMinor ?? null;
-}
 
 const paymentSchema = z.object({
   id: z.union([z.number().int().safe().positive().transform(String), z.string().regex(/^\d{1,24}$/)]),

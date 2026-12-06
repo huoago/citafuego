@@ -1,3 +1,4 @@
+import { GiftAdSlot } from '@/components/gifts/gift-ad-slot';
 /* eslint-disable @next/next/no-html-link-for-pages */
 import {HomeDirectoryEnhancements} from '@/components/public/HomeDirectoryEnhancements';
 import {GoogleContinueLink} from '@/components/auth/google-continue-link';
@@ -38,6 +39,7 @@ export default function LandingPage(){
     <div className={styles.trustStrip}>🔥 CitaFuego · Solo adultos 18+ · perfiles y contenido sujetos a controles de seguridad y moderación</div>
 
     <HomeFeatureCarousel/>
+    <GiftAdSlot slotKey="home" showVacancy={false}/>
     <div className={`${styles.shell} homeShowcaseContent`}>
       <GiftsToolMatrix/>
       <CreativeLinks/>
