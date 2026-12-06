@@ -1,4 +1,5 @@
 'use client';
+import { saveEditionPdf, usePurchasedEdition } from './purchased-edition';
 import { useState } from 'react';
 import { jsPDF } from 'jspdf';
 
@@ -18,6 +19,7 @@ const CROPS: readonly { name: string; en: string; season: string; water: string;
 ];
 
 export function GardenPlanner(){
+  const edition = usePurchasedEdition();
   const [busy,setBusy]=useState(false); const [notice,setNotice]=useState('');
   function download(){
     setBusy(true);setNotice('');
@@ -39,12 +41,12 @@ export function GardenPlanner(){
         doc.text(`Riego: ${c.water} · Cosecha: ${c.harvest}`,M+8,y+18);
         y+=30;
       });
-      doc.save('planificador-huerto.pdf');
+      saveEditionPdf(doc, 'planificador-huerto.pdf', edition);
       setNotice('Planificador descargado (PDF).');
     }catch(e){setNotice('Error: '+String((e as Error).message));}
     finally{setBusy(false);}
   }
-  return <div className="giftPanel"><p>{CROPS.length} cultivos con temporada, riego y cosecha (datos generales).</p><button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
+  return <div className="giftPanel"><p>{CROPS.length} cultivos con temporada, riego y cosecha (datos generales).</p><button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
 }
 
 export const FRIENDSHIP_PROMPTS: readonly string[] = [
@@ -59,6 +61,7 @@ export const FRIENDSHIP_PROMPTS: readonly string[] = [
 ];
 
 export function FriendshipBook(){
+  const edition = usePurchasedEdition();
   const [busy,setBusy]=useState(false); const [notice,setNotice]=useState('');
   function download(){
     setBusy(true);setNotice('');
@@ -77,10 +80,10 @@ export function FriendshipBook(){
         doc.text(`${i+1}. ${p}`,M+8,y+2);
         y+=24;
       });
-      doc.save('libro-de-amistad.pdf');
+      saveEditionPdf(doc, 'libro-de-amistad.pdf', edition);
       setNotice('Libro descargado (PDF).');
     }catch(e){setNotice('Error: '+String((e as Error).message));}
     finally{setBusy(false);}
   }
-  return <div className="giftPanel"><p>{FRIENDSHIP_PROMPTS.length} preguntas para escribir recuerdos de amistad.</p><button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
+  return <div className="giftPanel"><p>{FRIENDSHIP_PROMPTS.length} preguntas para escribir recuerdos de amistad.</p><button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
 }

@@ -1,4 +1,5 @@
 'use client';
+import { saveEditionPdf, usePurchasedEdition } from './purchased-edition';
 import { useState } from 'react';
 import { jsPDF } from 'jspdf';
 
@@ -54,6 +55,7 @@ function pdfDoc(): jsPDF {
 }
 
 export function GreenHandbook(){
+  const edition = usePurchasedEdition();
   const [busy,setBusy]=useState(false);
   const [notice,setNotice]=useState('');
   function download(){
@@ -79,19 +81,20 @@ export function GreenHandbook(){
         doc.setFontSize(9);doc.setTextColor(120,120,120);doc.text(t.area,W-M-8,y,{align:'right'});
         y+=30;
       });
-      doc.save('30-dias-vida-verde.pdf');
+      saveEditionPdf(doc, '30-dias-vida-verde.pdf', edition);
       setNotice('Manual descargado (A4, multi-página).');
     }catch(e){setNotice('Error: '+String((e as Error).message));}
     finally{setBusy(false);}
   }
   return <div className="giftPanel">
     <p>{GREEN_TASKS.length} tareas verdes revisadas. Descarga el manual completo en PDF.</p>
-    <button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':'Descargar manual PDF (muestra)'}</button>
+    <button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':edition ? 'Descargar manual PDF' : 'Descargar manual PDF (muestra)'}</button>
     {notice?<p className="giftHint">{notice}</p>:null}
   </div>;
 }
 
 export function DateCards(){
+  const edition = usePurchasedEdition();
   const [busy,setBusy]=useState(false);
   const [notice,setNotice]=useState('');
   function download(){
@@ -113,14 +116,14 @@ export function DateCards(){
         doc.text(`${i+1}. ${idea}`,M+8,y);
         y+=26;
       });
-      doc.save('cartas-de-citas.pdf');
+      saveEditionPdf(doc, 'cartas-de-citas.pdf', edition);
       setNotice('Tarjetas descargadas (PDF).');
     }catch(e){setNotice('Error: '+String((e as Error).message));}
     finally{setBusy(false);}
   }
   return <div className="giftPanel">
     <p>{DATE_IDEAS.length} ideas de citas. Descarga el PDF imprimible.</p>
-    <button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':'Descargar tarjetas PDF (muestra)'}</button>
+    <button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':edition ? 'Descargar tarjetas PDF' : 'Descargar tarjetas PDF (muestra)'}</button>
     {notice?<p className="giftHint">{notice}</p>:null}
   </div>;
 }

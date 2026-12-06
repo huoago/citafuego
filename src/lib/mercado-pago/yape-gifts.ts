@@ -40,6 +40,7 @@ export async function createYapeGiftPayment(config: Configuration, orderId: stri
       description,
       installments: 1,
       payment_method_id: 'yape',
+      notification_url: 'https://citafuego.com/api/gifts/payments/yape/webhook',
       payer: { email },
       external_reference: `${giftReferencePrefix}${orderId}`,
     }),

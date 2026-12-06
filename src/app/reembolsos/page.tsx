@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { publicMetadata } from '@/lib/seo';
-import { GIFT_PRODUCTS, formatGiftPrice } from '@/lib/gifts/catalog';
+import { GIFT_PRODUCTS, formatGiftPrice, giftCheckoutEnabled } from '@/lib/gifts/catalog';
 
 const giftPrices = GIFT_PRODUCTS.map(({ amountMinor }) => amountMinor);
 
@@ -20,7 +20,7 @@ export default function RefundsPage() {
     <h2>1. Productos</h2>
     <ul>
       <li><strong>Impulso de perfil – 7 días</strong> (BOOST_7D): S/6.99.</li>
-      {GIFT_PRODUCTS.map(({ sku, name, amountMinor }) => (
+      {GIFT_PRODUCTS.filter(({ sku }) => giftCheckoutEnabled(sku)).map(({ sku, name, amountMinor }) => (
         <li key={sku}><strong>{name}</strong>: {formatGiftPrice(amountMinor)}.</li>
       ))}
     </ul>

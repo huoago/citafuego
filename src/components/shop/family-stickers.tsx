@@ -1,13 +1,19 @@
 'use client';
+import { editionFilename } from '@/lib/shop/edition-number';
+import { stampEditionCanvas, saveEditionPdf, usePurchasedEdition } from './purchased-edition';
 import { useState } from 'react';
+import { addAlbumPhoto, selectLocalPhotos, shopPhotoTypes } from '@/lib/shop/personal-photos';
 import { jsPDF } from 'jspdf';
 
-export function FamilyYearBook(){
+export function FamilyYearBook({ wedding = false }: { wedding?: boolean } = {}){
+  const edition = usePurchasedEdition();
   const [busy,setBusy]=useState(false); const [notice,setNotice]=useState('');
-  const [photos,setPhotos]=useState<string[]>([]);
+  const [photos,setPhotos]=useState<File[]>([]);
   const [title,setTitle]=useState('');
-  function onPhotos(files:FileList){
-    Array.from(files).slice(0,30).forEach(f=>{const r=new FileReader();r.onload=()=>setPhotos(p=>[...p,String(r.result)]);r.readAsDataURL(f);});
+  const [dedication,setDedication]=useState('');
+  function onPhotos(files: FileList | null) {
+    try { setPhotos(selectLocalPhotos(files, 30)); setNotice(''); }
+    catch (error) { setPhotos([]); setNotice((error as Error).message); }
   }
   async function dl(){
     setBusy(true);setNotice('');
@@ -16,26 +22,30 @@ export function FamilyYearBook(){
       const W=210,H=297,M=15;
       doc.setFillColor(30,64,175);doc.rect(0,0,W,H,'F');
       doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(22);
-      doc.text(title||'Nuestro año en familia',W/2,130,{align:'center'});
-      doc.addPage();doc.setTextColor(30,30,30);
-      let y=20;
-      for(const p of photos){
-        const im=new Image();im.src=p;
-        await new Promise<void>((res,rej)=>{im.onload=()=>res();im.onerror=()=>rej(new Error('img'));});
-        const ih=80;const iw=Math.min(W-M*2,im.width*(ih/im.height));
-        if(y+ih+10>H-12){doc.addPage();y=20;}
-        doc.setDrawColor(220,220,220);doc.roundedRect(M,y-4,iw+8,ih+8,3,3);
-        doc.addImage(p,'JPEG',M+4,y,iw,ih);
-        y+=ih+12;
+      doc.text(doc.splitTextToSize(title.trim() || (wedding ? 'Nuestro álbum de boda' : 'Nuestro año en familia'), 158),
+        W/2,116,{align:'center'});
+      if (wedding && dedication.trim()) {
+        doc.setFont('helvetica','normal');
+        doc.setFontSize(12);
+        doc.text(doc.splitTextToSize(dedication.trim(),150),W/2,174,{align:'center'});
       }
-      doc.save('libro-familiar-anual.pdf');setNotice('Libro descargado (PDF).');
+      if (photos.length) doc.addPage();
+      doc.setTextColor(30,30,30);
+      let y=20;
+      for (const photo of photos) {
+        if (y+96>H-12) { doc.addPage(); y=22; }
+        await addAlbumPhoto(doc,photo,M+4,y,85);
+        y+=96;
+      }
+      saveEditionPdf(doc, wedding ? 'album-boda.pdf' : 'libro-familiar-anual.pdf', edition);setNotice('Libro descargado (PDF).');
     }catch(e){setNotice('Error: '+String((e as Error).message));}finally{setBusy(false);}
   }
   return <div className="giftPanel">
-    <label>Título<input value={title} onChange={e=>setTitle(e.target.value)} placeholder="Nuestro año en familia"/></label>
-    <label>Fotos (hasta 30)<input type="file" accept="image/*" multiple onChange={e=>{if(e.target.files)onPhotos(e.target.files);}}/></label>
+    <label>Título<input value={title} maxLength={70} onChange={e=>setTitle(e.target.value)} placeholder={wedding ? 'Nuestro álbum de boda' : 'Nuestro año en familia'}/></label>
+    {wedding && <label>Dedicatoria<textarea rows={3} maxLength={280} value={dedication} onChange={(event)=>setDedication(event.target.value)}/></label>}
+    <label>Fotos (hasta 30)<input type="file" accept={shopPhotoTypes} multiple onChange={e=>onPhotos(e.target.files)}/></label>
     <p className="giftHint">{photos.length} fotos.</p>
-    <button className="ctaButton" disabled={busy} onClick={dl}>{busy?'Generando…':'Descargar libro PDF (muestra)'}</button>
+    <button className="ctaButton" disabled={busy || (wedding && photos.length === 0)} onClick={dl}>{busy?'Generando…':edition ? 'Descargar libro PDF' : 'Descargar libro PDF (muestra)'}</button>
     {notice?<p className="giftHint">{notice}</p>:null}
     <p className="giftHint">Tus fotos se procesan solo en tu navegador.</p>
   </div>;
@@ -43,6 +53,7 @@ export function FamilyYearBook(){
 
 const STICKERS=['🎉','🎂','🎈','🎁','⭐','🌟','❤️','💛','💚','💙','💜','🧡','✨','🔥','🍀','🌈','☀️','🌙','❄️','🌺','🌻','🍕','🍩','🍦','🐶','🐱','🐰','🦄','🐼','🐧','🦋','🐢','🚀','🎨','🎵','⚽','🏆','📚','💡','🔑','🎯','🏖️','🌊','🍃','🌸','🍓','🍉','🥳','😍','😎'];
 export function StickerPack(){
+  const edition = usePurchasedEdition();
   const [busy,setBusy]=useState(false); const [notice,setNotice]=useState('');
   async function dl(){
     setBusy(true);setNotice('');
@@ -56,8 +67,9 @@ export function StickerPack(){
         ctx.font='120px system-ui';ctx.fillText(s,x,y);
         ctx.strokeStyle='#eee';ctx.strokeRect(x-size/2,y-size/2,size,size);
       });
+      stampEditionCanvas(c, edition);
       const blob=await new Promise<Blob|null>(r=>c.toBlob(r,'image/png'));if(!blob)throw new Error('blob');
-      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pack-stickers.png';document.body.appendChild(a);a.click();a.remove();
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=editionFilename('pack-stickers.png', edition);document.body.appendChild(a);a.click();a.remove();
       setNotice('Pack descargado (PNG).');
     }catch(e){setNotice('Error: '+String((e as Error).message));}finally{setBusy(false);}
   }

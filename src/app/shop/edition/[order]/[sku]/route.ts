@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { createServiceClient } from '@/lib/supabase/service';
+import { listShopEditions } from '@/lib/shop/ownership';
 import { generateStudioArtwork } from '@/lib/shop/studio-art';
 import { SHOP_BUYER_COOKIE } from '@/lib/shop/product-delivery';
 import { isDesignEdition, isStudioMedia, STUDIO_MUSIC, STUDIO_VIDEO } from '@/lib/shop/studio-products';
@@ -35,9 +36,11 @@ async function access(context: Context) {
   if (receipt.error) throw receipt.error;
   const value = z.object({ status: z.literal('captured'), entitlements: z.array(z.string()) }).safeParse(receipt.data);
   if (!value.success || !value.data.entitlements.includes(sku)) return null;
+  const [purchase] = await listShopEditions(service, order, [sku]);
+  if (!purchase) return null;
   const edition = await service.from('shop_studio_editions').select(columns).eq('order_id', order).eq('sku', sku).maybeSingle();
   if (edition.error) throw edition.error;
-  return { order, sku, session, service, edition: edition.data as StudioEdition | null };
+  return { order, sku, session, service, number: purchase.number, edition: edition.data as StudioEdition | null };
 }
 
 async function checkVideo(service: StudioService, edition: StudioEdition) {
@@ -75,18 +78,20 @@ export async function GET(request: Request, context: Context) {
   try {
     const purchase = await access(context);
     if (!purchase) return answer('not_found', 404);
-    const { edition, service } = purchase;
+    const { edition, service, number } = purchase;
     if (new URL(request.url).searchParams.get('download') !== '1') return answer(edition?.state ?? 'empty');
     if (edition?.state === 'design_ready' && edition.artwork) {
-      return new Response(edition.artwork, { headers: { ...headers, 'Content-Type': 'image/svg+xml; charset=utf-8',
-        'Content-Disposition': 'attachment; filename="citafuego-' + edition.id + '.svg"',
+      const stamped = edition.artwork.replace('</svg>',
+        '<text x="540" y="1291" text-anchor="middle" style="font: 19px monospace; paint-order: stroke; stroke: #171923; stroke-width: 4px" fill="#fff">' + number + '</text></svg>');
+      return new Response(stamped, { headers: { ...headers, 'Content-Type': 'image/svg+xml; charset=utf-8',
+        'Content-Disposition': 'attachment; filename="citafuego-' + number + '.svg"',
         'Content-Security-Policy': "default-src 'none'; sandbox" },
       });
     }
     if (edition?.state === 'media_ready' && edition.object_path) {
       const ext = edition.sku === STUDIO_MUSIC ? '.mp3' : '.mp4';
       const signed = await service.storage.from(studioBucket)
-        .createSignedUrl(edition.object_path, 60, { download: 'citafuego-' + edition.id + ext });
+        .createSignedUrl(edition.object_path, 60, { download: 'citafuego-' + number + ext });
       if (signed.error || !signed.data) return answer('temporarily_unavailable', 503);
       return new Response(null, { status: 303, headers: { ...headers, Location: signed.data.signedUrl } });
     }

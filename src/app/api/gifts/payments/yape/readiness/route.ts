@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
-import { getYapeConfiguration } from '@/lib/mercado-pago/yape';
+import { getGiftCheckoutConfiguration } from '@/lib/gifts/sales';
 import { GIFT_PRODUCTS, giftCheckoutEnabled } from '@/lib/gifts/catalog';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const config = getYapeConfiguration();
+  const config = await getGiftCheckoutConfiguration();
   const products = GIFT_PRODUCTS.map(({ sku, amountMinor }) => ({
     sku, amountPEN: amountMinor / 100, enabled: Boolean(config?.live && giftCheckoutEnabled(sku)),
   }));

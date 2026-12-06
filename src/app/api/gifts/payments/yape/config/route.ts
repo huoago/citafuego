@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
-import { getYapeConfiguration } from '@/lib/mercado-pago/yape';
+import { getGiftCheckoutConfiguration } from '@/lib/gifts/sales';
 import { GIFT_PRODUCTS, giftCheckoutEnabled, formatGiftPrice } from '@/lib/gifts/catalog';
 
 export const dynamic = 'force-dynamic';
 
 // Public checkout config for the client: MP public key + open SKUs (no secrets).
 export async function GET() {
-  const config = getYapeConfiguration();
+  const config = await getGiftCheckoutConfiguration();
   const products = GIFT_PRODUCTS.map((p) => ({
     sku: p.sku,
     name: p.name,

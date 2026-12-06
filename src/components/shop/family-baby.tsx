@@ -1,4 +1,5 @@
 'use client';
+import { saveEditionPdf, usePurchasedEdition } from './purchased-edition';
 import { useState } from 'react';
 import { jsPDF } from 'jspdf';
 
@@ -16,6 +17,7 @@ export const FAMILY_GAMES: readonly { title: string; how: string }[] = [
 ];
 
 export function FamilyGamePack(){
+  const edition = usePurchasedEdition();
   const [busy,setBusy]=useState(false); const [notice,setNotice]=useState('');
   function download(){
     setBusy(true);setNotice('');
@@ -36,12 +38,12 @@ export function FamilyGamePack(){
         doc.text(doc.splitTextToSize(g.how,W-M*2-16).slice(0,1),M+8,y+11);
         y+=28;
       });
-      doc.save('pack-juegos-familiares.pdf');
+      saveEditionPdf(doc, 'pack-juegos-familiares.pdf', edition);
       setNotice('Pack descargado (PDF).');
     }catch(e){setNotice('Error: '+String((e as Error).message));}
     finally{setBusy(false);}
   }
-  return <div className="giftPanel"><p>{FAMILY_GAMES.length} juegos familiares sencillos y sin materiales.</p><button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
+  return <div className="giftPanel"><p>{FAMILY_GAMES.length} juegos familiares sencillos y sin materiales.</p><button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
 }
 
 export const BABY_MILESTONES: readonly string[] = [
@@ -56,6 +58,7 @@ export const BABY_MILESTONES: readonly string[] = [
 ];
 
 export function BabyBook(){
+  const edition = usePurchasedEdition();
   const [busy,setBusy]=useState(false); const [notice,setNotice]=useState('');
   function download(){
     setBusy(true);setNotice('');
@@ -74,10 +77,10 @@ export function BabyBook(){
         doc.text(`${i+1}. ${m}`,M+8,y+2);
         y+=24;
       });
-      doc.save('libro-crecimiento-bebe.pdf');
+      saveEditionPdf(doc, 'libro-crecimiento-bebe.pdf', edition);
       setNotice('Libro descargado (PDF).');
     }catch(e){setNotice('Error: '+String((e as Error).message));}
     finally{setBusy(false);}
   }
-  return <div className="giftPanel"><p>{BABY_MILESTONES.length} hitos para registrar el crecimiento del bebé.</p><button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
+  return <div className="giftPanel"><p>{BABY_MILESTONES.length} hitos para registrar el crecimiento del bebé.</p><button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
 }

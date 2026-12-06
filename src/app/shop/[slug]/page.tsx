@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { publicMetadata } from '@/lib/seo';
 import { shopProductBySlug, formatPEN, SHOP_CATEGORIES } from '@/lib/shop/catalog';
+import { giftCheckoutEnabled } from '@/lib/gifts/catalog';
 import { hasShopGenerator } from '@/lib/shop/product-delivery';
 import { ShopCheckoutButton } from '@/components/shop/shop-checkout-button';
 import { AddToCartButton } from '@/components/shop/add-to-cart-button';
@@ -48,7 +49,13 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
       <AstrologicalSample product={astro}/>
     </div>}
     {!media && ready ? <AddToCartButton sku={p.sku} /> : null}
-    {ready && price !== null ? (
+    {giftCheckoutEnabled(p.sku) ? (
+      <div className="giftPanel">
+        <h2>Compra y entrega</h2>
+        <p>Este producto se compra y se entrega desde el panel del regalo. Abre tu calendario y entra en «Administrar» con tu clave para ver la opción de compra y su descarga.</p>
+        <Link className="ctaButton" href="/gifts/crear">Crear mi regalo</Link>
+      </div>
+    ) : ready && price !== null ? (
       <div className="giftPanel">
         <h2>Compra y entrega</h2>
         <p>{edition ? 'Tras la confirmación de Yape podrás encargar y descargar una edición exclusiva desde la orden.'
@@ -56,7 +63,7 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
         <ShopCheckoutButton key={p.sku} skus={[p.sku]} amountMinor={price} />
       </div>
     ) : (
-      <div className="adminNotice warn"><strong>Disponible próximamente.</strong> Este producto está en catálogo pero su generación/entrega real aún no está habilitada. No se puede comprar todavía.</div>
+      <div className="adminNotice warn"><strong>Disponible próximamente.</strong> La compra abrirá cuando la generación y entrega de este producto estén listas.</div>
     )}
     <h2>Uso y licencia</h2>
     <p>Uso personal no comercial. No revender, redistribuir ni reutilizar los archivos para fines comerciales sin autorización.</p>

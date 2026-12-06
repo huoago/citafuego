@@ -1,4 +1,5 @@
 'use client';
+import { saveEditionPdf, usePurchasedEdition } from './purchased-edition';
 import { useState } from 'react';
 import { jsPDF } from 'jspdf';
 
@@ -12,6 +13,7 @@ const WEDDING_CHECKLIST: readonly { section: string; items: string[] }[] = [
 ];
 
 export function WeddingPlanner(){
+  const edition = usePurchasedEdition();
   const [busy,setBusy]=useState(false); const [notice,setNotice]=useState('');
   function download(){
     setBusy(true);setNotice('');
@@ -36,15 +38,17 @@ export function WeddingPlanner(){
         });
         y+=4;
       });
-      doc.save('planificador-boda.pdf');
+      saveEditionPdf(doc, 'planificador-boda.pdf', edition);
       setNotice('Planificador descargado (PDF).');
     }catch(e){setNotice('Error: '+String((e as Error).message));}
     finally{setBusy(false);}
   }
-  return <div className="giftPanel"><p>Checklist de planificación de boda con casillas de verificación.</p><button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
+  return <div className="giftPanel"><p>Checklist de planificación de boda con casillas de verificación.</p><button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
 }
 
 export function TableCards(){
+  const edition = usePurchasedEdition();
+  const [guests,setGuests]=useState('');
   const [busy,setBusy]=useState(false); const [notice,setNotice]=useState('');
   function download(){
     setBusy(true);setNotice('');
@@ -55,7 +59,7 @@ export function TableCards(){
       doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(20);
       doc.text('Tarjetas de mesa',W/2,130,{align:'center'});
       doc.addPage();doc.setTextColor(30,30,30);
-      // 12 printable name cards (2 cols x 6 rows)
+      const names = guests.split('\n').map((line) => line.trim()).filter(Boolean);
       const cw=80,ch=32,gx=8,gy=6;
       for(let i=0;i<12;i++){
         const col=i%2,row=Math.floor(i/2);
@@ -65,12 +69,14 @@ export function TableCards(){
         doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(30,64,175);
         doc.text(`Mesa ${i+1}`,x+cw/2,y+12,{align:'center'});
         doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90,90,90);
-        doc.text('Nombre del invitado',x+cw/2,y+22,{align:'center'});
+        doc.text(names[i] || 'Nombre del invitado',x+cw/2,y+22,{align:'center',maxWidth:cw-10});
       }
-      doc.save('tarjetas-mesa-boda.pdf');
+      saveEditionPdf(doc, 'tarjetas-mesa-boda.pdf', edition);
       setNotice('Tarjetas descargadas (PDF).');
     }catch(e){setNotice('Error: '+String((e as Error).message));}
     finally{setBusy(false);}
   }
-  return <div className="giftPanel"><p>12 tarjetas de mesa imprimibles con nombre y número de mesa.</p><button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
+  return <div className="giftPanel"><p>12 tarjetas de mesa imprimibles. Escribe hasta 12 nombres, uno por línea.</p>
+    <label>Nombres de invitados<textarea rows={5} value={guests} onChange={(event)=>setGuests(event.target.value)} maxLength={380}/></label>
+    <button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
 }

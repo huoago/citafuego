@@ -22,13 +22,13 @@ import { WorldTravelBook, LoveStoryBook } from '@/components/shop/travel-lovesto
 import { PhotoCollage } from '@/components/shop/collage-self';
 import { FamilyYearBook, StickerPack } from '@/components/shop/family-stickers';
 
-// Dispatches the real generator for "ready" products (30).
+// Dispatches the real generator for "ready" products.
 export function ShopProductGenerator({ sku }: { sku: string }) {
   switch (sku) {
     case 'LOVE_LETTER_PREMIUM': return <LoveLetter />;
     case 'EVENT_BIRTHDAY_INVITATION': return <InvitationGenerator />;
-    case 'EVENT_WEDDING_INVITATION': return <InvitationGenerator />;
-    case 'DESIGN_WALLPAPER_PACK': return <PosterGenerator />;
+    case 'EVENT_WEDDING_INVITATION': return <InvitationGenerator wedding />;
+    case 'DESIGN_WALLPAPER_PACK': return <PosterGenerator wallpaper />;
     case 'EDU_GREEN_30_DAYS': return <GreenHandbook />;
     case 'LOVE_DATE_CARDS': return <DateCards />;
     case 'EDU_FLAG_CAPITAL_CARDS': return <FlagCapitalCards />;
@@ -54,7 +54,7 @@ export function ShopProductGenerator({ sku }: { sku: string }) {
     case 'PET_MEMORY_BOOK': return <PetBook />;
     case 'DESIGN_CERTIFICATE_PACK': return <CertificatePack />;
     case 'DESIGN_SOCIAL_TEMPLATES': return <PosterGenerator />;
-    case 'DESIGN_CUSTOM_CALENDAR': return <DigitalPlanner />;
+    case 'DESIGN_CUSTOM_CALENDAR': return <DigitalPlanner calendar />;
     case 'DESIGN_BUSINESS_CARD': return <BusinessCard />;
     case 'EVENT_BIRTHDAY_PRINT_PACK': return <BirthdayPrintPack />;
     case 'EVENT_TEAM_BUILDING_PACK': return <TeamBuildingPack />;
@@ -62,6 +62,7 @@ export function ShopProductGenerator({ sku }: { sku: string }) {
     case 'LOVE_STORY_BOOK': return <LoveStoryBook />;
     case 'DESIGN_PHOTO_COLLAGE': return <PhotoCollage />;
     case 'FAMILY_YEAR_BOOK': return <FamilyYearBook />;
+    case 'EVENT_WEDDING_MEMORY_BOOK': return <FamilyYearBook wedding />;
     case 'DESIGN_STICKER_PACK': return <StickerPack />;
     default: return null;
   }

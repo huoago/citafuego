@@ -1,4 +1,5 @@
 'use client';
+import { saveEditionPdf, usePurchasedEdition } from './purchased-edition';
 import { useState } from 'react';
 import { jsPDF } from 'jspdf';
 
@@ -46,6 +47,7 @@ export const COUPLE_CHALLENGE: readonly { day: number; task: string; why: string
 ];
 
 export function CoupleChallenge(){
+  const edition = usePurchasedEdition();
   const [busy, setBusy] = useState(false); const [notice, setNotice] = useState('');
   function download(){
     setBusy(true); setNotice('');
@@ -54,7 +56,7 @@ export function CoupleChallenge(){
       const W = 210, M = 20, H = 297;
       doc.setFillColor(157, 23, 77); doc.rect(0, 0, W, H, 'F');
       doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(22);
-      doc.text('Reto de 100 días en pareja', W / 2, 80, { align: 'center' });
+      doc.text('Reto de 40 días en pareja', W / 2, 80, { align: 'center' });
       doc.setFontSize(11); doc.setFont('helvetica', 'normal');
       doc.text(`${COUPLE_CHALLENGE.length} tareas de conexión · CitaFuego Shop`, W / 2, 94, { align: 'center' });
       doc.addPage(); doc.setTextColor(30, 30, 30);
@@ -65,13 +67,13 @@ export function CoupleChallenge(){
         doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(157, 23, 77);
         doc.text(`Día ${c.day}: ${c.task}`, M + 8, y + 2);
         doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(90, 90, 90);
-        doc.text(doc.splitTextToSize(c.why, W - M * 2 - 16).slice(0, 1), M + 8, y + 12);
+        doc.text(doc.splitTextToSize(c.why, W - M * 2 - 16).slice(0, 2), M + 8, y + 12);
         y += 32;
       });
-      doc.save('reto-100-dias-pareja.pdf');
+      saveEditionPdf(doc, 'reto-40-dias-pareja.pdf', edition);
       setNotice('Reto descargado (PDF).');
     } catch (e) { setNotice('Error: ' + String((e as Error).message)); }
     finally { setBusy(false); }
   }
-  return <div className="giftPanel"><p>{COUPLE_CHALLENGE.length} tareas de conexión para parejas.</p><button className="ctaButton" disabled={busy} onClick={download}>{busy ? 'Generando…' : 'Descargar PDF (muestra)'}</button>{notice ? <p className="giftHint">{notice}</p> : null}</div>;
+  return <div className="giftPanel"><p>{COUPLE_CHALLENGE.length} tareas de conexión para parejas.</p><button className="ctaButton" disabled={busy} onClick={download}>{busy ? 'Generando…' : edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{notice ? <p className="giftHint">{notice}</p> : null}</div>;
 }

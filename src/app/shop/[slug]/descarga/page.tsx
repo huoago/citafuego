@@ -11,6 +11,8 @@ import { isDesignEdition, isStudioMedia } from '@/lib/shop/studio-products';
 import { createServiceClient } from '@/lib/supabase/service';
 import { isAstroProduct } from '@/lib/astro/report-catalog';
 import { PurchasedAstroReport } from '@/components/astro/purchased-report';
+import { listShopEditions } from '@/lib/shop/ownership';
+import { PurchasedEdition } from '@/components/shop/purchased-edition';
 import { InteriorIntro } from '@/components/public/interior-intro';
 
 export const dynamic = 'force-dynamic';
@@ -31,27 +33,33 @@ export default async function ShopDownloadPage({ params, searchParams }: {
   if (!product || !hasShopGenerator(product.sku)) notFound();
 
   const credentials = orderCredentials.safeParse({order:orden,session:cookieStore.get(SHOP_BUYER_COOKIE)?.value});
-  let entitled = false;
+  let edition: string | undefined;
   if (credentials.success) {
     try {
-      const {data, error} = await createServiceClient().rpc('shop_get_order_status',{
+      const service = createServiceClient();
+      const {data, error} = await service.rpc('shop_get_order_status',{
         p_order:credentials.data.order, p_session:credentials.data.session,
       });
       const receipt = orderStatus.safeParse(data);
-      entitled = !error && receipt.success && receipt.data.entitlements.includes(product.sku);
+      if (!error && receipt.success && receipt.data.entitlements.includes(product.sku)) {
+        [edition] = (await listShopEditions(service, credentials.data.order, [product.sku])).map((line) => line.number);
+      }
     } catch {}
   }
 
   return <main className="legalPage compactInterior">
     <InteriorIntro title={product.name} theme="shop" back={{href:`/shop/${product.slug}`,label:'Volver al producto'}}/>
-    {entitled ? (
+    {edition && credentials.success ? (
       <section className="giftPanel">
         <h2>Personaliza y descarga tu compra</h2>
-        {(isDesignEdition(product.sku) || isStudioMedia(product.sku)) && credentials.success
+        <p>Número de edición <code>{edition}</code></p>
+        <PurchasedEdition edition={edition}>
+        {(isDesignEdition(product.sku) || isStudioMedia(product.sku))
           ? <StudioEditionForm order={credentials.data.order} sku={product.sku}/>
-          : isAstroProduct(product.sku) && credentials.success
-            ? <PurchasedAstroReport product={product.sku} edition={credentials.data.order}/>
+          : isAstroProduct(product.sku)
+            ? <PurchasedAstroReport product={product.sku} edition={edition}/>
             : <ShopProductGenerator sku={product.sku}/>}
+        </PurchasedEdition>
       </section>
     ) : (
       <section className="giftPanel">

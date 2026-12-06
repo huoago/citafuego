@@ -1,3 +1,4 @@
+import { editionFilename } from '@/lib/shop/edition-number';
 import type { ReportSection } from '@/lib/astro/cultural-reports';
 
 type PdfOptions = { edition?: string; wheel?: { ascendant: { longitude: number }; positions: { longitude: number }[] } };
@@ -70,7 +71,8 @@ export async function downloadAstroReport(title: string, subtitle: string, secti
     pdf.setPage(page);
     pdf.setFont('helvetica', 'normal');
     pdf.setFontSize(9);
+    if (options.edition) pdf.text(options.edition, 18, 285);
     pdf.text(String(page), 192, 285, { align: 'right' });
   }
-  pdf.save(`citafuego-${slug}.pdf`);
+  pdf.save(editionFilename(`citafuego-${slug}.pdf`, options.edition));
 }

@@ -1,4 +1,5 @@
 'use client';
+import { saveEditionPdf, usePurchasedEdition } from './purchased-edition';
 import { useState } from 'react';
 import { jsPDF } from 'jspdf';
 
@@ -16,6 +17,7 @@ const STYLES: readonly { id: string; name: string; c1: string; c2: string; accen
 ];
 
 export function CertificatePack(){
+  const edition = usePurchasedEdition();
   const [style,setStyle]=useState(STYLES[0]);
   const [name,setName]=useState('');
   const [reason,setReason]=useState('');
@@ -41,7 +43,7 @@ export function CertificatePack(){
       doc.setFontSize(10);doc.setTextColor(90,90,90);
       doc.text('Firma',W/2,196,{align:'center'});
       doc.text(new Date().toLocaleDateString('es-PE',{day:'numeric',month:'long',year:'numeric'}),W/2,205,{align:'center'});
-      doc.save('certificado.pdf');
+      saveEditionPdf(doc, 'certificado.pdf', edition);
       setNotice('Certificado descargado (PDF).');
     }catch(e){setNotice('Error: '+String((e as Error).message));}
     finally{setBusy(false);}
@@ -50,7 +52,7 @@ export function CertificatePack(){
     <div className="giftTemplateGrid">{STYLES.map(s=><button key={s.id} type="button" className={`giftTemplateCard ${style.id===s.id?'selected':''}`} onClick={()=>setStyle(s)} style={{background:`linear-gradient(135deg,${s.c1},${s.c2})`,color:s.accent}}><span>{s.name}</span></button>)}</div>
     <label>Nombre<input value={name} onChange={e=>setName(e.target.value)} placeholder="Ana"/></label>
     <label>Motivo<input value={reason} onChange={e=>setReason(e.target.value)} placeholder="por su dedicación"/></label>
-    <button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':'Descargar certificado PDF (muestra)'}</button>
+    <button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':edition ? 'Descargar certificado PDF' : 'Descargar certificado PDF (muestra)'}</button>
     {notice?<p className="giftHint">{notice}</p>:null}
     <p className="giftHint">10 estilos de certificado editables. Uso personal, no es un título oficial.</p>
   </div>;

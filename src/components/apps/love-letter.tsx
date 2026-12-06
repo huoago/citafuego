@@ -1,6 +1,9 @@
 'use client';
+import { stampEditionCanvas, usePurchasedEdition } from '@/components/shop/purchased-edition';
+import { editionFilename } from '@/lib/shop/edition-number';
 import { useState } from 'react';
 import QRCode from 'qrcode';
+import { wrapArtworkText } from '@/lib/gifts/artwork';
 import { jsPDF } from 'jspdf';
 
 const TPL: { id: string; name: string; bg1: string; bg2: string; ink: string; emoji: string }[] = [
@@ -13,6 +16,7 @@ const TPL: { id: string; name: string; bg1: string; bg2: string; ink: string; em
 ];
 
 export function LoveLetter(){
+  const edition = usePurchasedEdition();
   const [tpl,setTpl]=useState(TPL[0]);
   const [to,setTo]=useState('');
   const [from,setFrom]=useState('');
@@ -23,21 +27,36 @@ export function LoveLetter(){
   async function render(which:'png'|'pdf'){
     setBusy(true);setNotice('');
     try{
-      const W=1080,H=1350;const c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d');if(!ctx)throw new Error('canvas');
+      const W=1080,H=1350;const c=document.createElement('canvas');c.width=W*(edition?2:1);c.height=H*(edition?2:1);const ctx=c.getContext('2d');if(!ctx)throw new Error('canvas');
+      if (edition) ctx.scale(2,2);
       const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,tpl.bg1);g.addColorStop(1,tpl.bg2);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
       ctx.textAlign='center';ctx.font='130px system-ui';ctx.fillText(tpl.emoji,W/2,240);
-      ctx.fillStyle=tpl.ink;ctx.font='bold 76px system-ui';ctx.fillText('Para '+ (to||'ti'),W/2,420);
+      ctx.fillStyle=tpl.ink;ctx.font='bold 76px system-ui';ctx.fillText('Para '+ (to||'ti'),W/2,420,W-180);
       const mx=110,mw=W-220,my=520;ctx.fillStyle='rgba(255,255,255,0.85)';ctx.beginPath();ctx.roundRect(mx,my,mw,640,28);ctx.fill();
-      ctx.fillStyle='#292524';ctx.textAlign='left';ctx.font='46px system-ui';wrap(ctx,msg,40).slice(0,12).forEach((l,i)=>ctx.fillText(l,mx+40,my+90+i*58));
-      ctx.textAlign='right';ctx.font='40px system-ui';ctx.fillText('— '+(from||'con amor'),W-120,my+620);
-      const q=await QRCode.toDataURL('https://citafuego.com/gifts',{margin:1,width:180});const qi=new Image();await new Promise<void>((res,rej)=>{qi.onload=()=>res();qi.onerror=()=>rej(new Error('q'));qi.src=q;});
-      ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(W/2-100,H-240,200,200,16);ctx.fill();ctx.drawImage(qi,W/2-80,H-220,160,160);
-      if(which==='pdf'){const doc=new jsPDF({unit:'px',format:[W,H],hotfixes:['px_scaling']});doc.addImage(c.toDataURL('image/jpeg',0.9),'JPEG',0,0,W,H);const b=doc.output('blob');const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='carta-de-amor.pdf';document.body.appendChild(a);a.click();a.remove();setNotice('PDF descargado.');}
-      else{const b=await new Promise<Blob|null>(r=>c.toBlob(r,'image/png'));if(!b)throw new Error('blob');const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='carta-de-amor.png';document.body.appendChild(a);a.click();a.remove();setNotice('PNG descargado.');}
+      ctx.fillStyle='#292524';ctx.textAlign='left';
+      let font = 44;
+      let lines: string[] = [];
+      for (; font >= 26; font -= 2) {
+        ctx.font = font + 'px system-ui';
+        lines = wrapArtworkText(ctx,msg,mw-80);
+        if (lines.length * font * 1.36 <= 445) break;
+      }
+      if (font < 26) { setNotice('Acorta el texto para que se pueda leer completo.'); return; }
+      lines.forEach((line,index)=>ctx.fillText(line,mx+40,my+68+index*font*1.36));
+      ctx.textAlign='right';ctx.font='38px system-ui';
+      ctx.fillText('— '+(from||'con amor'), W-150, my+583, mw-80);
+      if (!edition) {
+        const image = new Image();
+        image.src = await QRCode.toDataURL('https://citafuego.com/gifts',{margin:1,width:140});
+        await image.decode();
+        ctx.drawImage(image,W/2-66,H-143,132,132);
+      }
+      stampEditionCanvas(c, edition);
+      if(which==='pdf'){const doc=new jsPDF({unit:'px',format:[W,H],hotfixes:['px_scaling']});doc.addImage(c.toDataURL('image/jpeg',0.9),'JPEG',0,0,W,H);const b=doc.output('blob');const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=editionFilename('carta-de-amor.pdf', edition);document.body.appendChild(a);a.click();a.remove();setNotice('PDF descargado.');}
+      else{const b=await new Promise<Blob|null>(r=>c.toBlob(r,'image/png'));if(!b)throw new Error('blob');const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=editionFilename('carta-de-amor.png', edition);document.body.appendChild(a);a.click();a.remove();setNotice('PNG descargado.');}
     }catch(e){setNotice('Error: '+String((e as Error).message));}
     finally{setBusy(false);}
   }
-  function wrap(ctx:CanvasRenderingContext2D,text:string,max:number):string[]{const w=text.split(/\s+/);const l:string[]=[];let c='';for(const x of w){const t=c?`${c} ${x}`:x;if(t.length>max&&c){l.push(c);c=x;}else c=t;}if(c)l.push(c);return l;}
 
   return <div className="giftPanel">
     <div className="giftTemplateGrid">{TPL.map(t=><button key={t.id} type="button" className={`giftTemplateCard ${tpl.id===t.id?'selected':''}`} onClick={()=>setTpl(t)} style={{background:`linear-gradient(135deg,${t.bg1},${t.bg2})`,color:t.ink}}><span className="giftTemplateEmoji">{t.emoji}</span><strong>{t.name}</strong></button>)}</div>

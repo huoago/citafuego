@@ -2,6 +2,10 @@
 import {useState} from 'react';
 import Link from 'next/link';
 import {giftsApi} from '@/lib/gifts/client';
+import {GIFT_THEMES} from '@/lib/gifts/artwork';
+import {editionNumber} from '@/lib/shop/edition-number';
+import {MemoryBookStudio} from '@/components/gifts/memory-book-studio';
+import {useGiftPoster} from '@/components/gifts/gift-poster';
 import {GiftCheckoutButton} from '@/components/gifts/gift-checkout-button';
 
 export function GiftAdminView({slug}:{slug:string}){
@@ -10,6 +14,20 @@ export function GiftAdminView({slug}:{slug:string}){
   const [error,setError]=useState('');
   const [busy,setBusy]=useState(false);
   const [notice,setNotice]=useState('');
+  const [selectedTheme,setSelectedTheme]=useState('royal');
+  const [editions,setEditions]=useState<{sku:string;id:string}[]|null>(null);
+  const poster=useGiftPoster();
+
+  async function refreshPurchases(project: string, key: string){
+    try {
+      const [lines,currentTheme]=await Promise.all([giftsApi.paidEditions(project,key),giftsApi.getPaidTheme(slug)]);
+      setEditions(lines);
+      if (currentTheme && GIFT_THEMES.some((theme)=> theme.id===currentTheme)) setSelectedTheme(currentTheme);
+    } catch {
+      setEditions(null);
+      setNotice('No se pudieron consultar tus compras. Vuelve a intentarlo.');
+    }
+  }
 
   async function open(t:string){
     setBusy(true);setError('');setNotice('');
@@ -17,6 +35,7 @@ export function GiftAdminView({slug}:{slug:string}){
       const d=await giftsApi.adminOpen(slug,t.trim());
       if(!d.found){setError('Calendario no encontrado.');return;}
       setData(d);setToken(t.trim());
+      if(typeof d.project?.projectId==='string') await refreshPurchases(d.project.projectId,t.trim());
     }catch(e){setError(String((e as Error).message));}
     finally{setBusy(false);}
   }
@@ -40,6 +59,11 @@ export function GiftAdminView({slug}:{slug:string}){
 
   const slots=(data.slots??[]) as Record<string,unknown>[];
   const p=(data.project??{}) as Record<string,unknown>;
+  const projectId = typeof p.projectId === 'string' ? p.projectId : null;
+  const themePack = editions?.find((edition) => edition.sku === 'GIFT_THEME_PREMIUM');
+  const gold = editions?.find((edition) => edition.sku === 'GIFT_CALENDAR_GOLD');
+  const book = editions?.find((edition) => edition.sku === 'GIFT_MEMORY_BOOK_HD');
+  const unlocked = slots.flatMap((slot) => !slot.locked && typeof slot.body === 'string' ? [slot.body] : []);
   return <main className="legalPage">
     <p className="eyebrow">CitaFuego Gifts · Administración</p>
     <h1>Panel de {String(p.creatorNickname??'mi regalo')}</h1>
@@ -58,11 +82,48 @@ export function GiftAdminView({slug}:{slug:string}){
       </tr>)}</tbody>
     </table>
     <p className="adminHint">Tú también ves los mensajes solo cuando llega su fecha de desbloqueo. El servidor nunca entrega el contenido antes de tiempo.</p>
-    <div className="giftPanel">
-      <h3>✨ Tema premium para este calendario</h3>
-      <p>Dale un toque dorado a tu calendario. Se aplica a este enlace al completar el pago con Yape.</p>
-      {typeof p.projectId==='string'?<GiftCheckoutButton sku="GIFT_CALENDAR_GOLD" projectId={p.projectId} creatorToken={token} session={slug}/>:null}
-    </div>
+    {projectId && <>
+      <h2>Mejoras y descargas de este regalo</h2>
+      <button type="button" className="ghostButton" onClick={()=>refreshPurchases(projectId,token)}>Consultar compras</button>
+      <section className="giftPanel">
+        <h3>Tema premium de Navidad</h3>
+        <p>Elige entre cinco paletas y aplica la que prefieras al enlace del regalo.</p>
+        {themePack ? <>
+          <p>Número de edición <code>{editionNumber('G', themePack.id)}</code></p>
+          <label>Paleta del calendario<select value={selectedTheme} onChange={(event)=>setSelectedTheme(event.target.value)}>
+            {GIFT_THEMES.map((theme)=><option value={theme.id} key={theme.id}>{theme.label}</option>)}
+          </select></label>
+          <button type="button" className="ctaButton" onClick={async ()=>{
+            try {
+              const saved=await giftsApi.setPaidTheme(projectId,token,selectedTheme);
+              setNotice(saved ? 'El tema ya está visible en el enlace del regalo.' : 'No se pudo aplicar el tema.');
+            } catch { setNotice('No se pudo aplicar el tema.'); }
+          }}>Aplicar paleta</button>
+        </> : editions && <GiftCheckoutButton sku="GIFT_THEME_PREMIUM" projectId={projectId}
+          creatorToken={token} session={slug} onCaptured={()=>refreshPurchases(projectId,token)}/>}
+      </section>
+      <section className="giftPanel">
+        <h3>Calendario dorado</h3>
+        <p>Aplica una presentación dorada al enlace y descarga un póster PNG numerado con su código QR.</p>
+        {gold ? <>
+          <p>Número de edición <code>{editionNumber('G', gold.id)}</code></p>
+          <button type="button" className="ctaButton" disabled={poster.busy} onClick={()=>poster.downloadPoster({
+            slug, title:`Calendario de ${String(p.creatorNickname)}`, ratio:'9:16', edition:editionNumber('G', gold.id),
+          })}>Descargar póster dorado</button>
+          {poster.notice && <p role="status">{poster.notice}</p>}
+        </> : editions && <GiftCheckoutButton sku="GIFT_CALENDAR_GOLD" projectId={projectId}
+          creatorToken={token} session={slug} onCaptured={()=>refreshPurchases(projectId,token)}/>}
+      </section>
+      <section className="giftPanel">
+        <h3>Álbum conmemorativo HD</h3>
+        <p>Personaliza tus páginas a partir de mensajes desbloqueados y fotos autorizadas. Descarga páginas PNG de alta resolución y el PDF completo.</p>
+        {book ? <>
+          <p>Número de edición <code>{editionNumber('G', book.id)}</code></p>
+          <MemoryBookStudio edition={editionNumber('G', book.id)} initialMessages={unlocked.join('\n\n').slice(0,14000)}/>
+        </> : editions && <GiftCheckoutButton sku="GIFT_MEMORY_BOOK_HD" projectId={projectId}
+          creatorToken={token} session={slug} onCaptured={()=>refreshPurchases(projectId,token)}/>}
+      </section>
+    </>}
     <div className="marketingActions"><button className="ghostButton" onClick={()=>{if(confirm('¿Archivar este calendario? Dejará de ser accesible por el enlace.'))act('archive');}}>Archivar calendario</button><Link className="ctaButton" href={`/gifts/s/${slug}`}>Ver como invitado</Link></div>
   </main>;
 }

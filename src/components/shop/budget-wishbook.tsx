@@ -1,8 +1,10 @@
 'use client';
+import { saveEditionPdf, usePurchasedEdition } from './purchased-edition';
 import { useState } from 'react';
 import { jsPDF } from 'jspdf';
 
 export function BudgetTemplate(){
+  const edition = usePurchasedEdition();
   const [busy,setBusy]=useState(false); const [notice,setNotice]=useState('');
   const CATS=['Vivienda','Alimentación','Transporte','Servicios','Salud','Educación','Entretenimiento','Ahorro','Otros'] as const;
   function download(){
@@ -31,14 +33,14 @@ export function BudgetTemplate(){
       doc.setDrawColor(180,180,180);doc.line(M,y,W-M,y);y+=6;
       doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(30,64,175);
       doc.text('Total',M,y);doc.text('S/',W-70,y,{align:'right'});doc.text('S/',W-30,y,{align:'right'});
-      doc.save('plantilla-presupuesto.pdf');
+      saveEditionPdf(doc, 'plantilla-presupuesto.pdf', edition);
       setNotice('Plantilla descargada (PDF).');
     }catch(e){setNotice('Error: '+String((e as Error).message));}
     finally{setBusy(false);}
   }
   return <div className="giftPanel">
     <p>Plantilla de presupuesto mensual con categorías y columnas de seguimiento.</p>
-    <button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':'Descargar PDF (muestra)'}</button>
+    <button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>
     {notice?<p className="giftHint">{notice}</p>:null}
   </div>;
 }
@@ -77,6 +79,7 @@ export const WISH_PROMPTS: readonly string[] = [
 ];
 
 export function WishBook(){
+  const edition = usePurchasedEdition();
   const [busy,setBusy]=useState(false); const [notice,setNotice]=useState('');
   function download(){
     setBusy(true);setNotice('');
@@ -95,14 +98,14 @@ export function WishBook(){
         doc.text(`${i+1}. ${p}`,M+8,y+2);
         y+=24;
       });
-      doc.save('manual-deseos-pareja.pdf');
+      saveEditionPdf(doc, 'manual-deseos-pareja.pdf', edition);
       setNotice('Manual descargado (PDF).');
     }catch(e){setNotice('Error: '+String((e as Error).message));}
     finally{setBusy(false);}
   }
   return <div className="giftPanel">
     <p>{WISH_PROMPTS.length} preguntas de reflexión y metas para parejas.</p>
-    <button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':'Descargar PDF (muestra)'}</button>
+    <button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>
     {notice?<p className="giftHint">{notice}</p>:null}
   </div>;
 }

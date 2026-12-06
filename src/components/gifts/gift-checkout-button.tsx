@@ -1,69 +1,85 @@
 'use client';
-import {useEffect,useRef,useState} from 'react';
+
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Script from 'next/script';
 
-// Yape checkout button using Mercado Pago Web Tokenize Checkout.
-// Loads the MP SDK with the public key from /api/gifts/payments/yape/config,
-// then, on click, captures the Yape device token and submits it to the
-// create-payment route, which creates the order and the MP payment.
+type Product = { sku: string; amountMinor: number; amountLabel: string; enabled: boolean };
+type Config = { configured: boolean; publicKey: string | null; products: Product[] };
+type MercadoPago = new (key: string, options: { locale: string }) => {
+  yape: (options: { phoneNumber: string; otp: string }) => { create: () => Promise<{ id?: string }> };
+};
 
-declare global { interface Window { MercadoPago?: unknown } }
+export function GiftCheckoutButton({ sku, projectId, creatorToken, session, onCaptured }: {
+  sku: string; projectId: string; creatorToken: string; session: string; onCaptured: () => void;
+}) {
+  const [config, setConfig] = useState<Config | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState('');
+  const inFlight = useRef(false);
 
-type Product={sku:string;name:string;amountMinor:number;amountLabel:string;enabled:boolean};
-type Config={configured:boolean;environment:'live'|'test'|null;publicKey:string|null;products:Product[]};
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/gifts/payments/yape/config', { signal: controller.signal }).then((r) => r.json()).then(setConfig)
+      .catch(() => { if (!controller.signal.aborted) setConfig({ configured: false, publicKey: null, products: [] }); });
+    return () => controller.abort();
+  }, []);
 
-const SDK='https://sdk.mercadopago.com/js/v2';
+  const product = config?.products.find((item) => item.sku === sku);
 
-export function GiftCheckoutButton({sku,projectId,creatorToken,session}:{sku:string;projectId:string;creatorToken:string;session?:string}){
-  const [config,setConfig]=useState<Config|null>(null);
-  const [busy,setBusy]=useState(false);
-  const [error,setError]=useState('');
-  const [email,setEmail]=useState('');
-  const containerRef=useRef<HTMLDivElement>(null);
-
-  useEffect(()=>{
-    fetch('/api/gifts/payments/yape/config').then(r=>r.json()).then(setConfig).catch(()=>setConfig({configured:false,environment:null,publicKey:null,products:[]}));
-  },[]);
-
-  const product=config?.products.find(p=>p.sku===sku);
-  if(!config)return null;
-  if(!config.configured||!product?.enabled)return <p className="giftHint">Pago con Yape no disponible en este momento.</p>;
-
-  const { amountMinor } = product;
-
-  function buy(){
-    if(!email||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){setError('Escribe un correo para el comprobante.');return;}
-    setBusy(true);setError('');
-    const mp=window.MercadoPago as { checkout?: (opts:unknown)=>void }|undefined;
-    if(!mp?.checkout){setError('Mercado Pago SDK no cargó. Recarga la página.');setBusy(false);return;}
-    // Web Tokenize Checkout: opens the Yape QR and returns a device token.
-    mp.checkout({
-      paymentMethods: { yape: 'yape' } as never,
-      autoOpen: true,
-      render: { container: '.gift-cho-container', label: 'Pagar' } as never,
-      callbacks: {
-        onReady: () => setBusy(false),
-        onError: () => { setError('No se pudo iniciar el pago con Yape.'); setBusy(false); },
-        onToken: async (token:string) => {
-          try {
-            const res=await fetch('/api/gifts/payments/yape/create-payment',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sku,expectedAmountMinor:amountMinor,projectId,creatorToken,session:session??'anon',token,email,idempotencyKey:crypto.randomUUID()})});
-            const j=await res.json().catch(()=>null);
-            if(res.ok) setError('Pago enviado. Confirma en tu app Yape.');
-            else if(j?.error==='price_mismatch') setError('El precio cambió. Recarga la página para revisar el importe.');
-            else if(j?.error==='yape_provider_unavailable') setError('No se pudo procesar el pago. Intenta de nuevo.');
-            else setError('Pago no procesado: '+(j?.error??'error'));
-          }catch{setError('Error de red al procesar el pago.');}
-          finally{setBusy(false);}
-        },
-      } as never,
-    });
+  async function buy(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (inFlight.current || !product?.enabled || !config?.publicKey) return;
+    const sdk = (window as Window & { MercadoPago?: MercadoPago }).MercadoPago;
+    if (!sdk) { setNotice('No se pudo cargar Yape. Recarga la página.'); return; }
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    inFlight.current = true;
+    setBusy(true);
+    setNotice('');
+    try {
+      const mp = new sdk(config.publicKey, { locale: 'es-PE' });
+      const token = await mp.yape({ phoneNumber: String(values.get('phone')), otp: String(values.get('otp')) }).create();
+      if (!token.id) { setNotice('Revisa el celular y el código de Yape.'); return; }
+      const response = await fetch('/api/gifts/payments/yape/create-payment', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sku, projectId, creatorToken, session, token: token.id,
+          email: values.get('email'), expectedAmountMinor: product.amountMinor, idempotencyKey: crypto.randomUUID() }),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        setNotice(result.error === 'price_mismatch' ? 'El precio cambió. Recarga y revisa el importe.'
+          : 'Consulta la compra antes de volver a pagar.');
+      } else if (result.status === 'captured') {
+        setNotice('Pago confirmado.');
+        onCaptured();
+      } else {
+        setNotice(result.status === 'failed' ? 'Yape rechazó el pago. Revisa el código en la aplicación.'
+          : 'Pago en verificación. Usa «Consultar compras» para comprobar la entrega.');
+      }
+    } catch { setNotice('Consulta la compra antes de volver a pagar.'); }
+    finally {
+      const otp = form.elements.namedItem('otp');
+      if (otp instanceof HTMLInputElement) otp.value = '';
+      inFlight.current = false;
+      setBusy(false);
+    }
   }
 
-  return <div className="giftCheckout">
-    {config.publicKey?<Script src={SDK} data-js-id="mp-sdk" onLoad={()=>{}} strategy="afterInteractive"/>:null}
-    <div ref={containerRef} className="gift-cho-container" />
-    <label>Correo (comprobante)<input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="tu@correo.com"/></label>
-    <button className="ctaButton" disabled={busy} onClick={buy}>{busy?'Abriendo Yape…':`Comprar ${product.name} · ${product.amountLabel} (Yape)`}</button>
-    {error?<p className="giftHint">{error}</p>:null}
-  </div>;
+  if (!config) return <p role="status">Consultando Yape…</p>;
+  if (!config.configured || !product?.enabled) return <p role="status">Pago con Yape temporalmente indisponible.</p>;
+
+  return <>
+    <Script src="https://sdk.mercadopago.com/js/v2" strategy="afterInteractive"
+      onReady={() => setLoaded(true)} onError={() => setNotice('No se pudo cargar Yape.')}/>
+    <form className="giftCheckout" onSubmit={buy}>
+      <fieldset disabled={!loaded || busy}>
+        <label>Celular Yape<input name="phone" type="tel" inputMode="numeric" pattern="[0-9]{9}" maxLength={9} required/></label>
+        <label>Correo del pago<input name="email" type="email" maxLength={254} required/></label>
+        <label>Código de aprobación<input name="otp" type="password" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="off" required/></label>
+        <button className="ctaButton">{busy ? 'Verificando…' : 'Pagar ' + product.amountLabel + ' con Yape'}</button>
+      </fieldset>
+    </form>
+    {notice && <p role="status">{notice}</p>}
+  </>;
 }

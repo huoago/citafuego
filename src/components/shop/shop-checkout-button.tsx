@@ -9,7 +9,7 @@ type Provider = new (publicKey:string, options:{locale:string}) => {
   yape: (input:{phoneNumber:string;otp:string}) => {create:()=>Promise<{id?:string}>};
 };
 type Config = { configured:boolean; publicKey:string|null; minimumMinor:number|null; saleSkus:string[] };
-type Receipt = { orderId:string; status:string; entitlements?:string[] };
+type Receipt = { orderId:string; status:string; entitlements?:string[]; editions?: { sku:string; number:string }[] };
 type SavedAttempt = { session:string; key:string; orderId?:string };
 
 const sessionKey = 'cf-shop-yape-session-v1';
@@ -47,7 +47,7 @@ export function ShopCheckoutButton({ skus, amountMinor }: { skus:string[]; amoun
         method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({orderId:recovered.orderId,session:recovered.session}),
       }).then(r=>r.ok?r.json():null).then(data=>{
-        if(current&&data)setReceipt({orderId:recovered.orderId!,status:data.status,entitlements:data.entitlements});
+        if(current&&data)setReceipt({orderId:recovered.orderId!,status:data.status,entitlements:data.entitlements,editions:data.editions});
       }).catch(()=>{});
     }
     void fetch('/api/shop/checkout/config',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{
@@ -86,7 +86,7 @@ export function ShopCheckoutButton({ skus, amountMinor }: { skus:string[]; amoun
           body:JSON.stringify({orderId:accepted.orderId,session:attempt.session}),
         });
         if(checked.ok){
-          const current=await checked.json() as {status:string;entitlements?:string[]};
+          const current=await checked.json() as Omit<Receipt, 'orderId'>;
           setReceipt({...current,orderId:accepted.orderId});
         }
       }
@@ -109,7 +109,7 @@ export function ShopCheckoutButton({ skus, amountMinor }: { skus:string[]; amoun
         body:JSON.stringify({orderId:receipt.orderId,session:saved.current.session}),
       });
       if(!r.ok)throw Error('status unavailable');
-      const current=await r.json() as {status:string;entitlements?:string[]};
+      const current=await r.json() as Omit<Receipt, 'orderId'>;
       setReceipt({...current,orderId:receipt.orderId});
     }catch{setMessage('No se pudo consultar esta orden.');}
     finally{submitting.current=false;setBusy(false);}
@@ -129,7 +129,11 @@ export function ShopCheckoutButton({ skus, amountMinor }: { skus:string[]; amoun
       <p>{receipt.status==='captured'?'Pago confirmado.':terminal?'Pago rechazado o revertido.':'Pago pendiente de verificación.'}</p>
       <ul>{receipt.entitlements?.map(sku=>{
         const product=SHOP_PRODUCTS.find(candidate=>candidate.sku===sku);
-        return product&&<li key={sku}><Link prefetch={false} href={'/shop/'+product.slug+'/descarga?orden='+receipt.orderId}>{product.name}</Link></li>;
+        const edition = receipt.editions?.find((line) => line.sku === sku);
+        return product&&<li key={sku}>
+          <Link prefetch={false} href={'/shop/'+product.slug+'/descarga?orden='+receipt.orderId}>{product.name}</Link>
+          {edition && <> · <code>{edition.number}</code></>}
+        </li>;
       })}</ul>
       <button type="button" className="ghostButton" onClick={status} disabled={busy}>Consultar orden</button>
       {(terminal || receipt.status === 'captured') && <button type="button" className="ghostButton" onClick={restart}>Iniciar otra orden</button>}
