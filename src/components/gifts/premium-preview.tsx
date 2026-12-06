@@ -57,7 +57,7 @@ function drawProduct(canvas: HTMLCanvasElement, theme: GiftTheme, product: numbe
   ctx.fillText('VISTA PREVIA · CITAFUEGO GIFTS', 540, 1190);
 }
 
-export function PremiumPreview() {
+export function PremiumPreview({prices}: {prices:readonly {sku:string;amountMinor:number}[]}) {
   const [product, setProduct] = useState(0);
   const [theme, setTheme] = useState(0);
   const [days, setDays] = useState(24);
@@ -70,7 +70,7 @@ export function PremiumPreview() {
   return <section className="giftPanel">
     <fieldset className="creativeProductList">
       <legend>Elige una vista previa</legend>
-      {GIFT_PRODUCTS.map(({ sku, name, amountMinor }, index) => <label key={sku}><input type="radio" name="producto" checked={product === index} onChange={() => { setProduct(index); setNotice(''); }} /><span>{name} · {formatGiftPrice(amountMinor)}</span></label>)}
+      {GIFT_PRODUCTS.map(({ sku, name, amountMinor }, index) => <label key={sku}><input type="radio" name="producto" checked={product === index} onChange={() => { setProduct(index); setNotice(''); }} /><span>{name} · {formatGiftPrice(prices.find(offer=>offer.sku===sku)?.amountMinor ?? amountMinor)}</span></label>)}
     </fieldset>
     <p>Esta página contiene muestras. Las mejoras disponibles se compran desde la opción Administrar de tu regalo.</p>
     {product !== 1 && <label>Tema<select value={theme} onChange={(event) => setTheme(Number(event.target.value))}>{GIFT_THEMES.map((style, i) => <option key={style.id} value={i}>{style.label}</option>)}</select></label>}

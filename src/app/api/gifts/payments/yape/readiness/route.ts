@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server';
 import { getGiftCheckoutConfiguration } from '@/lib/gifts/sales';
-import { GIFT_PRODUCTS, giftCheckoutEnabled } from '@/lib/gifts/catalog';
+import { giftPriceOffers } from '@/lib/gifts/price-offers';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
   const config = await getGiftCheckoutConfiguration();
-  const products = GIFT_PRODUCTS.map(({ sku, amountMinor }) => ({
-    sku, amountPEN: amountMinor / 100, enabled: Boolean(config?.live && giftCheckoutEnabled(sku)),
+  const products = (await giftPriceOffers()).map(({ sku, amountMinor, sellable }) => ({
+    sku, amountPEN: amountMinor / 100, enabled: Boolean(config?.live && sellable),
   }));
   return NextResponse.json({
     channel: 'yape',

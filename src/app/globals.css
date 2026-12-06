@@ -93,3 +93,8 @@ button { color: inherit; }
 .shopLine { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: .9rem; padding: .8rem .15rem; border-bottom: 1px solid #d8dbe1; }
 .shopLine .marketingActions { margin: 0; }
 .shopProductActions { margin-block: 1rem; }
+
+.digitalPrice { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: .5rem; }
+.digitalPrice del { opacity: .65; font-size: .85em; }
+.merchantAdMedia { display: block; width: min(100%, 720px); max-height: 360px; object-fit: contain; margin: .6rem auto; border-radius: .7rem; }
+.merchantAdText { white-space: pre-line; }

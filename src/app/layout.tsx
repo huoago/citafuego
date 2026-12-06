@@ -20,6 +20,7 @@ import './public-showcase.css';
 import { GlobalSiteNav } from '@/components/global-site-nav';
 import { SiteLanguageProvider } from '@/components/site-language';
 import { SiteServiceRail } from '@/components/site-service-rail';
+import { MerchantPageView } from '@/components/analytics/merchant-page-view';
 import { AnalyticsConsentBanner, GoogleAnalytics } from '@/components/analytics/google-analytics';
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_NAME, SITE_URL } from '@/lib/seo';
 
@@ -87,6 +88,7 @@ export default function RootLayout({children}:Readonly<{children:React.ReactNode
       <SiteServiceRail/>
     </SiteLanguageProvider>
     <GoogleAnalytics/>
+    <MerchantPageView/>
     <AnalyticsConsentBanner/>
   </body></html>;
 }

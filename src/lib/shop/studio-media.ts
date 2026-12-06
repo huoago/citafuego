@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { estimateAiPrice } from '@/lib/gifts/ai-pricing';
 import { createServiceClient } from '@/lib/supabase/service';
+import { getDigitalPrices } from './prices-server';
 import { STUDIO_MUSIC, STUDIO_VIDEO } from './studio-products';
 
 const api = 'https://ark.ap-southeast.bytepluses.com/api/v3/contents/generations/tasks';
@@ -37,11 +38,8 @@ export async function studioMediaOffer(sku: string) {
     paymentFeeBps: read('PAYMENT_FEE_BPS'), marginBps: read('MARGIN_BPS'),
   });
   if (!floor || read('MARGIN_BPS') <= 0) return null;
-  try {
-    const { data, error } = await createServiceClient().from('gift_products')
-      .select('price_minor_pen').eq('id', sku).eq('active', true).maybeSingle();
-    return !error && data && data.price_minor_pen >= floor.amountMinor ? data.price_minor_pen as number : null;
-  } catch { return null; }
+  const price=(await getDigitalPrices())[sku];
+  return price?.active && price.amountMinor>=floor.amountMinor ? price.amountMinor : null;
 }
 
 async function seedanceRequest(setup: NonNullable<ReturnType<typeof seedanceSetup>>, path: string, options?: RequestInit) {

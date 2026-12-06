@@ -22,6 +22,11 @@ export default async function AdminHome(){
  const rawAccounts=funnelValue(f,'realAccounts');const legacyResidue=funnelValue(f,'legacyRegistrationResidue');const operationalAccounts=funnelValue(f,'operationalAccounts');const privateStarted=funnelValue(f,'privateStarted');const legalConsented=funnelValue(f,'legalConsented');const profilesCreated=funnelValue(f,'profilesCreated');const activeProfiles=funnelValue(f,'activeProfiles');const profiles80Plus=funnelValue(f,'profiles80Plus');const approvedPhotoUsers=funnelValue(f,'usersWithApprovedPhotos');const activeLegalGap=funnelValue(f,'activeWithoutCurrentLegalConsent');
  return <section className="adminCommandCenter">
    <div className="adminCommandHero"><div><p className="eyebrow">CitaFuego · Centro de mando</p><h2>Operación en tiempo real</h2><p>Usuarios, seguridad, crecimiento y estabilidad en una sola vista. Los chats privados nunca se cargan aquí.</p></div><div className="adminCommandPulse"><span/><b>SISTEMA EN LÍNEA</b><small>Producción · Lima</small></div></div>
+   {auth.roles.some(role=>['super_admin','finance','growth','analyst','content'].includes(role))&&<div className="marketingActions">
+     <Link className="ctaButton" href="/admin/analytics">Panel de tienda</Link>
+     {auth.roles.some(role=>['super_admin','finance','analyst'].includes(role))&&<Link className="ghostButton" href="/admin/merchant/products">Precios y ofertas</Link>}
+     <Link className="ghostButton" href="/admin/merchant/ads">Contenido de anuncios</Link>
+   </div>}
    <div className="adminCommandGrid">
     <article className="adminTechMetric"><span className="adminTechIcon">◉</span><small>Usuarios reales</small><strong>{value(m.users,'total')}</strong><em>base operativa</em></article>
     <article className="adminTechMetric"><span className="adminTechIcon">↗</span><small>Activos · 7 días</small><strong>{value(m.users,'active7d')}</strong><em>{Math.round(active7/total*100)}% de la base</em></article>

@@ -8,7 +8,7 @@ import { PRODUCT_VERSION } from '../src/lib/product-version.ts';
 import { SHOP_PRODUCTS } from '../src/lib/shop/catalog.ts';
 
 test('the PEN gift catalog exposes checkout only for products with delivery', () => {
-  assert.equal(PRODUCT_VERSION, '0.0.0.4.0');
+  assert.equal(PRODUCT_VERSION, '0.0.0.4.1');
   assert.deepEqual(GIFT_PRODUCTS.map((product) => product.amountMinor), [500, 500, 500, 699]);
   assert.equal(GIFT_PRODUCTS.reduce((total, product) => total + product.amountMinor, 0), 2199);
   const sql = readFileSync('supabase/migrations/20261203193000_gift_release_safety.sql', 'utf8');

@@ -2,7 +2,9 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { publicMetadata } from '@/lib/seo';
-import { shopProductBySlug, formatPEN, SHOP_CATEGORIES } from '@/lib/shop/catalog';
+import { PriceLabel } from '@/components/shop/price-label';
+import { getDigitalPrices } from '@/lib/shop/prices-server';
+import { shopProductBySlug, SHOP_CATEGORIES } from '@/lib/shop/catalog';
 import { giftCheckoutEnabled } from '@/lib/gifts/catalog';
 import { hasShopGenerator } from '@/lib/shop/product-delivery';
 import { ShopProductActions } from '@/components/shop/add-to-cart-button';
@@ -30,7 +32,8 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
   const cat = SHOP_CATEGORIES.find((c) => c.id === p.category);
   const ready = hasShopGenerator(p.sku);
   const media = isStudioMedia(p.sku);
-  const price = media ? await studioMediaOffer(p.sku) : p.priceMinor;
+  const quote=(await getDigitalPrices())[p.sku];
+  const price = media ? await studioMediaOffer(p.sku) : quote?.amountMinor ?? p.priceMinor;
   const edition = media || isDesignEdition(p.sku);
   const purchasable = ready && price !== null && price > 0;
   const astro = isAstroProduct(p.sku) ? p.sku : undefined;
@@ -40,7 +43,7 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
     <InteriorIntro title={translation ? { es:p.name, en:p.en, ...translation } : p.name} description={astro ? astroProducts[astro].summary : p.desc}
       theme={astro ? 'astro' : 'shop'} back={{href:'/shop',label:cat?.label ?? 'Tienda'}}/>
     <div className="adminMetricGrid">
-      <div className="adminMetric"><small>Precio</small><strong>{price === null ? 'Pendiente' : formatPEN(price)}</strong></div>
+      <div className="adminMetric"><small>Precio</small>{price === null ? <strong>Pendiente</strong> : <PriceLabel offer={quote} base={price}/>}</div>
       <div className="adminMetric"><small>Formato</small><strong>{p.formats}</strong></div>
       <div className="adminMetric"><small>Tipo de entrega</small><strong>{p.delivery === 'instant' ? 'Descarga inmediata' : p.delivery === 'personalized' ? 'Generación personalizada' : p.delivery === 'interactive' ? 'Enlace interactivo' : 'IA'}</strong></div>
     </div>

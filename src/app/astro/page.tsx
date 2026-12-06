@@ -1,3 +1,4 @@
+import { GiftAdSlot } from '@/components/gifts/gift-ad-slot';
 import Link from 'next/link';
 import { InterfaceTile } from '@/components/interface/tile';
 import type { InterfaceIconName } from '@/components/interface/icon';
@@ -45,6 +46,7 @@ const groups: { id: string; title: string; tools: Tool[] }[] = [
 export default function AstroHome() {
   return <main className="legalPage astroPage publicShowcase">
     <InteriorIntro title={astroBack} description={{es:'Calendario astronómico y herramientas culturales. Consulta avances gratis y compra informes PDF completos.',en:'Astronomy and cultural tools. Preview reports for free and purchase complete PDFs.',pt:'Calendário astronômico e ferramentas culturais. Veja a prévia gratuita e compre relatórios PDF completos.',zh:'天象与传统文化工具免费体验。个性化报告可先看部分内容，付款后下载完整 PDF。'}}/>
+    <GiftAdSlot slotKey="astro" showVacancy={false}/>
     <nav className="astroDirectoryNav" aria-label="Categorías de astrología">
       <Link href="#cielo">Astronomía</Link><Link href="#informes">Cartas e informes</Link><Link href="#tradicion">Tradiciones</Link><Link href="#tradicion-china"><SiteText copy={chineseToolCategory}/></Link><Link href="#lecturas">Tarot y horóscopos</Link><Link href="/shop#astro">Informes PDF de la tienda</Link>
     </nav>

@@ -38,11 +38,10 @@ export function GoogleAnalytics() {
 export function AnalyticsConsentBanner() {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
-    if (!measurementId) return;
     const frame = requestAnimationFrame(() => setVisible(analyticsConsent() === null));
     return () => cancelAnimationFrame(frame);
   }, []);
-  if (!visible || !measurementId) return null;
+  if (!visible) return null;
 
   function choose(value: 'granted' | 'denied') {
     try { localStorage.setItem(ANALYTICS_CONSENT_KEY, value); } catch { /* no storage */ }
@@ -51,7 +50,7 @@ export function AnalyticsConsentBanner() {
   }
 
   return <aside className="analyticsConsent" role="dialog" aria-label="Preferencias de medición" aria-live="polite">
-    <div><strong>¿Podemos medir el uso de forma agregada?</strong><p>Usamos Google Analytics 4 solo si aceptas. No enviamos tu nombre, correo, chats, ubicación exacta ni preferencias íntimas. Puedes rechazar y seguir usando CitaFuego.</p></div>
+    <div><strong>¿Podemos medir el uso de forma agregada?</strong><p>Solo si aceptas, contamos las visitas a páginas públicas y usamos Google Analytics 4 cuando está disponible. La medición usa páginas y categorías de productos. Puedes rechazar y seguir usando CitaFuego.</p></div>
     <div className="analyticsConsentActions"><button type="button" className="ctaButton" onClick={() => choose('granted')}>Aceptar medición</button><button type="button" className="ghostButton" onClick={() => choose('denied')}>Rechazar</button><Link href="/cookies">Cookies</Link></div>
   </aside>;
 }
