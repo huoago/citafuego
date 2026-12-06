@@ -86,3 +86,10 @@ button { color: inherit; }
 }
 .giftPage[data-paid-theme] .giftDoor.filled { background: var(--gift-paid-filled); }
 .giftPage[data-paid-theme] .giftDoorNumber, .giftPage[data-paid-theme] .giftDoorMeta { color: var(--gift-paid-ink); }
+
+.shopNav { margin: 1rem auto; width: min(96%, 1260px); padding: .55rem; gap: .45rem; }
+.shopNav a { min-height: 40px; padding: .55rem .72rem; border: 1px solid #d8dbe1; border-radius: .7rem; background: #fff; color: #202631; text-decoration: none; }
+.shopLineList { list-style: none; margin: 0; padding: 0; }
+.shopLine { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: .9rem; padding: .8rem .15rem; border-bottom: 1px solid #d8dbe1; }
+.shopLine .marketingActions { margin: 0; }
+.shopProductActions { margin-block: 1rem; }

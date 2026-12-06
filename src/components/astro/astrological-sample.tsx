@@ -1,29 +1,15 @@
-'use client';
-
-import { useState } from 'react';
 import { SiteText } from '@/components/site-language';
 import type { AstroProduct } from '@/lib/astro/report-catalog';
-import { downloadAstroReport } from './report-pdf';
+import { sampleReport } from '@/lib/astro/sample-report';
+import { previewPaidReport } from '@/lib/astro/paid-report';
 
-const copy = { es:'Descargar ejemplo PDF', en:'Download example PDF', pt:'Baixar exemplo em PDF', zh:'下载 PDF 样例' };
-
-export function AstrologicalSample({ product }: { product: AstroProduct }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(false);
-
-  async function download() {
-    setBusy(true);
-    setError(false);
-    try {
-      const { sampleReport } = await import('@/lib/astro/sample-report');
-      const { report, wheel } = sampleReport(product);
-      await downloadAstroReport(report.title, `EJEMPLO · ${report.subtitle}`, report.sections, `ejemplo-${report.slug}`, { wheel });
-    } catch { setError(true); }
-    finally { setBusy(false); }
-  }
-
-  return <>
-    <button type="button" className="ghostButton" disabled={busy} onClick={download}><SiteText copy={copy}/></button>
-    {error && <p className="astroError" role="alert">No se pudo generar el ejemplo PDF.</p>}
-  </>;
+export function AstrologicalSample({product}: {product: AstroProduct}) {
+  const example=previewPaidReport(sampleReport(product));
+  return <details className="giftPanel">
+    <summary><SiteText copy={{es:'Ver ejemplo parcial',en:'View sample excerpt',pt:'Ver trecho de exemplo',zh:'查看部分样例'}}/></summary>
+    <p>{example.title}</p>
+    {example.sections.map(section=><article key={section.title}><h3>{section.title}</h3>
+      {section.lines.map(line=><p key={line}>{line}</p>)}
+    </article>)}
+  </details>;
 }

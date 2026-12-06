@@ -11,7 +11,7 @@ import { isDesignEdition, isStudioMedia } from '@/lib/shop/studio-products';
 import { createServiceClient } from '@/lib/supabase/service';
 import { isAstroProduct } from '@/lib/astro/report-catalog';
 import { PurchasedAstroReport } from '@/components/astro/purchased-report';
-import { listShopEditions } from '@/lib/shop/ownership';
+import { findPurchasedEdition } from '@/lib/shop/ownership';
 import { PurchasedEdition } from '@/components/shop/purchased-edition';
 import { InteriorIntro } from '@/components/public/interior-intro';
 
@@ -22,7 +22,6 @@ export const metadata: Metadata = {
 };
 
 const orderCredentials = z.object({order:z.string().uuid(), session:z.string().uuid()});
-const orderStatus = z.object({status:z.literal('captured'), entitlements:z.array(z.string())});
 
 export default async function ShopDownloadPage({ params, searchParams }: {
   params: Promise<{slug:string}>;
@@ -36,14 +35,7 @@ export default async function ShopDownloadPage({ params, searchParams }: {
   let edition: string | undefined;
   if (credentials.success) {
     try {
-      const service = createServiceClient();
-      const {data, error} = await service.rpc('shop_get_order_status',{
-        p_order:credentials.data.order, p_session:credentials.data.session,
-      });
-      const receipt = orderStatus.safeParse(data);
-      if (!error && receipt.success && receipt.data.entitlements.includes(product.sku)) {
-        [edition] = (await listShopEditions(service, credentials.data.order, [product.sku])).map((line) => line.number);
-      }
+      edition = await findPurchasedEdition(createServiceClient(),credentials.data.order,credentials.data.session,product.sku) ?? undefined;
     } catch {}
   }
 
@@ -57,7 +49,7 @@ export default async function ShopDownloadPage({ params, searchParams }: {
         {(isDesignEdition(product.sku) || isStudioMedia(product.sku))
           ? <StudioEditionForm order={credentials.data.order} sku={product.sku}/>
           : isAstroProduct(product.sku)
-            ? <PurchasedAstroReport product={product.sku} edition={edition}/>
+            ? <PurchasedAstroReport product={product.sku} order={credentials.data.order}/>
             : <ShopProductGenerator sku={product.sku}/>}
         </PurchasedEdition>
       </section>

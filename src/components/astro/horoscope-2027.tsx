@@ -3,8 +3,9 @@
 import { useState } from 'react';
 import { useSiteLanguage } from '@/components/site-language';
 import { chartZodiac } from '@/lib/astro/natal-chart';
-import { annualReport } from '@/lib/astro/cultural-reports';
-import { CulturalReportTool, ReportContent } from './cultural-report-tool';
+import { CulturalReportTool } from './cultural-report-tool';
+
+import { ReportResult,usePaidReport } from './report-access';
 
 const signLabel = { es: 'Elige tu signo', en: 'Choose your sign', pt: 'Escolha seu signo', zh: '选择你的星座' };
 const choose = { es: 'Selecciona', en: 'Select', pt: 'Selecione', zh: '请选择' };
@@ -16,15 +17,15 @@ const portugueseSigns = ['Áries','Touro','Gêmeos','Câncer','Leão','Virgem','
 export function Horoscope2027() {
   const locale = useSiteLanguage();
   const [sign, setSign] = useState('');
-  const report = sign === '' ? null : annualReport(Number(sign));
+  const access=usePaidReport('ASTRO_YEAR_REPORT');
   return <>
     <div className="astroForm">
-      <label className="astroField">{signLabel[locale]}<select value={sign} onChange={event => setSign(event.target.value)}>
+      <label className="astroField">{signLabel[locale]}<select value={sign} onChange={event => { setSign(event.target.value); if(event.target.value) void access.generate({sign:event.target.value}); }}>
         <option value="">{choose[locale]}</option>
         {chartZodiac.map(({name, glyph}, index) => <option key={name} value={index}>{glyph} {locale === 'zh' ? chineseSigns[index] : locale === 'en' ? englishSigns[index] : locale === 'pt' ? portugueseSigns[index] : name}</option>)}
       </select></label>
     </div>
-    {report && <section className="astroResult" aria-labelledby="annual-result"><h2 id="annual-result">{report.title} · {report.subtitle}</h2><ReportContent report={report}/></section>}
+    {sign && <ReportResult sku="ASTRO_YEAR_REPORT" access={access}/> }
     <details className="astroResult"><summary>{birthLabel[locale]}</summary><CulturalReportTool product="ASTRO_YEAR_REPORT"/></details>
   </>;
 }

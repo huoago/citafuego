@@ -52,6 +52,7 @@ export const PRODUCT_I18N: Record<string, { pt: string; zh: string }> = {
   ASTRO_BAZI_REPORT: { pt: 'Relatório de BaZi e cinco elementos', zh: '八字及五行文化报告' },
   ASTRO_FENG_SHUI_REPORT: { pt: 'Relatório de Feng Shui do lar', zh: '家居风水文化报告' },
   ASTRO_ICHING_BOOK: { pt: 'Manual dos 64 hexagramas', zh: '易经六十四卦文化手册' },
+  ASTRO_ZI_WEI_REPORT: { pt:'Relatório Zi Wei Dou Shu', zh:'紫微斗数报告' },
   ASTRO_SELF_DISCOVERY: { pt: 'Manual de autoconhecimento', zh: '年度自我探索综合手册' },
   EDU_ANIMAL_BOOK: { pt: 'Enciclopédia de animais', zh: '世界动物知识图鉴' },
   EDU_PLANT_BOOK: { pt: 'Enciclopédia de plantas', zh: '世界植物百科图鉴' },

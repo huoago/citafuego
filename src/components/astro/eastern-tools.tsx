@@ -2,8 +2,7 @@
 import { useState } from 'react';
 import { WU_XING_ES, WU_XING_ZH, WU_XING_SHENG, WU_XING_KE, wuxingRelation, BAGUA_XIAN_TIAN, BAGUA_HOU_TIAN, YIN_YANG } from '@/lib/astro/wuxing';
 import { tossSixLines, hexagramFor, hexagrams, resolveLines, type Line, type Toss } from '@/lib/astro/iching';
-import { hexagramDescription, iChingReport } from '@/lib/astro/cultural-reports';
-import { ReportContent } from './cultural-report-tool';
+import { ReportResult,usePaidReport } from './report-access';
 
 export function FiveElements(){
   const [a,setA]=useState('');const [b,setB]=useState('');
@@ -28,7 +27,9 @@ export function FiveElements(){
   </div>;
 }
 
-export function IChingToss({ edition }: { edition?: string } = {}) {
+export function IChingToss({order}: {order?:string} = {}) {
+  const access=usePaidReport('ASTRO_ICHING_BOOK',order);
+  function present(toss: Toss) { setToss(toss); void access.generate({lines:toss.lines.join(',')}); }
   const [toss, setToss] = useState<Toss>();
   const [manual, setManual] = useState<Line[]>([7, 7, 7, 7, 7, 7]);
   const [selected, setSelected] = useState(1);
@@ -39,13 +40,13 @@ export function IChingToss({ edition }: { edition?: string } = {}) {
     <section className="astroForm">
       <h2>Tirada de tres monedas</h2>
       <p>Seis líneas, de abajo hacia arriba. Los valores 6 y 9 cambian; 7 y 8 permanecen.</p>
-      <button className="ctaButton" type="button" onClick={() => setToss(tossSixLines())}>Lanzar las tres monedas</button>
+      <button className="ctaButton" type="button" onClick={() => present(tossSixLines())}>Lanzar las tres monedas</button>
       <details className="astroAspects"><summary>Introducir mis seis líneas</summary>
         <div className="astroFields">{manual.map((line, i) => <label key={i}>Línea {i + 1}<select value={line} onChange={event => {
           const value = Number(event.target.value) as Line;
           setManual(previous => previous.map((item, index) => index === i ? value : item));
         }}>{[6, 7, 8, 9].map(value => <option key={value}>{value}</option>)}</select></label>)}</div>
-        <button type="button" className="ghostButton" onClick={() => setToss(resolveLines(manual))}>Interpretar mis líneas</button>
+        <button type="button" className="ghostButton" onClick={() => present(resolveLines(manual))}>Interpretar mis líneas</button>
       </details>
       {toss && initial && changed && <div className="astroReadingCard" aria-live="polite">
         <strong>{toss.lines.join(' · ')} (de abajo a arriba)</strong>
@@ -54,14 +55,14 @@ export function IChingToss({ edition }: { edition?: string } = {}) {
       </div>}
     </section>
     <section className="astroResult">
-      <h2>Índice de los 64 hexagramas</h2>
+      <h2>Muestra del índice de los 64 hexagramas</h2>
       <div className="astroForm"><label className="astroField">Elegir hexagrama<select value={selected} onChange={event => setSelected(Number(event.target.value))}>
-        {hexagrams.map(item => <option value={item.number} key={item.number}>{item.number}. {item.name} {item.chinese}</option>)}
+        {hexagrams.slice(0,8).map(item => <option value={item.number} key={item.number}>{item.number}. {item.name} {item.chinese}</option>)}
       </select></label></div>
       <article className="astroReadingCard"><h3>{entry.symbol} {entry.number}. {entry.name} <span lang="zh-Hant">{entry.chinese}</span></h3>
-        {hexagramDescription(entry).map(line => <p key={line}>{line}</p>)}
+        <p>{entry.upper.name} / {entry.lower.name}</p>
       </article>
     </section>
-    {edition && toss && <section className="astroResult"><h2>Manual y lectura completa</h2><ReportContent report={iChingReport(toss)} edition={edition}/></section>}
+    <ReportResult sku="ASTRO_ICHING_BOOK" order={order} access={access}/>
   </>;
 }

@@ -3,14 +3,16 @@ import { BaziReport } from './bazi-report';
 import { NatalReport } from './natal-report';
 import { CulturalReportTool } from './cultural-report-tool';
 import { IChingToss } from './eastern-tools';
+import { ZiWeiReport } from './zi-wei-report';
 import { LoveTarot } from './tarot-tool';
 
-export function PurchasedAstroReport({ product, edition }: { product: AstroProduct; edition: string }) {
+export function PurchasedAstroReport({ product, order }: { product: AstroProduct; order: string }) {
   switch (product) {
-    case 'ASTRO_BAZI_REPORT': return <BaziReport edition={edition}/>;
-    case 'ASTRO_BIRTH_CHART': return <NatalReport edition={edition}/>;
-    case 'ASTRO_TAROT_REPORT': return <LoveTarot edition={edition}/>;
-    case 'ASTRO_ICHING_BOOK': return <IChingToss edition={edition}/>;
-    default: return <CulturalReportTool product={product} edition={edition}/>;
+    case 'ASTRO_BAZI_REPORT': return <BaziReport order={order}/>;
+    case 'ASTRO_BIRTH_CHART': return <NatalReport order={order}/>;
+    case 'ASTRO_TAROT_REPORT': return <LoveTarot order={order}/>;
+    case 'ASTRO_ICHING_BOOK': return <IChingToss order={order}/>;
+    case 'ASTRO_ZI_WEI_REPORT': return <ZiWeiReport order={order}/>;
+    default: return <CulturalReportTool product={product} order={order}/>;
   }
 }

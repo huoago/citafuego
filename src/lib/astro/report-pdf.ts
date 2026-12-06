@@ -1,9 +1,8 @@
-import { editionFilename } from '@/lib/shop/edition-number';
-import type { ReportSection } from '@/lib/astro/cultural-reports';
+import type { ReportSection } from './cultural-reports';
 
 type PdfOptions = { edition?: string; wheel?: { ascendant: { longitude: number }; positions: { longitude: number }[] } };
 
-export async function downloadAstroReport(title: string, subtitle: string, sections: ReportSection[], slug: string, options: PdfOptions = {}) {
+export async function buildAstroPdf(title: string, subtitle: string, sections: ReportSection[], options: PdfOptions = {}) {
   const { jsPDF } = await import('jspdf');
   const pdf = new jsPDF();
   let y = 20;
@@ -74,5 +73,5 @@ export async function downloadAstroReport(title: string, subtitle: string, secti
     if (options.edition) pdf.text(options.edition, 18, 285);
     pdf.text(String(page), 192, 285, { align: 'right' });
   }
-  pdf.save(editionFilename(`citafuego-${slug}.pdf`, options.edition));
+  return pdf.output('arraybuffer');
 }
