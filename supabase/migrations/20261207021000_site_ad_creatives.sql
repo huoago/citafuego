@@ -7,7 +7,8 @@ on conflict(id) do nothing;
 create function public.admin_get_ad_creatives()
 returns jsonb language plpgsql stable security definer set search_path=public as $$
 begin
-  if not public.admin_has_any_role(array['super_admin','growth','content','finance','analyst']) then raise exception 'forbidden'; end if;
+  if not public.admin_has_any_role(array['super_admin','growth','content','finance','analyst'])
+    or not public.merchant_role_is_current(array['super_admin','growth','content','finance','analyst']) then raise exception 'forbidden'; end if;
   return (select coalesce(jsonb_agg(to_jsonb(a) order by a.slot_key),'[]'::jsonb) from public.site_ads a);
 end; $$;
 revoke all on function public.admin_get_ad_creatives() from public,anon;
@@ -17,7 +18,8 @@ create function public.admin_save_ad_creative(p_slot text,p_title text,p_body te
   p_image text,p_video text,p_active boolean,p_start timestamptz,p_end timestamptz)
 returns void language plpgsql security definer set search_path=public as $$
 begin
-  if not public.admin_has_any_role(array['super_admin','growth','content','finance']) then raise exception 'forbidden'; end if;
+  if not public.admin_has_any_role(array['super_admin','growth','content','finance'])
+    or not public.merchant_role_is_current(array['super_admin','growth','content','finance']) then raise exception 'forbidden'; end if;
   if p_slot is null or p_slot not in ('home','shop','astro','gifts-hub','gifts-navidad','gifts-tool-amigo-secreto','gifts-tool-sorteador',
       'gifts-tool-adviento','gifts-tool-ruleta','gifts-tool-tarjetas','gifts-tool-cumpleanos')
     or length(p_title)>100 or length(p_body)>700 or length(p_cta)>45

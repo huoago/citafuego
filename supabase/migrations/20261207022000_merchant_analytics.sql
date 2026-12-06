@@ -29,7 +29,8 @@ create function public.admin_merchant_analytics(p_days integer)
 returns jsonb language plpgsql stable security definer set search_path=public as $$
 declare today date:=(now() at time zone 'America/Lima')::date; first_day date;
 begin
-  if not public.admin_has_any_role(array['super_admin','finance','growth','analyst','content']) then raise exception 'forbidden'; end if;
+  if not public.admin_has_any_role(array['super_admin','finance','growth','analyst','content'])
+    or not public.merchant_role_is_current(array['super_admin','finance','growth','analyst','content']) then raise exception 'forbidden'; end if;
   if p_days is null or p_days not in (7,30,90) then raise exception 'invalid_days'; end if;
   first_day:=today-p_days+1;
   return (

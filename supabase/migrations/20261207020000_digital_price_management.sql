@@ -1,3 +1,13 @@
+create function public.merchant_role_is_current(p_roles text[])
+returns boolean language sql stable set search_path=public as $$
+  select exists(
+    select 1 from public.admin_user_roles r
+    where r.user_id=auth.uid() and r.role_id=any(p_roles)
+      and (r.expires_at is null or r.expires_at>statement_timestamp())
+  );
+$$;
+revoke all on function public.merchant_role_is_current(text[]) from public,anon,authenticated;
+
 alter table public.gift_products
   add column offer_minor_pen integer,
   add column offer_starts_at timestamptz,
@@ -30,7 +40,8 @@ grant execute on function public.get_digital_prices(text[]) to anon,authenticate
 create function public.admin_list_digital_prices()
 returns jsonb language plpgsql stable security definer set search_path=public as $$
 begin
-  if not public.admin_has_any_role(array['super_admin','finance','analyst']) then raise exception 'forbidden'; end if;
+  if not public.admin_has_any_role(array['super_admin','finance','analyst'])
+    or not public.merchant_role_is_current(array['super_admin','finance','analyst']) then raise exception 'forbidden'; end if;
   return (select coalesce(jsonb_agg(jsonb_build_object('sku',p.id,'name',coalesce(p.label->>'es',p.id),
     'baseMinor',p.price_minor_pen,'amountMinor',public.digital_effective_price(p),'offerMinor',p.offer_minor_pen,
     'startsAt',p.offer_starts_at,'endsAt',p.offer_ends_at,'active',p.active) order by p.active desc,p.label->>'es',p.id),'[]'::jsonb)
@@ -43,7 +54,8 @@ create function public.admin_set_digital_price(p_sku text,p_base integer,p_offer
 returns void language plpgsql security definer set search_path=public as $$
 declare previous public.gift_products%rowtype;
 begin
-  if not public.admin_has_any_role(array['super_admin','finance']) then raise exception 'forbidden'; end if;
+  if not public.admin_has_any_role(array['super_admin','finance'])
+    or not public.merchant_role_is_current(array['super_admin','finance']) then raise exception 'forbidden'; end if;
   if p_base is null or p_base not between 500 and 9999999
     or (p_offer is not null and (p_offer<500 or p_offer>=p_base))
     or (p_offer is null and (p_start is not null or p_end is not null))
