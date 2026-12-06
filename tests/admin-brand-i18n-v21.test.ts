@@ -82,9 +82,10 @@ test('Chinese public UI copy appears only in deliberate localized surfaces',()=>
   // 1. ad-slot "广告招商" placeholder (explicit operator requirement);
   // 2. Astro cultural center keeps原东方文化术语 (风水/阴阳/八卦/八字/易经/五行/生肖…)
   //    per the 0.0.0.3.4 directive section 34 (retain original terms).
+  // 3. Shop routes can carry deliberate storefront translations.
   const allowlist=['src/components/gifts/gift-ad-slot.tsx','src/components/site-language.tsx','src/components/global-site-nav.tsx',
     'src/components/global-account-actions.tsx','src/components/gifts/gifts-tool-matrix.tsx','src/app/zh/gifts/page.tsx'];
-  const allowPrefixes=['src/app/astro/','src/components/astro/','src/lib/astro/','src/components/shop/'];
+  const allowPrefixes=['src/app/astro/','src/components/astro/','src/lib/astro/','src/components/shop/','src/app/shop/'];
   for(const root of roots){for(const file of walk(root)){const normalized=file.replaceAll('\\','/');if(normalized.includes('/admin/'))continue;if(allowlist.includes(normalized))continue;if(allowPrefixes.some(p=>normalized.startsWith(p)))continue;const source=read(file);if(/[\u3400-\u9fff]/.test(source))offenders.push(normalized);}}
   assert.deepEqual(offenders,[],`Chinese UI copy found outside admin: ${offenders.join(', ')}`);
 });

@@ -1,52 +1,19 @@
 'use client';
 
-import { useRef, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { SiteText } from '@/components/site-language';
-import { birthDateMax, birthDateMin } from '@/lib/astro/birth-input';
-import { annualBirthReport, coupleReport, fengShuiReport, numerologyReport, workbookGoals, workbookReport,
-  zodiacReport, type CulturalReport } from '@/lib/astro/cultural-reports';
+import { birthDateMax,birthDateMin } from '@/lib/astro/birth-input';
+import { birthReportFields,workbookGoals } from '@/lib/astro/report-input';
 import type { AstroProduct } from '@/lib/astro/report-catalog';
-import { BirthFields, readBirthFields, useAstroBrowserReady } from './birth-fields';
-import { downloadAstroReport } from './report-pdf';
+import { BirthFields,readBirthFields,useAstroBrowserReady } from './birth-fields';
+import { ReportResult,usePaidReport } from './report-access';
 
-type FormProduct = Exclude<AstroProduct, 'ASTRO_BAZI_REPORT' | 'ASTRO_BIRTH_CHART' | 'ASTRO_TAROT_REPORT' | 'ASTRO_ICHING_BOOK'>;
+type FormProduct = Extract<AstroProduct, 'ASTRO_YEAR_REPORT' | 'ASTRO_COUPLE_REPORT' | 'ASTRO_NUMEROLOGY_REPORT' | 'ASTRO_CHINESE_ZODIAC' | 'ASTRO_FENG_SHUI_REPORT' | 'ASTRO_SELF_DISCOVERY'>;
 const labels = {
   date: { es: 'Fecha de nacimiento', en: 'Birth date', pt: 'Data de nascimento', zh: '出生日期' },
   submit: { es: 'Generar informe', en: 'Generate report', pt: 'Gerar relatório', zh: '生成报告' },
   name: { es: 'Nombre en alfabeto latino (opcional)', en: 'Name in Latin script (optional)', pt: 'Nome em alfabeto latino (opcional)', zh: '姓名拼音或拉丁字母（选填）' },
 };
-
-export function ReportContent({ report, edition }: { report: CulturalReport; edition?: string }) {
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState(false);
-  async function save() {
-    setSaving(true);
-    setError(false);
-    try { await downloadAstroReport(report.title, report.subtitle, report.sections, report.slug, { edition }); }
-    catch { setError(true); }
-    finally { setSaving(false); }
-  }
-  return <>
-    <p className="astroNote">{report.subtitle}</p>
-    {edition && <button className="ctaButton" type="button" disabled={saving} onClick={save}>{saving ? 'Preparando PDF…' : 'Descargar informe PDF'}</button>}
-    {error && <p className="astroError" role="alert">No se pudo guardar el PDF. Vuelve a intentarlo.</p>}
-    <div className="astroReportSections">{report.sections.map((item, index) => <article className="astroReadingCard" key={`${item.title}-${index}`}>
-      <h3>{item.title}</h3>{item.lines.map((line, lineIndex) => <p key={lineIndex}>{line}</p>)}
-    </article>)}</div>
-  </>;
-}
-
-function build(product: FormProduct, data: FormData) {
-  const value = (key: string) => String(data.get(key) ?? '');
-  switch (product) {
-    case 'ASTRO_YEAR_REPORT': return annualBirthReport(readBirthFields(data, 'first'));
-    case 'ASTRO_COUPLE_REPORT': return coupleReport(readBirthFields(data, 'first'), readBirthFields(data, 'second'));
-    case 'ASTRO_NUMEROLOGY_REPORT': return numerologyReport(value('date'), value('name'));
-    case 'ASTRO_CHINESE_ZODIAC': return zodiacReport(value('date'));
-    case 'ASTRO_FENG_SHUI_REPORT': return fengShuiReport(Number(value('bearing') || Number.NaN), value('room'));
-    case 'ASTRO_SELF_DISCOVERY': return workbookReport(Number(value('goal') || Number.NaN), value('date'));
-  }
-}
 
 function Fields({ product }: { product: FormProduct }) {
   switch (product) {
@@ -71,32 +38,28 @@ function Fields({ product }: { product: FormProduct }) {
   }
 }
 
-export function CulturalReportTool({ product, edition }: { product: FormProduct; edition?: string }) {
-  const [report, setReport] = useState<CulturalReport>();
-  const [error, setError] = useState('');
-  const ready = useAstroBrowserReady();
-  const target = useRef<HTMLElement>(null);
-
+export function CulturalReportTool({product,order}: {product:FormProduct;order?:string}) {
+  const ready=useAstroBrowserReady();
+  const access=usePaidReport(product,order);
+  const [inputError,setInputError]=useState('');
   function generate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError('');
+    setInputError('');
+    const data = new FormData(event.currentTarget);
     try {
-      setReport(build(product, new FormData(event.currentTarget)));
-      requestAnimationFrame(() => target.current?.focus());
-    } catch (cause) {
-      setReport(undefined);
-      setError(cause instanceof Error ? cause.message : 'No se pudo generar el informe.');
-    }
+      const fields = product==='ASTRO_YEAR_REPORT' || product==='ASTRO_COUPLE_REPORT'
+        ? {...birthReportFields('first',readBirthFields(data,'first')),
+          ...(product==='ASTRO_COUPLE_REPORT' ? birthReportFields('second',readBirthFields(data,'second')) : {})}
+        : Object.fromEntries(Array.from(data,([key,value])=>[key,String(value)]));
+      void access.generate(fields);
+    } catch (error) { setInputError(error instanceof Error ? error.message : 'Revisa los datos.'); }
   }
-
   return <>
     <form className="astroForm" inert={!ready} onSubmit={generate}>
       <Fields product={product}/>
-      <button type="submit" className="ctaButton"><SiteText copy={labels.submit}/></button>
+      <button type="submit" className="ctaButton" disabled={access.busy}><SiteText copy={labels.submit}/></button>
     </form>
-    {error && <p className="astroError" role="alert">{error}</p>}
-    {report && <section ref={target} tabIndex={-1} className="astroResult" aria-label={report.title}>
-      <h2>{report.title}</h2><ReportContent report={report} edition={edition}/>
-    </section>}
+    {inputError && <p role="alert">{inputError}</p>}
+    <ReportResult sku={product} order={order} access={access}/>
   </>;
 }

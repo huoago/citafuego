@@ -20,6 +20,10 @@ export function drawLoveTarot() {
   });
 }
 
+export function drawFromCards(cards: {card: typeof TAROT_DECK[number]; reversed: boolean}[]) {
+  return cards.map((item,index)=>({...item,position:tarotPositions[index],prompt:prompts[index]}));
+}
+
 export function tarotReport(draw: ReturnType<typeof drawLoveTarot>): CulturalReport {
   return { title: 'Tirada cultural de tarot', subtitle: 'Contexto · presente · próximo paso', slug: 'tarot', sections: [
     ...draw.map(({position, card, reversed, prompt}) => ({ title: `${position}: ${card.name}`, lines: [reversed ? 'Invertida' : 'Derecha', reversed ? card.rev : card.up, prompt] })),

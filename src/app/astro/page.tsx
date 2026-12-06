@@ -9,7 +9,7 @@ import { chineseSourcesTitle, chineseToolCategory, chineseTools } from '@/lib/as
 
 export const metadata = publicMetadata({
   title: 'Astrología y cultura oriental: carta BaZi, Zi Wei y carta natal | CitaFuego Astro',
-  description: 'Calcula tu BaZi, carta natal y Zi Wei Dou Shu. Consulta el calendario lunar, el tarot y el I Ching. Genera y descarga informes culturales.',
+  description: 'Calcula tu BaZi, carta natal y Zi Wei Dou Shu. Consulta el calendario lunar, el tarot y el I Ching. Explora una vista previa gratuita y descarga el informe cultural completo tras la compra.',
   path: '/astro',
 });
 
@@ -27,7 +27,7 @@ const groups: { id: string; title: string; tools: Tool[] }[] = [
   ] },
   { id: 'tradicion', title: 'Calendario y tradiciones de Asia oriental', tools: [
     ['calendar', 'Calendario lunar chino', 'Conversión de fechas y 24 términos solares', '/astro/calendario-lunar'],
-    ['book', 'I Ching (易经)', 'Explora 64 hexagramas', '/astro/iching'],
+    ['book', 'I Ching (易经)', 'Muestra del índice y tirada de tres monedas', '/astro/iching'],
     ['wheel', 'Cinco elementos (五行)', 'Ciclos y asociaciones culturales', '/astro/cinco-elementos'],
     ['wheel', 'Feng Shui y brújula Bagua', 'Encuentra el sector según el rumbo medido', '/astro/feng-shui'],
     ['star', 'Horóscopo chino', 'Encuentra tu animal del zodíaco', '/astro/horoscopo-chino'],
@@ -44,7 +44,7 @@ const groups: { id: string; title: string; tools: Tool[] }[] = [
 
 export default function AstroHome() {
   return <main className="legalPage astroPage publicShowcase">
-    <InteriorIntro title={astroBack} description={{es:'Calendario astronómico, cartas de nacimiento y tradiciones culturales. Herramientas gratuitas sin registro.',en:'Astronomical calendar, birth charts, and cultural traditions. Free tools with no account required.',pt:'Calendário astronômico, mapas natais e tradições culturais. Ferramentas grátis sem cadastro.',zh:'查询天象、排出生星盘，或体验八字、易经与生肖等传统文化工具。免费使用，无需注册。'}}/>
+    <InteriorIntro title={astroBack} description={{es:'Calendario astronómico y herramientas culturales. Consulta avances gratis y compra informes PDF completos.',en:'Astronomy and cultural tools. Preview reports for free and purchase complete PDFs.',pt:'Calendário astronômico e ferramentas culturais. Veja a prévia gratuita e compre relatórios PDF completos.',zh:'天象与传统文化工具免费体验。个性化报告可先看部分内容，付款后下载完整 PDF。'}}/>
     <nav className="astroDirectoryNav" aria-label="Categorías de astrología">
       <Link href="#cielo">Astronomía</Link><Link href="#informes">Cartas e informes</Link><Link href="#tradicion">Tradiciones</Link><Link href="#tradicion-china"><SiteText copy={chineseToolCategory}/></Link><Link href="#lecturas">Tarot y horóscopos</Link><Link href="/shop#astro">Informes PDF de la tienda</Link>
     </nav>

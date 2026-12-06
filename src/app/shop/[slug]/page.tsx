@@ -5,8 +5,7 @@ import { publicMetadata } from '@/lib/seo';
 import { shopProductBySlug, formatPEN, SHOP_CATEGORIES } from '@/lib/shop/catalog';
 import { giftCheckoutEnabled } from '@/lib/gifts/catalog';
 import { hasShopGenerator } from '@/lib/shop/product-delivery';
-import { ShopCheckoutButton } from '@/components/shop/shop-checkout-button';
-import { AddToCartButton } from '@/components/shop/add-to-cart-button';
+import { ShopProductActions } from '@/components/shop/add-to-cart-button';
 import { isDesignEdition, isStudioMedia } from '@/lib/shop/studio-products';
 import { studioMediaOffer } from '@/lib/shop/studio-media';
 import { InteriorIntro } from '@/components/public/interior-intro';
@@ -33,6 +32,7 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
   const media = isStudioMedia(p.sku);
   const price = media ? await studioMediaOffer(p.sku) : p.priceMinor;
   const edition = media || isDesignEdition(p.sku);
+  const purchasable = ready && price !== null && price > 0;
   const astro = isAstroProduct(p.sku) ? p.sku : undefined;
   const translation = PRODUCT_I18N[p.sku];
 
@@ -48,7 +48,7 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
       <Link href={astroProducts[astro].tool} className="homeFeaturePrimary"><SiteText copy={viewFreeTool}/></Link>
       <AstrologicalSample product={astro}/>
     </div>}
-    {!media && ready ? <AddToCartButton sku={p.sku} /> : null}
+    <ShopProductActions sku={p.sku} slug={p.slug} canBuy={purchasable} canCart={purchasable && !media}/>
     {giftCheckoutEnabled(p.sku) ? (
       <div className="giftPanel">
         <h2>Compra y entrega</h2>
@@ -60,7 +60,7 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
         <h2>Compra y entrega</h2>
         <p>{edition ? 'Tras la confirmación de Yape podrás encargar y descargar una edición exclusiva desde la orden.'
           : 'Tras la confirmación de Yape podrás abrir el generador y descargar tu archivo desde la orden.'}</p>
-        <ShopCheckoutButton key={p.sku} skus={[p.sku]} amountMinor={price} />
+
       </div>
     ) : (
       <div className="adminNotice warn"><strong>Disponible próximamente.</strong> La compra abrirá cuando la generación y entrega de este producto estén listas.</div>

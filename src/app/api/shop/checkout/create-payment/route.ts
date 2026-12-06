@@ -39,10 +39,15 @@ export async function POST(request: Request) {
     return Response.json({ error: 'price_mismatch' }, { status: 409 });
   }
   try {
-    const id = await createShopYapePayment(config.payment, orderId, input.data.token, input.data.email, amountMinor, 'CitaFuego Shop');
-    const {error:linkError}=await service.from('gift_orders').update({provider_order_id:id})
-      .eq('id',orderId).eq('provider','yape').is('provider_order_id',null);
-    if(linkError) throw Error('payment_link_failed');
+    const existing=await service.from('gift_orders').select('provider_order_id').eq('id',orderId).maybeSingle();
+    if(existing.error) throw Error('order_unavailable');
+    const id=existing.data?.provider_order_id ??
+      await createShopYapePayment(config.payment, orderId, input.data.token, input.data.email, amountMinor, 'CitaFuego Shop');
+    if(!existing.data?.provider_order_id) {
+      const {error:linkError}=await service.from('gift_orders').update({provider_order_id:id})
+        .eq('id',orderId).eq('provider','yape').is('provider_order_id',null);
+      if(linkError) throw Error('payment_link_failed');
+    }
     const status = await reconcileShopYapePayment(config.payment, id, orderId);
     return Response.json({ orderId, status, amountMinor });
   } catch {

@@ -1,3 +1,5 @@
+import { workbookGoals } from './report-input.ts';
+export { workbookGoals } from './report-input.ts';
 import { birthTimes, type BirthInput } from './birth-input.ts';
 import { chineseZodiacDetails } from './bazi.ts';
 import { chartZodiac, planetPositions, synastry, zodiacTheme } from './natal-chart.ts';
@@ -140,10 +142,6 @@ export function iChingReport(toss: Toss = tossSixLines()): CulturalReport {
   ] };
 }
 
-const goals = [
-  'Definir prioridades', 'Conservar un hábito', 'Mejorar una conversación', 'Cerrar una etapa',
-] as const;
-export const workbookGoals = goals;
 const exercises = [
   ['Haz un inventario de tus compromisos.', 'Elige una prioridad a la que dedicarás tiempo.', 'Registra dos momentos en que protegiste esa prioridad.', 'Elimina o aplaza un compromiso que ya no encaje.'],
   ['Anota cuándo y dónde ocurre el hábito.', 'Elige una versión mínima y una señal para empezar.', 'Registra los días y qué ayudó o dificultó la práctica.', 'Ajusta la señal, la duración o el lugar con tus notas.'],
@@ -152,7 +150,7 @@ const exercises = [
 ] as const;
 
 export function workbookReport(goalIndex: number, date: string): CulturalReport {
-  const goal = goals[goalIndex];
+  const goal = workbookGoals[goalIndex];
   if (!goal) throw new Error('Selecciona un enfoque.');
   const { civil } = birthTimes({ date, offset: 0 });
   return { title: 'Cuaderno de autoexploración', subtitle: `${goal} · ${date}`, slug: 'autoexploracion', sections: [

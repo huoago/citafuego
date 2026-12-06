@@ -1,3 +1,4 @@
+import { buildPaidReport } from './paid-report.ts';
 import { calculateBazi } from './bazi.ts';
 import { annualBirthReport, coupleReport, fengShuiReport, iChingReport, numerologyReport, workbookReport, zodiacReport, type CulturalReport } from './cultural-reports.ts';
 import { resolveLines } from './iching.ts';
@@ -10,6 +11,7 @@ const sample = { date: '2000-01-01', time: '07:00', offset: -300 };
 
 export function sampleReport(product: AstroProduct): { report: CulturalReport; wheel?: ReturnType<typeof calculateNatalChart> } {
   switch (product) {
+    case 'ASTRO_ZI_WEI_REPORT': return buildPaidReport(product, { date: sample.date, time: sample.time, convention: 'female' });
     case 'ASTRO_YEAR_REPORT': return { report: annualBirthReport(sample) };
     case 'ASTRO_COUPLE_REPORT': return { report: coupleReport(sample, { date: '1998-07-08', time: '13:00', offset: -300 }) };
     case 'ASTRO_NUMEROLOGY_REPORT': return { report: numerologyReport(sample.date, 'Ana Pérez') };

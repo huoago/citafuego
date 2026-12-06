@@ -1,58 +1,75 @@
 'use client';
-import { createContext, useContext, useSyncExternalStore, type ReactNode } from 'react';
-import { SHOP_PRODUCTS, formatPEN, type ShopProduct } from '@/lib/shop/catalog';
+import { createContext,useContext,useSyncExternalStore,type ReactNode } from 'react';
+import { SHOP_PRODUCTS,formatPEN,type ShopProduct } from '@/lib/shop/catalog';
 
-type CartItem = { sku: string };
-type CartState = { items: CartItem[] };
+type CartItem = { sku:string; selected:boolean };
+type Shelf = { items:CartItem[]; favorites:string[] };
+const key='cf-shop-cart';
+const empty='{"items":[],"favorites":[]}';
+const isSKU=(value:unknown): value is string=>typeof value==='string' && SHOP_PRODUCTS.some(p=>p.sku===value);
 
-const KEY = 'cf-shop-cart';
-const EMPTY_CART = '{"items":[]}';
-
-function storedCart() {
-  try { return localStorage.getItem(KEY) ?? EMPTY_CART; } catch { return EMPTY_CART; }
+function stored() {
+  try { return localStorage.getItem(key) ?? empty; } catch { return empty; }
 }
 
-function parseCart(raw: string): CartState {
+function parse(raw:string):Shelf {
   try {
-    const cart = JSON.parse(raw) as { items?: unknown };
-    if (Array.isArray(cart?.items)) {
-      return { items: cart.items.filter((entry): entry is CartItem => typeof entry?.sku === 'string') };
+    const data=JSON.parse(raw) as Partial<Shelf> | null;
+    const lines=new Map<string,CartItem>();
+    if (Array.isArray(data?.items)) for (const item of data.items) {
+      if (isSKU(item?.sku)) lines.set(item.sku,{sku:item.sku,selected:item.selected!==false});
     }
-  } catch {}
-  return { items: [] };
+    return {items:[...lines.values()],favorites:Array.isArray(data?.favorites) ? [...new Set(data.favorites.filter(isSKU))] : []};
+  } catch { return {items:[],favorites:[]}; }
 }
 
-function subscribe(onChange: () => void) {
-  function storageChanged(event: StorageEvent) {
-    if (!event.key || event.key === KEY) onChange();
-  }
-  window.addEventListener('storage', storageChanged);
-  window.addEventListener(KEY, onChange);
-  return () => {
-    window.removeEventListener('storage', storageChanged);
-    window.removeEventListener(KEY, onChange);
-  };
+function subscribe(onChange:()=>void) {
+  const storageChanged=(event:StorageEvent)=>{ if (!event.key || event.key===key) onChange(); };
+  window.addEventListener('storage',storageChanged);
+  window.addEventListener(key,onChange);
+  return ()=>{window.removeEventListener('storage',storageChanged);window.removeEventListener(key,onChange);};
+}
+
+function productList(skus: string[]) {
+  return skus.map(sku=>SHOP_PRODUCTS.find(p=>p.sku===sku)).filter((p):p is ShopProduct=>Boolean(p));
+}
+
+function update(change:(state:Shelf)=>Shelf) {
+  try { localStorage.setItem(key,JSON.stringify(change(parse(stored()))));window.dispatchEvent(new Event(key)); } catch {}
 }
 
 export function useShopCart() {
-  const state = parseCart(useSyncExternalStore(subscribe, storedCart, () => EMPTY_CART));
-  function update(change: (cart: CartState) => CartState) {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(change(parseCart(storedCart()))));
-      window.dispatchEvent(new Event(KEY));
-    } catch {}
+  const state=parse(useSyncExternalStore(subscribe,stored,()=>empty));
+  const products=productList(state.items.map(item=>item.sku));
+  const selected=productList(state.items.filter(item=>item.selected).map(item=>item.sku));
+  const totalMinor=selected.reduce((total,product)=>total+product.priceMinor,0);
+  function add(sku:string) {
+    update(old=>old.items.some(item=>item.sku===sku) ? old : {...old,items:[...old.items,{sku,selected:true}]});
   }
-  const add = (sku: string) => update(cart => ({ items: [...cart.items.filter((i) => i.sku !== sku), { sku }] }));
-  const remove = (sku: string) => update(cart => ({ items: cart.items.filter((i) => i.sku !== sku) }));
-  const has = (sku: string) => state.items.some((i) => i.sku === sku);
-  const products = state.items.map((i) => SHOP_PRODUCTS.find((p) => p.sku === i.sku)).filter((p): p is ShopProduct => Boolean(p));
-  const totalMinor = products.reduce((s, p) => s + p.priceMinor, 0);
-  return { items: state.items, products, totalMinor, totalLabel: formatPEN(totalMinor), add, remove, has };
+  function remove(sku:string) { removePurchased([sku]); }
+  function removePurchased(skus:string[]) {
+    update(old=>({...old,items:old.items.filter(item=>!skus.includes(item.sku))}));
+  }
+  function select(sku:string,selected:boolean) {
+    update(old=>({...old,items:old.items.map(item=>item.sku===sku ? {...item,selected} : item)}));
+  }
+  function selectAll(selected:boolean) { update(old=>({...old,items:old.items.map(item=>({...item,selected}))})); }
+  function toggleFavorite(sku:string) {
+    update(old=>({...old,favorites:old.favorites.includes(sku) ? old.favorites.filter(id=>id!==sku) : [...old.favorites,sku]}));
+  }
+  function saveForLater(sku:string) {
+    update(old=>({...old,items:old.items.filter(item=>item.sku!==sku),favorites:[...new Set([...old.favorites,sku])]}));
+  }
+  return { products,selected,favorites:productList(state.favorites),totalMinor,totalLabel:formatPEN(totalMinor),
+    add,remove,removePurchased,select,selectAll,toggleFavorite,saveForLater,
+    has:(sku:string)=>state.items.some(item=>item.sku===sku),
+    hasFavorite:(sku:string)=>state.favorites.includes(sku),
+  };
 }
 
-const Ctx = createContext<ReturnType<typeof useShopCart> | null>(null);
-export function ShopCartProvider({ children }: { children: ReactNode }) {
-  const cart = useShopCart();
+const Ctx=createContext<ReturnType<typeof useShopCart> | null>(null);
+export function ShopCartProvider({children}: {children:ReactNode}) {
+  const cart=useShopCart();
   return <Ctx.Provider value={cart}>{children}</Ctx.Provider>;
 }
 export function useShopCartCtx() { return useContext(Ctx); }
