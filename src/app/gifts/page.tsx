@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { CreativeLinks } from '@/components/gifts/creative-links';
 import { GiftsToolMatrix } from '@/components/gifts/gifts-tool-matrix';
 import { PRODUCT_VERSION } from '@/lib/product-version';
+import { GIFT_PRODUCTS, formatGiftPrice } from '@/lib/gifts/catalog';
 import { InterfaceTile } from '@/components/interface/tile';
 
 export const dynamic='force-dynamic';
@@ -63,7 +64,7 @@ export default async function GiftsCenterPage(){
       <li><strong>Desbloquea</strong> un mensaje cada día. Nadie puede leerlos antes de su fecha: ni tú, ni nosotros.</li>
     </ol>
     <h2>Preguntas frecuentes</h2>
-    <p><strong>¿Es gratis?</strong> Sí: crear, compartir, escribir y desbloquear es 100% gratis y sin registro. Las funciones premium opcionales ya están disponibles: tema premium S/1.99, calendario dorado S/2.99, tema premium de Amigo Secreto S/2.99 y álbum HD S/6.99 (pago con Yape).</p>
+    <p><strong>¿Es gratis?</strong> Sí: crear, compartir, escribir y desbloquear es 100% gratis y sin registro. Las funciones premium opcionales ya están disponibles: {GIFT_PRODUCTS.map(({ name, amountMinor }) => `${name} ${formatGiftPrice(amountMinor)}`).join(', ')} (pago con Yape).</p>
     <p><strong>¿Mis amigos necesitan cuenta?</strong> No. Solo abren el enlace y escriben su mensaje.</p>
     <p><strong>¿Pueden leer los mensajes antes de tiempo?</strong> El calendario entrega los mensajes cuando llega su fecha de desbloqueo, incluso para quien creó el regalo.</p>
     <p><strong>¿Qué pasa si perdí mi clave de administración?</strong> Guarda la clave que se muestra al crear. Si la pierdes, tu calendario sigue funcionando, pero no podrás administrarlo.</p>

@@ -29,6 +29,8 @@ export function GiftCheckoutButton({sku,projectId,creatorToken,session}:{sku:str
   if(!config)return null;
   if(!config.configured||!product?.enabled)return <p className="giftHint">Pago con Yape no disponible en este momento.</p>;
 
+  const { amountMinor } = product;
+
   function buy(){
     if(!email||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){setError('Escribe un correo para el comprobante.');return;}
     setBusy(true);setError('');
@@ -44,9 +46,12 @@ export function GiftCheckoutButton({sku,projectId,creatorToken,session}:{sku:str
         onError: () => { setError('No se pudo iniciar el pago con Yape.'); setBusy(false); },
         onToken: async (token:string) => {
           try {
-            const res=await fetch('/api/gifts/payments/yape/create-payment',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sku,projectId,creatorToken,session:session??'anon',token,email,idempotencyKey:crypto.randomUUID()})});
+            const res=await fetch('/api/gifts/payments/yape/create-payment',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sku,expectedAmountMinor:amountMinor,projectId,creatorToken,session:session??'anon',token,email,idempotencyKey:crypto.randomUUID()})});
             const j=await res.json().catch(()=>null);
-            if(res.ok){setError('Pago enviado. Confirma en tu app Yape.');}else{setError(j?.error==='yape_provider_unavailable'?'No se pudo procesar el pago. Intenta de nuevo.':'Pago no procesado: '+(j?.error??'error'));}
+            if(res.ok) setError('Pago enviado. Confirma en tu app Yape.');
+            else if(j?.error==='price_mismatch') setError('El precio cambió. Recarga la página para revisar el importe.');
+            else if(j?.error==='yape_provider_unavailable') setError('No se pudo procesar el pago. Intenta de nuevo.');
+            else setError('Pago no procesado: '+(j?.error??'error'));
           }catch{setError('Error de red al procesar el pago.');}
           finally{setBusy(false);}
         },

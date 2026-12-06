@@ -10,6 +10,7 @@ export const dynamic = 'force-dynamic';
 
 const schema = z.object({
   sku: z.string().regex(/^[A-Z0-9_]{3,64}$/),
+  expectedAmountMinor: z.number().int().positive().optional(),
   projectId: z.string().uuid(),
   creatorToken: z.string().min(8).max(128),
   session: z.string().min(1).max(128).optional(),
@@ -28,6 +29,7 @@ export async function POST(request: Request) {
   if (!giftCheckoutEnabled(input.data.sku)) return NextResponse.json({ error: 'sku_unavailable' }, { status: 409 });
   const amount = giftYapeProductAmount(input.data.sku);
   if (amount === null) return NextResponse.json({ error: 'sku_unavailable' }, { status: 404 });
+  if (input.data.expectedAmountMinor !== amount) return NextResponse.json({ error: 'price_mismatch' }, { status: 409 });
 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc('create_gift_order_anon', {

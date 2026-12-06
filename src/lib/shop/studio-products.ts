@@ -1,5 +1,5 @@
 export const DESIGN_EDITIONS = [
-  { sku: 'STUDIO_CARD', slug: 'tarjeta-edicion-unica', name: 'Tarjeta de edición única', occasion: 'Una dedicatoria', priceMinor: 399 },
+  { sku: 'STUDIO_CARD', slug: 'tarjeta-edicion-unica', name: 'Tarjeta de edición única', occasion: 'Una dedicatoria', priceMinor: 500 },
   { sku: 'STUDIO_POSTER', slug: 'poster-edicion-unica', name: 'Póster de edición única', occasion: 'Un recuerdo', priceMinor: 599 },
   { sku: 'STUDIO_INVITATION', slug: 'invitacion-edicion-unica', name: 'Invitación de edición única', occasion: 'Una celebración', priceMinor: 599 },
 ] as const;
