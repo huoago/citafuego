@@ -1,17 +1,25 @@
 'use client';
 
-import { useState,type FormEvent } from 'react';
+import { useState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { createClient } from '@/lib/supabase/client';
 import { adMediaBucket,safeAdUrl } from '@/lib/gifts/ad-slots';
 
 type Creative={title:string;body:string;cta:string;link:string;image:string;video:string;start:string;end:string;active:boolean};
+
+function SaveButton({uploading}: {uploading:boolean}) {
+  const {pending}=useFormStatus();
+  return <button className="ctaButton" disabled={uploading||pending}>
+    {uploading?'Subiendo…':pending?'Guardando…':'Guardar anuncio'}
+  </button>;
+}
 
 export function SiteAdEditor({slot,initial,save}: {slot:string;initial:Creative;save:(form:FormData)=>Promise<void>}) {
   const [image,setImage]=useState(initial.image);
   const [video,setVideo]=useState(initial.video);
   const [notice,setNotice]=useState('');
   const [busy,setBusy]=useState(false);
-  const [saving,setSaving]=useState(false);
+
   async function upload(file:File|undefined,kind:'image'|'video') {
     if(!file) return;
     if(!file.type.startsWith(kind+'/')) {setNotice('Selecciona un archivo del tipo indicado.');return;}
@@ -28,15 +36,8 @@ export function SiteAdEditor({slot,initial,save}: {slot:string;initial:Creative;
     } catch {setNotice('La carga falló. Usa JPG, PNG o WebP hasta 5 MB, o MP4/WebM hasta 20 MB.');}
     finally {setBusy(false);}
   }
-  async function submit(event:FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if(busy||saving) return;
-    setSaving(true);
-    try {await save(new FormData(event.currentTarget));}
-    finally {setSaving(false);}
-  }
   const photo=safeAdUrl(image),clip=safeAdUrl(video);
-  return <form className="adminForm" onSubmit={submit}>
+  return <form className="adminForm" action={save} onSubmit={event=>{if(busy) event.preventDefault();}}>
     <input type="hidden" name="slot" value={slot}/>
     <div className="adminSplit">
       <label>Título<input name="title" maxLength={100} defaultValue={initial.title}/></label>
@@ -60,7 +61,7 @@ export function SiteAdEditor({slot,initial,save}: {slot:string;initial:Creative;
       <label>Publicar hasta (Lima)<input name="end" type="datetime-local" defaultValue={initial.end}/></label>
     </div>
     <label className="checkboxRow"><input type="checkbox" name="active" defaultChecked={initial.active}/>Publicar anuncio</label>
-    <button className="ctaButton" disabled={busy||saving}>{busy?'Subiendo…':saving?'Guardando…':'Guardar anuncio'}</button>
+    <SaveButton uploading={busy}/>
     {notice&&<p role="status">{notice}</p>}
   </form>;
 }
