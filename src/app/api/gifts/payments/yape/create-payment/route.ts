@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getGiftCheckoutConfiguration } from '@/lib/gifts/sales';
-import { createYapeGiftPayment, giftYapeProductAmount, reconcileGiftYapePayment, YapeGiftRejected } from '@/lib/mercado-pago/yape-gifts';
+import { createYapeGiftPayment, giftYapeProductAmount, reconcileGiftYapePayment } from '@/lib/mercado-pago/yape-gifts';
 import { createServiceClient } from '@/lib/supabase/service';
 import { giftCheckoutEnabled } from '@/lib/gifts/catalog';
 
@@ -58,12 +58,8 @@ export async function POST(request: Request) {
     }
     const status = await reconcileGiftYapePayment(config, paymentId, order.orderId).catch(() => 'processing');
     return NextResponse.json({ ok: true, status, orderId: order.orderId, amountMinor: amount, currency: 'PEN' });
-  } catch (error) {
-    if (error instanceof YapeGiftRejected) {
-      const updated = await supabase.from('gift_orders').update({ status: 'failed', updated_at: new Date().toISOString() })
-        .eq('id', order.orderId).eq('status', 'created').is('provider_order_id', null);
-      if (!updated.error) return NextResponse.json({ ok: true, status: 'failed' });
-    }
+  } catch {
+    // Keep the same order and provider idempotency key until the provider confirms a terminal state.
     return NextResponse.json({ error: 'yape_provider_unavailable' }, { status: 503 });
   }
 }
