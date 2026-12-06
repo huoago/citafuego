@@ -1,4 +1,5 @@
 'use client';
+import { saveEditionPdf, usePurchasedEdition } from './purchased-edition';
 import { useState } from 'react';
 import { jsPDF } from 'jspdf';
 
@@ -37,6 +38,7 @@ export const ANIMALS: readonly { name: string; en: string; habitat: string; diet
 ];
 
 export function AnimalBook(){
+  const edition = usePurchasedEdition();
   const [busy,setBusy]=useState(false);
   const [notice,setNotice]=useState('');
   function download(){
@@ -62,14 +64,14 @@ export function AnimalBook(){
         doc.text(doc.splitTextToSize(a.fact,W-M*2-16).slice(0,1),M+8,y+20);
         y+=42;
       });
-      doc.save('enciclopedia-animales.pdf');
+      saveEditionPdf(doc, 'enciclopedia-animales.pdf', edition);
       setNotice('Enciclopedia descargada (PDF).');
     }catch(e){setNotice('Error: '+String((e as Error).message));}
     finally{setBusy(false);}
   }
   return <div className="giftPanel">
     <p>{ANIMALS.length} animales con datos básicos verificados. Descarga la enciclopedia en PDF.</p>
-    <button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':'Descargar PDF (muestra)'}</button>
+    <button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>
     {notice?<p className="giftHint">{notice}</p>:null}
   </div>;
 }

@@ -1,9 +1,12 @@
 'use client';
+import { saveEditionPdf, usePurchasedEdition } from './purchased-edition';
 import { useState } from 'react';
+import { addAlbumPhoto, selectLocalPhotos, shopPhotoTypes } from '@/lib/shop/personal-photos';
 import { jsPDF } from 'jspdf';
 import { COUNTRIES } from './flag-cards';
 
 export function WorldTravelBook(){
+  const edition = usePurchasedEdition();
   const [busy,setBusy]=useState(false); const [notice,setNotice]=useState('');
   function dl(){
     setBusy(true);setNotice('');
@@ -15,7 +18,8 @@ export function WorldTravelBook(){
       doc.text('Guía de viaje por el mundo',W/2,130,{align:'center'});
       doc.setFontSize(11);doc.setFont('helvetica','normal');
       doc.text(`${COUNTRIES.length} países · Cultura y datos básicos · CitaFuego Shop`,W/2,145,{align:'center'});
-      doc.addPage();doc.setTextColor(30,30,30);
+      doc.addPage();
+      doc.setTextColor(30,30,30);
       let y=22;
       COUNTRIES.forEach((c)=>{
         if(y>H-20){doc.addPage();y=22;}
@@ -28,18 +32,20 @@ export function WorldTravelBook(){
         doc.text(`${c.capital} · ${c.continent}`,M+22,y+9);
         y+=20;
       });
-      doc.save('guia-viaje-mundo.pdf');setNotice('Guía descargada (PDF).');
+      saveEditionPdf(doc, 'guia-viaje-mundo.pdf', edition);setNotice('Guía descargada (PDF).');
     }catch(e){setNotice('Error: '+String((e as Error).message));}finally{setBusy(false);}
   }
-  return <div className="giftPanel"><p>{COUNTRIES.length} países con bandera, capital y continente.</p><button className="ctaButton" disabled={busy} onClick={dl}>{busy?'Generando…':'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
+  return <div className="giftPanel"><p>{COUNTRIES.length} países con bandera, capital y continente.</p><button className="ctaButton" disabled={busy} onClick={dl}>{busy?'Generando…':edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
 }
 
 export function LoveStoryBook(){
+  const edition = usePurchasedEdition();
   const [busy,setBusy]=useState(false); const [notice,setNotice]=useState('');
-  const [photos,setPhotos]=useState<string[]>([]);
+  const [photos,setPhotos]=useState<File[]>([]);
   const [text,setText]=useState('');
-  function onPhotos(files:FileList){
-    Array.from(files).slice(0,20).forEach(f=>{const r=new FileReader();r.onload=()=>setPhotos(p=>[...p,String(r.result)]);r.readAsDataURL(f);});
+  function onPhotos(files: FileList | null) {
+    try { setPhotos(selectLocalPhotos(files, 20)); setNotice(''); }
+    catch (error) { setPhotos([]); setNotice((error as Error).message); }
   }
   async function dl(){
     setBusy(true);setNotice('');
@@ -49,26 +55,31 @@ export function LoveStoryBook(){
       doc.setFillColor(157,23,77);doc.rect(0,0,W,H,'F');
       doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(20);
       doc.text('Nuestra historia de amor',W/2,130,{align:'center'});
-      doc.addPage();doc.setTextColor(30,30,30);
+      if (photos.length || text.trim()) doc.addPage();
+      doc.setTextColor(30,30,30);
       let y=22;
-      if(text){doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(50,50,50);doc.text(doc.splitTextToSize(text,W-M*2).slice(0,20),M,y);y+=doc.splitTextToSize(text,W-M*2).slice(0,20).length*7+10;}
-      for(const p of photos){
-        const img=new Image();img.src=p;
-        await new Promise<void>((res,rej)=>{img.onload=()=>res();img.onerror=()=>rej(new Error('img'));});
-        const ih=90;const iw=Math.min(W-M*2,img.width*(ih/img.height));
-        if(y+ih+10>H-15){doc.addPage();y=22;}
-        doc.setDrawColor(220,220,220);doc.roundedRect(M,y-4,iw+8,ih+8,3,3);
-        doc.addImage(p,'JPEG',M+4,y,iw,ih);
-        y+=ih+14;
+      if (text.trim()) {
+        doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(50,50,50);
+        for (const line of doc.splitTextToSize(text,W-M*2) as string[]) {
+          if (y>H-23) { doc.addPage(); y=22; }
+          doc.text(line,M,y);
+          y+=6;
+        }
+        y+=8;
       }
-      doc.save('historia-de-amor.pdf');setNotice('Libro descargado (PDF).');
+      for (const photo of photos) {
+        if (y+96>H-12) { doc.addPage(); y=22; }
+        await addAlbumPhoto(doc,photo,M+4,y,85);
+        y+=96;
+      }
+      saveEditionPdf(doc, 'historia-de-amor.pdf', edition);setNotice('Libro descargado (PDF).');
     }catch(e){setNotice('Error: '+String((e as Error).message));}finally{setBusy(false);}
   }
   return <div className="giftPanel">
-    <label>Fotos (hasta 20)<input type="file" accept="image/*" multiple onChange={e=>{if(e.target.files)onPhotos(e.target.files);}}/></label>
+    <label>Fotos (hasta 20)<input type="file" accept={shopPhotoTypes} multiple onChange={e=>onPhotos(e.target.files)}/></label>
     <label>Su historia<textarea rows={4} value={text} onChange={e=>setText(e.target.value.slice(0,2000))}/></label>
     <p className="giftHint">{photos.length} fotos cargadas.</p>
-    <button className="ctaButton" disabled={busy} onClick={dl}>{busy?'Generando…':'Descargar libro PDF (muestra)'}</button>
+    <button className="ctaButton" disabled={busy} onClick={dl}>{busy?'Generando…':edition ? 'Descargar libro PDF' : 'Descargar libro PDF (muestra)'}</button>
     {notice?<p className="giftHint">{notice}</p>:null}
     <p className="giftHint">Tus fotos se procesan solo en tu navegador; no se suben a ningún servidor.</p>
   </div>;

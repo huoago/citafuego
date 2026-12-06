@@ -26,6 +26,8 @@ const paymentSchema = z.object({
 
 type Configuration = NonNullable<ReturnType<typeof getYapeConfiguration>>;
 
+export class YapeGiftRejected extends Error {}
+
 export async function createYapeGiftPayment(config: Configuration, orderId: string, token: string, email: string, amountMinor: number, description: string) {
   const response = await fetch('https://api.mercadopago.com/v1/payments', {
     method: 'POST',
@@ -40,6 +42,7 @@ export async function createYapeGiftPayment(config: Configuration, orderId: stri
       description,
       installments: 1,
       payment_method_id: 'yape',
+      notification_url: 'https://citafuego.com/api/gifts/payments/yape/webhook',
       payer: { email },
       external_reference: `${giftReferencePrefix}${orderId}`,
     }),
@@ -49,6 +52,7 @@ export async function createYapeGiftPayment(config: Configuration, orderId: stri
   const body: unknown = await response.json().catch(() => null);
   const payment = z.object({ id: z.union([z.number().transform(String), z.string()]) }).safeParse(body);
   if (payment.success) return String(payment.data.id);
+  if (response.status === 400 || response.status === 422) throw new YapeGiftRejected('yape_rejected');
   throw new Error('yape_provider_unavailable');
 }
 

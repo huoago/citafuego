@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase/service';
 import { getYapeConfiguration } from '@/lib/mercado-pago/yape';
 import { reconcileShopYapePayment } from '@/lib/mercado-pago/yape-shop';
+import { listShopEditions } from '@/lib/shop/ownership';
 import { SHOP_BUYER_COOKIE } from '@/lib/shop/product-delivery';
 
 const inputSchema = z.object({ orderId: z.string().uuid(), session: z.string().uuid() });
@@ -22,8 +23,12 @@ export async function POST(request: Request) {
   const headers = { 'Cache-Control': 'no-store' };
   if (error) return Response.json({ error:'order_unavailable' }, { status:503, headers });
   if (!data) return Response.json({ error:'order_not_found' }, { status:404, headers });
-  function orderResponse(value: {status?:string}) {
-    const response = NextResponse.json(value,{headers});
+  async function orderResponse(value: {status?:string; entitlements?: string[]}) {
+    const editions = value.status === 'captured'
+      ? await listShopEditions(service, credentials.p_order, value.entitlements ?? []).catch(() => null)
+      : [];
+    if (!editions) return NextResponse.json({ error:'order_unavailable' }, { status:503, headers });
+    const response = NextResponse.json({...value, editions},{headers});
     if (value.status === 'captured') {
       response.cookies.set(SHOP_BUYER_COOKIE,credentials.p_session,{
         path:'/shop', httpOnly:true, sameSite:'strict', secure:process.env.NODE_ENV==='production',

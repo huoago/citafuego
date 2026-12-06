@@ -1,8 +1,10 @@
 'use client';
+import { saveEditionPdf, usePurchasedEdition } from './purchased-edition';
 import { useState } from 'react';
 import { jsPDF } from 'jspdf';
 
 export function BirthdayPrintPack(){
+  const edition = usePurchasedEdition();
   const [busy,setBusy]=useState(false); const [notice,setNotice]=useState('');
   function dl(){
     setBusy(true);setNotice('');
@@ -37,10 +39,10 @@ export function BirthdayPrintPack(){
       doc.text('Topper para pastel (recortar)',M,y);y+=8;
       doc.setFillColor(252,231,243);doc.circle(W/2,y+20,30,'F');
       doc.setFontSize(14);doc.setTextColor(219,39,119);doc.text('¡Feliz\nCumpleaños!',W/2,y+20,{align:'center'});
-      doc.save('kit-fiesta-cumpleanos.pdf');setNotice('Kit descargado (PDF).');
+      saveEditionPdf(doc, 'kit-fiesta-cumpleanos.pdf', edition);setNotice('Kit descargado (PDF).');
     }catch(e){setNotice('Error: '+String((e as Error).message));}finally{setBusy(false);}
   }
-  return <div className="giftPanel"><p>Banderines, tarjetas de lugar y topper de pastel imprimibles.</p><button className="ctaButton" disabled={busy} onClick={dl}>{busy?'Generando…':'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
+  return <div className="giftPanel"><p>Banderines, tarjetas de lugar y topper de pastel imprimibles.</p><button className="ctaButton" disabled={busy} onClick={dl}>{busy?'Generando…':edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
 }
 
 const TEAM_GAMES: readonly { title: string; how: string }[] = [
@@ -55,6 +57,7 @@ const TEAM_GAMES: readonly { title: string; how: string }[] = [
 ];
 
 export function TeamBuildingPack(){
+  const edition = usePurchasedEdition();
   const [busy,setBusy]=useState(false); const [notice,setNotice]=useState('');
   function dl(){
     setBusy(true);setNotice('');
@@ -75,8 +78,8 @@ export function TeamBuildingPack(){
         doc.text(doc.splitTextToSize(g.how,W-M*2-16).slice(0,1),M+8,y+11);
         y+=26;
       });
-      doc.save('kit-team-building.pdf');setNotice('Kit descargado (PDF).');
+      saveEditionPdf(doc, 'kit-team-building.pdf', edition);setNotice('Kit descargado (PDF).');
     }catch(e){setNotice('Error: '+String((e as Error).message));}finally{setBusy(false);}
   }
-  return <div className="giftPanel"><p>{TEAM_GAMES.length} actividades de integración para equipos.</p><button className="ctaButton" disabled={busy} onClick={dl}>{busy?'Generando…':'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
+  return <div className="giftPanel"><p>{TEAM_GAMES.length} actividades de integración para equipos.</p><button className="ctaButton" disabled={busy} onClick={dl}>{busy?'Generando…':edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
 }

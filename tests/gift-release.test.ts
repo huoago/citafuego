@@ -7,15 +7,15 @@ import { wrapArtworkText } from '../src/lib/gifts/artwork.ts';
 import { PRODUCT_VERSION } from '../src/lib/product-version.ts';
 import { SHOP_PRODUCTS } from '../src/lib/shop/catalog.ts';
 
-test('the four PEN SKUs are priced and approved for checkout', () => {
-  assert.equal(PRODUCT_VERSION, '0.0.0.3.8');
+test('the PEN gift catalog exposes checkout only for products with delivery', () => {
+  assert.equal(PRODUCT_VERSION, '0.0.0.3.9');
   assert.deepEqual(GIFT_PRODUCTS.map((product) => product.amountMinor), [500, 500, 500, 699]);
   assert.equal(GIFT_PRODUCTS.reduce((total, product) => total + product.amountMinor, 0), 2199);
   const sql = readFileSync('supabase/migrations/20261203193000_gift_release_safety.sql', 'utf8');
   for (const { sku, amountMinor } of GIFT_PRODUCTS) {
     assert.match(sql, new RegExp(`[(]'${sku}', [0-9]+[)]`));
     assert.equal(SHOP_PRODUCTS.find((product) => product.sku === sku)?.priceMinor, amountMinor);
-    assert.equal(giftCheckoutEnabled(sku), true);
+    assert.equal(giftCheckoutEnabled(sku), ['GIFT_THEME_PREMIUM', 'GIFT_CALENDAR_GOLD', 'GIFT_MEMORY_BOOK_HD'].includes(sku));
   }
   assert.equal(giftCheckoutEnabled('__proto__'), false);
   assert.ok(SHOP_PRODUCTS.every(({ priceMinor }) => priceMinor === 0 || priceMinor >= 500));

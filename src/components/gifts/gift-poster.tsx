@@ -3,6 +3,8 @@
 // no server cost, no third-party calls. The QR encodes only the share URL.
 import {useState} from 'react';
 import QRCode from 'qrcode';
+import { stampEditionCanvas } from '@/components/shop/purchased-edition';
+import { editionFilename } from '@/lib/shop/edition-number';
 
 function canvasToBlob(canvas:HTMLCanvasElement):Promise<Blob|null>{
   return new Promise(resolve=>canvas.toBlob(b=>resolve(b),'image/png'));
@@ -12,7 +14,7 @@ export function useGiftPoster(){
   const [busy,setBusy]=useState(false);
   const [notice,setNotice]=useState('');
 
-  async function downloadPoster(opts:{slug:string;title:string;ratio:'9:16'|'1:1';variant?:string}){
+  async function downloadPoster(opts:{slug:string;title:string;ratio:'9:16'|'1:1';edition?:string}){
     setBusy(true);setNotice('');
     try{
       const url=`https://citafuego.com/gifts/s/${opts.slug}`;
@@ -28,7 +30,9 @@ export function useGiftPoster(){
       if(!ctx)throw new Error('canvas_unsupported');
       // background gradient
       const grad=ctx.createLinearGradient(0,0,W,H);
-      grad.addColorStop(0,'#7f1d1d');grad.addColorStop(0.55,'#b91c1c');grad.addColorStop(1,'#f59e0b');
+      grad.addColorStop(0,opts.edition?'#35210d':'#7f1d1d');
+      grad.addColorStop(0.55,opts.edition?'#805019':'#b91c1c');
+      grad.addColorStop(1,opts.edition?'#bb812a':'#f59e0b');
       ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
       // snow dots (deterministic)
       ctx.fillStyle='rgba(255,255,255,0.85)';
@@ -44,7 +48,7 @@ export function useGiftPoster(){
       const title=opts.title.length>26?opts.title.slice(0,25)+'…':opts.title;
       ctx.fillText(title,W/2,420);
       ctx.font='52px system-ui';ctx.fillStyle='rgba(255,255,255,0.92)';
-      ctx.fillText('CitaFuego Gifts · Gratis y sin registro',W/2,520);
+      ctx.fillText(opts.edition?'CitaFuego · Edición dorada':'CitaFuego Gifts · Gratis y sin registro',W/2,520);
       // QR card
       const qrSize=ratio==='9:16'?640:520;
       const qx=(W-qrSize)/2;
@@ -59,11 +63,12 @@ export function useGiftPoster(){
       ctx.fillText('Escanea y deja tu mensaje',W/2,qy+qrSize+90);
       ctx.font='40px system-ui';ctx.fillStyle='#525252';
       ctx.fillText('citafuego.com/gifts/s/'+opts.slug,W/2,qy+qrSize+170);
+      stampEditionCanvas(canvas, opts.edition);
       const blob=await canvasToBlob(canvas);
       if(!blob)throw new Error('blob_failed');
       const a=document.createElement('a');
       a.href=URL.createObjectURL(blob);
-      a.download=`citafuego-${opts.slug}-${opts.ratio.replace(':','x')}.png`;
+      a.download=editionFilename(`citafuego-${opts.slug}-${opts.ratio.replace(':','x')}.png`, opts.edition);
       document.body.appendChild(a);a.click();a.remove();
       setTimeout(()=>URL.revokeObjectURL(a.href),10000);
       setNotice('Póster descargado. Compártelo en tus Stories o estados.');

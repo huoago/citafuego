@@ -9,14 +9,7 @@ export function formatGiftPrice(amountMinor: number) {
   return `S/ ${(amountMinor / 100).toFixed(2)}`;
 }
 
-// Per-SKU acceptance: operator approved the four PEN SKUs for real checkout
-// (small-payment verification). Delivery still gates on real payment capture.
+// These offers are linked to an owner workspace with a complete delivery path.
 export function giftCheckoutEnabled(sku: string): boolean {
-  const approvedSkus: readonly string[] = [
-    'GIFT_THEME_PREMIUM',
-    'GIFT_CALENDAR_GOLD',
-    'GIFT_SECRET_SANTA_PREMIUM',
-    'GIFT_MEMORY_BOOK_HD',
-  ];
-  return approvedSkus.includes(sku);
+  return sku === 'GIFT_THEME_PREMIUM' || sku === 'GIFT_CALENDAR_GOLD' || sku === 'GIFT_MEMORY_BOOK_HD';
 }

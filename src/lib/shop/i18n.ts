@@ -16,7 +16,7 @@ export const PRODUCT_I18N: Record<string, { pt: string; zh: string }> = {
   GIFT_MEMORY_BOOK_HD: { pt: 'Álbum comemorativo HD', zh: '高清电子纪念册' },
   LOVE_LETTER_PREMIUM: { pt: 'Carta de amor premium', zh: '高级电子情书' },
   LOVE_STORY_BOOK: { pt: 'Livro da história de amor', zh: '情侣爱情故事书' },
-  LOVE_100_DAY_CHALLENGE: { pt: 'Desafio de 100 dias do casal', zh: '情侣100天互动任务册' },
+  LOVE_100_DAY_CHALLENGE: { pt: 'Desafio de 40 dias do casal', zh: '情侣40天互动任务册' },
   LOVE_WISH_BOOK: { pt: 'Livro de desejos do casal', zh: '情侣共同愿望手册' },
   LOVE_DATE_CARDS: { pt: 'Cartões de ideias de encontro', zh: '情侣约会创意卡包' },
   FAMILY_YEAR_BOOK: { pt: 'Livro anual da família', zh: '家庭成长纪念册' },

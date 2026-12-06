@@ -1,4 +1,5 @@
 'use client';
+import { saveEditionPdf, usePurchasedEdition } from './purchased-edition';
 import { useState } from 'react';
 import { jsPDF } from 'jspdf';
 
@@ -57,9 +58,10 @@ export const COUNTRIES: readonly { flag: string; name: string; capital: string; 
 ];
 
 export function FlagCapitalCards(){
+  const edition = usePurchasedEdition();
   const [busy,setBusy]=useState(false);
   const [notice,setNotice]=useState('');
-  function download(){
+  async function download(){
     setBusy(true);setNotice('');
     try{
       const doc=new jsPDF({unit:'mm',format:'a4'});
@@ -71,26 +73,35 @@ export function FlagCapitalCards(){
       doc.text(`${COUNTRIES.length} países · Tarjetas de aprendizaje · CitaFuego Shop`,W/2,94,{align:'center'});
       doc.addPage();doc.setTextColor(30,30,30);
       let y=25;
-      COUNTRIES.forEach((c)=>{
+      await document.fonts.ready;
+      const flag = document.createElement('canvas');
+      flag.width = 110; flag.height = 82;
+      const context = flag.getContext('2d');
+      if (!context) throw new Error('No se pudieron dibujar las banderas.');
+      context.font = '65px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      for (const c of COUNTRIES) {
         if(y>H-30){doc.addPage();y=25;}
         doc.setDrawColor(200,200,200);doc.setLineWidth(0.3);
         doc.roundedRect(M,y-10,W-M*2,28,3,3);
-        doc.setFont('helvetica','bold');doc.setFontSize(24);
-        doc.text(c.flag,M+8,y+6);
-        doc.setFontSize(14);doc.setTextColor(20,20,20);
+        context.clearRect(0,0,flag.width,flag.height);
+        context.fillText(c.flag,55,42,109);
+        doc.addImage(flag.toDataURL(),'PNG',M+4,y-4,18,14);
+        doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(20,20,20);
         doc.text(c.name,M+22,y+2);
         doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(80,80,80);
         doc.text(`${c.capital} · ${c.continent}`,M+22,y+10);
         y+=32;
-      });
-      doc.save('banderas-y-capitales.pdf');
+      }
+      saveEditionPdf(doc, 'banderas-y-capitales.pdf', edition);
       setNotice('Tarjetas descargadas (PDF imprimible).');
     }catch(e){setNotice('Error: '+String((e as Error).message));}
     finally{setBusy(false);}
   }
   return <div className="giftPanel">
     <p>{COUNTRIES.length} países con bandera, capital y continente. Descarga las tarjetas imprimibles.</p>
-    <button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':'Descargar tarjetas PDF (muestra)'}</button>
+    <button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':edition ? 'Descargar tarjetas PDF' : 'Descargar tarjetas PDF (muestra)'}</button>
     {notice?<p className="giftHint">{notice}</p>:null}
   </div>;
 }

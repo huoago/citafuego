@@ -1,14 +1,19 @@
 'use client';
+import { saveEditionPdf, usePurchasedEdition } from './purchased-edition';
 import { useState } from 'react';
 import { jsPDF } from 'jspdf';
+import { canvasBlob } from '@/lib/gifts/artwork';
 
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'] as const;
 const DIAS = ['L','M','X','J','V','S','D'] as const;
 
-export function DigitalPlanner(){
+export function DigitalPlanner({ calendar = false }: { calendar?: boolean } = {}){
+  const edition = usePurchasedEdition();
   const [busy,setBusy]=useState(false); const [notice,setNotice]=useState('');
   const [year,setYear]=useState(new Date().getFullYear());
-  function download(){
+  const [title,setTitle]=useState('');
+  const [photo,setPhoto]=useState<File|null>(null);
+  async function download(){
     setBusy(true);setNotice('');
     try{
       const doc=new jsPDF({unit:'mm',format:'a4'});
@@ -16,9 +21,28 @@ export function DigitalPlanner(){
       // cover
       doc.setFillColor(91,33,182);doc.rect(0,0,W,H,'F');
       doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(26);
-      doc.text(`Agenda ${year}`,W/2,130,{align:'center'});
+      if (!Number.isInteger(year) || year < 2024 || year > 2035) throw new Error('Elige un año entre 2024 y 2035.');
+      const titleText = (calendar ? title.trim() : '') || (calendar ? 'Mi calendario' : 'Agenda');
+      doc.text(doc.splitTextToSize(titleText + ' ' + year, 166),W/2,photo ? 72 : 120,{align:'center'});
       doc.setFontSize(12);doc.setFont('helvetica','normal');
-      doc.text('Planificador anual · CitaFuego Shop',W/2,145,{align:'center'});
+      if (calendar && photo) {
+        if (!['image/jpeg','image/png','image/webp'].includes(photo.type) || photo.size > 5 * 1024 * 1024) {
+          throw new Error('Usa una foto JPG, PNG o WebP de hasta 5 MB.');
+        }
+        const bitmap = await createImageBitmap(photo, { resizeWidth: 1280 });
+        try {
+          const cover = document.createElement('canvas');
+          cover.width = bitmap.width; cover.height = bitmap.height;
+          const context = cover.getContext('2d');
+          if (!context) throw new Error('No se pudo preparar la foto.');
+          context.drawImage(bitmap,0,0);
+          const scale = Math.min(170 / cover.width, 116 / cover.height);
+          const jpeg = new Uint8Array(await (await canvasBlob(cover, 'image/jpeg')).arrayBuffer());
+          doc.addImage(jpeg,'JPEG',(W-cover.width*scale)/2,130,cover.width*scale,cover.height*scale);
+        } finally { bitmap.close(); }
+      } else {
+        doc.text('12 meses · CitaFuego Shop',W/2,158,{align:'center'});
+      }
       // 12 month grids (2 per page)
       let pageOpen=true;
       for(let m=0;m<12;m++){
@@ -44,20 +68,40 @@ export function DigitalPlanner(){
           if(dow>6){dow=0;row++;}
         }
       }
-      doc.save(`agenda-${year}.pdf`);
+      if (!calendar) {
+        doc.addPage();
+        doc.setFontSize(19);
+        doc.text('Planificador semanal',M,23);
+        doc.setFontSize(10);
+        doc.text('Semana del __________________ al __________________',M,33);
+        DIAS.forEach((day, index) => {
+          const y = 46 + index * 31;
+          doc.roundedRect(M,y,W-M*2,27,2,2);
+          doc.text(day,M+5,y+8);
+          doc.line(M+17,y+11,W-M-6,y+11);
+          doc.line(M+17,y+20,W-M-6,y+20);
+        });
+      }
+      saveEditionPdf(doc, `${calendar ? 'calendario' : 'agenda'}-${year}.pdf`, edition);
       setNotice('Agenda descargada (PDF).');
     }catch(e){setNotice('Error: '+String((e as Error).message));}
     finally{setBusy(false);}
   }
   return <div className="giftPanel">
     <label>Año<input type="number" value={year} onChange={e=>setYear(Number(e.target.value))} min={2024} max={2035}/></label>
-    <p>Agenda con los 12 meses en cuadrícula real, lista para imprimir o usar en tableta.</p>
-    <button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':'Descargar agenda PDF (muestra)'}</button>
+    {calendar && <>
+      <label>Título del calendario<input value={title} maxLength={48} onChange={(event)=>setTitle(event.target.value)}/></label>
+      <label>Foto de portada opcional<input type="file" accept="image/jpeg,image/png,image/webp"
+        onChange={(event)=>setPhoto(event.target.files?.[0] ?? null)}/></label>
+    </>}
+    <p>{calendar ? 'Calendario de 12 meses con portada personalizada.' : 'Agenda de 12 meses y planificador semanal reutilizable.'}</p>
+    <button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':calendar ? 'Descargar calendario PDF' : edition ? 'Descargar agenda PDF' : 'Descargar agenda PDF (muestra)'}</button>
     {notice?<p className="giftHint">{notice}</p>:null}
   </div>;
 }
 
 export function HabitTracker(){
+  const edition = usePurchasedEdition();
   const [busy,setBusy]=useState(false); const [notice,setNotice]=useState('');
   const HABITS=['Beber agua','Hacer ejercicio','Leer 20 min','Dormir 8h','Meditar','Escribir','No azúcar','Caminar'] as const;
   function download(){
@@ -86,14 +130,14 @@ export function HabitTracker(){
           doc.rect(M+22+d*5.2,hy,4.6,4.6);
         }
       });
-      doc.save('seguimiento-habitos.pdf');
+      saveEditionPdf(doc, 'seguimiento-habitos.pdf', edition);
       setNotice('Plantilla descargada (PDF).');
     }catch(e){setNotice('Error: '+String((e as Error).message));}
     finally{setBusy(false);}
   }
   return <div className="giftPanel">
     <p>Plantilla de 31 días con {HABITS.length} hábitos y casillas de seguimiento.</p>
-    <button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':'Descargar PDF (muestra)'}</button>
+    <button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>
     {notice?<p className="giftHint">{notice}</p>:null}
   </div>;
 }

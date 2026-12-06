@@ -24,6 +24,7 @@ function Countdown({unlockAt}:{unlockAt:string}){
 export function GiftShareView({slug}:{slug:string}){
   const [data,setData]=useState<GiftPublic|null>(null);
   const [messages,setMessages]=useState<GiftMessage[]>([]);
+  const [theme,setTheme]=useState<string|null>(null);
   const [rewards,setRewards]=useState<string[]>([]);
   const [error,setError]=useState('');
   const [open,setOpen]=useState<number|null>(null);
@@ -37,7 +38,8 @@ export function GiftShareView({slug}:{slug:string}){
 
   const load=useCallback(async()=>{
     try{
-      const [d,m,r]=await Promise.all([giftsApi.getPublic(slug),giftsApi.viewUnlocked(slug),giftsApi.getRewards(slug)]);
+      const [d,m,r,paidTheme]=await Promise.all([giftsApi.getPublic(slug),giftsApi.viewUnlocked(slug),giftsApi.getRewards(slug),giftsApi.getPaidTheme(slug).catch(()=>null)]);
+      setTheme(paidTheme);
       setData(d);setMessages(m.messages??[]);setRewards((r.rewards??[]).map(x=>x.kind));
     }catch(e){setError(String((e as Error).message));}
   },[slug]);
@@ -84,7 +86,7 @@ export function GiftShareView({slug}:{slug:string}){
   if(!data)return <main className="legalPage"><p className="eyebrow">CitaFuego Gifts</p><h1>Cargando regalo…</h1></main>;
   if(!data.found)return <main className="legalPage"><p className="eyebrow">CitaFuego Gifts</p><h1>Este regalo no existe</h1><p>El enlace puede estar mal escrito o el calendario fue archivado.</p><p><Link className="ctaButton" href="/gifts/crear">Crear mi propio regalo gratis</Link></p></main>;
 
-  return <main className="giftPage" data-gift-share>
+  return <main className="giftPage" data-paid-theme={theme ?? undefined} data-gift-share>
     <p className="eyebrow">🎁 CitaFuego Gifts · {data.templateId}</p>
     <h1>El calendario de {data.creatorNickname}</h1>
     {rewards.length>0?<p className="giftRewardNotice">✨ Premios desbloqueados: {rewards.map(r=>r==='premium_stickers'?'pegatinas premium':r==='golden_trim'?'marco dorado':'tema extra').join(', ')}.</p>:null}

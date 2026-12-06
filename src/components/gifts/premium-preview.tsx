@@ -72,7 +72,7 @@ export function PremiumPreview() {
       <legend>Elige una vista previa</legend>
       {GIFT_PRODUCTS.map(({ sku, name, amountMinor }, index) => <label key={sku}><input type="radio" name="producto" checked={product === index} onChange={() => { setProduct(index); setNotice(''); }} /><span>{name} · {formatGiftPrice(amountMinor)}</span></label>)}
     </fieldset>
-    <p>Compra deshabilitada. Los importes indicados son para el catálogo en soles.</p>
+    <p>Esta página contiene muestras. Las mejoras disponibles se compran desde la opción Administrar de tu regalo.</p>
     {product !== 1 && <label>Tema<select value={theme} onChange={(event) => setTheme(Number(event.target.value))}>{GIFT_THEMES.map((style, i) => <option key={style.id} value={i}>{style.label}</option>)}</select></label>}
     {product === 1 && <label>Casillas de la vista previa<input type="number" min={1} max={31} value={days} onChange={(event) => setDays(Math.max(1, Math.min(31, Number(event.target.value))))} /></label>}
     <div className="creativeArtwork" key={product + '-' + theme} data-animate="true"><canvas ref={canvas} width={1080} height={1350} role="img" aria-label="Vista previa de la plantilla con contenido de ejemplo" /></div>

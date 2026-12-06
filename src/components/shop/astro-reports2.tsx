@@ -1,8 +1,11 @@
 'use client';
+import { stampEditionCanvas, usePurchasedEdition } from '@/components/shop/purchased-edition';
+import { editionFilename } from '@/lib/shop/edition-number';
 import { useState } from 'react';
 import QRCode from 'qrcode';
 
 export function BusinessCard(){
+  const edition = usePurchasedEdition();
   const [name,setName]=useState(''); const [role,setRole]=useState(''); const [phone,setPhone]=useState('');
   const [email,setEmail]=useState(''); const [site,setSite]=useState('');
   const [busy,setBusy]=useState(false); const [notice,setNotice]=useState('');
@@ -20,10 +23,11 @@ export function BusinessCard(){
       ctx.font='26px system-ui';ctx.fillText(phone||'',60,300);ctx.fillText(email||'',60,340);ctx.fillText(site||'',60,380);
       const q=await QRCode.toDataURL(site||'https://citafuego.com',{margin:1,width:200});const qi=new Image();await new Promise<void>((res,rej)=>{qi.onload=()=>res();qi.onerror=()=>rej(new Error('q'));qi.src=q;});
       ctx.fillStyle='#fff';ctx.fillRect(W-260,60,200,200);ctx.drawImage(qi,W-250,70,180,180);
+      stampEditionCanvas(c, edition);
       const blob=await new Promise<Blob|null>(r=>c.toBlob(r,'image/png'));if(!blob)throw new Error('blob');
-      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='tarjeta-presentacion.png';document.body.appendChild(a);a.click();a.remove();
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=editionFilename('tarjeta-presentacion.png', edition);document.body.appendChild(a);a.click();a.remove();
       // vCard download
-      const v=new Blob([vcf()],{type:'text/vcard'});const va=document.createElement('a');va.href=URL.createObjectURL(v);va.download='contacto.vcf';document.body.appendChild(va);va.click();va.remove();
+      const v=new Blob([edition ? vcf().replace('END:VCARD', 'NOTE:' + edition + '\r\nEND:VCARD') : vcf()],{type:'text/vcard'});const va=document.createElement('a');va.href=URL.createObjectURL(v);va.download=editionFilename('contacto.vcf', edition);document.body.appendChild(va);va.click();va.remove();
       setNotice('Tarjeta PNG + vCard descargados.');
     }catch(e){setNotice('Error: '+String((e as Error).message));}finally{setBusy(false);}
   }
