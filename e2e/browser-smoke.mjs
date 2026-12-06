@@ -247,11 +247,19 @@ async function assertGlobalNavigation(page,route){
   expect(await page.locator('a[href="#"],a[href=""]').count()===0,`${route} contains placeholder links`);
 }
 
+async function declineAnalytics(page) {
+  const dialog=page.getByRole('dialog',{name:'Preferencias de medición'});
+  await dialog.getByRole('button',{name:'Rechazar',exact:true}).click();
+  await dialog.waitFor({state:'hidden'});
+  expect(await page.evaluate(()=>localStorage.getItem('cf_analytics_consent'))==='denied','analytics consent was not saved');
+}
+
 const browser=await chromium.launch({headless:true});
 try{
   const desktop=await browser.newContext({viewport:{width:1440,height:1000}});
   const page=await desktop.newPage();
   let response=await page.goto(`${base}/`,{waitUntil:'networkidle'});
+  await declineAnalytics(page);
   expect(response?.status()===200,`home returned ${response?.status()}`);
   expect((await page.title()).includes('CitaFuego'),'home title missing CitaFuego');
   expect(await page.locator('link[rel="canonical"]').count()===1,'home canonical missing');
@@ -296,7 +304,7 @@ try{
   const protectedResponse=await desktop.request.get(`${base}/perfil`,{maxRedirects:0});
   expect([302,303,307,308].includes(protectedResponse.status()),`/perfil returned ${protectedResponse.status()} instead of auth redirect`);
   expect((protectedResponse.headers()['x-robots-tag']||'').toLowerCase().includes('noindex'),'/perfil missing noindex header');
-  for (const route of ['/admin/email/buzon', '/admin/payments/shop', '/admin/payments/alipay']) {
+  for (const route of ['/admin/email/buzon', '/admin/payments/shop', '/admin/payments/alipay', '/admin/analytics', '/admin/merchant/products', '/admin/merchant/ads']) {
     const guestResponse = await desktop.request.get(base + route, { maxRedirects: 0 });
     expect([302, 303, 307, 308].includes(guestResponse.status()), `${route} must send guests to login`);
   }
@@ -339,6 +347,7 @@ try{
   const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   const mobilePage=await mobile.newPage();
   await mobilePage.goto(`${base}/`,{waitUntil:'networkidle'});
+  await declineAnalytics(mobilePage);
   await assertGlobalNavigation(mobilePage,'mobile /');
   await assertGiftTiles(mobilePage, 3);
   const mobileLanguage = mobilePage.locator('.globalSiteLanguage');
