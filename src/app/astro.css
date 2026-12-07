@@ -109,3 +109,15 @@
   .astroChartLayout { grid-template-columns: 1fr; }
   .oracleAtlas { grid-template-columns:1fr; }
 }
+
+.astroCompareGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; margin-block:1rem; }
+.astroComparePane { min-width:0; display:grid; align-content:start; gap:.75rem; border:1px solid #d7dbe2; border-radius:1rem; padding:1rem; }
+.astroComparePane legend { padding-inline:.35rem; font-weight:700; }
+.astroCompareInputs { display:grid; gap:.5rem; }
+.astroCompareInputs label { display:grid; gap:.2rem; }
+.astroCompareInputs input { max-width:100%; }
+.astroComparePhoto { position:relative; width:fit-content; max-width:100%; margin-inline:auto; border-radius:.75rem; overflow:hidden; }
+.astroComparePhoto img { display:block; width:auto; max-width:100%; height:auto; max-height:440px; object-fit:contain; }
+.astroComparePhoto .astroMarkSurface { position:absolute; inset:0; width:100%; cursor:crosshair; background:transparent; border:0; padding:0; border-radius:0; }
+.astroCompareLine { position:absolute; inset-inline:0; display:flex; justify-content:end; align-items:start; padding-right:.3rem; border-top:2px solid #ffca79; color:#18151b; background:linear-gradient(90deg,transparent 83%,#ffca79 83%); font-weight:800; pointer-events:none; }
+@media(max-width:650px) { .astroCompareGrid { grid-template-columns:1fr; } }

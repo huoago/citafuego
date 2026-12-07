@@ -9,6 +9,7 @@ import { drawLoveTarot, tarotReport } from './tarot-reading.ts';
 import type { AstroProduct } from './report-catalog.ts';
 import { reportCities, type ReportFields } from './report-input.ts';
 import { TAROT_DECK } from './tarot-data.ts';
+import { buildPhotoReport } from './photo-comparison.ts';
 import { drawFromCards } from './tarot-reading.ts';
 
 export type PaidReport = { report: CulturalReport; wheel?: ReturnType<typeof calculateNatalChart> };
@@ -28,6 +29,8 @@ function birth(fields: ReportFields, prefix: string, timeRequired = false): Birt
 export function buildPaidReport(product: AstroProduct, fields: ReportFields): PaidReport {
   const date = fields.date ?? '';
   switch (product) {
+    case 'ASTRO_PALM_COMPARISON': return {report:buildPhotoReport('palm',fields)};
+    case 'ASTRO_FACE_COMPARISON': return {report:buildPhotoReport('face',fields)};
     case 'ASTRO_YEAR_REPORT': return {report: fields.sign !== undefined
       ? annualReport(number(fields.sign)) : annualBirthReport(birth(fields, 'first'))};
     case 'ASTRO_COUPLE_REPORT': return {report: coupleReport(birth(fields,'first',true),birth(fields,'second',true))};

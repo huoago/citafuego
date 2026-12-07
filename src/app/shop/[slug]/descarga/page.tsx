@@ -13,6 +13,7 @@ import { isAstroProduct } from '@/lib/astro/report-catalog';
 import { PurchasedAstroReport } from '@/components/astro/purchased-report';
 import { findPurchasedEdition } from '@/lib/shop/ownership';
 import { PurchasedEdition } from '@/components/shop/purchased-edition';
+import { SiteText } from '@/components/site-language';
 import { InteriorIntro } from '@/components/public/interior-intro';
 
 export const dynamic = 'force-dynamic';
@@ -44,7 +45,11 @@ export default async function ShopDownloadPage({ params, searchParams }: {
     {edition && credentials.success ? (
       <section className="giftPanel">
         <h2>Personaliza y descarga tu compra</h2>
-        <p>Número de edición <code>{edition}</code></p>
+        <p>Número de edición <code>{edition}</code> · <Link href={'/shop/verify?n='+edition}>Verificar edición</Link></p>
+        {isAstroProduct(product.sku) && <p><SiteText copy={{es:'La primera generación conserva los datos y el PDF de este número de edición.',
+          en:'The first generation saves the inputs and PDF under this edition number.',
+          pt:'A primeira geração guarda os dados e o PDF desta edição.',
+          zh:'首次生成后，本次报告和 PDF 将与该收藏编号绑定，可重复下载。'}}/></p>}
         <PurchasedEdition edition={edition}>
         {(isDesignEdition(product.sku) || isStudioMedia(product.sku))
           ? <StudioEditionForm order={credentials.data.order} sku={product.sku}/>

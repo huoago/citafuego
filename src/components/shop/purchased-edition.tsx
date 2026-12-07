@@ -27,6 +27,7 @@ export function saveEditionPdf(doc: jsPDF, filename: string, edition: string | n
       doc.setTextColor(38, 38, 44);
       doc.rect(0, height - 7, width, 7, 'F');
       doc.text(edition, width / 2, height - 2.5, { align: 'center', maxWidth: width - 8 });
+      doc.link(4,height-7,width-8,7,{url:'https://citafuego.com/shop/verify?n='+edition});
     }
   }
   doc.save(editionFilename(filename, edition));

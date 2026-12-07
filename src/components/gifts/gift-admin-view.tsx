@@ -89,7 +89,7 @@ export function GiftAdminView({slug}:{slug:string}){
         <h3>Tema premium de Navidad</h3>
         <p>Elige entre cinco paletas y aplica la que prefieras al enlace del regalo.</p>
         {themePack ? <>
-          <p>Número de edición <code>{editionNumber('G', themePack.id)}</code></p>
+          <p>Número de edición <Link href={'/shop/verify?n='+editionNumber('G', themePack.id)}><code>{editionNumber('G', themePack.id)}</code></Link></p>
           <label>Paleta del calendario<select value={selectedTheme} onChange={(event)=>setSelectedTheme(event.target.value)}>
             {GIFT_THEMES.map((theme)=><option value={theme.id} key={theme.id}>{theme.label}</option>)}
           </select></label>
@@ -106,7 +106,7 @@ export function GiftAdminView({slug}:{slug:string}){
         <h3>Calendario dorado</h3>
         <p>Aplica una presentación dorada al enlace y descarga un póster PNG numerado con su código QR.</p>
         {gold ? <>
-          <p>Número de edición <code>{editionNumber('G', gold.id)}</code></p>
+          <p>Número de edición <Link href={'/shop/verify?n='+editionNumber('G', gold.id)}><code>{editionNumber('G', gold.id)}</code></Link></p>
           <button type="button" className="ctaButton" disabled={poster.busy} onClick={()=>poster.downloadPoster({
             slug, title:`Calendario de ${String(p.creatorNickname)}`, ratio:'9:16', edition:editionNumber('G', gold.id),
           })}>Descargar póster dorado</button>
@@ -118,7 +118,7 @@ export function GiftAdminView({slug}:{slug:string}){
         <h3>Álbum conmemorativo HD</h3>
         <p>Personaliza tus páginas a partir de mensajes desbloqueados y fotos autorizadas. Descarga páginas PNG de alta resolución y el PDF completo.</p>
         {book ? <>
-          <p>Número de edición <code>{editionNumber('G', book.id)}</code></p>
+          <p>Número de edición <Link href={'/shop/verify?n='+editionNumber('G', book.id)}><code>{editionNumber('G', book.id)}</code></Link></p>
           <MemoryBookStudio edition={editionNumber('G', book.id)} initialMessages={unlocked.join('\n\n').slice(0,14000)}/>
         </> : editions && <GiftCheckoutButton sku="GIFT_MEMORY_BOOK_HD" projectId={projectId}
           creatorToken={token} session={slug} onCaptured={()=>refreshPurchases(projectId,token)}/>}

@@ -13,7 +13,7 @@ export async function listShopEditions(
   const result = await service.from('shop_entitlements').select('id,sku')
     .eq('order_id', orderId).eq('status', 'active').in('sku', authorizedSkus);
   if (result.error) throw result.error;
-  return z.array(editionRow).parse(result.data).map(({ id, sku }) => ({ sku, number: editionNumber('S', id) }));
+  return z.array(editionRow).parse(result.data).map(({ id, sku }) => ({ id,sku,number:editionNumber('S',id) }));
 }
 
 export async function readShopOrder(service: ReturnType<typeof createServiceClient>, order: string, session: string) {
@@ -22,8 +22,12 @@ export async function readShopOrder(service: ReturnType<typeof createServiceClie
   return z.object({status:z.string(),entitlements:z.array(z.string())}).nullable().parse(data);
 }
 
-export async function findPurchasedEdition(service: ReturnType<typeof createServiceClient>, order: string, session: string, sku: string) {
+export async function findPurchasedEditionRecord(service: ReturnType<typeof createServiceClient>, order: string, session: string, sku: string) {
   const receipt = await readShopOrder(service,order,session);
   if (receipt?.status !== 'captured' || !receipt.entitlements.includes(sku)) return null;
-  return (await listShopEditions(service,order,[sku]))[0]?.number ?? null;
+  return (await listShopEditions(service,order,[sku]))[0] ?? null;
+}
+
+export async function findPurchasedEdition(service: ReturnType<typeof createServiceClient>, order: string, session: string, sku: string) {
+  return (await findPurchasedEditionRecord(service,order,session,sku))?.number ?? null;
 }

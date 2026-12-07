@@ -15,12 +15,12 @@ export const chineseTools = {
   palm: {
     path:'/astro/quiromancia-china', icon:'write',
     title:{zh:'传统手相图谱',es:'Atlas histórico de quiromancia china',en:'Historical Chinese palmistry atlas',pt:'Atlas histórico de quiromancia chinesa'},
-    description:{zh:'切换左右手，查阅天、人、地三纹及腕纹，记录所见，对照古籍。',es:'Alterna entre ambas manos, ubica los tres pliegues tradicionales y anota tus observaciones.',en:'Switch hands, locate the traditional three creases and the wrist, and record your observations.',pt:'Alterne as mãos, localize os três vincos tradicionais e anote suas observações.'},
+    description:{zh:'拍摄左右手，对照五个掌纹部位并生成报告预览。',es:'Compara fotos de las dos manos y genera una vista previa con cinco zonas del atlas.',en:'Compare photos of both hands and preview a report using five atlas zones.',pt:'Compare fotos das duas mãos e veja uma prévia com cinco áreas do atlas.'},
   },
   face: {
     path:'/astro/fisonomia-china', icon:'people',
     title:{zh:'传统面相图谱',es:'Atlas histórico de fisonomía china',en:'Historical Chinese face-reading atlas',pt:'Atlas histórico de fisionomia chinesa'},
-    description:{zh:'点选三停和十二宫，查询印堂、山根、泪堂等术语及古籍位置。',es:'Explora las tres secciones y los doce palacios. Ubica los términos del atlas en sus fuentes históricas.',en:'Explore the three sections and twelve palaces. Locate historical terms such as Yintang and Shangen.',pt:'Explore as três seções e os doze palácios. Localize termos históricos nas fontes.'},
+    description:{zh:'对照两张正面照并标注四点，查看三停比例、古籍术语和报告预览。',es:'Marca cuatro puntos en dos retratos y compara las tres secciones con el atlas histórico.',en:'Mark four points on two portraits and compare the three sections against the historical atlas.',pt:'Marque quatro pontos em dois retratos e compare as três seções com o atlas histórico.'},
   },
 } as const;
 
