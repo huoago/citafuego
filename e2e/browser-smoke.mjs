@@ -167,7 +167,7 @@ async function assertTraditionalTools(page) {
     await panel.getByRole('combobox').nth(1).selectOption('2');
   }
   await page.getByRole('button',{name:'Generar vista previa gratuita'}).click();
-  await assertReportPreview(page,'Resumen de tus anotaciones');
+  await assertReportPreview(page,'Comparación por zona');
 
   await page.goto(base + '/astro/fisonomia-china');
   await page.getByLabel('Mapa del rostro').selectOption('palaces');
