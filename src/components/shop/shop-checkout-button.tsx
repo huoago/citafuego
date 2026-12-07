@@ -33,7 +33,7 @@ function recover(storageKey:string):Attempt|null {
   return attempt;
 }
 
-export function ShopCheckoutButton({skus,amountMinor,fromCart=false}: {skus:string[];amountMinor:number;fromCart?:boolean}) {
+export function ShopCheckoutButton({skus,amountMinor,fromCart=false,alternativeAvailable=false}: {skus:string[];amountMinor:number;fromCart?:boolean;alternativeAvailable?:boolean}) {
   const cart=useShopCartCtx();
   const [config,setConfig]=useState<Config|null>();
   const [loaded,setLoaded]=useState(false);
@@ -124,7 +124,7 @@ export function ShopCheckoutButton({skus,amountMinor,fromCart=false}: {skus:stri
     {message && <p role="status"><SiteText copy={labels[message]}/></p>}
   </>;
   if(config===undefined) return <p role="status">Consultando métodos de pago…</p>;
-  if(!config?.configured) return <p role="status"><SiteText copy={labels.closed}/></p>;
+  if(!config?.configured) return alternativeAvailable?null:<p role="status"><SiteText copy={labels.closed}/></p>;
   if(!skus.every(sku=>config.saleSkus.includes(sku))) return <p role="status"><SiteText copy={labels.unavailable}/></p>;
   if(amountMinor<minimum) return <p>Importe mínimo del pedido {formatPEN(minimum)}.</p>;
   return <section className="giftPanel">
