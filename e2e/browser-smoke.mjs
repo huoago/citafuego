@@ -294,6 +294,23 @@ try{
     response=await page.goto(`${base}${route}`,{waitUntil:'domcontentloaded'});
     expect(response&&response.status()<400,`${route} returned ${response?.status()}`);
     await assertGlobalNavigation(page,route);
+    if(route==='/explorar'){
+      const filters=page.locator('[data-directory-filters]');
+      const department=filters.getByRole('combobox',{name:'Departamento',exact:true});
+      const province=filters.getByRole('combobox',{name:'Provincia',exact:true});
+      const district=filters.getByRole('combobox',{name:'Distrito INEI',exact:true});
+      expect(await department.locator('option').count()===26,'national departments are missing');
+      await department.selectOption('15');
+      await province.selectOption('1501');
+      await district.selectOption('150122');
+      await filters.getByRole('button',{name:'Filtrar'}).click();
+      await page.waitForURL(url=>url.searchParams.get('ubigeo')==='150122');
+      expect(await district.inputValue()==='150122','district filter was lost after navigation');
+      await department.selectOption('08');
+      expect(await province.inputValue()===''&&await district.isDisabled(),'changing department did not reset the other levels');
+      await province.selectOption('0801');
+      await district.selectOption('080101');
+    }
   }
 
   await page.goto(`${base}/community-guidelines`,{waitUntil:'domcontentloaded'});
