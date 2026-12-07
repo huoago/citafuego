@@ -1,3 +1,4 @@
+import { reconcileShopPaypal } from '@/lib/paypal/shop';
 import { z } from 'zod';
 import { NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase/service';
@@ -37,7 +38,7 @@ export async function POST(request: Request) {
     }
     return response;
   }
-  if ((data as {status?:string}).status === 'created') {
+  if ((data as {status?:string}).status === 'created' && (data.provider === 'yape' || !data.provider)) {
     const configuration = getYapeConfiguration();
     const {data:link}=await service.from('gift_orders').select('provider_order_id').eq('id',input.data.orderId).maybeSingle();
     if (configuration && link?.provider_order_id) {
@@ -47,6 +48,13 @@ export async function POST(request: Request) {
         if (!refreshed.error && refreshed.data) return orderResponse(refreshed.data);
       } catch { /* Existing pending status remains valid until verified by Mercado Pago. */ }
     }
+  }
+  if(data.status==='created'&&data.provider==='paypal'&&Number.isSafeInteger(data.amountMinor)) {
+    try {
+      await reconcileShopPaypal(service,credentials.p_order,data.amountMinor,true);
+      const refreshed=await service.rpc('shop_get_order_status',credentials);
+      if(!refreshed.error&&refreshed.data) return orderResponse(refreshed.data);
+    } catch { /* Wait for a verified provider response. */ }
   }
   return orderResponse(data);
 }

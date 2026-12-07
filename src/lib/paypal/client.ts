@@ -200,9 +200,11 @@ export function extractRelatedOrderId(resource: Record<string, unknown>): string
 export async function verifyPaypalWebhook(input: {
   headers: Headers;
   rawBody: string;
+  webhookId?: string;
 }): Promise<{ verified: boolean; event: Record<string, unknown> }> {
   const config = requireConfig();
-  if (!config.webhookId) throw new PaypalError('Webhook de PayPal no configurado.', 503, 'paypal_webhook_not_configured');
+  const webhookId=input.webhookId??config.webhookId;
+  if (!webhookId) throw new PaypalError('Webhook de PayPal no configurado.', 503, 'paypal_webhook_not_configured');
   let event: Record<string, unknown>;
   try {
     event = JSON.parse(input.rawBody) as Record<string, unknown>;
@@ -230,7 +232,7 @@ export async function verifyPaypalWebhook(input: {
       transmission_id: transmissionId,
       transmission_sig: transmissionSig,
       transmission_time: transmissionTime,
-      webhook_id: config.webhookId,
+      webhook_id: webhookId,
       webhook_event: event,
     }),
     signal: AbortSignal.timeout(20_000),
@@ -239,4 +241,26 @@ export async function verifyPaypalWebhook(input: {
   const body = await readJson(response);
   const verified = Boolean(response.ok && body.verification_status === 'SUCCESS');
   return { verified, event };
+}
+
+
+export async function createPaypalShopOrder(orderId:string,amountMinor:number,returnUrl:string) {
+  if (!Number.isSafeInteger(amountMinor)||amountMinor<=0) throw Error('invalid_order_amount');
+  const config=requireConfig();
+  const token=await accessToken(config);
+  const amount=(amountMinor/100).toFixed(2);
+  const response=await fetch(config.baseUrl+'/v2/checkout/orders',{
+    method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json','PayPal-Request-Id':orderId},
+    body:JSON.stringify({
+      intent:'CAPTURE',
+      purchase_units:[{reference_id:orderId,custom_id:orderId,amount:{currency_code:'USD',value:amount}}],
+      payment_source:{paypal:{experience_context:{shipping_preference:'NO_SHIPPING',user_action:'PAY_NOW',
+        return_url:returnUrl,cancel_url:returnUrl}}},
+    }),
+    signal:AbortSignal.timeout(20000),cache:'no-store',redirect:'error',
+  });
+  const order=await readJson(response) as PaypalOrder;
+  const url=order.links?.find(link=>link.rel==='approve'||link.rel==='payer-action')?.href;
+  if(!response.ok||!/^[A-Z0-9]{10,32}$/.test(order.id)||!url) throw Error('paypal_order_unavailable');
+  return {id:order.id,url};
 }

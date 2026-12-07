@@ -7,7 +7,7 @@ import { SHOP_PRODUCTS,formatPEN } from '@/lib/shop/catalog';
 import { refreshShopReceipt,shopSession,waitingForPayment,type Receipt } from '@/lib/shop/order-client';
 import { ShopOrderReceipt,ShopOrderStatus } from './shop-order-receipt';
 
-type Order=Receipt & {createdAt:string;items:string[];amountMinor:number};
+type Order=Receipt & {createdAt:string;items:string[];amountMinor:number;currency?:string};
 
 export function ShopOrders({order}: {order?:string}) {
   const [orders,setOrders]=useState<Order[]>();
@@ -44,7 +44,7 @@ export function ShopOrders({order}: {order?:string}) {
     {orders?.length ? <ul className="shopLineList">{orders.map(item=><li className="shopLine" key={item.orderId}>
       <div><strong>{item.items.map(sku=>SHOP_PRODUCTS.find(p=>p.sku===sku)?.name ?? sku).join(' · ')}</strong>
         <p><ShopOrderStatus status={item.status}/> · <time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleDateString('es-PE',{timeZone:'America/Lima'})}</time></p></div>
-      <strong>{formatPEN(item.amountMinor)}</strong>
+      <strong>{item.currency==='USD' ? 'USD '+(item.amountMinor/100).toFixed(2) : formatPEN(item.amountMinor)}</strong>
       <Link className="ghostButton" href={'/shop/orders?orden='+item.orderId}>
         <SiteText copy={{es:'Ver pedido',en:'View order',pt:'Ver pedido',zh:'查看订单'}}/>
       </Link>
