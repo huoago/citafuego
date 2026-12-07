@@ -94,7 +94,8 @@ for(const path of publicChecks){
     const lower=body.toLowerCase();
     if(path==='/'){
       requireText(body,path,'Descubre personas, historias y estilos de vida');
-      if(!body.includes('data-preview-grid'))throw new Error('home is not the current directory-first release; stale homepage detected');
+      requireMarker(body,path,'data-home-directory');
+      if(body.includes('data-preview-profile'))throw new Error('home contains illustrative profiles');
     }
     if(['/','/lima','/guias','/guias/seguridad-en-citas-online'].includes(path)){
       for(const marker of ['<title','name="description"','rel="canonical"','property="og:title"','name="twitter:card"'])if(!lower.includes(marker))throw new Error(`${path} missing SEO marker ${marker}`);
