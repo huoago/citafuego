@@ -12,7 +12,7 @@ create table public.shop_issued_reports (
   created_at timestamptz not null default now()
 );
 alter table public.shop_issued_reports enable row level security;
-revoke all on public.shop_issued_reports from public,anon,authenticated;
+revoke all on public.shop_issued_reports from public,anon,authenticated,service_role;
 grant select,insert on public.shop_issued_reports to service_role;
 
 create function public.lookup_digital_edition(p_channel text,p_id uuid)
