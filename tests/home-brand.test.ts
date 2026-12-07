@@ -6,6 +6,7 @@ import { join } from 'node:path';
 const root=process.cwd();
 const page=readFileSync(join(root,'src/app/page.tsx'),'utf8');
 const enhancements=readFileSync(join(root,'src/components/public/HomeDirectoryEnhancements.tsx'),'utf8');
+const homeCopy=readFileSync(join(root,'src/lib/home-feature-copy.ts'),'utf8');
 const css=readFileSync(join(root,'src/app/home.module.css'),'utf8');
 const features=readFileSync(join(root,'src/lib/public-features.ts'),'utf8');
 const nav=readFileSync(join(root,'src/components/public/PublicFeatureNav.tsx'),'utf8');
@@ -17,7 +18,8 @@ test('homepage is a compact directory-first showcase hub instead of a long marke
   assert.match(page,/Tu página personal, visible cuando tú lo decides/);
   assert.match(page,/contactos transaccionales ni anuncios de servicios/);
   assert.match(page,/HomeDirectoryEnhancements/);
-  assert.match(page,/data-preview-profile/);
+  assert.match(page,/PublicDirectoryPreview/);
+  assert.doesNotMatch(page,/data-preview-profile|previewProfiles/);
   assert.doesNotMatch(page,/HomeDirectoryControls|publicFeatures\.map/);
   assert.equal(existsSync(join(root,'src/components/public/HomeDirectoryControls.tsx')),false,'legacy hydrated home directory must be removed');
   for(const oldSection of ['chatSection','randomSection','socialSection','albumSection','algorithmSection','premiumSection','privacyBanner','v15HomeHero']) assert.doesNotMatch(page,new RegExp(oldSection));
@@ -27,13 +29,8 @@ test('homepage is a compact directory-first showcase hub instead of a long marke
 
 test('homepage directory interactions stay small and server rendered',()=>{
   assert.doesNotMatch(enhancements,/['"]use client['"]/);
-  assert.doesNotMatch(`${page}\n${enhancements}`,/from 'next\/link'/);
-  assert.match(enhancements,/data-filter-group/);
-  assert.match(enhancements,/data-preview-query/);
-  assert.match(enhancements,/data-voice/);
-  assert.match(enhancements,/navigator\.geolocation/);
-  assert.match(enhancements,/data-view/);
-  assert.match(enhancements,/data-reset-preview/);
+  assert.match(enhancements,/href="\/explorar"/);
+  assert.doesNotMatch(enhancements,/data-preview-query|navigator\.geolocation|data-reset-preview/);
 });
 
 test('top navigation exposes primary decisions while all public feature routes remain available',()=>{
@@ -50,12 +47,11 @@ test('top navigation exposes primary decisions while all public feature routes r
   assert.doesNotMatch(features,/slug: '\/premium-info'/);
 });
 
-test('homepage labels illustrative preview and uses privacy and trust language instead of implementation jargon',()=>{
-  assert.match(enhancements,/Vista previa/);
-  assert.match(page,/Vista previa/);
+test('homepage directs people to public profiles and explains privacy',()=>{
+  assert.match(homeCopy,/perfiles públicos/);
+  assert.doesNotMatch(page,/ejemplo ilustrativo/);
   assert.doesNotMatch(`${page}\n${enhancements}`,/Demo · datos de ejemplo/);
   assert.match(page,/Solo adultos 18\+/);
-  assert.match(enhancements,/distancia se muestra de forma aproximada para proteger la privacidad/);
   assert.match(page,/Bloqueo, denuncia, verificación y privacidad/);
   assert.doesNotMatch(`${page}\n${enhancements}`,/Chat P2P|Random, contenido social/);
   assert.match(features,/168 horas de prioridad/);

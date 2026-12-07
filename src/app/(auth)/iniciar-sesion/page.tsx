@@ -6,6 +6,8 @@ import styles from './login.module.css';
 type PageProps={searchParams:Promise<{error?:string|string[];from?:string|string[];next?:string|string[]}>};
 
 function loginError(value:string|undefined){
+ if(value==='google_unavailable')return {title:'Google no está disponible.',body:'Inténtalo más tarde o usa otro método de acceso.'};
+ if(value==='google_session_failed')return {title:'Google no completó el acceso.',body:'Vuelve a iniciar sesión desde este navegador.'};
  if(value==='browser_mismatch')return {title:'El enlace se abrió en otro navegador.',body:'Tu correo puede estar confirmado, pero la sesión no pudo completarse. Solicita un nuevo enlace desde este navegador y abre aquí el siguiente correo.'};
  if(value==='expired_or_invalid_link')return {title:'Ese enlace ya no es válido.',body:'Los enlaces son de un solo uso. Solicita uno nuevo para entrar.'};
  if(value==='session_failed')return {title:'No pudimos abrir tu sesión.',body:'Inténtalo de nuevo con tu método de acceso.'};

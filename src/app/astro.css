@@ -2,12 +2,16 @@
 .astroPage > .astroBack { display: inline-block; margin-bottom: 12px; }
 .astroDirectoryNav { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
 .astroDirectoryNav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 9px 13px;
   border: 1px solid var(--interface-border);
   border-radius: 10px;
   color: var(--interface-ink);
   background: var(--interface-surface);
 }
+.astroDirectoryNav .interfaceIcon { width: 16px; height: 16px; }
 
 .astroForm, .astroResult {
   margin: 20px 0;

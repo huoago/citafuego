@@ -51,7 +51,8 @@ test('V8 auth callback accepts recovery token exchange without weakening safe-ne
   const confirm=read('src/app/auth/confirm/route.ts');
   assert.match(confirm,/['"]recovery['"]/);
   assert.match(confirm,/rawType==='recovery'/);
-  assert.match(confirm,/value&&value\.startsWith\('\/'\)&&!value\.startsWith\('\/\/'\)/);
+  assert.match(confirm,/oauthDestination\(/);
+  assert.match(confirm,/new URL\(next==='\/descubrir'\?'\/perfil':next,url\.origin\)/);
 });
 
 test('V8 exposes only safe provider readiness and production verifies it',()=>{

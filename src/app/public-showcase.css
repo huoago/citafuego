@@ -78,7 +78,7 @@ body:has([data-service-rail]) :is(.directoryPage, .v15InfoMain),
 .homeFeatureCarousel {
   position: relative;
   isolation: isolate;
-  margin: 14px var(--showcase-end) 0 var(--showcase-pad);
+  margin: 10px var(--showcase-end) 0 var(--showcase-pad);
   border-radius: 15px;
   color: #fff8f5;
   background: #1d1522;
@@ -90,8 +90,8 @@ body:has([data-service-rail]) :is(.directoryPage, .v15InfoMain),
   grid-area: 1 / 1;
   display: grid;
   align-content: center;
-  min-height: clamp(205px, 28svh, 285px);
-  padding: clamp(18px, 2.7vw, 42px);
+  min-height: clamp(134px, 22svh, 194px);
+  padding: clamp(12px, 2vw, 28px);
   border-radius: 15px 15px 0 0;
   background-color: var(--feature-base);
   background-image: linear-gradient(90deg, rgb(16 12 21 / 96%) 0%, rgb(16 12 21 / 87%) 29%, rgb(16 12 21 / 43%) 60%, rgb(16 12 21 / 12%) 100%), var(--feature-photo);
@@ -108,18 +108,19 @@ body:has([data-service-rail]) :is(.directoryPage, .v15InfoMain),
 .homeFeature-studio { --feature-base: #472840; --feature-photo: url('/showcase/studio.webp'); }
 
 .homeFeatureCopy { max-width: min(46rem, 64%); }
-.homeFeatureCopy h2 { color: #fff8f5; margin: 0; font-size: clamp(1.52rem, 2.65vw, 2.9rem); font-weight: 800; line-height: 1.12; letter-spacing: -.02em; }
-.homeFeatureCopy p { color: #fff2ed; max-width: 58ch; margin: 9px 0 14px; font-size: clamp(.9rem, 1.1vw, 1.06rem); line-height: 1.44; }
+.homeFeatureCopy h2 { color: #fff8f5; margin: 0; font-size: clamp(1.15rem, 2vw, 2.05rem); font-weight: 800; line-height: 1.12; letter-spacing: -.02em; }
+.homeFeatureCopy p { color: #fff2ed; max-width: 58ch; margin: 6px 0 10px; font-size: clamp(.83rem, .94vw, .96rem); line-height: 1.36; }
 .homeFeatureActions { display: flex; flex-wrap: wrap; gap: 10px; }
 
 .homeFeatureActions a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  padding: 8px 14px;
+  min-height: 36px;
+  padding: 5px 10px;
   border: 1px solid transparent;
   border-radius: 10px;
   font-weight: 750;
+  font-size: .83rem;
   text-decoration: none;
 }
 .homeFeatureActions .homeFeaturePrimary { background: #ffd1bd; color: #291c25; }
@@ -128,17 +129,21 @@ body:has([data-service-rail]) :is(.directoryPage, .v15InfoMain),
 .homeFeatureActions .homeFeatureSecondary:hover { background: #41314b; color: #fff8f5; }
 
 .homeFeatureNav, .homeFeatureTabs, .homeFeatureArrows { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-.homeFeatureNav { padding: 6px clamp(12px, 2.7vw, 42px); border-radius: 0 0 15px 15px; background: #241d2f; }
+.homeFeatureNav { padding: 4px clamp(8px, 2vw, 28px); border-radius: 0 0 15px 15px; background: #241d2f; }
 .homeFeatureTabs { flex: 1; }
 .homeFeatureCarousel .homeFeatureNav button {
-  min-width: 42px;
-  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 34px;
+  min-height: 34px;
   padding: 5px 10px;
   border: 1px solid #756581;
   border-radius: 9px;
   background: #31263d;
   color: #fff8f5;
-  font-size: .86rem;
+  font-size: .79rem;
 }
 .homeFeatureCarousel .homeFeatureNav button[aria-pressed="true"] {
   border-color: #ffd1bd;
@@ -146,6 +151,8 @@ body:has([data-service-rail]) :is(.directoryPage, .v15InfoMain),
   color: #291c25;
 }
 
+ .homeFeatureNav .interfaceIcon {width: 15px; height: 15px;}
+.homeFeatureArrows {margin-inline-start: auto;}
 .publicGiftIntro {
   min-height: clamp(155px, 22svh, 235px);
   display: grid;
@@ -208,13 +215,15 @@ body:has([data-service-rail]) :is(.directoryPage, .v15InfoMain),
 
 @media (max-width: 620px) {
   .homeFeaturePanel {
-    min-height: 235px;
+    min-height: 164px;
     align-content: end;
     background-image: linear-gradient(0deg, rgb(16 12 21 / 98%) 0%, rgb(16 12 21 / 93%) 34%, rgb(16 12 21 / 24%) 100%), var(--feature-photo);
   }
   .homeFeatureCopy { max-width: 100%; }
-  .homeFeatureCopy p { margin: 8px 0 12px; }
-  .homeFeatureTabs { order: 1; flex: 1 0 100%; }
+  .homeFeatureCopy p { margin: 5px 0 8px; }
+  .homeFeatureTabs { flex: 1 1 auto; }
+  .homeFeatureTabs .interfaceIcon { display: none; }
+  .homeFeatureCarousel .homeFeatureNav button { padding-inline: 7px; }
   .homeFeatureArrows { margin-left: auto; }
   .publicGiftIntro { background-image: linear-gradient(90deg, rgb(32 15 23 / 98%), rgb(32 15 23 / 77%) 100%), url('/showcase/gifts.webp'); }
 }

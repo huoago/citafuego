@@ -3,6 +3,9 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
+import { homeDirectoryCopy } from '@/lib/home-feature-copy';
+import { SiteText } from '@/components/site-language';
+import { InterfaceIcon } from '@/components/interface/icon';
 
 type Row = {
   id: string;
@@ -24,7 +27,7 @@ export function PublicDirectoryPreview() {
     fetch('/api/profiles/public?limit=8', { cache: 'no-store' })
       .then((response) => (response.ok ? response.json() : null))
       .then((data: { profiles?: Row[] } | null) => {
-        if (active && data && Array.isArray(data.profiles) && data.profiles.length) setRows(data.profiles.slice(0, 8));
+        if (active && data && Array.isArray(data.profiles) ) setRows(data.profiles.slice(0, 8));
       })
       .catch(() => null);
     return () => {
@@ -33,6 +36,10 @@ export function PublicDirectoryPreview() {
   }, []);
 
   if (!rows) return null;
+  if (!rows.length) return <div className="directoryEmpty" data-public-directory-empty>
+    <InterfaceIcon name="people"/>
+    <p><SiteText copy={homeDirectoryCopy.empty}/></p>
+  </div>;
 
   return (
     <section className="publicDirectoryPreview" aria-label="Perfiles públicos recientes" data-public-directory-preview>

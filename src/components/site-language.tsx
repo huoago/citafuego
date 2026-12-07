@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
+import { InterfaceIcon, type InterfaceIconName } from '@/components/interface/icon';
 import { isSiteLanguage, localizedSitePath, siteLanguages, sitePath, type SiteLanguage, type SiteTranslation } from '@/lib/site-language';
 
 const preferenceKey = 'citafuego-site-language';
@@ -119,7 +120,7 @@ export function SiteLanguageMenu() {
   </details>;
 }
 
-export function SiteNavLink({ href, copy }: { href: string; copy: SiteTranslation }) {
+export function SiteNavLink({ href, copy, icon, optional, compact }: { href: string; copy: SiteTranslation; icon?: InterfaceIconName; optional?: boolean; compact?: boolean }) {
   const language = useSiteLanguage();
-  return <a href={localizedSitePath(href, language)} lang={htmlLanguages[language]}>{copy[language]}</a>;
+  return <a href={localizedSitePath(href, language)} lang={htmlLanguages[language]} data-nav-optional={optional || undefined} data-nav-compact={compact || undefined}>{icon && <InterfaceIcon name={icon}/>}<span>{copy[language]}</span></a>;
 }

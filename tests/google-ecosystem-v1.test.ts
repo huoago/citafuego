@@ -9,9 +9,10 @@ test('Google login is a real Supabase OAuth redirect with a safe next and no ext
   assert.match(route, /provider:'google'/);
   assert.match(route, /signInWithOAuth/);
   assert.match(route, /getAuthProviderReadiness/);
-  assert.match(route, /safeNext/);
+  assert.match(route, /oauthDestination/);
   assert.doesNotMatch(route, /drive|gmail|contacts|calendar|spreadsheets/i);
-  assert.match(route, /auth\/callback\?next=/);
+  assert.match(route, /auth\/callback/);
+  assert.match(route, /callback\.searchParams\.set\('next',next\)/);
 });
 
 test('Google button is readiness-gated and placed on key public surfaces', () => {
@@ -34,6 +35,7 @@ test('Google button is readiness-gated and placed on key public surfaces', () =>
 });
 
 test('Google login cannot bypass the adult/legal completion gate', () => {
+  assert.match(read('src/app/auth/callback/route.ts'), /from '\.\.\/confirm\/route'/);
   const callback = read('src/app/auth/confirm/route.ts');
   assert.match(callback, /user_private/);
   assert.match(callback, /registro\/completar/);

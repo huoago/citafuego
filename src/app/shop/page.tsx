@@ -13,7 +13,22 @@ import { PRODUCT_I18N, SHOP_ASTRO_TITLE, SHOP_TITLE } from '@/lib/shop/i18n';
 import { SiteText } from '@/components/site-language';
 
 export const metadata: Metadata = publicMetadata({ title: 'Tienda de productos digitales | CitaFuego Shop', description: 'Productos digitales personalizados: regalos, invitaciones, álbumes, informes astrológicos y material educativo. Descarga o genera al instante.', path: '/shop' });
-const icons = { festivos: 'gift', amor: 'heart', eventos: 'calendar', diseno: 'canvas', astro: 'star', educacion: 'book' } satisfies Record<string, InterfaceIconName>;
+const icons = { festivos: 'gift', amor: 'heart', eventos: 'calendar', diseno: 'canvas', astro: 'orbit', educacion: 'book' } satisfies Record<string, InterfaceIconName>;
+const productIcons: Partial<Record<string, InterfaceIconName>> = {
+  ASTRO_YEAR_REPORT: 'star',
+  ASTRO_BIRTH_CHART: 'orbit',
+  ASTRO_COUPLE_REPORT: 'heart',
+  ASTRO_TAROT_REPORT: 'cards',
+  ASTRO_NUMEROLOGY_REPORT: 'numbers',
+  ASTRO_CHINESE_ZODIAC: 'paw',
+  ASTRO_BAZI_REPORT: 'pillars',
+  ASTRO_FENG_SHUI_REPORT: 'compass',
+  ASTRO_ICHING_BOOK: 'hexagram',
+  ASTRO_ZI_WEI_REPORT: 'constellation',
+  ASTRO_PALM_COMPARISON: 'palm',
+  ASTRO_FACE_COMPARISON: 'portrait',
+  ASTRO_SELF_DISCOVERY: 'write',
+};
 
 export default async function ShopHome(){
   const prices=await getDigitalPrices();
@@ -29,7 +44,7 @@ export default async function ShopHome(){
       return <section key={c.id} id={c.id} className="giftsToolMatrix interfaceCategory">
         <h2>{c.id === 'astro' ? <SiteText copy={SHOP_ASTRO_TITLE}/> : c.label}</h2>
         <div className="interfaceTiles">{items.map((p) => <InterfaceTile key={p.sku} href={'/shop/' + p.slug}
-          name={PRODUCT_I18N[p.sku] ? <SiteText copy={{es:p.name,en:p.en,...PRODUCT_I18N[p.sku]}}/> : p.name} icon={icons[c.id]}
+          name={PRODUCT_I18N[p.sku] ? <SiteText copy={{es:p.name,en:p.en,...PRODUCT_I18N[p.sku]}}/> : p.name} icon={productIcons[p.sku] ?? icons[c.id]}
           description={p.formats} detail={!hasShopGenerator(p.sku)&&!giftCheckoutEnabled(p.sku)
             ? <SiteText copy={{es:'En preparación',en:'In preparation',pt:'Em preparação',zh:'准备中'}}/>
             : p.priceMinor>0 ? <PriceLabel offer={prices[p.sku]} base={p.priceMinor}/> : undefined}/>)}</div>
