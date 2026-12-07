@@ -15,7 +15,7 @@ export function usePaidReport(sku: AstroProduct, order?: string) {
   const [fields,setFields] = useState<ReportFields>();
   const [edition,setEdition] = useState<string>();
   const [draft,setDraft] = useState<ReportFields>();
-  const [busy,setBusy] = useState(false);
+  const [busy,setBusy] = useState(Boolean(order));
   const [error,setError] = useState('');
   const current = useRef<AbortController | null>(null);
 
