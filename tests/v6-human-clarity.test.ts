@@ -22,10 +22,8 @@ test('V22 public navigation reduces choices while homepage exposes directory-fir
   assert.match(home,/Crear mi perfil/);
   assert.match(home,/Explorar/);
   assert.match(home,/Seguridad/);
-  assert.match(controls,/Conexión:/);
-  assert.match(controls,/Quiero conocer:/);
-  assert.match(controls,/Cerca de mí/);
-  assert.match(controls,/data-preview-query/);
+  assert.match(controls,/href="\/explorar"/);
+  assert.doesNotMatch(controls,/data-preview-query/);
 });
 
 test('V11 registration explains only currently usable paths without provider jargon',()=>{

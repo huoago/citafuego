@@ -1,0 +1,170 @@
+openapi: 3.0.3
+info:
+  title: CitaFuego core API
+  version: 1.0.0
+  description: Current API routes and planned contracts. Planned paths are marked with x-release-status.
+servers:
+  - url: https://citafuego.com
+paths:
+  /api/profiles/public:
+    get:
+      operationId: listPublicProfiles
+      summary: List public profiles by published city and district
+      parameters:
+        - { name: ciudad, in: query, schema: { type: string } }
+        - { name: distrito, in: query, schema: { type: string } }
+        - { name: q, in: query, schema: { type: string } }
+        - { name: verificado, in: query, schema: { type: string, enum: ['1'] } }
+        - { name: con_foto, in: query, schema: { type: string, enum: ['1'] } }
+        - { name: con_video, in: query, schema: { type: string, enum: ['1'] } }
+        - { name: edad_min, in: query, schema: { type: integer, minimum: 18, maximum: 99 } }
+        - { name: edad_max, in: query, schema: { type: integer, minimum: 18, maximum: 99 } }
+        - { name: idioma, in: query, schema: { type: string } }
+        - { name: orden, in: query, schema: { type: string, enum: [recommended, popular, newest, updated, verified] } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 60, default: 24 } }
+      responses:
+        '200':
+          description: Public profiles
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [profiles]
+                properties:
+                  profiles:
+                    type: array
+                    items: { $ref: '#/components/schemas/PublicProfile' }
+        '503': { description: Directory unavailable }
+  /api/profiles/visibility:
+    patch:
+      operationId: updateProfileVisibility
+      security: [{ siteSession: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                public_visibility: { type: string, enum: [public, authenticated, hidden] }
+                public_index_enabled: { type: boolean }
+                show_age: { type: boolean }
+                show_city: { type: boolean }
+                show_district: { type: boolean }
+      responses:
+        '200': { description: Preferences saved for the authenticated profile }
+        '400': { description: Invalid patch }
+        '401': { description: Authentication required }
+  /api/payments/yape/create-payment:
+    post:
+      operationId: createProfileBoostPayment
+      x-release-status: gated
+      security: [{ siteSession: [] }]
+      summary: Create a PEN profile boost payment if the account is eligible
+      responses:
+        '200': { description: Payment attempt created or recovered }
+        '401': { description: Authentication required }
+        '503': { description: Sales disabled or provider unavailable }
+  /api/payments/yape/webhook:
+    post:
+      operationId: receiveYapeWebhook
+      x-release-status: gated
+      summary: Process a verified provider notification idempotently
+      responses:
+        '200': { description: Event handled or ignored }
+        '401': { description: Provider signature invalid }
+        '503': { description: Provider unavailable }
+  /api/profiles/explore:
+    get:
+      operationId: exploreProfiles
+      x-release-status: planned
+      description: Authenticated radius queries use private coordinates on the server and bypass public caches.
+      parameters:
+        - { name: city, in: query, schema: { type: string } }
+        - { name: district, in: query, schema: { type: string } }
+        - { name: max_distance_km, in: query, schema: { type: integer, enum: [3, 5, 10, 25, 50] } }
+        - { name: intent, in: query, schema: { type: string, enum: [citas, amistad, videollamadas] } }
+        - { name: gender, in: query, schema: { type: string, enum: [mujeres, hombres] } }
+        - { name: verified, in: query, schema: { type: boolean } }
+        - { name: online, in: query, schema: { type: boolean } }
+      responses:
+        '200':
+          description: Results containing approximate distance labels only
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  profiles:
+                    type: array
+                    items:
+                      allOf:
+                        - { $ref: '#/components/schemas/PublicProfile' }
+                        - type: object
+                          properties:
+                            distance_band: { type: string, enum: ['≤ 3 km', '≤ 5 km', '≤ 10 km', '≤ 25 km', '≤ 50 km'] }
+        '401': { description: Radius search requires sign-in }
+  /api/studio/creations:
+    post:
+      operationId: queueStudioCreation
+      x-release-status: planned
+      security: [{ siteSession: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tool, prompt, request_id]
+              properties:
+                tool: { type: string, enum: [suno_music, seedance_video] }
+                prompt: { type: string, minLength: 1, maxLength: 2000 }
+                request_id: { type: string, format: uuid }
+      responses:
+        '202':
+          description: Creation queued
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Creation' }
+        '401': { description: Authentication required }
+        '503': { description: Generation provider unavailable }
+  /api/studio/creations/{id}:
+    get:
+      operationId: getStudioCreation
+      x-release-status: planned
+      security: [{ siteSession: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Owner-visible creation state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Creation' }
+        '404': { description: Creation unavailable to this account }
+components:
+  securitySchemes:
+    siteSession:
+      type: apiKey
+      in: cookie
+      name: sb-stfbybkutnoqoxhqxyou-auth-token
+  schemas:
+    PublicProfile:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        handle: { type: string }
+        display_name: { type: string }
+        city: { type: string, nullable: true }
+        district: { type: string, nullable: true }
+        photo_url: { type: string, format: uri, nullable: true }
+        verified: { type: boolean }
+    Creation:
+      type: object
+      required: [id, status]
+      properties:
+        id: { type: string, format: uuid }
+        status: { type: string, enum: [queued, processing, completed, failed] }
+        download_url: { type: string, format: uri, nullable: true, description: Expiring authorized download URL }

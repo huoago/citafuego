@@ -77,8 +77,11 @@ test('hidden regions cannot leak through city statistics',()=>{
 
 test('homepage uses the showcase brand and keeps the preview honest',()=>{
   const home=read('src/components/public/HomeDirectoryEnhancements.tsx');
-  assert.match(home,/Descubre personas, historias y estilos de vida/);
-  assert.match(home,/Vista previa/);
+  assert.match(home,/homeDirectoryCopy/);
+  const copy=read('src/lib/home-feature-copy.ts');
+  assert.match(copy,/Descubre personas, historias y estilos de vida/);
+  assert.match(copy,/Encuentra perfiles públicos/);
+  assert.doesNotMatch(home,/ejemplos ilustrativos/);
   const page=read('src/app/page.tsx');
   assert.match(page,/Tu página personal, visible cuando tú lo decides/);
 });

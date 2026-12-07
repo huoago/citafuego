@@ -285,19 +285,10 @@ try{
   expect(await page.locator('link[rel="canonical"]').count()===1,'home canonical missing');
   expect(await page.locator('meta[property="og:title"]').count()===1,'home Open Graph title missing');
   expect(await page.locator('meta[name="twitter:card"]').count()===1,'home Twitter card missing');
-  expect(await page.locator('[data-preview-profile]').count()===4,'compact directory preview cards missing');
+  expect(await page.locator('[data-preview-profile]').count()===0,'fictional directory cards are visible');
+  expect(await page.locator('[data-home-directory] a[href="/explorar"]').count()===1,'public directory link missing');
   await assertGlobalNavigation(page,'/');
   await assertGiftTiles(page, 6);
-
-  await page.getByRole('button',{name:'Mujeres',exact:true}).click();
-  expect(await page.locator('[data-preview-profile]:visible').count()===2,'gender directory filter failed');
-  await page.getByRole('button',{name:'Todos',exact:true}).click();
-  await page.locator('[data-preview-query]').fill('Barranco');
-  expect(await page.locator('[data-preview-profile]:visible').count()===1,'keyword directory filter failed');
-  await page.locator('[data-preview-query]').fill('');
-  const gridClass=await page.locator('[data-preview-grid]').getAttribute('class');
-  await page.getByRole('button',{name:'Vista en lista'}).click();
-  expect((await page.locator('[data-preview-grid]').getAttribute('class'))!==gridClass,'list view toggle failed');
 
   for(const route of publicRoutes.filter(route=>route!=='/')){
     response=await page.goto(`${base}${route}`,{waitUntil:'domcontentloaded'});

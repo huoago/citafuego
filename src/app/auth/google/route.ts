@@ -1,28 +1,23 @@
 import { NextResponse,type NextRequest } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getAuthProviderReadiness } from '@/lib/auth/provider-readiness';
-
-function safeNext(value:string|null){return value&&value.startsWith('/')&&!value.startsWith('//')?value:'/descubrir'}
+import { oauthDestination, oauthErrorDestination } from '@/lib/auth/oauth-redirect';
 
 export async function GET(request:NextRequest){
   const mode=request.nextUrl.searchParams.get('mode')==='register'?'register':'login';
-  const next=safeNext(request.nextUrl.searchParams.get('next'));
-  const origin=process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/,'')??request.nextUrl.origin;
+  const next=oauthDestination(request.nextUrl.searchParams.get('next'),mode);
+  const origin=process.env.NEXT_PUBLIC_APP_URL?.trim()||request.nextUrl.origin;
+  const unavailable=()=>NextResponse.redirect(new URL(oauthErrorDestination(mode,'google_unavailable',next),origin));
   const readiness=await getAuthProviderReadiness();
-  if(!readiness.google){
-    const url=new URL(mode==='register'?'/registro':'/iniciar-sesion',origin);
-    url.searchParams.set('auth_error','google_unavailable');
-    return NextResponse.redirect(url);
-  }
+  if(!readiness.google)return unavailable();
+  const callback=new URL('/auth/callback',origin);
+  callback.searchParams.set('next',next);
+  callback.searchParams.set('mode',mode);
   const s=await createClient();
   const{data,error}=await s.auth.signInWithOAuth({
     provider:'google',
-    options:{redirectTo:`${origin}/auth/callback?next=${encodeURIComponent(next)}`,queryParams:{prompt:'select_account'}},
+    options:{redirectTo:callback.href},
   });
-  if(error||!data.url){
-    const url=new URL(mode==='register'?'/registro':'/iniciar-sesion',origin);
-    url.searchParams.set('auth_error','google_unavailable');
-    return NextResponse.redirect(url);
-  }
-  return NextResponse.redirect(data.url);
+  if(error||!data.url)return unavailable();
+  return NextResponse.redirect(data.url,{headers:{'cache-control':'no-store'}});
 }

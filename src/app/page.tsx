@@ -16,19 +16,6 @@ export const metadata:Metadata=publicMetadata({
   path:'/',
 });
 
-type PreviewProfile={id:string;name:string;age:number;district:string;gender:'mujer'|'hombre';connection:'citas'|'amistad'|'video';tagline:string;media:string[]};
-
-// Keep the public landing preview intentionally small. These are illustrative
-// cards, not a real user feed; four cards preserve the directory-first layout
-// while avoiding a large duplicated RSC payload on the most performance-sensitive page.
-// Illustrative cards must never imply real-time presence or completed verification.
-const previewProfiles:PreviewProfile[]=[
-  {id:'p1',name:'Lucía',age:27,district:'Miraflores',gender:'mujer',connection:'citas',tagline:'Fotografía, café de especialidad y paseos por el malecón.',media:['2 fotos','audio']},
-  {id:'p2',name:'Mateo',age:31,district:'Barranco',gender:'hombre',connection:'amistad',tagline:'Música, arte urbano y gastronomía de fin de semana.',media:['3 fotos']},
-  {id:'p3',name:'Valeria',age:29,district:'Surco',gender:'mujer',connection:'video',tagline:'Entrenamiento, lectura y voluntariado.',media:['video','2 fotos']},
-  {id:'p4',name:'Diego',age:33,district:'San Borja',gender:'hombre',connection:'citas',tagline:'Cocina, running y escapadas fuera de Lima.',media:['2 fotos']},
-];
-
 const districtLinks=[
   ['Miraflores','/lima/miraflores'],['Surco','/lima/santiago-de-surco'],['San Borja','/lima/san-borja'],['Barranco','/lima/barranco'],
   ['Lince','/lima/lince'],['La Molina','/lima/la-molina'],['Jesús María','/lima/jesus-maria'],['San Isidro','/lima/san-isidro'],
@@ -45,37 +32,8 @@ export default function LandingPage(){
       <CreativeLinks/>
       <HomeDirectoryEnhancements/>
 
-      <section className={styles.directorySection} aria-label="Ejemplos ilustrativos de perfiles">
-        <div data-preview-grid data-grid-class={styles.profileGrid} data-list-class={styles.profileList} className={styles.profileGrid}>
-          {previewProfiles.map((profile,index)=><article
-            className={styles.profilePreview}
-            key={profile.id}
-            data-preview-profile
-            data-connection={profile.connection}
-            data-gender={profile.gender}
-            data-district={profile.district}
-            data-verified="false"
-            data-online="false"
-            data-search={`${profile.name} ${profile.district} ${profile.tagline}`.toLowerCase()}
-          >
-            <div className={`${styles.previewPhoto} ${styles[`previewTone${(index%4)+1}`]}`}>
-              <span className={styles.previewBadge}>Vista previa · ejemplo ilustrativo</span>
-              <div className={styles.previewSilhouette} aria-hidden="true"><span>●</span><b>●</b></div>
-            </div>
-            <div className={styles.previewBody}>
-              <div className={styles.previewName}><strong>{profile.name}, {profile.age}</strong></div>
-              <p style={{color:'#626b76'}}>{profile.district} · <span data-distance-label>≤ 10 km</span></p>
-              <div className={styles.mediaTags}>{profile.media.map(item=><span key={item}>{item}</span>)}</div>
-              <p className={styles.tagline}>{profile.tagline}</p>
-              <div className={styles.previewActions}><a href="/descubrir">Ver perfiles reales</a><a href="/registro">Crear perfil</a></div>
-            </div>
-          </article>)}
-        </div>
-        <div className={styles.noResults} data-preview-empty hidden><strong>No hay ejemplos ilustrativos con esos filtros.</strong><button type="button" data-reset-preview>Restablecer filtros</button></div>
-        <div className={styles.directoryCta}><a className={styles.primaryCta} href="/registro">Crear mi perfil gratis</a><GoogleContinueLink/><a className={styles.secondaryCta} href="/iniciar-sesion">Ya tengo cuenta</a></div>
-      </section>
-
       <PublicDirectoryPreview/>
+      <div className={styles.directoryCta}><a className={styles.primaryCta} href="/registro">Crear mi perfil gratis</a><GoogleContinueLink/><a className={styles.secondaryCta} href="/iniciar-sesion">Ya tengo cuenta</a></div>
 
       <section className={styles.explainer} aria-labelledby="citas-lima">
         <p className={styles.eyebrow}>CitaFuego en Perú</p>

@@ -62,7 +62,8 @@ for(const path of ['/','/lima','/guias','/help','/community-guidelines']){
   expect(lower.includes('name="twitter:card"'),`${path} missing Twitter card`);
   if(path==='/'){
     expect(page.text.includes('Descubre personas, historias y estilos de vida'),'production homepage is not the current showcase release');
-    expect(page.text.includes('data-preview-grid'),'production homepage is missing current directory grid marker');
+    expect(page.text.includes('data-home-directory'),'production homepage is missing the public directory entry');
+    expect(!page.text.includes('data-preview-profile'),'production homepage contains illustrative profiles');
   }
 }
 

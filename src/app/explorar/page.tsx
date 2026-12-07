@@ -19,6 +19,7 @@ export default async function ExplorarPage({ searchParams }: { searchParams: Pro
   const params = await searchParams;
   const query = typeof params.q === 'string' && params.q.trim() ? params.q.trim() : undefined;
   const city = typeof params.ciudad === 'string' && params.ciudad.trim() ? params.ciudad.trim() : undefined;
+  const district = typeof params.distrito === 'string' && params.distrito.trim() ? params.distrito.trim() : undefined;
   const sort = typeof params.orden === 'string' ? params.orden : undefined;
   const verified = params.verificado === '1';
   const hasVideo = params.con_video === '1';
@@ -26,13 +27,13 @@ export default async function ExplorarPage({ searchParams }: { searchParams: Pro
   const ageMax = typeof params.edad_max === 'string' && params.edad_max.trim() ? params.edad_max.trim() : undefined;
   const language = typeof params.idioma === 'string' && params.idioma.trim() ? params.idioma.trim() : undefined;
   const availability = await getDirectoryAvailability();
-  const profiles = await getPublicProfilesPage({ query, city, verified, sort, hasVideo, ageMin: ageMin ? Number(ageMin) : undefined, ageMax: ageMax ? Number(ageMax) : undefined, language, offset: 0, limit: 24 });
+  const profiles = await getPublicProfilesPage({ query, city, district, verified, sort, hasVideo, ageMin: ageMin ? Number(ageMin) : undefined, ageMax: ageMax ? Number(ageMax) : undefined, language, offset: 0, limit: 24 });
 
   return <main className="directoryPage">
     <InteriorIntro theme="studio" title="Descubre personas, historias y estilos de vida"
       description="Explora perfiles públicos publicados por sus titulares y revisados por CitaFuego."/>
 
-    <DirectoryFilters basePath="/explorar" current={{ query, city, sort, verified, hasVideo, ageMin, ageMax, language }} />
+    <DirectoryFilters basePath="/explorar" current={{ query, city, district, sort, verified, hasVideo, ageMin, ageMax, language }} />
 
     <div className="directoryCount" aria-live="polite">{profiles.length ? `${profiles.length} perfiles públicos mostrados` : 'Sin resultados para este filtro'}</div>
 

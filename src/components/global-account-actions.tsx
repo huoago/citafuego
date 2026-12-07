@@ -38,16 +38,16 @@ export function GlobalAccountActions(){
     <a data-account-guest href="/registro" className="globalSitePrimaryButton"><SiteText copy={{es:'+ Crear perfil',en:'+ Create profile',pt:'+ Criar perfil',zh:'+ 创建资料'}}/></a>
     <a data-account-auth hidden href="/perfil" className="globalSitePrimaryButton globalAccountPrimary"><SiteText copy={{es:'Mi perfil',en:'My profile',pt:'Meu perfil',zh:'我的资料'}}/></a>
     <details className="globalSiteMenu"><summary aria-label="Abrir menú">☰</summary><div className="globalSiteMenuPanel">
-      <SiteNavLink href="/" copy={{es:'Inicio',en:'Home',pt:'Início',zh:'首页'}}/>
-      <SiteNavLink href="/gifts" copy={{es:'Regalos',en:'Gifts',pt:'Presentes',zh:'礼物'}}/>
-      <SiteNavLink href="/astro" copy={{es:'Astrología y cultura oriental',en:'Astrology and East Asian traditions',pt:'Astrologia e cultura oriental',zh:'星座及东方传统文化'}}/>
-      <SiteNavLink href="/shop" copy={{es:'Tienda',en:'Shop',pt:'Loja',zh:'商城'}}/>
-      <SiteNavLink href="/events" copy={{es:'Eventos',en:'Events',pt:'Eventos',zh:'活动'}}/>
-      <SiteNavLink href="/explorar" copy={{es:'Explorar',en:'Explore',pt:'Explorar',zh:'探索'}}/>
-      <SiteNavLink href="/gifts/crear" copy={{es:'Crear sorpresa',en:'Create a gift',pt:'Criar surpresa',zh:'制作惊喜'}}/>
-      <SiteNavLink href="/como-funciona" copy={{es:'Cómo funciona',en:'How it works',pt:'Como funciona',zh:'使用说明'}}/>
-      <SiteNavLink href="/safety" copy={{es:'Seguridad',en:'Safety',pt:'Segurança',zh:'安全'}}/>
-      <SiteNavLink href="/help" copy={{es:'Ayuda',en:'Help',pt:'Ajuda',zh:'帮助'}}/>
+      <SiteNavLink href="/" icon="home" copy={{es:'Inicio',en:'Home',pt:'Início',zh:'首页'}}/>
+      <SiteNavLink href="/gifts" icon="gift" copy={{es:'Regalos',en:'Gifts',pt:'Presentes',zh:'礼物'}}/>
+      <SiteNavLink href="/astro" icon="orbit" copy={{es:'Astrología y cultura oriental',en:'Astrology and East Asian traditions',pt:'Astrologia e cultura oriental',zh:'星座及东方传统文化'}}/>
+      <SiteNavLink href="/shop" icon="bag" copy={{es:'Tienda',en:'Shop',pt:'Loja',zh:'商城'}}/>
+      <SiteNavLink href="/events" icon="calendar" copy={{es:'Eventos',en:'Events',pt:'Eventos',zh:'活动'}}/>
+      <SiteNavLink href="/explorar" icon="compass" copy={{es:'Explorar',en:'Explore',pt:'Explorar',zh:'探索'}}/>
+      <SiteNavLink href="/gifts/crear" icon="write" copy={{es:'Crear sorpresa',en:'Create a gift',pt:'Criar surpresa',zh:'制作惊喜'}}/>
+      <SiteNavLink href="/como-funciona" icon="book" copy={{es:'Cómo funciona',en:'How it works',pt:'Como funciona',zh:'使用说明'}}/>
+      <SiteNavLink href="/safety" icon="shield" copy={{es:'Seguridad',en:'Safety',pt:'Segurança',zh:'安全'}}/>
+      <SiteNavLink href="/help" icon="help" copy={{es:'Ayuda',en:'Help',pt:'Ajuda',zh:'帮助'}}/>
       <a data-account-guest href="/iniciar-sesion"><SiteText copy={{es:'Iniciar sesión',en:'Sign in',pt:'Entrar',zh:'登录'}}/></a>
       <a data-account-guest href="/registro"><SiteText copy={{es:'Crear perfil',en:'Create a profile',pt:'Criar perfil',zh:'创建资料'}}/></a>
       <a data-account-guest href="/community-guidelines">Normas de la comunidad</a>

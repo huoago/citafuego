@@ -99,15 +99,6 @@
   font-size: 12px;
 }
 
-@media (max-width: 1170px) {
-  .globalSiteNav .globalSitePrimary { display: none; }
-  .globalSiteNav .globalSiteNavInner { justify-content: space-between; }
-}
-
-@media (min-width: 1171px) {
-  .globalSiteNav .globalSitePrimary a { padding-inline: 7px; }
-}
-
 @media (max-width: 620px) {
   .globalSiteNav .globalSiteActions .globalSitePrimaryButton { display: none; }
   .globalSiteLanguage summary { min-height: 38px; padding-inline: 6px; }

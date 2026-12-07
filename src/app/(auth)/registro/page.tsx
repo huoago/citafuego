@@ -9,6 +9,8 @@ export const revalidate=0;
 export const fetchCache='force-no-store';
 
 function registrationError(value:string|undefined){
+ if(value==='google_unavailable')return 'Google no está disponible. Usa otro método de registro o inténtalo más tarde.';
+ if(value==='google_session_failed')return 'Google no completó el registro. Vuelve a intentarlo desde este navegador.';
  if(value==='expired_or_invalid_link')return 'Ese enlace ya no es válido. Solicita uno nuevo para continuar.';
  if(value==='browser_mismatch')return 'La verificación se abrió en un navegador distinto. Vuelve a esta pantalla y solicita un nuevo código.';
  return null;
