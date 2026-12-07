@@ -137,7 +137,7 @@ async function assertTraditionalTools(page) {
   await page.getByRole('article').filter({has:page.getByRole('heading',{name:'Principal',exact:true})}).getByText('2. 坤',{exact:true}).waitFor();
 
   await page.goto(base + '/astro/quiromancia-china');
-  await page.locator('.astroForm:not([inert])').waitFor();
+  await page.locator('.astroForm:not([inert])').filter({has:page.locator('.oracleAtlasDrawing')}).waitFor();
   const palm = page.locator('.oracleAtlasDrawing');
   expect(await palm.getAttribute('data-mirrored') === 'true','right hand drawing should be mirrored');
   await page.locator('.oracleAtlasDiagram').getByRole('button',{name:'Pliegue humano',exact:true}).click();
@@ -148,6 +148,26 @@ async function assertTraditionalTools(page) {
   expect(await page.getByLabel('Anota lo que observas en esta zona').inputValue() === '', 'left and right observations must be separate');
   await page.getByLabel(/Elige la mano/).selectOption('right');
   expect(await page.getByLabel('Anota lo que observas en esta zona').inputValue() === 'clear', 'right hand observation should still exist');
+
+  const photo = await page.evaluate(() => {
+    const canvas=document.createElement('canvas');
+    canvas.width=320;
+    canvas.height=450;
+    const context=canvas.getContext('2d');
+    context.fillStyle='#c4a083';
+    context.fillRect(0,0,canvas.width,canvas.height);
+    return canvas.toDataURL().split(',')[1];
+  });
+  for (const panel of await page.locator('.astroComparePane').all()) {
+    await panel.getByLabel('Elegir foto',{exact:true}).setInputFiles({
+      name:'test-palm.png',mimeType:'image/png',buffer:Buffer.from(photo,'base64'),
+    });
+    await panel.locator('img[src^="blob:"]').waitFor();
+    await panel.getByRole('combobox').nth(0).selectOption('1');
+    await panel.getByRole('combobox').nth(1).selectOption('2');
+  }
+  await page.getByRole('button',{name:'Generar vista previa gratuita'}).click();
+  await assertReportPreview(page,'Comparación por zona');
 
   await page.goto(base + '/astro/fisonomia-china');
   await page.getByLabel('Mapa del rostro').selectOption('palaces');
@@ -169,7 +189,7 @@ async function assertTraditionalTools(page) {
 
 async function assertAstroProducts(page) {
   const reports = ['informe-astrologico-2027','carta-astral','informe-pareja-astrologico','informe-tarot-amor','informe-numerologia',
-    'informe-horoscopo-chino','informe-bazi','informe-feng-shui','manual-iching','manual-autoexploracion','informe-zi-wei'];
+    'informe-horoscopo-chino','informe-bazi','informe-feng-shui','manual-iching','manual-autoexploracion','informe-zi-wei','informe-quiromancia','informe-fisonomia'];
   for (const slug of reports) {
     const path = '/shop/' + slug;
     await page.goto(base + path);

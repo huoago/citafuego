@@ -56,9 +56,9 @@ test('synastry uses both charts, tarot does not repeat and Bagua sector boundari
   assert.match(numerologyReport('1990-01-01', 'José').sections[0].lines[2], /JOSE/);
 });
 
-test('all eleven store reports produce actual example data using the calculation engines', () => {
+test('all thirteen store reports produce actual example data using the calculation engines', () => {
   const products = Object.keys(astroProducts) as (keyof typeof astroProducts)[];
-  assert.equal(products.length, 11);
+  assert.equal(products.length, 13);
   for (const sku of products) {
     const { report } = sampleReport(sku);
     assert.ok(report.sections.length > 0, sku);

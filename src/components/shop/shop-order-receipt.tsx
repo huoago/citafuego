@@ -26,7 +26,7 @@ export function ShopOrderReceipt({receipt}: {receipt:Receipt}) {
         const product=SHOP_PRODUCTS.find(p=>p.sku===sku);
         const edition=receipt.editions?.find(line=>line.sku===sku)?.number;
         return product && <li className="shopLine" key={sku}>
-          <div><strong>{product.name}</strong>{edition && <p><code>{edition}</code></p>}</div>
+          <div><strong>{product.name}</strong>{edition && <p><Link href={'/shop/verify?n='+edition}><code>{edition}</code></Link></p>}</div>
           <Link className="ctaButton" prefetch={false} href={'/shop/'+product.slug+'/descarga?orden='+receipt.orderId}>
             <SiteText copy={{es:'Abrir producto',en:'Open product',pt:'Abrir produto',zh:'打开商品'}}/>
           </Link>

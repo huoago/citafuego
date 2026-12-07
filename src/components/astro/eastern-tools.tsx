@@ -36,17 +36,18 @@ export function IChingToss({order}: {order?:string} = {}) {
   const entry = hexagrams[selected - 1];
   const initial = toss ? hexagramFor(toss.base) : undefined;
   const changed = toss ? hexagramFor(toss.changed) : undefined;
+  if(order&&access.edition) return <ReportResult sku="ASTRO_ICHING_BOOK" order={order} access={access}/>;
   return <>
     <section className="astroForm">
       <h2>Tirada de tres monedas</h2>
       <p>Seis líneas, de abajo hacia arriba. Los valores 6 y 9 cambian; 7 y 8 permanecen.</p>
-      <button className="ctaButton" type="button" onClick={() => present(tossSixLines())}>Lanzar las tres monedas</button>
+      <button className="ctaButton" type="button" disabled={access.busy} onClick={() => present(tossSixLines())}>Lanzar las tres monedas</button>
       <details className="astroAspects"><summary>Introducir mis seis líneas</summary>
         <div className="astroFields">{manual.map((line, i) => <label key={i}>Línea {i + 1}<select value={line} onChange={event => {
           const value = Number(event.target.value) as Line;
           setManual(previous => previous.map((item, index) => index === i ? value : item));
         }}>{[6, 7, 8, 9].map(value => <option key={value}>{value}</option>)}</select></label>)}</div>
-        <button type="button" className="ghostButton" onClick={() => present(resolveLines(manual))}>Interpretar mis líneas</button>
+        <button type="button" className="ghostButton" disabled={access.busy} onClick={() => present(resolveLines(manual))}>Interpretar mis líneas</button>
       </details>
       {toss && initial && changed && <div className="astroReadingCard" aria-live="polite">
         <strong>{toss.lines.join(' · ')} (de abajo a arriba)</strong>

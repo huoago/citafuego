@@ -21,6 +21,7 @@ export function NatalReport({order}: {order?:string} = {}) {
         latitude:String(data.get('latitude')??''),longitude:String(data.get('longitude')??'')});
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Revisa los datos.'); }
   }
+  if(order&&access.edition) return <ReportResult sku={sku} order={order} access={access}/>;
   return <>
     <form className="astroForm" inert={!ready} onSubmit={submit}>
       <label className="astroField">Lugar de nacimiento <select name="location" value={location} onChange={event=>setLocation(event.target.value)}>

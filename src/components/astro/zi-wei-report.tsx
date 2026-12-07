@@ -9,6 +9,7 @@ const sku='ASTRO_ZI_WEI_REPORT';
 export function ZiWeiReport({order}: {order?:string} = {}) {
   const access=usePaidReport(sku,order);
   const ready=useAstroBrowserReady();
+  if(order&&access.edition) return <ReportResult sku={sku} order={order} access={access}/>;
   return <>
     <form className="astroForm" inert={!ready} onSubmit={event=>{
       event.preventDefault();

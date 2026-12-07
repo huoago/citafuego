@@ -11,6 +11,8 @@ export const astroProducts = {
   ASTRO_FENG_SHUI_REPORT: { slug: 'informe-feng-shui', tool: '/astro/feng-shui', summary: 'Brújula Bagua del Cielo Posterior, sector por rumbo y observación de tu espacio.' },
   ASTRO_ICHING_BOOK: { slug: 'manual-iching', tool: '/astro/iching', summary: 'Los 64 hexagramas en orden del rey Wen, trigramas y lectura con líneas móviles.' },
   ASTRO_ZI_WEI_REPORT: { slug:'informe-zi-wei', tool:'/astro/zi-wei', summary:'Doce palacios, estrellas mayores y ciclos tradicionales de Zi Wei Dou Shu.' },
+  ASTRO_PALM_COMPARISON: { slug:'informe-quiromancia', tool:'/astro/quiromancia-china', summary:'Comparación de las palmas, pliegues observados, atlas y recomendaciones fotográficas.' },
+  ASTRO_FACE_COMPARISON: { slug:'informe-fisonomia', tool:'/astro/fisonomia-china', summary:'Contraste de dos fotografías y proporciones de las tres secciones, con lectura histórica.' },
   ASTRO_SELF_DISCOVERY: { slug: 'manual-autoexploracion', tool: '/astro/autoexploracion', summary: 'Plan de reflexión de cuatro semanas según una meta personal elegida.' },
 } as const;
 

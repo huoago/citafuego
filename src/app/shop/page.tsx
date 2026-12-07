@@ -1,5 +1,7 @@
 import { GiftAdSlot } from '@/components/gifts/gift-ad-slot';
 import type { Metadata } from 'next';
+import { giftCheckoutEnabled } from '@/lib/gifts/catalog';
+import { hasShopGenerator } from '@/lib/shop/product-delivery';
 import { publicMetadata } from '@/lib/seo';
 import { getDigitalPrices } from '@/lib/shop/prices-server';
 import { PriceLabel } from '@/components/shop/price-label';
@@ -28,7 +30,9 @@ export default async function ShopHome(){
         <h2>{c.id === 'astro' ? <SiteText copy={SHOP_ASTRO_TITLE}/> : c.label}</h2>
         <div className="interfaceTiles">{items.map((p) => <InterfaceTile key={p.sku} href={'/shop/' + p.slug}
           name={PRODUCT_I18N[p.sku] ? <SiteText copy={{es:p.name,en:p.en,...PRODUCT_I18N[p.sku]}}/> : p.name} icon={icons[c.id]}
-          description={p.formats} detail={p.priceMinor>0 ? <PriceLabel offer={prices[p.sku]} base={p.priceMinor}/> : undefined}/>)}</div>
+          description={p.formats} detail={!hasShopGenerator(p.sku)&&!giftCheckoutEnabled(p.sku)
+            ? <SiteText copy={{es:'En preparación',en:'In preparation',pt:'Em preparação',zh:'准备中'}}/>
+            : p.priceMinor>0 ? <PriceLabel offer={prices[p.sku]} base={p.priceMinor}/> : undefined}/>)}</div>
       </section>;
     })}
   </main>;

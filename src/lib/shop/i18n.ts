@@ -43,6 +43,8 @@ export const PRODUCT_I18N: Record<string, { pt: string; zh: string }> = {
   DESIGN_STICKER_PACK: { pt: 'Kit de adesivos digitais', zh: '原创数字贴纸包' },
   DESIGN_PHOTO_COLLAGE: { pt: 'Colagem de fotos', zh: '照片拼贴纪念海报' },
   DESIGN_CERTIFICATE_PACK: { pt: 'Kit de certificados', zh: '个性化电子证书套装' },
+  ASTRO_PALM_COMPARISON: { pt:'Relatório comparativo das mãos', zh:'手相照片对照报告' },
+  ASTRO_FACE_COMPARISON: { pt:'Relatório comparativo do rosto', zh:'面相照片对照报告' },
   ASTRO_YEAR_REPORT: { pt: 'Relatório astrológico anual', zh: '年度星座报告' },
   ASTRO_BIRTH_CHART: { pt: 'Mapa astral pessoal', zh: '个人出生星盘报告' },
   ASTRO_COUPLE_REPORT: { pt: 'Relatório de compatibilidade do casal', zh: '情侣星座配对报告' },

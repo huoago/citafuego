@@ -2,9 +2,9 @@ import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { isAstroProduct } from '@/lib/astro/report-catalog';
 import { buildPaidReport, newTarotFields, previewPaidReport } from '@/lib/astro/paid-report';
-import { buildAstroPdf } from '@/lib/astro/report-pdf';
+import { issueReport, readIssuedReport } from '@/lib/astro/issued-report';
 import { createServiceClient } from '@/lib/supabase/service';
-import { findPurchasedEdition } from '@/lib/shop/ownership';
+import { findPurchasedEditionRecord } from '@/lib/shop/ownership';
 import { SHOP_BUYER_COOKIE } from '@/lib/shop/product-delivery';
 import { editionFilename } from '@/lib/shop/edition-number';
 
@@ -13,40 +13,59 @@ const headers = { 'Cache-Control':'private, no-store', 'X-Content-Type-Options':
 const uuid = z.string().uuid();
 const inputSchema = z.object({
   fields:z.record(z.string().max(25),z.string().max(160)).refine(value=>Object.keys(value).length<=14).optional(),
-  order:uuid.optional(), draw:z.literal(true).optional(), download:z.literal(true).optional(),
+  order:uuid.optional(),draw:z.literal(true).optional(),download:z.literal(true).optional(),existing:z.literal(true).optional(),
 });
 
+function error(name:string,status:number,message?:string) {
+  return Response.json({error:name,...(message ? {message} : {})},{status,headers});
+}
+
 export async function POST(request: Request, {params}: {params:Promise<{sku:string}>}) {
-  if (request.headers.get('origin') !== new URL(request.url).origin) {
-    return Response.json({error:'invalid_origin'},{status:403,headers});
-  }
-  const {sku} = await params;
-  if (!isAstroProduct(sku)) return Response.json({error:'not_found'},{status:404,headers});
-  const raw = await request.text().catch(()=>'');
-  let value: unknown;
-  try { if (raw.length<=4096) value=JSON.parse(raw); } catch {}
-  const input = inputSchema.safeParse(value);
-  if (!input.success) return Response.json({error:'invalid_request'},{status:400,headers});
-  const {order,draw,download} = input.data;
-  let edition: string | null = null;
-  if (order) {
-    const owner = uuid.safeParse((await cookies()).get(SHOP_BUYER_COOKIE)?.value);
+  if (request.headers.get('origin') !== new URL(request.url).origin) return error('invalid_origin',403);
+  const {sku}=await params;
+  if(!isAstroProduct(sku)) return error('not_found',404);
+  const raw=await request.text().catch(()=>'');
+  let value:unknown;
+  try {if(raw.length<=4096) value=JSON.parse(raw);} catch {}
+  const input=inputSchema.safeParse(value);
+  if(!input.success) return error('invalid_request',400);
+  const {order,draw,download,existing,fields:submitted}=input.data;
+
+  const build=()=>{
+    const fields=draw && sku==='ASTRO_TAROT_REPORT' ? newTarotFields() : submitted ?? {};
+    return {fields,report:buildPaidReport(sku,fields)};
+  };
+  if(!order) {
+    if(download||existing) return error('payment_required',403);
     try {
-      if (owner.success) edition=await findPurchasedEdition(createServiceClient(),order,owner.data,sku);
-    } catch {
-      return Response.json({error:'order_unavailable'},{status:503,headers});
+      const {report,fields}=build();
+      return Response.json({report:previewPaidReport(report),...(draw ? {fields} : {})},{headers});
+    } catch(cause) {
+      return error('invalid_report_inputs',422,cause instanceof Error?cause.message:undefined);
     }
   }
-  if ((order || download) && !edition) return Response.json({error:'payment_required'},{status:403,headers});
 
-  const fields = draw && sku==='ASTRO_TAROT_REPORT' ? newTarotFields() : input.data.fields ?? {};
-  let report: ReturnType<typeof buildPaidReport>;
-  try { report=buildPaidReport(sku,fields); }
-  catch (cause) { return Response.json({error:'invalid_report_inputs',message:cause instanceof Error ? cause.message : undefined},{status:422,headers}); }
-  if (edition && download) {
-    const file = await buildAstroPdf(report.report.title,report.report.subtitle,report.report.sections,{edition,wheel:report.wheel});
-    const name = editionFilename('citafuego-'+report.report.slug+'.pdf',edition);
-    return new Response(file,{headers:{...headers,'Content-Type':'application/pdf','Content-Disposition':`attachment; filename="${name}"`}});
+  const owner=uuid.safeParse((await cookies()).get(SHOP_BUYER_COOKIE)?.value);
+  if(!owner.success) return error('payment_required',403);
+  try {
+    const service=createServiceClient();
+    const edition=await findPurchasedEditionRecord(service,order,owner.data,sku);
+    if(!edition) return error('payment_required',403);
+    let issued=await readIssuedReport(service,edition.id);
+    if(!issued) {
+      if(existing) return error('report_not_issued',409);
+      let prepared:ReturnType<typeof build>;
+      try {prepared=build();}
+      catch(cause) {return error('invalid_report_inputs',422,cause instanceof Error?cause.message:undefined);}
+      issued=await issueReport(service,edition.id,edition.number,prepared.report);
+    }
+    if(download) {
+      const filename=editionFilename('citafuego-'+issued.snapshot.slug+'.pdf',edition.number);
+      return new Response(new Uint8Array(Buffer.from(issued.pdf_base64,'base64')),{headers:{...headers,
+        'Content-Type':'application/pdf','Content-Disposition':`attachment; filename="${filename}"`}});
+    }
+    return Response.json({report:issued.snapshot,edition:edition.number,sha256:issued.pdf_sha256},{headers});
+  } catch {
+    return error('order_unavailable',503);
   }
-  return Response.json({ report:edition ? report.report : previewPaidReport(report), ...(draw ? {fields} : {}) },{headers});
 }

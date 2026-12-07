@@ -25,7 +25,40 @@ export async function buildAstroPdf(title: string, subtitle: string, sections: R
     }
   }
 
-  pdf.setProperties({ title, author: 'CitaFuego Astro' });
+  pdf.setProperties({ title, author:'CitaFuego Astro',...(options.edition?{subject:options.edition}:{}) });
+  if(options.edition) {
+    const {toDataURL}=await import('qrcode');
+    const checkUrl='https://citafuego.com/shop/verify?n='+options.edition;
+    const qr=await toDataURL(checkUrl,{width:176,margin:2,errorCorrectionLevel:'M'});
+    pdf.setFillColor(34,28,51);
+    pdf.rect(0,0,210,297,'F');
+    pdf.setFillColor(240,170,110);
+    pdf.rect(18,21,39,2,'F');
+    pdf.setTextColor(255,248,240);
+    y=37;
+    write('CITAFUEGO ASTRO',12,true);
+    y+=11;
+    write(title,28,true);
+    y+=6;
+    write(subtitle,13);
+    y+=9;
+    pdf.setTextColor(252,189,145);
+    write('EDICIÓN DIGITAL PERSONAL',11,true);
+    write(options.edition,10);
+    y+=11;
+    pdf.setTextColor(255,248,240);
+    write('Contenido',12,true);
+    for(const section of sections.slice(0,7)) write(section.title,10);
+    if(sections.length>7) write('Más secciones en las páginas siguientes.',9);
+    pdf.addImage(qr,'PNG',18,228,33,33);
+    pdf.link(18,228,33,33,{url:checkUrl});
+    pdf.setFont('helvetica','normal');
+    pdf.setFontSize(9);
+    pdf.text('Abre la cámara para verificar el número de esta edición.',56,241);
+    pdf.textWithLink('citafuego.com/shop/verify',56,248,{url:checkUrl});
+    pdf.addPage();
+    y=20;
+  }
   pdf.setTextColor(34, 37, 45);
   write('CitaFuego Astro', 11, true);
   y += 4;
@@ -69,6 +102,8 @@ export async function buildAstroPdf(title: string, subtitle: string, sections: R
   for (let page = 1; page <= pdf.getNumberOfPages(); page++) {
     pdf.setPage(page);
     pdf.setFont('helvetica', 'normal');
+    if(options.edition&&page===1) pdf.setTextColor(255,248,240);
+    else pdf.setTextColor(46,44,57);
     pdf.setFontSize(9);
     if (options.edition) pdf.text(options.edition, 18, 285);
     pdf.text(String(page), 192, 285, { align: 'right' });

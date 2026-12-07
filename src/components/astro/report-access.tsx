@@ -13,7 +13,9 @@ const draftKey = (sku: AstroProduct) => 'cf-report-draft:' + sku;
 export function usePaidReport(sku: AstroProduct, order?: string) {
   const [report,setReport] = useState<CulturalReport>();
   const [fields,setFields] = useState<ReportFields>();
-  const [busy,setBusy] = useState(false);
+  const [edition,setEdition] = useState<string>();
+  const [draft,setDraft] = useState<ReportFields>();
+  const [busy,setBusy] = useState(Boolean(order));
   const [error,setError] = useState('');
   const current = useRef<AbortController | null>(null);
 
@@ -29,26 +31,40 @@ export function usePaidReport(sku: AstroProduct, order?: string) {
         method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:input,order,...(draw?{draw:true}:{})}),
         signal:controller.signal,
       });
-      const data=await result.json() as {report?:CulturalReport;fields?:ReportFields;message?:string;error?:string};
+      const data=await result.json() as {report?:CulturalReport;fields?:ReportFields;message?:string;error?:string;edition?:string};
       if (!result.ok || !data.report) throw Error(data.error==='payment_required' ? 'Verifica la compra desde Mis pedidos.' : data.message ?? 'No se pudo generar el informe.');
-      if (!controller.signal.aborted) { setFields(data.fields ?? input); setReport(data.report); }
+      if (!controller.signal.aborted) { setFields(data.fields ?? input); setReport(data.report); setEdition(data.edition); }
     } catch (cause) {
       if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : 'No se pudo generar el informe.');
     } finally { if (!controller.signal.aborted) setBusy(false); }
   },[sku,order]);
 
   useEffect(()=>{
-    if (order) {
+    const controller=new AbortController();
+    const timer=setTimeout(async ()=>{
+      if(!order) return;
+      setBusy(true);
       try {
-        const draft = JSON.parse(sessionStorage.getItem(draftKey(sku)) ?? 'null');
-        if (draft?.when > Date.now() - 60 * 60 * 1000 && draft.fields) {
-          const timer = setTimeout(()=>{ void generate(draft.fields); },0);
-          return ()=>{ clearTimeout(timer); current.current?.abort(); };
+        const result=await fetch('/shop/report/'+sku,{
+          method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order,existing:true}),signal:controller.signal,
+        });
+        if(controller.signal.aborted) return;
+        if(result.status===409) {
+          const saved=JSON.parse(sessionStorage.getItem(draftKey(sku)) ?? 'null');
+          if(saved?.when>Date.now()-60*60*1000 && saved.fields) setDraft(saved.fields);
+          return;
         }
-      } catch {}
-    }
-    return ()=>current.current?.abort();
-  },[generate,order,sku]);
+        const data=await result.json() as {report?:CulturalReport;edition?:string};
+        if(result.ok&&data.report&&!controller.signal.aborted) {setReport(data.report);setEdition(data.edition);}
+        else if(!controller.signal.aborted) setError('No se pudo abrir el informe. Verifica la compra en Mis pedidos.');
+      } catch {
+        if(!controller.signal.aborted) setError('No se pudo consultar el informe. Inténtalo de nuevo.');
+      } finally {
+        if(!controller.signal.aborted) setBusy(false);
+      }
+    },0);
+    return ()=>{clearTimeout(timer);controller.abort();current.current?.abort();};
+  },[order,sku]);
 
   function rememberDraft() {
     if (!fields) return;
@@ -56,11 +72,11 @@ export function usePaidReport(sku: AstroProduct, order?: string) {
   }
 
   async function download() {
-    if (!order || !fields || busy) return;
+    if (!order || !report || busy) return;
     setBusy(true);setError('');
     try {
       const result=await fetch('/shop/report/'+sku,{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({order,fields,download:true})});
+        body:JSON.stringify({order,download:true})});
       if (!result.ok) throw Error(result.status===403 ? 'Verifica la compra desde Mis pedidos.' : 'No se pudo descargar el informe.');
       const file=result.headers.get('Content-Disposition')?.match(/filename="([^"]+)"/)?.[1] ?? 'citafuego-informe.pdf';
       downloadArtwork(await result.blob(),file);
@@ -68,18 +84,22 @@ export function usePaidReport(sku: AstroProduct, order?: string) {
       setError(cause instanceof Error ? cause.message : 'No se pudo descargar el informe.');
     } finally { setBusy(false); }
   }
-  return { report,busy,error,generate,download,rememberDraft };
+  return { report,edition,draft,busy,error,generate,download,rememberDraft };
 }
 
 export function ReportResult({sku,order,access}: {sku:AstroProduct;order?:string;access:ReturnType<typeof usePaidReport>}) {
-  const {report,busy,error,download,rememberDraft}=access;
+  const {report,edition,draft,busy,error,generate,download,rememberDraft}=access;
   const slug=astroProducts[sku].slug;
   return <>
     {busy && <p role="status"><SiteText copy={{es:'Preparando informe…',en:'Preparing report…',pt:'Preparando relatório…',zh:'正在准备报告…'}}/></p>}
     {error && <p className="astroError" role="alert">{error}</p>}
+    {order && draft && !report && !busy && <button type="button" className="ghostButton" onClick={()=>void generate(draft)}>
+      <SiteText copy={{es:'Usar los datos de mi vista previa',en:'Use my preview inputs',pt:'Usar os dados da prévia',zh:'使用预览时的输入生成收藏版'}}/>
+    </button>}
     {report && <section className="astroResult" data-report-mode={order ? 'purchased' : 'preview'}>
       <h2>{report.title}</h2>
       <p>{report.subtitle}</p>
+      {edition && <p><Link href={'/shop/verify?n='+edition}><SiteText copy={{es:'Verificar edición',en:'Verify edition',pt:'Verificar edição',zh:'核验收藏版'}}/> <code>{edition}</code></Link></p>}
       <div className="astroReportSections">{report.sections.map((section,index)=><article className="astroReadingCard" key={index}>
         <h3>{section.title}</h3>{section.lines.map((line,i)=><p key={i}>{line}</p>)}
       </article>)}</div>

@@ -20,6 +20,7 @@ export function BaziReport({order}: {order?:string} = {}) {
         ...(compare ? birthReportFields('second',readBirthFields(data,'second')) : {})});
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Revisa los datos.'); }
   }
+  if(order&&access.edition) return <ReportResult sku={sku} order={order} access={access}/>;
   return <>
     <form className="astroForm" inert={!ready} onSubmit={submit}>
       <fieldset><legend>{compare ? 'Primera persona' : 'Datos de nacimiento'}</legend><BirthFields prefix="first"/></fieldset>

@@ -54,6 +54,7 @@ export function CulturalReportTool({product,order}: {product:FormProduct;order?:
       void access.generate(fields);
     } catch (error) { setInputError(error instanceof Error ? error.message : 'Revisa los datos.'); }
   }
+  if(order&&access.edition) return <ReportResult sku={product} order={order} access={access}/>;
   return <>
     <form className="astroForm" inert={!ready} onSubmit={generate}>
       <Fields product={product}/>
