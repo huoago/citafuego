@@ -6,6 +6,7 @@ import { DirectoryGrid } from '@/components/showcase/directory-grid';
 import { DirectoryFilters } from '@/components/showcase/directory-filters';
 import { GoogleContinueLink } from '@/components/auth/google-continue-link';
 import { InteriorIntro } from '@/components/public/interior-intro';
+import { peruDirectoryArea } from '@/lib/peru-regions';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,6 +19,11 @@ export const metadata: Metadata = publicMetadata({
 export default async function ExplorarPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
   const query = typeof params.q === 'string' && params.q.trim() ? params.q.trim() : undefined;
+  const area = peruDirectoryArea(
+    typeof params.departamento === 'string' ? params.departamento : undefined,
+    typeof params.provincia === 'string' ? params.provincia : undefined,
+    typeof params.ubigeo === 'string' ? params.ubigeo : undefined,
+  );
   const city = typeof params.ciudad === 'string' && params.ciudad.trim() ? params.ciudad.trim() : undefined;
   const district = typeof params.distrito === 'string' && params.distrito.trim() ? params.distrito.trim() : undefined;
   const sort = typeof params.orden === 'string' ? params.orden : undefined;
@@ -27,13 +33,14 @@ export default async function ExplorarPage({ searchParams }: { searchParams: Pro
   const ageMax = typeof params.edad_max === 'string' && params.edad_max.trim() ? params.edad_max.trim() : undefined;
   const language = typeof params.idioma === 'string' && params.idioma.trim() ? params.idioma.trim() : undefined;
   const availability = await getDirectoryAvailability();
-  const profiles = await getPublicProfilesPage({ query, city, district, verified, sort, hasVideo, ageMin: ageMin ? Number(ageMin) : undefined, ageMax: ageMax ? Number(ageMax) : undefined, language, offset: 0, limit: 24 });
+  const profiles = await getPublicProfilesPage({ query, city: area.city ?? city, district: area.province ? area.districtName : district, verified, sort, hasVideo, ageMin: ageMin ? Number(ageMin) : undefined, ageMax: ageMax ? Number(ageMax) : undefined, language, offset: 0, limit: 24 });
 
   return <main className="directoryPage">
     <InteriorIntro theme="studio" title="Descubre personas, historias y estilos de vida"
       description="Explora perfiles públicos publicados por sus titulares y revisados por CitaFuego."/>
 
-    <DirectoryFilters basePath="/explorar" current={{ query, city, district, sort, verified, hasVideo, ageMin, ageMax, language }} />
+    <DirectoryFilters basePath="/explorar" current={{ query, city, district, departmentCode: area.department?.code,
+      provinceCode: area.province?.code, districtCode: area.district?.[0], sort, verified, hasVideo, ageMin, ageMax, language }} />
 
     <div className="directoryCount" aria-live="polite">{profiles.length ? `${profiles.length} perfiles públicos mostrados` : 'Sin resultados para este filtro'}</div>
 

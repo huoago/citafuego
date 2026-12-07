@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { InterfaceIcon } from '@/components/interface/icon';
+import { PeruAreaFilters } from '@/components/showcase/peru-area-filters';
 
 export const SORT_OPTIONS = [
   { value: 'recommended', label: 'Recomendado' },
@@ -9,13 +10,17 @@ export const SORT_OPTIONS = [
   { value: 'verified', label: 'Verificados' },
 ] as const;
 
-export function DirectoryFilters({ basePath, current }: { basePath: string; current: { query?: string; city?: string; district?: string; sort?: string; verified?: boolean; ageMin?: string; ageMax?: string; language?: string; hasVideo?: boolean } }) {
+export function DirectoryFilters({ basePath, current }: { basePath: string; current: { query?: string; city?: string; district?: string; departmentCode?: string; provinceCode?: string; districtCode?: string; sort?: string; verified?: boolean; ageMin?: string; ageMax?: string; language?: string; hasVideo?: boolean } }) {
   return (
     <form className="directoryFilters" action={basePath} method="get" data-directory-filters>
       <input type="search" name="q" defaultValue={current.query ?? ''} placeholder="Buscar por nombre, distrito o descripción" aria-label="Buscar perfiles" />
       {basePath === '/explorar' ? <>
-        <input name="ciudad" defaultValue={current.city ?? ''} maxLength={80} placeholder="Ciudad" aria-label="Ciudad" />
-        <input name="distrito" defaultValue={current.district ?? ''} maxLength={80} placeholder="Distrito" aria-label="Distrito" />
+        <PeruAreaFilters key={[current.departmentCode,current.provinceCode,current.districtCode].join('-')}
+          department={current.departmentCode} province={current.provinceCode} district={current.districtCode}/>
+        {(current.city || current.district) && !current.provinceCode ? <>
+          <input name="ciudad" defaultValue={current.city ?? ''} maxLength={80} placeholder="Ciudad" aria-label="Ciudad" />
+          <input name="distrito" defaultValue={current.district ?? ''} maxLength={80} placeholder="Distrito" aria-label="Distrito" />
+        </> : null}
       </> : current.city ? <input type="hidden" name="ciudad" value={current.city} /> : null}
       <input type="number" name="edad_min" min="18" max="99" defaultValue={current.ageMin ?? ''} placeholder="Edad mín." aria-label="Edad mínima" />
       <input type="number" name="edad_max" min="18" max="99" defaultValue={current.ageMax ?? ''} placeholder="Edad máx." aria-label="Edad máxima" />
