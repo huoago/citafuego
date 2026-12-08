@@ -1,33 +1,45 @@
 import 'server-only';
 import { createClient } from '@/lib/supabase/server';
+import { createServiceClient } from '@/lib/supabase/service';
 import { hasAgeDeclaration } from '@/lib/age-declaration.server';
 
-/**
- * The production storage schema has no storage.create_signed_url SQL function,
- * so the directory RPCs return raw storage paths and this module signs them
- * through the storage API with the viewer's own credentials (anon or the
- * current session). Anonymous visitors can only sign approved/eligible photos
- * (or approved videos) of active, publicly visible, directory-approved
- * profiles via the profile_photos_anon_select_approved /
- * profile_videos_anon_select_approved storage policies.
- */
-export async function signMediaPaths(
+type ProfileMediaBucket = 'profile-photos' | 'profile-videos';
+
+async function getDirectoryClient() {
+  if (!(await hasAgeDeclaration())) return null;
+  return createServiceClient();
+}
+
+async function signPaths(
+  supabase: Awaited<ReturnType<typeof createClient>>,
   paths: Array<string | null | undefined>,
-  bucket: 'profile-photos' | 'profile-videos',
+  bucket: ProfileMediaBucket,
 ): Promise<Map<string, string | null>> {
-  const map = new Map<string, string | null>();
-  const unique = Array.from(new Set(paths.map((p) => (p ?? '').trim()).filter(Boolean)));
-  if (!unique.length) return map;
+  const urls = new Map<string, string | null>();
+  const unique = Array.from(new Set(paths.filter((path): path is string => Boolean(path))));
+  if (!unique.length) return urls;
   try {
-    const supabase = await createClient();
     const { data } = await supabase.storage.from(bucket).createSignedUrls(unique, 600);
     for (const item of data ?? []) {
-      if (item.path) map.set(item.path, item.signedUrl ?? null);
+      if (item.path) urls.set(item.path, item.signedUrl ?? null);
     }
   } catch {
-    // keep nulls: the card renders a placeholder instead of a broken URL
+    // Omit media when Storage is unavailable.
   }
-  return map;
+  return urls;
+}
+
+// Favorites and other member surfaces keep their existing viewer-scoped Storage permissions.
+export async function signMediaPaths(
+  paths: Array<string | null | undefined>,
+  bucket: ProfileMediaBucket,
+): Promise<Map<string, string | null>> {
+  if (!paths.some(Boolean)) return new Map();
+  try {
+    return await signPaths(await createClient(), paths, bucket);
+  } catch {
+    return new Map();
+  }
 }
 
 export type ShowcaseCard = {
@@ -71,21 +83,23 @@ export type ShowcaseProfile = {
 export type CityCount = { city: string; district: string; count: number };
 
 export async function resolveProfileHandle(handleOrId: string): Promise<string | null> {
-  const supabase = await createClient();
+  const supabase = await getDirectoryClient();
+  if (!supabase) return null;
   const { data } = await supabase.rpc('resolve_profile_handle', { p_handle: handleOrId });
   return (data as string | null) ?? null;
 }
 
 export async function getProfileHandleFor(userId: string): Promise<string | null> {
-  const supabase = await createClient();
+  const supabase = await getDirectoryClient();
+  if (!supabase) return null;
   const { data } = await supabase.rpc('profile_handle_for', { p_user: userId });
   return (data as string | null) ?? null;
 }
 
 export async function getDirectoryAvailability(): Promise<'ready' | 'unavailable'> {
-  if (!(await hasAgeDeclaration())) return 'ready';
   try {
-    const supabase = await createClient();
+    const supabase = await getDirectoryClient();
+    if (!supabase) return 'ready';
     const { error } = await supabase.rpc('get_public_profiles_page', {
       p_city: null,
       p_district: null,
@@ -107,7 +121,7 @@ export async function getDirectoryAvailability(): Promise<'ready' | 'unavailable
   }
 }
 
-export async function getPublicProfilesPage(params: {
+type DirectoryQuery = {
   city?: string;
   district?: string;
   query?: string;
@@ -120,10 +134,13 @@ export async function getPublicProfilesPage(params: {
   ageMax?: number;
   language?: string;
   hasVideo?: boolean;
-}): Promise<ShowcaseCard[]> {
-  if (!(await hasAgeDeclaration())) return [];
+};
+
+// Only storage paths selected by the moderated directory RPC can be signed here.
+export async function getPublicDirectoryRows(params: DirectoryQuery): Promise<Record<string, unknown>[] | null> {
   try {
-    const supabase = await createClient();
+    const supabase = await getDirectoryClient();
+    if (!supabase) return null;
     const { data, error } = await supabase.rpc('get_public_profiles_page', {
       p_city: params.city ?? null,
       p_district: params.district ?? null,
@@ -138,39 +155,44 @@ export async function getPublicProfilesPage(params: {
       p_language: params.language ?? null,
       p_has_video: params.hasVideo ?? false,
     });
-    if (error) return [];
-    const rows = ((data as Record<string, unknown>[]) ?? []).map((row) => ({
-      id: String(row.id ?? ''),
-      handle: String(row.handle ?? ''),
-      displayName: String(row.display_name ?? ''),
-      city: (row.city as string | null) ?? null,
-      district: (row.district as string | null) ?? null,
-      bio: String(row.bio ?? ''),
-      age: row.age == null ? null : Number(row.age),
-      interests: Array.isArray(row.interests) ? row.interests.map(String) : [],
-      hasPhoto: Boolean(row.has_photo),
-      photoPath: typeof row.photo_url === 'string' ? String(row.photo_url) : null,
-      photoCount: Number(row.photo_count ?? 0),
-      verified: Boolean(row.verified),
-      isBoosted: Boolean(row.is_boosted),
-      updatedAt: (row.updated_at as string | null) ?? null,
-    }));
-    const signed = await signMediaPaths(rows.map((r) => r.photoPath), 'profile-photos');
-    return rows.map(({ photoPath, ...rest }) => ({
-      ...rest,
-      photoUrl: photoPath ? (signed.get(photoPath) ?? null) : null,
-    })) as ShowcaseCard[];
+    if (error || !Array.isArray(data)) return null;
+    const rows = data as Record<string, unknown>[];
+    const paths = rows.map((row) => typeof row.photo_url === 'string' ? row.photo_url : null);
+    const signed = await signPaths(supabase, paths, 'profile-photos');
+    return rows.map((row, index) => ({ ...row, photo_url: signed.get(paths[index] ?? '') ?? null }));
   } catch {
-    return [];
+    return null;
   }
+}
+
+export async function getPublicProfilesPage(params: DirectoryQuery): Promise<ShowcaseCard[]> {
+  const rows = await getPublicDirectoryRows(params);
+  return (rows ?? []).map((row) => ({
+    id: String(row.id ?? ''),
+    handle: String(row.handle ?? ''),
+    displayName: String(row.display_name ?? ''),
+    city: (row.city as string | null) ?? null,
+    district: (row.district as string | null) ?? null,
+    bio: String(row.bio ?? ''),
+    age: row.age == null ? null : Number(row.age),
+    interests: Array.isArray(row.interests) ? row.interests.map(String) : [],
+    hasPhoto: Boolean(row.has_photo),
+    photoUrl: typeof row.photo_url === 'string' ? row.photo_url : null,
+    photoCount: Number(row.photo_count ?? 0),
+    verified: Boolean(row.verified),
+    isBoosted: Boolean(row.is_boosted),
+    updatedAt: (row.updated_at as string | null) ?? null,
+  }));
 }
 
 export async function getPublicProfileShowcase(handle: string): Promise<ShowcaseProfile | null> {
   try {
-    const supabase = await createClient();
+    const supabase = await getDirectoryClient();
+    if (!supabase) return null;
     const { data, error } = await supabase.rpc('get_public_profile_showcase', { p_handle: handle });
     if (error || !data) return null;
     const row = data as Record<string, unknown>;
+    if (row.visible !== true) return null;
     const photos = Array.isArray(row.photos)
       ? (row.photos as Record<string, unknown>[]).map((photo) => ({
           id: String(photo.id ?? ''),
@@ -183,8 +205,8 @@ export async function getPublicProfileShowcase(handle: string): Promise<Showcase
       ? (row.videos as Record<string, unknown>[]).map((video) => ({ id: String(video.id ?? ''), url: String(video.url ?? '') }))
       : [];
     const [photoSigned, videoSigned] = await Promise.all([
-      signMediaPaths(photos.map((p) => p.url), 'profile-photos'),
-      signMediaPaths(videos.map((v) => v.url), 'profile-videos'),
+      signPaths(supabase, photos.map((p) => p.url), 'profile-photos'),
+      signPaths(supabase, videos.map((v) => v.url), 'profile-videos'),
     ]);
     return {
       visible: Boolean(row.visible),
