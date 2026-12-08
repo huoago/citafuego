@@ -1,5 +1,6 @@
 import { GiftAdSlot } from '@/components/gifts/gift-ad-slot';
 /* eslint-disable @next/next/no-html-link-for-pages */
+import {HomePriorities} from '@/components/public/home-priorities';
 import {HomeDirectoryEnhancements} from '@/components/public/HomeDirectoryEnhancements';
 import {GoogleContinueLink} from '@/components/auth/google-continue-link';
 import {PublicDirectoryPreview} from '@/components/showcase/public-directory-preview';
@@ -11,8 +12,8 @@ import type {Metadata} from 'next';
 import styles from './home.module.css';
 
 export const metadata:Metadata=publicMetadata({
-  title:'Perfiles personales en Perú y Lima | Descubre personas reales | CitaFuego',
-  description:'Descubre personas, historias y estilos de vida en Lima y Perú. Crea tu página personal gratis con fotos revisadas, intereses y controles de privacidad.',
+  title:'Productos digitales, astrología y herramientas gratis | CitaFuego',
+  description:'Descarga agendas e informes, consulta el horóscopo y el I Ching y convierte imágenes o PDF gratuitamente en tu navegador.',
   path:'/',
 });
 
@@ -23,13 +24,13 @@ const districtLinks=[
 
 export default function LandingPage(){
   return <main className={`${styles.page} publicShowcase`} data-home-page>
-    <div className={styles.trustStrip}>🔥 CitaFuego · Solo adultos 18+ · perfiles y contenido sujetos a controles de seguridad y moderación</div>
-
+    <HomePriorities/>
     <HomeFeatureCarousel/>
-    <GiftAdSlot slotKey="home" showVacancy={false}/>
     <div className={`${styles.shell} homeShowcaseContent`}>
       <GiftsToolMatrix/>
       <CreativeLinks/>
+      <GiftAdSlot slotKey="home" showVacancy={false}/>
+      <div className={styles.trustStrip}>Directorio CitaFuego · Solo adultos 18+ · perfiles sujetos a controles de seguridad y moderación</div>
       <HomeDirectoryEnhancements/>
 
       <PublicDirectoryPreview/>

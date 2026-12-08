@@ -39,6 +39,7 @@ export function GlobalAccountActions(){
     <a data-account-auth hidden href="/perfil" className="globalSitePrimaryButton globalAccountPrimary"><SiteText copy={{es:'Mi perfil',en:'My profile',pt:'Meu perfil',zh:'我的资料'}}/></a>
     <details className="globalSiteMenu"><summary aria-label="Abrir menú">☰</summary><div className="globalSiteMenuPanel">
       <SiteNavLink href="/" icon="home" copy={{es:'Inicio',en:'Home',pt:'Início',zh:'首页'}}/>
+      <SiteNavLink href="/tools" icon="grid" copy={{es:'Herramientas gratis',en:'Free tools',pt:'Ferramentas grátis',zh:'免费工具'}}/>
       <SiteNavLink href="/gifts" icon="gift" copy={{es:'Regalos',en:'Gifts',pt:'Presentes',zh:'礼物'}}/>
       <SiteNavLink href="/astro" icon="orbit" copy={{es:'Astrología y cultura oriental',en:'Astrology and East Asian traditions',pt:'Astrologia e cultura oriental',zh:'星座及东方传统文化'}}/>
       <SiteNavLink href="/shop" icon="bag" copy={{es:'Tienda',en:'Shop',pt:'Loja',zh:'商城'}}/>

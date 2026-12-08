@@ -95,6 +95,11 @@ const nextConfig:NextConfig={
     {source:'/como-funciona',destination:'/explorar',permanent:true},
       {source:'/signup',destination:'/registro',permanent:true},
       {source:'/register',destination:'/registro',permanent:true},
+      {source:'/games/:path*',destination:'/tools',permanent:true},
+      {source:'/tools/juegos-para-fiestas',destination:'/tools',permanent:true},
+      {source:'/tools/verdad-o-reto',destination:'/tools',permanent:true},
+      {source:'/tools/test-de-amistad',destination:'/tools',permanent:true},
+      {source:'/apps/imagenes',destination:'/tools/imagenes',permanent:true},
       {source:'/comunidad',destination:'/community-guidelines',permanent:true},
       {source:'/seguridad',destination:'/safety',permanent:true},
     ];

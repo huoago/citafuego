@@ -1,0 +1,34 @@
+.home {
+  width: min(1240px, calc(100% - 28px));
+  margin: 0 auto;
+  padding-top: clamp(13px, 2.9vw, 35px);
+}
+.hero {
+  display: flex;
+  align-items: center;
+  min-height: clamp(295px, 35vw, 425px);
+  overflow: hidden;
+  border-radius: 23px;
+  background: linear-gradient(90deg, #221633 5%, #291b40ed 40%, #21183016 100%), #281b3c url('/showcase/astro.webp') center right / cover no-repeat;
+  color: #fff;
+}
+.heroCopy { max-width: 700px; padding: clamp(23px, 5vw, 67px); }
+.hero h1 { margin: 0; color: white; font-size: clamp(2.25rem, 5.6vw, 4.65rem); line-height: 1.01; letter-spacing: -.055em; text-wrap: balance; }
+.hero p { max-width: 49ch; margin: 16px 0 0; color: #f4eafb; line-height: 1.6; }
+.actions, .links { display: flex; gap: 8px; flex-wrap: wrap; }
+.actions { margin-top: 21px; }
+.actions a, .links a { display: inline-flex; align-items: center; gap: 8px; min-height: 45px; padding: 8px 13px; border-radius: 9px; font-size: .87rem; font-weight: 760; text-decoration: none; }
+.actions a { color: #2d183f; background: #fff; }
+.actions a + a { color: white; background: #38224a; border: 1px solid #baaccf; }
+.actions a:hover { outline: 2px solid #d8bee8; }
+.actions svg { width: 16px; height: 16px; }
+.sections { display: grid; grid-template-columns: 1fr 1.25fr; gap: 12px; margin: 14px 0 27px; }
+.sections section { padding: 15px; border: 1px solid #e4dfee; background: #fff; border-radius: 13px; }
+.sections h2 { margin: 0 0 9px; color: #292033; font-size: 1.15rem; }
+.links a { color: #4d317b; background: #f4effb; }
+.links a:hover { background: #eae0fa; }
+.links svg { width: 17px; height: 17px; flex: 0 0 17px; }
+@media (max-width: 680px) {
+  .sections { grid-template-columns: 1fr; }
+  .hero { background-image: linear-gradient(90deg, #221633f0, #291b40a6), url('/showcase/astro.webp'); }
+}

@@ -10,5 +10,5 @@ export default defineConfig([
       '@typescript-eslint/no-explicit-any': 'off',
     },
   },
-  globalIgnores(['.next/**', 'coverage/**', 'next-env.d.ts']),
+  globalIgnores(['.next/**', 'coverage/**', 'public/pdf-runtime/**', 'next-env.d.ts']),
 ]);
