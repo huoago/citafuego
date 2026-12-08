@@ -1,4 +1,4 @@
-import ubigeo from './peru-ubigeo.json';
+import ubigeo from './peru-ubigeo.json' with { type: 'json' };
 import { CITIES, districtSlug } from './cities.ts';
 
 // INEI geographic lookup published 2025-09-17. Codes identify public administrative areas.
@@ -22,4 +22,11 @@ export function peruDirectoryArea(departmentCode?: string, provinceCode?: string
     return key === official || key === official + '-cercado' || key === official + '-' + catalogCity.slug;
   });
   return { department, province, district, city, districtName: catalogDistrict || districtName };
+}
+
+export function peruAreaFromForm(form: FormData) {
+  const department = String(form.get('departamento') ?? '');
+  const province = String(form.get('provincia') ?? '');
+  const district = String(form.get('ubigeo') ?? '');
+  return department || province || district ? { department, province, district } : undefined;
 }
