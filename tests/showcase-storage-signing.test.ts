@@ -26,16 +26,30 @@ test('anon storage policies limit reads to approved/eligible media of public dir
   assert.match(phase2,/for select to anon/);
 });
 
-test('application layer signs directory media through the storage API with viewer credentials',()=>{
+test('directory signs moderated rows with the server client after checking the age declaration',()=>{
   const server=read('src/lib/showcase/server.ts');
   assert.match(server,/createSignedUrls\(unique, 600\)/);
   assert.match(server,/export async function signMediaPaths/);
   assert.match(server,/'profile-photos'/);
   assert.match(server,/'profile-videos'/);
   const route=read('src/app/api/profiles/public/route.ts');
-  assert.match(route,/signMediaPaths/);
+  assert.match(route,/hasAgeDeclaration/);
+  assert.match(route,/getPublicDirectoryRows/);
+  assert.match(server,/if \(!\(await hasAgeDeclaration\(\)\)\) return null;\s+return createServiceClient\(\);/);
+  assert.match(server,/if \(row\.visible !== true\) return null;/);
   const favorites=read('src/app/favoritos/page.tsx');
   assert.match(favorites,/signMediaPaths/);
+});
+
+test('latest directory migration revokes both RPC overloads and anonymous profile media policies',()=>{
+  const migration=read('supabase/migrations/20261208142200_age_gate_directory_data_access.sql');
+  const revocations=migration.split('grant execute on function')[0];
+  assert.equal(revocations.match(/public\.get_public_profiles_page\(/g)?.length,2);
+  assert.match(revocations,/public\.get_public_profile_showcase\(text\)/);
+  assert.match(revocations,/from public, anon, authenticated/);
+  assert.match(migration,/to service_role/);
+  assert.match(migration,/drop policy if exists profile_photos_anon_select_approved/);
+  assert.match(migration,/drop policy if exists profile_videos_anon_select_approved/);
 });
 
 test('email registration is gated by the database feature flag in all backend routes',()=>{
