@@ -1,5 +1,6 @@
 import 'server-only';
 import { createClient } from '@/lib/supabase/server';
+import { hasAgeDeclaration } from '@/lib/age-declaration.server';
 
 /**
  * The production storage schema has no storage.create_signed_url SQL function,
@@ -82,6 +83,7 @@ export async function getProfileHandleFor(userId: string): Promise<string | null
 }
 
 export async function getDirectoryAvailability(): Promise<'ready' | 'unavailable'> {
+  if (!(await hasAgeDeclaration())) return 'ready';
   try {
     const supabase = await createClient();
     const { error } = await supabase.rpc('get_public_profiles_page', {
@@ -119,6 +121,7 @@ export async function getPublicProfilesPage(params: {
   language?: string;
   hasVideo?: boolean;
 }): Promise<ShowcaseCard[]> {
+  if (!(await hasAgeDeclaration())) return [];
   try {
     const supabase = await createClient();
     const { data, error } = await supabase.rpc('get_public_profiles_page', {

@@ -1,8 +1,12 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { signMediaPaths } from '@/lib/showcase/server';
+import { hasAgeDeclaration } from '@/lib/age-declaration.server';
+
+const headers = { 'Cache-Control': 'private, no-store' };
 
 export async function GET(request: Request) {
+  if (!(await hasAgeDeclaration())) return NextResponse.json({ error: 'age_confirmation_required' }, { status: 403, headers });
   const url = new URL(request.url);
   const city = url.searchParams.get('ciudad') ?? null;
   const district = url.searchParams.get('distrito') ?? null;
@@ -30,7 +34,7 @@ export async function GET(request: Request) {
   if (error) {
     // A missing RPC means the production database migration has not been
     // applied. Report a real service error instead of an empty zero-user list.
-    return NextResponse.json({ profiles: [], error: 'directory_unavailable', detail: String(error.message) }, { status: 503 });
+    return NextResponse.json({ profiles: [], error: 'directory_unavailable' }, { status: 503, headers });
   }
   const rows = Array.isArray(data) ? (data as Record<string, unknown>[]) : [];
   const signed = await signMediaPaths(rows.map((row) => (typeof row.photo_url === 'string' ? row.photo_url : null)), 'profile-photos');
@@ -38,5 +42,5 @@ export async function GET(request: Request) {
     ...row,
     photo_url: typeof row.photo_url === 'string' ? (signed.get(row.photo_url) ?? null) : null,
   }));
-  return NextResponse.json({ profiles });
+  return NextResponse.json({ profiles }, { headers });
 }

@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { homeDirectoryCopy } from '@/lib/home-feature-copy';
 import { SiteText } from '@/components/site-language';
 import { InterfaceIcon } from '@/components/interface/icon';
+import { AgeDeclarationCard } from './age-declaration-card';
 
 type Row = {
   id: string;
@@ -21,12 +22,14 @@ type Row = {
 
 export function PublicDirectoryPreview() {
   const [rows, setRows] = useState<Row[] | null>(null);
+  const [needsAge, setNeedsAge] = useState(false);
 
   useEffect(() => {
     let active = true;
     fetch('/api/profiles/public?limit=8', { cache: 'no-store' })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data: { profiles?: Row[] } | null) => {
+      .then((response) => (response.ok || response.status === 403 ? response.json() : null))
+      .then((data: { profiles?: Row[]; error?: string } | null) => {
+        if (active && data?.error === 'age_confirmation_required') setNeedsAge(true);
         if (active && data && Array.isArray(data.profiles) ) setRows(data.profiles.slice(0, 8));
       })
       .catch(() => null);
@@ -35,6 +38,7 @@ export function PublicDirectoryPreview() {
     };
   }, []);
 
+  if (needsAge) return <AgeDeclarationCard returnPath="/"/>;
   if (!rows) return null;
   if (!rows.length) return <div className="directoryEmpty" data-public-directory-empty>
     <InterfaceIcon name="people"/>

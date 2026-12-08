@@ -1,9 +1,12 @@
 import Image from 'next/image';import Link from 'next/link';import { notFound,redirect } from 'next/navigation';import { z } from 'zod';import { getSocialList,getSocialProfile } from '@/lib/social/server';import { resolveProfileHandle } from '@/lib/showcase/server';import { getAuthenticatedUserId } from '@/lib/auth/server';
+import { hasAgeDeclaration } from '@/lib/age-declaration.server';
+import { AgeDeclarationCard } from '@/components/showcase/age-declaration-card';
 export const dynamic='force-dynamic';
 export default async function Page({params}:{params:Promise<{handle:string;list:string}>}){
   const{handle,list}=await params;
   if(!['seguidores','seguidos'].includes(list))notFound();
   const me=await getAuthenticatedUserId();if(!me)redirect('/iniciar-sesion');
+  if(!(await hasAgeDeclaration()))return <main className="directoryPage"><AgeDeclarationCard returnPath={`/perfil/${encodeURIComponent(handle)}/${list}`}/></main>;
   let targetId=handle;
   if(!z.string().uuid().safeParse(handle).success){targetId=(await resolveProfileHandle(handle))??'';}
   if(!z.string().uuid().safeParse(targetId).success)notFound();
