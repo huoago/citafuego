@@ -132,3 +132,14 @@ test('life videos have a private bucket, owner policies and review flow',()=>{
   const phase2=read('supabase/migrations/20261202120000_showcase_phase2_v1.sql');
   assert.match(phase2,/admin_list_pending_videos/);
 });
+
+test('signed-in profile visibility also protects identity and approved photos',()=>{
+  const sql=read('supabase/migrations/20261208154000_enforce_hidden_social_profile.sql');
+  assert.match(sql,/p\.public_visibility in \('public', 'authenticated'\)/);
+  assert.match(sql,/if not public\.can_view_social_profile\(p_user,u\) then return/);
+  assert.match(sql,/case when p\.id = u or p\.show_city then p\.city else null end/);
+  assert.match(sql,/case when p\.id = u or p\.show_district then p\.district else null end/);
+  assert.match(sql,/'whatsapp',null::text/);
+  assert.match(sql,/photo\.status = 'approved'\s+and public\.can_view_social_profile\(photo\.user_id, \(select auth\.uid\(\)\)\)/);
+  assert.match(sql,/alter policy profile_photo_owner_select/);
+});
