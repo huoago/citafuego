@@ -1,3 +1,4 @@
+import { chineseTools } from './astro/chinese-tool-directory';
 import type { SiteLanguage } from './site-language';
 
 type FeatureCopy = [tab: string, title: string, description: string, primary: string, secondary: string];
@@ -50,3 +51,15 @@ export const homeDirectoryCopy = {
   description: {es:'Encuentra perfiles públicos por ciudad, distrito e intereses.',en:'Find public profiles by city, district and interests.',pt:'Encontre perfis públicos por cidade, distrito e interesses.',zh:'按城市、地区和兴趣查找已公开的真实用户资料。'},
   explore: {es:'Explorar perfiles',en:'Explore profiles',pt:'Explorar perfis',zh:'查看真实用户'},
 };
+
+export const featuredAstro = [
+  {path:'/astro/carta-natal',icon:'orbit',title:{es:'Carta natal',en:'Birth chart',pt:'Mapa astral',zh:'个人星盘'}},
+  {path:'/astro/horoscopo-2027',icon:'star',title:{es:'Horóscopo 2027',en:'2027 horoscope',pt:'Horóscopo 2027',zh:'2027 年度运势'}},
+  chineseTools.liuYao,
+  chineseTools.meiHua,
+  chineseTools.palm,
+  chineseTools.face,
+] as const;
+
+export const featuredAstroTitle = {es:'Astrología y tradición china',en:'Astrology and Chinese traditions',pt:'Astrologia e tradições chinesas',zh:'星座与中国传统文化'};
+export const featuredAstroReports = {es:'Informes PDF',en:'PDF reports',pt:'Relatórios em PDF',zh:'选购 PDF 报告'};

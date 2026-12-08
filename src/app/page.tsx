@@ -5,14 +5,17 @@ import {GoogleContinueLink} from '@/components/auth/google-continue-link';
 import {PublicDirectoryPreview} from '@/components/showcase/public-directory-preview';
 import {HomeFeatureCarousel} from '@/components/home-feature-carousel';
 import {GiftsToolMatrix} from '@/components/gifts/gifts-tool-matrix';
+import {InterfaceTile} from '@/components/interface/tile';
+import {SiteText} from '@/components/site-language';
+import {featuredAstro, featuredAstroTitle, featuredAstroReports} from '@/lib/home-feature-copy';
 import {CreativeLinks} from '@/components/gifts/creative-links';
 import {publicMetadata} from '@/lib/seo';
 import type {Metadata} from 'next';
 import styles from './home.module.css';
 
 export const metadata:Metadata=publicMetadata({
-  title:'Perfiles personales en Perú y Lima | Descubre personas reales | CitaFuego',
-  description:'Descubre personas, historias y estilos de vida en Lima y Perú. Crea tu página personal gratis con fotos revisadas, intereses y controles de privacidad.',
+  title:'Astrología, tradición china y productos digitales | CitaFuego',
+  description:'Consulta cartas natales, horóscopos, el I Ching y atlas culturales de quiromancia y fisonomía. Explora informes PDF y regalos digitales.',
   path:'/',
 });
 
@@ -28,6 +31,13 @@ export default function LandingPage(){
     <HomeFeatureCarousel/>
     <GiftAdSlot slotKey="home" showVacancy={false}/>
     <div className={`${styles.shell} homeShowcaseContent`}>
+      <section className="interfaceCategory" id="astro-destacados" aria-labelledby="astro-destacados-title">
+        <h2 id="astro-destacados-title"><SiteText copy={featuredAstroTitle}/></h2>
+        <div className="interfaceTiles">
+          {featuredAstro.map(tool => <InterfaceTile key={tool.path} href={tool.path} icon={tool.icon} name={<SiteText copy={tool.title}/>}/>)}
+          <InterfaceTile href="/shop#astro" icon="bag" name={<SiteText copy={featuredAstroReports}/>}/>
+        </div>
+      </section>
       <GiftsToolMatrix/>
       <CreativeLinks/>
       <HomeDirectoryEnhancements/>

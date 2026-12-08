@@ -20,5 +20,5 @@ export default function Page(){return <main className="legalPage">
   <div className="giftsToolGrid">{TYPES.map(([e,n,d,tpl])=><Link key={n} className="giftsToolCard" href={`/gifts/crear?tpl=${tpl}`}><span>{e}</span><strong>{n}</strong><small>{d}</small></Link>)}</div>
   <h2>Qué incluye</h2>
   <ul><li>Mensajes anónimos o con nombre.</li><li>Pegatinas y (próximamente) imágenes.</li><li>Acceso privado por enlace seguro.</li><li>Fecha de apertura opcional.</li><li>Póster conmemorativo gratis.</li><li>Reportar contenido (gestión del creador).</li></ul>
-  <p><Link href="/gifts">CitaFuego Gifts</Link> · <Link href="/tools/juegos-para-fiestas">Juegos para fiestas</Link></p>
+  <p><Link href="/gifts">CitaFuego Gifts</Link> · <Link href="/shop">Tienda de productos digitales</Link></p>
 </main>;}

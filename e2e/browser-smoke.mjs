@@ -7,7 +7,7 @@ const base = appUrl.href.replace(/\/$/, '');
 function expect(value,message){if(!value)throw new Error(message);}
 
 const publicRoutes=['/','/iniciar-sesion','/registro','/community-guidelines','/help','/como-funciona','/explorar','/lima','/lima/miraflores','/guias','/guias/seguridad-en-citas-online','/safety','/seguridad-privacidad','/privacidad','/terminos','/verificacion','/blog-info','/stories-info','/premium-info','/para-ti-info','/random-connect','/match-intelligence'];
-const giftTiles = ['Amigo Secreto', 'Sorteador', 'Calendario', 'Ruleta', 'Tarjetas', 'Cumpleaños'];
+const giftTiles = ['Amigo Secreto', 'Calendario', 'Tarjetas', 'Cumpleaños'];
 
 async function assertReportPreview(page, hiddenHeading) {
   const preview=page.locator('[data-report-mode="preview"]');
@@ -21,14 +21,14 @@ async function assertAstro(page) {
   const carousel = page.locator('[data-home-carousel]');
   await page.clock.install();
   await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
-  await carousel.getByRole('heading', { name: 'Amigo Secreto entre amigos' }).waitFor();
+  await carousel.getByRole('heading', { name: 'Horóscopo 2027 y carta natal' }).waitFor();
   const slides = await carousel.locator('.homeFeaturePanel').evaluateAll(panels => panels.map(panel => {
     const { x, width, height } = panel.getBoundingClientRect();
     return { x, width, height, viewport: document.documentElement.clientWidth };
   }));
   expect(slides.length === 4 && slides.every(slide => slide.x > 0 && slide.width < slide.viewport && slide.height === slides[0].height && slide.height <= 325),
     `carousel panels are not equally sized and compact: ${JSON.stringify(slides)}`);
-  for (const name of ['Horóscopo 2027 y carta natal', 'Agendas y calendarios personalizados', 'Tu 2026 en un álbum', 'Amigo Secreto entre amigos']) {
+  for (const name of ['Agendas y calendarios personalizados', 'Amigo Secreto entre amigos', 'Tu 2026 en un álbum', 'Horóscopo 2027 y carta natal']) {
     await page.clock.fastForward(3_100);
     await carousel.getByRole('heading', { name }).waitFor();
   }
@@ -228,7 +228,7 @@ async function assertShopCart(page) {
 
 async function assertGiftTiles(page, expectedColumns) {
   const grid = page.getByRole('region', { name: 'Herramientas de regalos gratis' });
-  expect(await grid.getByRole('link').count() === 6, 'The gift shortcut grid must contain six links');
+  expect(await grid.getByRole('link').count() === giftTiles.length, 'The gift shortcut grid must contain only digital gift links');
   for (const name of giftTiles) {
     expect(await grid.getByRole('link', { name, exact: true }).locator('svg[aria-hidden="true"]').count() === 1,
       `Gift shortcut ${name} is missing its accessible icon treatment`);
@@ -288,7 +288,18 @@ try{
   expect(await page.locator('[data-preview-profile]').count()===0,'fictional directory cards are visible');
   expect(await page.locator('[data-home-directory] a[href="/explorar"]').count()===1,'public directory link missing');
   await assertGlobalNavigation(page,'/');
-  await assertGiftTiles(page, 6);
+  await assertGiftTiles(page, 4);
+  const featuredAstro = page.locator('#astro-destacados');
+  for (const path of ['/astro/carta-natal','/astro/horoscopo-2027','/astro/liu-yao','/astro/mei-hua','/astro/quiromancia-china','/astro/fisonomia-china','/shop#astro']) {
+    expect(await featuredAstro.locator(`a[href="${path}"]`).count() === 1, `missing featured link ${path}`);
+  }
+  const closedGames = ['/games','/games/tres-en-raya','/games/memoria','/games/piedra-papel-tijera','/tools/juegos-para-fiestas','/tools/verdad-o-reto','/tools/test-de-amistad','/gifts/sorteador-de-nombres','/gifts/ruleta-de-nombres','/zh/games/memoria'];
+  for (const path of closedGames) {
+    const retired = await page.request.get(base + path, {maxRedirects:0});
+    expect(retired.status() === 307 && new URL(retired.headers().location,base).pathname === '/astro', `game route remains open: ${path}`);
+  }
+  const sitemap = await (await page.request.get(base + '/sitemap.xml')).text();
+  for (const path of closedGames) expect(!sitemap.includes(path + '</loc>'), `game route remains in the sitemap: ${path}`);
 
   for(const route of publicRoutes.filter(route=>route!=='/')){
     response=await page.goto(`${base}${route}`,{waitUntil:'domcontentloaded'});
@@ -388,7 +399,7 @@ try{
   await mobilePage.goto(`${base}/`,{waitUntil:'networkidle'});
   await declineAnalytics(mobilePage);
   await assertGlobalNavigation(mobilePage,'mobile /');
-  await assertGiftTiles(mobilePage, 3);
+  await assertGiftTiles(mobilePage, 2);
   const mobileLanguage = mobilePage.locator('.globalSiteLanguage');
   await mobileLanguage.locator('summary').tap();
   await mobileLanguage.getByRole('button', { name: 'English' }).tap();

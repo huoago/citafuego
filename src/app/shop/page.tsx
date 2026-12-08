@@ -14,6 +14,10 @@ import { SiteText } from '@/components/site-language';
 
 export const metadata: Metadata = publicMetadata({ title: 'Tienda de productos digitales | CitaFuego Shop', description: 'Productos digitales personalizados: regalos, invitaciones, álbumes, informes astrológicos y material educativo. Descarga o genera al instante.', path: '/shop' });
 const icons = { festivos: 'gift', amor: 'heart', eventos: 'calendar', diseno: 'canvas', astro: 'orbit', educacion: 'book' } satisfies Record<string, InterfaceIconName>;
+const featuredCategories = [
+  ...SHOP_CATEGORIES.filter(category => category.id === 'astro'),
+  ...SHOP_CATEGORIES.filter(category => category.id !== 'astro'),
+];
 const productIcons: Partial<Record<string, InterfaceIconName>> = {
   ASTRO_YEAR_REPORT: 'star',
   ASTRO_BIRTH_CHART: 'orbit',
@@ -37,9 +41,9 @@ export default async function ShopHome(){
       description="Regalos personalizados, invitaciones, álbumes, informes y material educativo." theme="shop"/>
     <GiftAdSlot slotKey="shop" showVacancy={false}/>
     <nav className="interfaceTiles interfaceTilesCompact" aria-label="Categorías de la tienda">
-      {SHOP_CATEGORIES.map((category) => <InterfaceTile key={category.id} href={'#' + category.id} name={category.id === 'astro' ? <SiteText copy={SHOP_ASTRO_TITLE}/> : category.label} icon={icons[category.id]}/>)}
+      {featuredCategories.map((category) => <InterfaceTile key={category.id} href={'#' + category.id} name={category.id === 'astro' ? <SiteText copy={SHOP_ASTRO_TITLE}/> : category.label} icon={icons[category.id]}/>)}
     </nav>
-    {SHOP_CATEGORIES.map((c) => {
+    {featuredCategories.map((c) => {
       const items = SHOP_PRODUCTS.filter((p) => p.category === c.id);
       return <section key={c.id} id={c.id} className="giftsToolMatrix interfaceCategory">
         <h2>{c.id === 'astro' ? <SiteText copy={SHOP_ASTRO_TITLE}/> : c.label}</h2>

@@ -4,10 +4,10 @@ import {SiteNavLink} from '@/components/site-language';
 
 const primary=[
   {href:'/',icon:'home',label:{es:'Inicio',en:'Home',pt:'Início',zh:'首页'}},
-  {href:'/explorar',icon:'compass',label:{es:'Explorar',en:'Explore',pt:'Explorar',zh:'探索'}},
-  {href:'/gifts',icon:'gift',label:{es:'Regalos',en:'Gifts',pt:'Presentes',zh:'礼物'}},
-  {href:'/shop',icon:'bag',label:{es:'Tienda',en:'Shop',pt:'Loja',zh:'商城'}},
   {href:'/astro',icon:'orbit',label:{es:'Astro',en:'Astro',pt:'Astro',zh:'星座文化'}},
+  {href:'/shop',icon:'bag',label:{es:'Tienda',en:'Shop',pt:'Loja',zh:'商城'}},
+  {href:'/gifts',icon:'gift',label:{es:'Regalos',en:'Gifts',pt:'Presentes',zh:'礼物'}},
+  {href:'/explorar',icon:'compass',label:{es:'Explorar',en:'Explore',pt:'Explorar',zh:'探索'}},
   {href:'/events',icon:'calendar',label:{es:'Eventos',en:'Events',pt:'Eventos',zh:'活动'}},
   {href:'/gifts/crear',icon:'write',label:{es:'Crear sorpresa',en:'Create a gift',pt:'Criar surpresa',zh:'制作惊喜'}},
   {href:'/como-funciona',icon:'book',label:{es:'Cómo funciona',en:'How it works',pt:'Como funciona',zh:'使用说明'}},

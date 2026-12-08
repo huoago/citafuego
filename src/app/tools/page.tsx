@@ -11,8 +11,6 @@ const TOOLS = [
   ['cake','Calculadora de edad','Tu edad exacta al instante','/tools/calculadora-de-edad',null],
   ['heart','Calculadora de aniversario','Días juntos y próximo aniversario','/tools/calculadora-de-aniversario',null],
   ['gift','Amigo Secreto','Sorteo secreto de regalos','/gifts/amigo-secreto','popular'],
-  ['shuffle','Sorteador de nombres','Saca nombres al azar','/gifts/sorteador-de-nombres','popular'],
-  ['wheel','Ruleta de nombres','Gira y elige un ganador','/gifts/ruleta-de-nombres',null],
   ['mail','Tarjetas navideñas','20 plantillas de tarjetas','/gifts/tarjetas-navidenas',null],
   ['calendar','Calendario de Adviento','24 mensajes secretos','/gifts/crear',null],
   ['cake','Caja de cumpleaños','Mensajes secretos que se abren el gran día','/gifts/cumpleanos',null],

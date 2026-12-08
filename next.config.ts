@@ -75,7 +75,17 @@ const nextConfig:NextConfig={
     formats:['image/avif','image/webp'],
   },
   async redirects(){
+    const closedGames = [
+      '/games/:path*',
+      '/tools/juegos-para-fiestas',
+      '/tools/verdad-o-reto',
+      '/tools/test-de-amistad',
+      '/gifts/sorteador-de-nombres',
+      '/gifts/ruleta-de-nombres',
+    ];
     return [
+      ...closedGames.flatMap((source) => [source, '/:locale(en|pt|zh)' + source]
+        .map((path) => ({source: path, destination: '/astro', permanent: false}))),
       {source:'/citas/peru',destination:'/peru',permanent:true},
       {source:'/citas/callao',destination:'/callao',permanent:true},
       {source:'/citas/lima',destination:'/lima',permanent:true},

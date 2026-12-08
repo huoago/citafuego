@@ -14,8 +14,6 @@ const breadcrumb={'@context':'https://schema.org','@type':'BreadcrumbList','item
 const tools=[
   ['🎄','Calendario de Adviento','24 mensajes secretos, uno por día hasta Navidad.','/gifts/crear?tpl=advent_christmas_24'],
   ['🎁','Amigo Secreto','Sorteo secreto con exclusiones y lista de deseos.','/gifts/amigo-secreto'],
-  ['🎲','Sorteador de nombres','Saca nombres al azar, sin repetir.','/gifts/sorteador-de-nombres'],
-  ['🎡','Ruleta de nombres','Gira la ruleta y descubre el ganador.','/gifts/ruleta-de-nombres'],
   ['💌','Tarjetas navideñas','Crea y descarga tu tarjeta de Navidad.','/gifts/tarjetas-navidenas'],
   ['🎨','Estudio Canvas','Diseña un póster navideño y descárgalo en tu navegador.','/gifts/canvas'],
   ['📖','Álbum de recuerdos','Guarda fotos autorizadas y mensajes en un PDF.','/gifts/album'],

@@ -28,8 +28,12 @@ body:has([data-service-rail]) :is(.directoryPage, .v15InfoMain),
 .publicShowcase .interfaceTilesCompact { max-width: none; }
 .publicShowcase .homeShowcaseContent { padding-block: clamp(12px, 1.4vw, 24px) 64px; }
 
+@media (max-width: 620px) {
+  .publicShowcase .giftsToolMatrix > .interfaceTilesCompact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 @media (min-width: 1000px) {
-  .publicShowcase .giftsToolMatrix > .interfaceTilesCompact { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .publicShowcase .giftsToolMatrix > .interfaceTilesCompact { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 .siteServiceRail {

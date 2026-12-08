@@ -6,7 +6,6 @@ const EMBEDS = [
   ['Generador de equipos', '/tools/generador-de-equipos'],
   ['Moneda y dados', '/tools/aleatorio'],
   ['¿Qué comemos?', '/tools/que-comer-hoy'],
-  ['Verdad o reto', '/tools/verdad-o-reto'],
   ['Pósters', '/tools/poster'],
   ['Horóscopo de hoy', '/astro/horoscopo-hoy'],
   ['Tarot del amor', '/astro/tarot-del-amor'],
