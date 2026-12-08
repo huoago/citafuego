@@ -133,7 +133,7 @@ export function OnboardingFlow({interests,initial,initialStep}:{interests:Intere
     {msg?<div className="onboardingNotice" role="status" aria-live="polite">{msg}</div>:null}
 
     {step===1?<form className="onboardingCard formStack trustStepCard" onSubmit={save}>
-      <h1>Crea tu perfil</h1><p className="muted">Indica tu nombre visible y tu provincia para configurar el perfil. La activación requiere ser mayor de 18 años y completar los consentimientos legales.</p>
+      <h1>Crea tu perfil</h1><p className="muted">Indica tu nombre visible y tu provincia para configurar el perfil. La activación requiere ser mayor de 18 años y completar los consentimientos legales. El resto es opcional.</p>
       <label>Fecha de nacimiento<input value={initial.birthDate} readOnly aria-describedby="birth-help"/></label><small id="birth-help">Se guarda de forma privada y nunca se muestra a otros usuarios.</small>
       <label>Nombre visible<input name="displayName" defaultValue={initial.profile?.display_name??''} required maxLength={40}/></label>
       <label>Género <small>(opcional)</small><select name="gender" defaultValue={initial.profile?.gender_identity==='unspecified'?'':initial.profile?.gender_identity??''}><option value="">Prefiero no indicarlo</option>{genders.map(g=><option key={g[0]} value={g[0]}>{g[1]}</option>)}</select></label>
