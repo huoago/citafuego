@@ -4,7 +4,7 @@
 const REF='stfbybkutnoqoxhqxyou';
 const TOKEN=process.env.SUPABASE_ACCESS_TOKEN||'';
 const SITE='https://citafuego.com';
-const TOOLS=['amigo-secreto','sorteador-de-nombres','crear','ruleta-de-nombres','tarjetas-navidenas','cumpleanos','canvas','album'];
+const TOOLS=['amigo-secreto','crear','tarjetas-navidenas','cumpleanos','canvas','album'];
 
 async function platformQuery(sql){
   const res=await fetch(`https://api.supabase.com/v1/projects/${REF}/database/query`,{

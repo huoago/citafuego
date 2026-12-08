@@ -1,3 +1,5 @@
+import { chineseTools } from './astro/chinese-tool-directory';
+
 export const browse = {
   es: 'Ver productos digitales', en: 'Browse digital products', pt: 'Ver produtos digitais', zh: '浏览数字产品',
 };
@@ -9,6 +11,7 @@ export const astroLinks = [
   { href: '/astro/carta-natal', icon: 'constellation', name: { es: 'Carta natal', en: 'Birth chart', pt: 'Mapa astral', zh: '本命星盘' } },
   { href: '/astro/horoscopo-2027', icon: 'star', name: { es: 'Horóscopo 2027', en: '2027 horoscope', pt: 'Horóscopo 2027', zh: '2027 年运势' } },
   { href: '/astro/iching', icon: 'hexagram', name: { es: 'I Ching y oráculos', en: 'I Ching and oracles', pt: 'I Ching e oráculos', zh: '易经与占卜' } },
+  ...[chineseTools.liuYao, chineseTools.meiHua].map(tool => ({ href: tool.path, icon: tool.icon, name: tool.title })),
   { href: '/astro/quiromancia-china', icon: 'palm', name: { es: 'Quiromancia china', en: 'Chinese palmistry', pt: 'Quiromancia chinesa', zh: '中国手相' } },
   { href: '/astro/fisonomia-china', icon: 'portrait', name: { es: 'Fisonomía china', en: 'Chinese face reading', pt: 'Fisionomia chinesa', zh: '中国面相' } },
 ] as const;

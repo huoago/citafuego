@@ -25,7 +25,7 @@ export function HomePriorities() {
           <Link href="/shop#astro"><InterfaceIcon name="orbit"/><SiteText copy={copy.reports}/></Link>
         </div>
       </section>
-      <section aria-labelledby="home-astro">
+      <section id="astro-destacados" aria-labelledby="home-astro">
         <h2 id="home-astro"><SiteText copy={copy.astrology}/></h2>
         <div className={styles.links}>
           {astroLinks.map(({ href, icon, name }) => <Link key={href} href={href}><InterfaceIcon name={icon}/><SiteText copy={name}/></Link>)}

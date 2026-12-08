@@ -75,7 +75,17 @@ const nextConfig:NextConfig={
     formats:['image/avif','image/webp'],
   },
   async redirects(){
+    const closedGames = [
+      '/games/:path*',
+      '/tools/juegos-para-fiestas',
+      '/tools/verdad-o-reto',
+      '/tools/test-de-amistad',
+      '/gifts/sorteador-de-nombres',
+      '/gifts/ruleta-de-nombres',
+    ];
     return [
+      ...closedGames.flatMap((source) => [source, '/:locale(en|pt|zh)' + source]
+        .map((path) => ({source: path, destination: '/astro', permanent: false}))),
       {source:'/citas/peru',destination:'/peru',permanent:true},
       {source:'/citas/callao',destination:'/callao',permanent:true},
       {source:'/citas/lima',destination:'/lima',permanent:true},
@@ -95,10 +105,6 @@ const nextConfig:NextConfig={
     {source:'/como-funciona',destination:'/explorar',permanent:true},
       {source:'/signup',destination:'/registro',permanent:true},
       {source:'/register',destination:'/registro',permanent:true},
-      {source:'/games/:path*',destination:'/tools',permanent:true},
-      {source:'/tools/juegos-para-fiestas',destination:'/tools',permanent:true},
-      {source:'/tools/verdad-o-reto',destination:'/tools',permanent:true},
-      {source:'/tools/test-de-amistad',destination:'/tools',permanent:true},
       {source:'/apps/imagenes',destination:'/tools/imagenes',permanent:true},
       {source:'/comunidad',destination:'/community-guidelines',permanent:true},
       {source:'/seguridad',destination:'/safety',permanent:true},

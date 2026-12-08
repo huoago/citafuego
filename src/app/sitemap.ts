@@ -24,8 +24,6 @@ export default function sitemap():MetadataRoute.Sitemap{
     {url:absoluteUrl('/gifts/crear'),changeFrequency:'monthly',priority:0.8},
     {url:absoluteUrl('/gifts/navidad'),changeFrequency:'weekly',priority:0.9},
     {url:absoluteUrl('/gifts/amigo-secreto'),changeFrequency:'weekly',priority:0.9},
-    {url:absoluteUrl('/gifts/sorteador-de-nombres'),changeFrequency:'weekly',priority:0.8},
-    {url:absoluteUrl('/gifts/ruleta-de-nombres'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/gifts/tarjetas-navidenas'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/gifts/cumpleanos'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/gifts/lista-de-deseos'),changeFrequency:'weekly',priority:0.7},
