@@ -9,6 +9,46 @@ function expect(value,message){if(!value)throw new Error(message);}
 const publicRoutes=['/','/iniciar-sesion','/registro','/community-guidelines','/help','/como-funciona','/explorar','/lima','/lima/miraflores','/guias','/guias/seguridad-en-citas-online','/safety','/seguridad-privacidad','/privacidad','/terminos','/verificacion','/blog-info','/stories-info','/premium-info','/para-ti-info','/random-connect','/match-intelligence'];
 const giftTiles = ['Amigo Secreto', 'Calendario', 'Tarjetas', 'Cumpleaños'];
 
+async function assertLocalTools(page) {
+  await page.goto(base + '/tools/imagenes');
+  const image = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><rect width="24" height="24" fill="purple"/></svg>';
+  const requests = [];
+  const record = request => { if (request.method() !== 'GET') requests.push(request.url()); };
+  page.on('request', record);
+  try {
+    await page.getByLabel('Formato de salida').selectOption('png');
+    await page.locator('input[type="file"]').setInputFiles([
+      {name:'primera.svg', mimeType:'image/svg+xml', buffer:Buffer.from(image)},
+      {name:'segunda.svg', mimeType:'image/svg+xml', buffer:Buffer.from(image)},
+    ]);
+    await page.getByRole('button', {name:'Procesar en mi dispositivo'}).click();
+    await page.getByText('Archivos listos (2)', {exact:true}).waitFor();
+    const [download] = await Promise.all([
+      page.waitForEvent('download'), page.getByRole('button', {name:'Descargar ZIP'}).click(),
+    ]);
+    expect(download.suggestedFilename() === 'citafuego-archivos.zip', 'the batch did not provide a ZIP download');
+
+    await page.goto(base + '/tools/texto');
+    await page.getByLabel('Operación').selectOption('base64-encode');
+    await page.getByLabel('Pega o escribe texto').fill('Hola, CitaFuego');
+    await page.getByRole('button', {name:'Procesar en mi dispositivo'}).click();
+    await page.getByText('Archivos listos (1)', {exact:true}).waitFor();
+    await page.getByLabel('Operación').selectOption('data');
+    await page.getByLabel('Formato de entrada').selectOption('json');
+    await page.getByLabel('Formato de salida').selectOption('xml');
+    await page.getByLabel('Pega o escribe texto').fill('{"text":" value " ,"items":[1,false,null]}');
+    await page.getByRole('button', {name:'Procesar en mi dispositivo'}).click();
+    await page.getByText('Archivos listos (1)', {exact:true}).waitFor();
+    const [xml] = await Promise.all([
+      page.waitForEvent('download'), page.getByRole('button', {name:'Descargar', exact:true}).click(),
+    ]);
+    expect(xml.suggestedFilename() === 'texto.xml', 'XML conversion did not generate its output file');
+    expect(requests.length === 0, 'local conversion sent a non-GET request');
+  } finally {
+    page.off('request', record);
+  }
+}
+
 async function assertReportPreview(page, hiddenHeading) {
   const preview=page.locator('[data-report-mode="preview"]');
   await preview.getByRole('link',{name:'Comprar informe completo'}).waitFor();
@@ -300,6 +340,8 @@ try{
     const retired = await page.request.get(base + path, {maxRedirects:0});
     expect(retired.status() === 307 && new URL(retired.headers().location,base).pathname === '/astro', `game route remains open: ${path}`);
   }
+
+  await assertLocalTools(page);
 
   for(const route of publicRoutes.filter(route=>route!=='/')){
     response=await page.goto(`${base}${route}`,{waitUntil:'domcontentloaded'});

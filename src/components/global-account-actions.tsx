@@ -51,6 +51,7 @@ export function GlobalAccountActions(){
       <SiteNavLink href="/help" icon="help" copy={{es:'Ayuda',en:'Help',pt:'Ajuda',zh:'帮助'}}/>
       <a data-account-guest href="/iniciar-sesion"><SiteText copy={{es:'Iniciar sesión',en:'Sign in',pt:'Entrar',zh:'登录'}}/></a>
       <a data-account-guest href="/registro"><SiteText copy={{es:'Crear perfil',en:'Create a profile',pt:'Criar perfil',zh:'创建资料'}}/></a>
+      <a data-account-guest href="/guardados"><SiteText copy={{es:'Guardados',en:'Saved',pt:'Salvos',zh:'收藏'}}/></a>
       <a data-account-guest href="/community-guidelines">Normas de la comunidad</a>
       <a data-account-guest href="/seguridad-privacidad">Privacidad</a>
       <a data-account-auth hidden href="/perfil"><SiteText copy={{es:'Mi perfil',en:'My profile',pt:'Meu perfil',zh:'我的资料'}}/></a>

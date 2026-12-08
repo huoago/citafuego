@@ -13,7 +13,7 @@ const nav=readFileSync(join(root,'src/components/public/PublicFeatureNav.tsx'),'
 
 const routes=['explorar','perfiles-destacados','boost','invite','verificacion','stories-info','blog-info','seguridad-privacidad'];
 
-test('homepage is a compact directory-first showcase hub instead of a long marketing catalogue',()=>{
+test('homepage keeps the directory preview available below its product and astrology links',()=>{
   assert.match(page,/CitaFuego en Perú/);
   assert.match(page,/Tu página personal, visible cuando tú lo decides/);
   assert.match(page,/contactos transaccionales ni anuncios de servicios/);

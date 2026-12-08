@@ -66,3 +66,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
   }
   .globalMobileTools svg { display: none; }
 }
+@media (max-width: 430px) {
+  .globalMobileTools { min-width: 0; }
+  .globalSiteActions > .globalSiteIconButton { display: none; }
+}

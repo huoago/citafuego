@@ -68,7 +68,7 @@ async function writeData(value: unknown, format: DataFormat) {
   }
   if (format === 'xml') {
     const { XMLBuilder } = await import('fast-xml-parser');
-    const builder = new XMLBuilder({ ignoreAttributes: false, format: true, suppressEmptyNode: true });
+    const builder = new XMLBuilder({ ignoreAttributes: false, suppressEmptyNode: true });
     return '<?xml version="1.0" encoding="UTF-8"?>\n' + builder.build({ data: xmlEntry(value) });
   }
   const { default: Papa } = await import('papaparse');
