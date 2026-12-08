@@ -28,7 +28,7 @@ function loadGtag() {
 
 export function GoogleAnalytics() {
   const pathname = usePathname();
-  const privateTools = localConversionPaths.has(pathname);
+  const privateTools = localConversionPaths.has(pathname ?? '');
   useEffect(() => {
     if (!measurementId) return;
     Object.assign(window, { [`ga-disable-${measurementId}`]: privateTools });
@@ -48,7 +48,7 @@ export function AnalyticsConsentBanner() {
     const frame = requestAnimationFrame(() => setVisible(analyticsConsent() === null));
     return () => cancelAnimationFrame(frame);
   }, []);
-  if (!visible || localConversionPaths.has(pathname)) return null;
+  if (!visible || localConversionPaths.has(pathname ?? '')) return null;
 
   function choose(value: 'granted' | 'denied') {
     try { localStorage.setItem(ANALYTICS_CONSENT_KEY, value); } catch { /* no storage */ }

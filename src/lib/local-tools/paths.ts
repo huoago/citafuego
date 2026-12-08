@@ -1,4 +1,4 @@
-export const localConversionPaths: ReadonlySet<string | null> = new Set([
+export const localConversionPaths: ReadonlySet<string> = new Set([
   '/tools',
   '/tools/imagenes',
   '/tools/pdf',
