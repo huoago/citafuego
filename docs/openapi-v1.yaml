@@ -6,6 +6,28 @@ info:
 servers:
   - url: https://citafuego.com
 paths:
+  /api/access/age:
+    post:
+      operationId: recordVisitorAgeDeclaration
+      summary: Record or withdraw a visitor's adult self-declaration
+      description: Submit a same-origin form. An adult declaration is stored in a 30-day HTTP-only cookie.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [choice]
+              properties:
+                choice: { type: string, enum: [adult, decline] }
+                next: { type: string, description: Same-site return path after accepting }
+      responses:
+        '303':
+          description: Continue to the requested page or leave for the safety guide
+          headers:
+            Location: { schema: { type: string } }
+        '400': { description: Invalid declaration }
+        '403': { description: Request origin did not match the site }
   /api/profiles/public:
     get:
       operationId: listPublicProfiles
@@ -35,6 +57,7 @@ paths:
                   profiles:
                     type: array
                     items: { $ref: '#/components/schemas/PublicProfile' }
+        '403': { description: Visitor age declaration required }
         '503': { description: Directory unavailable }
   /api/profiles/visibility:
     patch:
