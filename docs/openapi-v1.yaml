@@ -32,6 +32,7 @@ paths:
     get:
       operationId: listPublicProfiles
       summary: List public profiles by published city and district
+      description: Age filters match only profiles whose owners chose to display their age.
       parameters:
         - { name: ciudad, in: query, schema: { type: string } }
         - { name: distrito, in: query, schema: { type: string } }
