@@ -4,6 +4,8 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { PeruAreaFilters } from '@/components/showcase/peru-area-filters';
+import { peruAreaFromForm, peruDirectoryArea } from '@/lib/peru-regions';
 import type { RelationshipIntent } from '@/lib/types';
 
 type Interest={id:number;label_es:string;category:string};
@@ -25,7 +27,6 @@ export function OnboardingFlow({interests,initial,initialStep}:{interests:Intere
   const[selected,setSelected]=useState<number[]>(initial.selectedInterestIds);
   const[want,setWant]=useState<string[]>(initial.preferences?.interested_in??[]);
   const[loc,setLoc]=useState<PrivateLocation|null>(initial.location);
-  const[district,setDistrict]=useState(initial.profile?.district??'');
   const[addressLabel,setAddressLabel]=useState(initial.addressLabel??'');
   const[challenge,setChallenge]=useState<Challenge|null>(null);
   const[savedDisplayName,setSavedDisplayName]=useState(initial.profile?.display_name??'');
@@ -44,11 +45,13 @@ export function OnboardingFlow({interests,initial,initialStep}:{interests:Intere
     e.preventDefault();setBusy(true);setMsg('');
     const f=new FormData(e.currentTarget);
     const displayName=String(f.get('displayName')??'').trim();
-    const r=await fetch('/api/onboarding/profile',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({displayName,bio:f.get('bio')??'',genderIdentity:f.get('gender')??'',city:'Lima',district,addressLabel,intent:f.get('intent'),interestedIn:want,minAge:Number(f.get('minAge')),maxAge:Number(f.get('maxAge')),maxDistanceKm:Number(f.get('distance')),intentions:f.getAll('intentions'),interestIds:selected,location:loc})}).catch(()=>null);
+    const area=peruAreaFromForm(f);
+    const r=await fetch('/api/onboarding/profile',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({displayName,bio:f.get('bio')??'',genderIdentity:f.get('gender')??'',area,addressLabel,intent:f.get('intent'),interestedIn:want,minAge:Number(f.get('minAge')),maxAge:Number(f.get('maxAge')),maxDistanceKm:Number(f.get('distance')),intentions:f.getAll('intentions'),interestIds:selected,location:loc})}).catch(()=>null);
     const out=await r?.json().catch(()=>({}))??{};setBusy(false);
     if(!r?.ok){
       const code=String(out.error??'');
       if(code==='invalid_display_name')setMsg('Escribe un nombre visible para guardar el perfil.');
+      else if(code==='invalid_area')setMsg('Selecciona una provincia y, si quieres, un distrito de esa provincia.');
       else if(code==='invalid_payload'&&Array.isArray(out.fields)&&out.fields.length)setMsg(`Revisa este campo: ${out.fields.join(', ')}.`);
       else setMsg('No pudimos guardar el perfil. Los campos opcionales pueden quedar vacíos; revisa el nombre visible y vuelve a intentar.');
       return;
@@ -61,9 +64,12 @@ export function OnboardingFlow({interests,initial,initialStep}:{interests:Intere
     navigator.geolocation.getCurrentPosition(p=>{setLoc({latitude:p.coords.latitude,longitude:p.coords.longitude,accuracyM:Math.round(p.coords.accuracy)});setMsg('Ubicación privada añadida. Solo mostramos distancia aproximada.')},()=>setMsg('No pudimos leer el GPS. Puedes continuar sin ubicación exacta o abrir el mapa.'),{timeout:8000,maximumAge:300000});
   }
 
-  function openMap(){
-    const query=loc?`${loc.latitude},${loc.longitude}`:[addressLabel,district,'Lima','Perú'].filter(Boolean).join(', ');
-    if(!query){setMsg('Escribe un distrito o una calle/zona para abrir el mapa.');return}
+  function openMap(event:React.MouseEvent<HTMLButtonElement>){
+    const form=event.currentTarget.form;
+    const selected=form&&peruAreaFromForm(new FormData(form));
+    const area=selected&&peruDirectoryArea(selected.department,selected.province,selected.district);
+    const region=area?.city?[area.districtName,area.city]:[initial.profile?.district,initial.profile?.city];
+    const query=[...region,'Perú'].filter(Boolean).join(', ');
     window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`,'_blank','noopener,noreferrer');
   }
 
@@ -127,12 +133,14 @@ export function OnboardingFlow({interests,initial,initialStep}:{interests:Intere
     {msg?<div className="onboardingNotice" role="status" aria-live="polite">{msg}</div>:null}
 
     {step===1?<form className="onboardingCard formStack trustStepCard" onSubmit={save}>
-      <h1>Crea tu perfil</h1><p className="muted">Solo el nombre visible, ser mayor de 18 años y los consentimientos legales son necesarios para activar tu cuenta. El resto es opcional.</p>
+      <h1>Crea tu perfil</h1><p className="muted">Indica tu nombre visible y tu provincia para configurar el perfil. La activación requiere ser mayor de 18 años y completar los consentimientos legales. El resto es opcional.</p>
       <label>Fecha de nacimiento<input value={initial.birthDate} readOnly aria-describedby="birth-help"/></label><small id="birth-help">Se guarda de forma privada y nunca se muestra a otros usuarios.</small>
       <label>Nombre visible<input name="displayName" defaultValue={initial.profile?.display_name??''} required maxLength={40}/></label>
       <label>Género <small>(opcional)</small><select name="gender" defaultValue={initial.profile?.gender_identity==='unspecified'?'':initial.profile?.gender_identity??''}><option value="">Prefiero no indicarlo</option>{genders.map(g=><option key={g[0]} value={g[0]}>{g[1]}</option>)}</select></label>
-      <label>País<input value="Perú" readOnly/></label><label>Ciudad<input value="Lima Metropolitana" readOnly/></label>
-      <label>Distrito <small>(opcional)</small><input name="district" value={district} onChange={e=>setDistrict(e.target.value)} maxLength={80}/></label>
+      <fieldset className="formStack"><legend>Departamento, provincia y distrito</legend>
+        {initial.profile?.city&&<p>Ubicación guardada · {[initial.profile.city,initial.profile.district].filter(Boolean).join(' · ')}</p>}
+        <PeruAreaFilters profile required={!initial.profile?.city?.trim()}/>
+      </fieldset>
       <label>Calle / zona <small>(opcional y privada)</small><input name="addressLabel" value={addressLabel} onChange={e=>setAddressLabel(e.target.value)} maxLength={160} placeholder="Ej. Av. Arequipa, Miraflores"/><small className="fieldHelp">La calle/zona se usa para ayudarte a ubicarte y no se publica en tu perfil.</small></label>
       <div className="locationActionRow"><button type="button" className="softButton" onClick={location}>📍 Usar GPS</button><button type="button" className="softButton" onClick={openMap}>🗺 Abrir en Maps</button></div>
       <label>Qué buscas<select name="intent" defaultValue={initial.profile?.intent??'open_to_see'}>{intents.map(i=><option key={i[0]} value={i[0]}>{i[1]}</option>)}</select></label>
