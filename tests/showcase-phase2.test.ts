@@ -70,6 +70,13 @@ test('new profile privacy defaults are closed',()=>{
   assert.match(phase2,/alter column show_district set default false/);
 });
 
+test('directory age bounds only match a published age',()=>{
+  const migration=read('supabase/migrations/20261208150500_directory_age_filter_privacy.sql');
+  assert.match(migration,/\(p_age_min is null and p_age_max is null\)\s+or \(\s+p\.show_age is true\s+and \(p_age_min is null[^\n]+\n\s+and \(p_age_max is null/);
+  assert.match(migration,/case when p\.show_age then [^\n]+ else null end as age/);
+  assert.doesNotMatch(migration,/grant execute/i);
+});
+
 test('hidden regions cannot leak through city statistics',()=>{
   assert.match(phase2,/and p\.show_city/);
   assert.match(phase2,/case when p\.show_district then p\.district else '' end/);
