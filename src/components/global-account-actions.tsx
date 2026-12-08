@@ -49,6 +49,7 @@ export function GlobalAccountActions(){
       <SiteNavLink href="/como-funciona" icon="book" copy={{es:'Cómo funciona',en:'How it works',pt:'Como funciona',zh:'使用说明'}}/>
       <SiteNavLink href="/safety" icon="shield" copy={{es:'Seguridad',en:'Safety',pt:'Segurança',zh:'安全'}}/>
       <SiteNavLink href="/help" icon="help" copy={{es:'Ayuda',en:'Help',pt:'Ajuda',zh:'帮助'}}/>
+      <SiteNavLink href="/contacto" icon="mail" copy={{es:'Contacto',en:'Contact',pt:'Contato',zh:'联系方式'}}/>
       <a data-account-guest href="/iniciar-sesion"><SiteText copy={{es:'Iniciar sesión',en:'Sign in',pt:'Entrar',zh:'登录'}}/></a>
       <a data-account-guest href="/registro"><SiteText copy={{es:'Crear perfil',en:'Create a profile',pt:'Criar perfil',zh:'创建资料'}}/></a>
       <a data-account-guest href="/guardados"><SiteText copy={{es:'Guardados',en:'Saved',pt:'Salvos',zh:'收藏'}}/></a>

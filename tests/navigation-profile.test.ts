@@ -17,7 +17,8 @@ test('root layout renders one universal navigation before every page',()=>{
   assert.match(nav,/data-global-site-nav/);
   assert.match(nav,/data-home-link/);
   assert.match(nav,/href="\/"/);
-  assert.match(nav,/Inicio/);
+  assert.match(nav,/aria-label="[^"]*inicio"/i);
+  assert.match(read('src/components/global-account-actions.tsx'),/href="\/"[^>]*copy=\{\{es:'Inicio'/);
   assert.doesNotMatch(nav,/usePathname|use client/);
 });
 

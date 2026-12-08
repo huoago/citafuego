@@ -59,28 +59,11 @@ async function assertReportPreview(page, hiddenHeading) {
 }
 
 async function assertAstro(page) {
-  const carousel = page.locator('[data-home-carousel]');
-  await page.clock.install();
   await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
-  await carousel.getByRole('heading', { name: 'Horóscopo 2027 y carta natal' }).waitFor();
-  const slides = await carousel.locator('.homeFeaturePanel').evaluateAll(panels => panels.map(panel => {
-    const { x, width, height } = panel.getBoundingClientRect();
-    return { x, width, height, viewport: document.documentElement.clientWidth };
-  }));
-  expect(slides.length === 4 && slides.every(slide => slide.x > 0 && slide.width < slide.viewport && slide.height === slides[0].height && slide.height <= 325),
-    `carousel panels are not equally sized and compact: ${JSON.stringify(slides)}`);
-  for (const name of ['Agendas y calendarios personalizados', 'Amigo Secreto entre amigos', 'Tu 2026 en un álbum', 'Horóscopo 2027 y carta natal']) {
-    await page.clock.fastForward(3_100);
-    await carousel.getByRole('heading', { name }).waitFor();
-  }
-  await carousel.getByRole('button', { name: 'Tienda', exact: true }).click();
-  const planner = carousel.getByRole('link', { name: 'Ver agendas' });
+  const planner = page.locator('[data-home-products] a[href="/shop/agenda-digital"]');
   await planner.waitFor();
-  expect(await planner.getAttribute('href') === '/shop/agenda-digital', 'the planner card links to an incorrect product');
-  await page.clock.fastForward(3_100);
-  expect(await planner.isVisible(), 'selected slide did not remain paused');
-  await carousel.getByRole('button', { name: 'Astrología', exact: true }).click();
-  await carousel.getByRole('link', { name: 'Explorar informes' }).click();
+  expect(await page.locator('[data-home-carousel]').count() === 0, 'the homepage still rotates content');
+  await page.locator('[data-home-destinations] a[href="/astro"]').click();
   await page.getByRole('heading', { name: 'Cartas e informes personalizados' }).waitFor();
 
   await page.getByRole('link', { name: /Carta BaZi/ }).click();
@@ -280,11 +263,11 @@ async function assertGiftTiles(page, expectedColumns) {
 
 async function assertServiceRail(page) {
   const rail = page.locator('[data-service-rail]');
-  const first = await rail.boundingBox();
-  await page.evaluate(() => window.scrollTo({ top: 850, behavior: 'instant' }));
-  const scroll = await page.evaluate(() => window.scrollY);
-  const after = await rail.boundingBox();
-  expect(first && after && scroll > 400 && first.x === after.x && first.y === after.y, 'service rail moved when the page scrolled');
+  const support = await rail.evaluate(element => ({
+    position: getComputedStyle(element).position,
+    belowContent: element.getBoundingClientRect().top >= document.querySelector('main').getBoundingClientRect().bottom - 1,
+  }));
+  expect(support.position === 'static' && support.belowContent, 'support overlaps the main content');
   await rail.getByRole('link', { name: 'Dejar un mensaje' }).click();
   await page.waitForURL('**/contacto#comentarios');
   await page.getByLabel('Tu correo electrónico').fill('browser-check@example.test');
@@ -299,6 +282,15 @@ async function assertGlobalNavigation(page,route){
   expect(await page.locator('[data-global-site-nav]').count()===1,`${route} does not render exactly one global site navigation`);
   expect(await page.locator('[data-global-site-nav] [data-home-link]').getAttribute('href')==='/',`${route} has no working home link in the global navigation`);
   expect(await page.locator('[data-global-site-nav] a[href="/"]').count()>=1,`${route} has no Inicio/home target`);
+  const overlaps = await page.locator('[data-global-site-nav]').evaluate(header => {
+    const brand = header.querySelector('.globalSiteBrand').getBoundingClientRect();
+    const account = header.querySelector('.globalSiteActions').getBoundingClientRect();
+    return [...header.querySelectorAll('.globalSitePrimary a, .globalMobileTools a')].some(link => {
+      const box = link.getBoundingClientRect();
+      return box.width && (box.left < brand.right - 1 || box.right > account.left + 1);
+    });
+  });
+  expect(!overlaps, `${route} navigation links overlap the brand or the account controls`);
   const dead=await page.locator('button:visible:not([disabled])').evaluateAll(nodes=>nodes.filter(node=>{
     const rect=node.getBoundingClientRect();
     const style=getComputedStyle(node);
@@ -449,12 +441,11 @@ try{
   await mobileLanguage.locator('summary').tap();
   await mobileLanguage.getByRole('button', { name: 'English' }).tap();
   await mobilePage.getByRole('link', { name: 'Calendar', exact: true }).waitFor();
-  await mobilePage.locator('[data-home-carousel]').getByRole('button', { name: 'Astrology', exact: true }).tap();
-  await mobilePage.getByRole('heading', { name: '2027 horoscope and birth chart' }).waitFor();
+  await mobilePage.getByRole('heading', { name: 'Digital products and astrology', exact: true }).waitFor();
+  await mobilePage.locator('#astro-destacados a[href="/astro/horoscopo-2027"]').waitFor();
   const dimensions=await mobilePage.evaluate(()=>({width:window.innerWidth,scroll:document.documentElement.scrollWidth}));
   expect(dimensions.scroll<=dimensions.width+2,`mobile home horizontally overflows: ${JSON.stringify(dimensions)}`);
   const mobileRail = mobilePage.locator('[data-service-rail]');
-  await mobileRail.locator('summary').tap();
   await mobileRail.getByRole('link', { name: 'Leave feedback' }).tap();
   await mobilePage.waitForURL('**/contacto#comentarios');
   await mobilePage.getByLabel('Your email address').waitFor();
