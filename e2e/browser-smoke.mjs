@@ -11,6 +11,7 @@ const giftTiles = ['Amigo Secreto', 'Calendario', 'Tarjetas', 'Cumpleaños'];
 
 async function assertLocalTools(page) {
   await page.goto(base + '/tools/imagenes');
+  expect(!(await page.getByRole('dialog', {name:'Preferencias de medición'}).isVisible()), 'the converter is covered by the analytics prompt');
   const image = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><rect width="24" height="24" fill="purple"/></svg>';
   const requests = [];
   const record = request => { if (request.method() !== 'GET') requests.push(request.url()); };
