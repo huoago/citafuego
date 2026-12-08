@@ -298,8 +298,6 @@ try{
     const retired = await page.request.get(base + path, {maxRedirects:0});
     expect(retired.status() === 307 && new URL(retired.headers().location,base).pathname === '/astro', `game route remains open: ${path}`);
   }
-  const sitemap = await (await page.request.get(base + '/sitemap.xml')).text();
-  for (const path of closedGames) expect(!sitemap.includes(path + '</loc>'), `game route remains in the sitemap: ${path}`);
 
   for(const route of publicRoutes.filter(route=>route!=='/')){
     response=await page.goto(`${base}${route}`,{waitUntil:'domcontentloaded'});
@@ -362,6 +360,7 @@ try{
   const sitemapResponse=await desktop.request.get(`${base}/sitemap.xml`);
   expect(sitemapResponse.status()===200,'sitemap unavailable');
   const sitemap=await sitemapResponse.text();
+  for (const path of closedGames) expect(!sitemap.includes(path + '</loc>'), `game route remains in the sitemap: ${path}`);
   const urls=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match=>match[1]);
   expect(urls.length>=50,`sitemap contains only ${urls.length} URLs`);
   for(const token of ['/admin','/api','/chat','/perfil','/matches','/premium','/onboarding']){
