@@ -20,7 +20,7 @@ async function assertReportPreview(page, hiddenHeading) {
 async function assertAstro(page) {
   const carousel = page.locator('[data-home-carousel]');
   await page.clock.install();
-  await page.goto(base + '/', { waitUntil: 'networkidle' });
+  await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
   await carousel.getByRole('heading', { name: 'Amigo Secreto entre amigos' }).waitFor();
   const slides = await carousel.locator('.homeFeaturePanel').evaluateAll(panels => panels.map(panel => {
     const { x, width, height } = panel.getBoundingClientRect();
@@ -304,7 +304,7 @@ try{
       await page.goto(`${base}/explorar?orden=newest`,{waitUntil:'networkidle'});
       await ageGate.getByRole('button',{name:'Tengo 18 años o más'}).click();
       await page.waitForURL(url=>url.pathname==='/explorar'&&url.searchParams.get('orden')==='newest');
-      expect(await ageGate.count()===0,'acknowledged visitor was asked to declare their age again');
+      await ageGate.waitFor({state:'detached'});
       expect((await page.request.get(`${base}/api/profiles/public`)).status()!==403,'acknowledged directory request was blocked by the age declaration');
       const filters=page.locator('[data-directory-filters]');
       const department=filters.getByRole('combobox',{name:'Departamento',exact:true});
