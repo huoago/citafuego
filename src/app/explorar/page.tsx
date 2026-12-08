@@ -7,6 +7,7 @@ import { DirectoryFilters } from '@/components/showcase/directory-filters';
 import { GoogleContinueLink } from '@/components/auth/google-continue-link';
 import { InteriorIntro } from '@/components/public/interior-intro';
 import { peruDirectoryArea } from '@/lib/peru-regions';
+import { hasAgeDeclaration } from '@/lib/age-declaration.server';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,6 +33,7 @@ export default async function ExplorarPage({ searchParams }: { searchParams: Pro
   const ageMin = typeof params.edad_min === 'string' && params.edad_min.trim() ? params.edad_min.trim() : undefined;
   const ageMax = typeof params.edad_max === 'string' && params.edad_max.trim() ? params.edad_max.trim() : undefined;
   const language = typeof params.idioma === 'string' && params.idioma.trim() ? params.idioma.trim() : undefined;
+  const allowed = await hasAgeDeclaration();
   const availability = await getDirectoryAvailability();
   const profiles = await getPublicProfilesPage({ query, city: area.city ?? city, district: area.province ? area.districtName : district, verified, sort, hasVideo, ageMin: ageMin ? Number(ageMin) : undefined, ageMax: ageMax ? Number(ageMax) : undefined, language, offset: 0, limit: 24 });
 
@@ -42,7 +44,7 @@ export default async function ExplorarPage({ searchParams }: { searchParams: Pro
     <DirectoryFilters basePath="/explorar" current={{ query, city, district, departmentCode: area.department?.code,
       provinceCode: area.province?.code, districtCode: area.district?.[0], sort, verified, hasVideo, ageMin, ageMax, language }} />
 
-    <div className="directoryCount" aria-live="polite">{profiles.length ? `${profiles.length} perfiles públicos mostrados` : 'Sin resultados para este filtro'}</div>
+    {allowed && <div className="directoryCount" aria-live="polite">{profiles.length ? `${profiles.length} perfiles públicos mostrados` : 'Sin resultados para este filtro'}</div>}
 
     {availability === 'unavailable' ? (
       <div className="directoryEmpty" data-directory-unavailable>

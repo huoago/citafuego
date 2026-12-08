@@ -1,4 +1,6 @@
 import Image from 'next/image';
+import { hasAgeDeclaration } from '@/lib/age-declaration.server';
+import { AgeDeclarationCard } from '@/components/showcase/age-declaration-card';
 import Link from 'next/link';
 import { notFound,redirect } from 'next/navigation';
 import { z } from 'zod';
@@ -69,6 +71,7 @@ function GuestShowcase({handle,profile}:{handle:string;profile:NonNullable<Await
 
 export default async function Page({params}:{params:Promise<{handle:string}>}){
   const {handle:slug}=await params;
+  if (!(await hasAgeDeclaration())) return <main className="directoryPage"><AgeDeclarationCard returnPath={`/perfil/${encodeURIComponent(slug)}`}/></main>;
   const me=await getAuthenticatedUserId();
   let targetId:string|null=slug;
   if(z.string().uuid().safeParse(slug).success){

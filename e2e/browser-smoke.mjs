@@ -295,6 +295,17 @@ try{
     expect(response&&response.status()<400,`${route} returned ${response?.status()}`);
     await assertGlobalNavigation(page,route);
     if(route==='/explorar'){
+      const ageGate=page.locator('[data-age-declaration]');
+      expect(await ageGate.isVisible(),'anonymous directory did not show the age declaration');
+      expect((await page.request.get(`${base}/api/profiles/public`)).status()===403,'directory API returned data without an age declaration');
+      await ageGate.getByRole('button',{name:'Salir del directorio'}).click();
+      await page.waitForURL(url=>url.pathname==='/safety');
+      expect((await page.request.get(`${base}/api/profiles/public`)).status()===403,'declining age confirmation granted directory access');
+      await page.goto(`${base}/explorar?orden=newest`,{waitUntil:'networkidle'});
+      await ageGate.getByRole('button',{name:'Tengo 18 años o más'}).click();
+      await page.waitForURL(url=>url.pathname==='/explorar'&&url.searchParams.get('orden')==='newest');
+      expect(await ageGate.count()===0,'acknowledged visitor was asked to declare their age again');
+      expect((await page.request.get(`${base}/api/profiles/public`)).status()!==403,'acknowledged directory request was blocked by the age declaration');
       const filters=page.locator('[data-directory-filters]');
       const department=filters.getByRole('combobox',{name:'Departamento',exact:true});
       const province=filters.getByRole('combobox',{name:'Provincia',exact:true});
