@@ -298,3 +298,7 @@ body:has(.shopNav) .editorialDirectory.legalPage { padding-top: clamp(15px, 2vw,
 @media (max-width: 360px) {
   body:has(.publicShowcase, [data-local-tools]) .globalSiteNavInner { width: calc(100% - 16px); }
 }
+@media (min-width: 900px) {
+  .editorialDirectory #lecturas > .interfaceTiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .editorialDirectory #informes > .interfaceTiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
