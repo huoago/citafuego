@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { GiftAdSlot } from '@/components/gifts/gift-ad-slot';
 import type { Metadata } from 'next';
 import { giftCheckoutEnabled } from '@/lib/gifts/catalog';
@@ -7,9 +8,9 @@ import { getDigitalPrices } from '@/lib/shop/prices-server';
 import { PriceLabel } from '@/components/shop/price-label';
 import { SHOP_PRODUCTS, SHOP_CATEGORIES } from '@/lib/shop/catalog';
 import { InterfaceTile } from '@/components/interface/tile';
-import type { InterfaceIconName } from '@/components/interface/icon';
+import { InterfaceIcon, type InterfaceIconName } from '@/components/interface/icon';
 import { InteriorIntro } from '@/components/public/interior-intro';
-import { PRODUCT_I18N, SHOP_ASTRO_TITLE, SHOP_TITLE } from '@/lib/shop/i18n';
+import { PRODUCT_I18N, SHOP_CATEGORY_COPY, SHOP_INTRO, SHOP_TITLE } from '@/lib/shop/i18n';
 import { SiteText } from '@/components/site-language';
 
 export const metadata: Metadata = publicMetadata({ title: 'Tienda de productos digitales | CitaFuego Shop', description: 'Productos digitales personalizados: regalos, invitaciones, álbumes, informes astrológicos y material educativo. Descarga o genera al instante.', path: '/shop' });
@@ -36,17 +37,20 @@ const productIcons: Partial<Record<string, InterfaceIconName>> = {
 
 export default async function ShopHome(){
   const prices=await getDigitalPrices();
-  return <main className="legalPage publicShowcase">
+  return <main className="legalPage publicShowcase editorialDirectory">
     <InteriorIntro title={SHOP_TITLE}
-      description="Regalos personalizados, invitaciones, álbumes, informes y material educativo." theme="shop"/>
+      description={SHOP_INTRO} theme="shop"/>
     <GiftAdSlot slotKey="shop" showVacancy={false}/>
-    <nav className="interfaceTiles interfaceTilesCompact" aria-label="Categorías de la tienda">
-      {featuredCategories.map((category) => <InterfaceTile key={category.id} href={'#' + category.id} name={category.id === 'astro' ? <SiteText copy={SHOP_ASTRO_TITLE}/> : category.label} icon={icons[category.id]}/>)}
+    <nav className="editorialCategoryNav" aria-label="Categorías de la tienda">
+      {featuredCategories.map(category => <Link key={category.id} href={'#' + category.id}>
+        <InterfaceIcon name={icons[category.id]}/>
+        <SiteText copy={SHOP_CATEGORY_COPY[category.id]}/>
+      </Link>)}
     </nav>
     {featuredCategories.map((c) => {
       const items = SHOP_PRODUCTS.filter((p) => p.category === c.id);
       return <section key={c.id} id={c.id} className="giftsToolMatrix interfaceCategory">
-        <h2>{c.id === 'astro' ? <SiteText copy={SHOP_ASTRO_TITLE}/> : c.label}</h2>
+        <h2><SiteText copy={SHOP_CATEGORY_COPY[c.id]}/></h2>
         <div className="interfaceTiles">{items.map((p) => <InterfaceTile key={p.sku} href={'/shop/' + p.slug}
           name={PRODUCT_I18N[p.sku] ? <SiteText copy={{es:p.name,en:p.en,...PRODUCT_I18N[p.sku]}}/> : p.name} icon={productIcons[p.sku] ?? icons[c.id]}
           description={p.formats} detail={!hasShopGenerator(p.sku)&&!giftCheckoutEnabled(p.sku)

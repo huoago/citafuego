@@ -4,7 +4,6 @@ import {HomePriorities} from '@/components/public/home-priorities';
 import {HomeDirectoryEnhancements} from '@/components/public/HomeDirectoryEnhancements';
 import {GoogleContinueLink} from '@/components/auth/google-continue-link';
 import {PublicDirectoryPreview} from '@/components/showcase/public-directory-preview';
-import {HomeFeatureCarousel} from '@/components/home-feature-carousel';
 import {GiftsToolMatrix} from '@/components/gifts/gifts-tool-matrix';
 import {CreativeLinks} from '@/components/gifts/creative-links';
 import {publicMetadata} from '@/lib/seo';
@@ -25,7 +24,6 @@ const districtLinks=[
 export default function LandingPage(){
   return <main className={`${styles.page} publicShowcase`} data-home-page>
     <HomePriorities/>
-    <HomeFeatureCarousel/>
     <div className={`${styles.shell} homeShowcaseContent`}>
       <GiftsToolMatrix/>
       <CreativeLinks/>
@@ -72,9 +70,9 @@ export default function LandingPage(){
       </section>
     </div>
 
-    <footer className={styles.footer}>
+    <footer className={`${styles.footer} editorialFooter`}>
       <div><strong>🔥 CitaFuego</strong><span>Contenido y comunidad solo para mayores de 18 años.</span></div>
-      <nav><a href="/terminos">Términos</a><a href="/privacidad">Privacidad</a><a href="/community-guidelines">Comunidad</a><a href="/safety">Seguridad</a><a href="/reembolsos">Reembolsos</a><a href="/cookies">Cookies</a><a href="/libro-de-reclamaciones">Reclamaciones</a><a href="/contacto">Contacto</a><a href="/help">Ayuda</a></nav>
+      <nav><a href="/terminos">Términos</a><a href="/privacidad">Privacidad</a><a href="/community-guidelines">Comunidad</a><a href="/safety">Seguridad</a><a href="/reembolsos">Reembolsos</a><a href="/cookies">Cookies</a><a href="/libro-de-reclamaciones">Reclamaciones</a></nav>
     </footer>
   </main>;
 }

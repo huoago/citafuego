@@ -120,7 +120,11 @@ export function SiteLanguageMenu() {
   </details>;
 }
 
-export function SiteNavLink({ href, copy, icon, optional, compact }: { href: string; copy: SiteTranslation; icon?: InterfaceIconName; optional?: boolean; compact?: boolean }) {
+export function SiteNavLink({ href, copy, icon, includeSubpaths }: { href: string; copy: SiteTranslation; icon?: InterfaceIconName; includeSubpaths?: boolean }) {
   const language = useSiteLanguage();
-  return <a href={localizedSitePath(href, language)} lang={htmlLanguages[language]} data-nav-optional={optional || undefined} data-nav-compact={compact || undefined}>{icon && <InterfaceIcon name={icon}/>}<span>{copy[language]}</span></a>;
+  const path = sitePath(usePathname() ?? '/').base;
+  const current = path === href ? 'page' : includeSubpaths && path.startsWith(href + '/') ? 'location' : undefined;
+  return <a href={localizedSitePath(href, language)} lang={htmlLanguages[language]} aria-current={current}>
+    {icon && <InterfaceIcon name={icon}/>}<span>{copy[language]}</span>
+  </a>;
 }

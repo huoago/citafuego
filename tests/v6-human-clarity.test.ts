@@ -5,14 +5,15 @@ import {join} from 'node:path';
 
 const read=(path:string)=>readFileSync(join(process.cwd(),path),'utf8');
 
-test('V22 public navigation reduces choices while homepage exposes directory-first actions',()=>{
+test('public navigation highlights the catalog, astrology, gifts and tools with directory and support available in the menu',()=>{
   const nav=read('src/components/global-site-nav.tsx');
   const accountActions=read('src/components/global-account-actions.tsx');
   const home=read('src/app/page.tsx');
   const controls=read('src/components/public/HomeDirectoryEnhancements.tsx');
-  assert.match(nav,/Explorar/);
-  assert.match(nav,/Seguridad/);
-  assert.match(nav,/Ayuda/);
+  for (const path of ['/shop', '/astro', '/gifts', '/tools']) assert.ok(nav.includes(path));
+  assert.match(accountActions,/Explorar/);
+  assert.match(accountActions,/Seguridad/);
+  assert.match(accountActions,/Ayuda/);
   assert.match(nav,/GlobalAccountActions/);
   assert.match(accountActions,/\+ Crear perfil/);
   assert.match(accountActions,/Mi perfil/);

@@ -14,26 +14,17 @@ export const metadata = publicMetadata({
   path: '/astro',
 });
 
+const groupCopy = {
+  lecturas: { es: 'Tarot, horóscopos y numerología', en: 'Tarot, horoscopes and numerology', pt: 'Tarô, horóscopos e numerologia', zh: '塔罗、星座运势与数字命理' },
+  informes: { es: 'Cartas e informes personalizados', en: 'Personalized charts and reports', pt: 'Mapas e relatórios personalizados', zh: '个性星盘与报告' },
+  tradicion: { es: 'Calendario y tradiciones de Asia oriental', en: 'East Asian calendars and traditions', pt: 'Calendário e tradições do Leste Asiático', zh: '历法与东亚传统' },
+  cielo: { es: 'Astronomía observacional', en: 'Observational astronomy', pt: 'Astronomia observacional', zh: '天象观测' },
+};
+const reportShop = { es: 'Informes PDF de la tienda', en: 'PDF reports in the shop', pt: 'Relatórios PDF da loja', zh: '商城 PDF 报告' };
+
 type Tool = [icon: InterfaceIconName, name: string, description: string, href: string];
-const groups: { id: string; title: string; tools: Tool[] }[] = [
-  { id: 'cielo', title: 'Astronomía observacional', tools: [
-    ['moon', 'Calendario astronómico', 'Fases lunares, estaciones y eclipses por año', '/astro/cielo'],
-    ['book', 'Métodos y fuentes', 'Referencias, convenciones y proyectos de código abierto', '/astro/metodos'],
-  ] },
-  { id: 'informes', title: 'Cartas e informes personalizados', tools: [
-    ['pillars', 'Carta BaZi', 'Cuatro pilares, maestro del día y cinco elementos · PDF', '/astro/bazi'],
-    ['orbit', 'Carta natal occidental', 'Planetas, rueda, ascendente, aspectos y casas · PDF', '/astro/carta-natal'],
-    ['constellation', 'Zi Wei Dou Shu', 'Doce palacios y estrellas principales · PDF', '/astro/zi-wei'],
-    ['people', 'Sinastría', 'Aspectos y orbes entre dos cartas natales', '/astro/sinastria'],
-  ] },
-  { id: 'tradicion', title: 'Calendario y tradiciones de Asia oriental', tools: [
-    ['calendar', 'Calendario lunar chino', 'Conversión de fechas y 24 términos solares', '/astro/calendario-lunar'],
-    ['hexagram', 'I Ching (易经)', 'Muestra del índice y tirada de tres monedas', '/astro/iching'],
-    ['elements', 'Cinco elementos (五行)', 'Ciclos y asociaciones culturales', '/astro/cinco-elementos'],
-    ['compass', 'Feng Shui y brújula Bagua', 'Encuentra el sector según el rumbo medido', '/astro/feng-shui'],
-    ['paw', 'Horóscopo chino', 'Encuentra tu animal del zodíaco', '/astro/horoscopo-chino'],
-  ] },
-  { id: 'lecturas', title: 'Tarot, horóscopos y numerología', tools: [
+const groups: { id: keyof typeof groupCopy; tools: Tool[] }[] = [
+  { id: 'lecturas', tools: [
     ['cards', 'Tarot del amor', 'Tirada de tres cartas', '/astro/tarot-del-amor'],
     ['people', 'Compatibilidad de signos', 'Zodíaco occidental y chino', '/astro/compatibilidad-de-signos'],
     ['sun', 'Horóscopo de hoy', 'Lectura diaria por signo', '/astro/horoscopo-hoy'],
@@ -41,17 +32,39 @@ const groups: { id: string; title: string; tools: Tool[] }[] = [
     ['numbers', 'Numerología', 'Número de vida y del nombre', '/astro/numerologia'],
     ['write', 'Cuaderno de autoexploración', 'Cuatro semanas de ejercicios con fechas', '/astro/autoexploracion'],
   ] },
+  { id: 'informes', tools: [
+    ['pillars', 'Carta BaZi', 'Cuatro pilares, maestro del día y cinco elementos · PDF', '/astro/bazi'],
+    ['orbit', 'Carta natal occidental', 'Planetas, rueda, ascendente, aspectos y casas · PDF', '/astro/carta-natal'],
+    ['constellation', 'Zi Wei Dou Shu', 'Doce palacios y estrellas principales · PDF', '/astro/zi-wei'],
+    ['people', 'Sinastría', 'Aspectos y orbes entre dos cartas natales', '/astro/sinastria'],
+  ] },
+  { id: 'tradicion', tools: [
+    ['calendar', 'Calendario lunar chino', 'Conversión de fechas y 24 términos solares', '/astro/calendario-lunar'],
+    ['hexagram', 'I Ching (易经)', 'Muestra del índice y tirada de tres monedas', '/astro/iching'],
+    ['elements', 'Cinco elementos (五行)', 'Ciclos y asociaciones culturales', '/astro/cinco-elementos'],
+    ['compass', 'Feng Shui y brújula Bagua', 'Encuentra el sector según el rumbo medido', '/astro/feng-shui'],
+    ['paw', 'Horóscopo chino', 'Encuentra tu animal del zodíaco', '/astro/horoscopo-chino'],
+  ] },
+  { id: 'cielo', tools: [
+    ['moon', 'Calendario astronómico', 'Fases lunares, estaciones y eclipses por año', '/astro/cielo'],
+    ['book', 'Métodos y fuentes', 'Referencias, convenciones y proyectos de código abierto', '/astro/metodos'],
+  ] },
 ];
 
 export default function AstroHome() {
-  return <main className="legalPage astroPage publicShowcase">
+  return <main className="legalPage astroPage publicShowcase editorialDirectory">
     <InteriorIntro title={astroBack} description={{es:'Calendario astronómico y herramientas culturales. Consulta avances gratis y compra informes PDF completos.',en:'Astronomy and cultural tools. Preview reports for free and purchase complete PDFs.',pt:'Calendário astronômico e ferramentas culturais. Veja a prévia gratuita e compre relatórios PDF completos.',zh:'天象与传统文化工具免费体验。个性化报告可先看部分内容，付款后下载完整 PDF。'}}/>
     <GiftAdSlot slotKey="astro" showVacancy={false}/>
-    <nav className="astroDirectoryNav" aria-label="Categorías de astrología">
-      <Link href="#cielo"><InterfaceIcon name="moon"/> Astronomía</Link><Link href="#informes"><InterfaceIcon name="file"/> Cartas e informes</Link><Link href="#tradicion"><InterfaceIcon name="elements"/> Tradiciones</Link><Link href="#tradicion-china"><InterfaceIcon name="hexagram"/> <SiteText copy={chineseToolCategory}/></Link><Link href="#lecturas"><InterfaceIcon name="cards"/> Tarot y horóscopos</Link><Link href="/shop#astro"><InterfaceIcon name="bag"/> Informes PDF de la tienda</Link>
+    <nav className="editorialCategoryNav" aria-label="Categorías de astrología">
+      <Link href="#lecturas"><InterfaceIcon name="cards"/><SiteText copy={groupCopy.lecturas}/></Link>
+      <Link href="#informes"><InterfaceIcon name="file"/><SiteText copy={groupCopy.informes}/></Link>
+      <Link href="#tradicion"><InterfaceIcon name="elements"/><SiteText copy={groupCopy.tradicion}/></Link>
+      <Link href="#tradicion-china"><InterfaceIcon name="hexagram"/><SiteText copy={chineseToolCategory}/></Link>
+      <Link href="#cielo"><InterfaceIcon name="moon"/><SiteText copy={groupCopy.cielo}/></Link>
+      <Link href="/shop#astro"><InterfaceIcon name="bag"/><SiteText copy={reportShop}/></Link>
     </nav>
     {groups.map(group => <section className="interfaceCategory" id={group.id} key={group.id} aria-labelledby={`${group.id}-title`}>
-      <h2 id={`${group.id}-title`}>{group.title}</h2>
+      <h2 id={`${group.id}-title`}><SiteText copy={groupCopy[group.id]}/></h2>
       <div className="interfaceTiles">{group.tools.map(([icon, name, description, href]) =>
         <InterfaceTile key={href} href={href} icon={icon} name={name} description={description} />)}
       </div>

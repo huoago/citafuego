@@ -2,6 +2,21 @@
 export const SHOP_TITLE = {es:'Tienda de productos digitales',en:'Digital product shop',pt:'Loja de produtos digitais',zh:'数字商城'};
 export const SHOP_ASTRO_TITLE = {es:'Astrología y cultura',en:'Astrology and culture',pt:'Astrologia e cultura',zh:'星座与传统文化'};
 
+export const SHOP_INTRO = {
+  es: 'Regalos personalizados, invitaciones, álbumes, informes y material educativo.',
+  en: 'Personalized gifts, invitations, albums, reports and learning materials.',
+  pt: 'Presentes personalizados, convites, álbuns, relatórios e materiais educativos.',
+  zh: '挑选个性礼物、电子邀请函、纪念相册、星座报告和学习资料。',
+};
+export const SHOP_CATEGORY_COPY = {
+  astro: SHOP_ASTRO_TITLE,
+  festivos: { es: 'Festivos y sorpresas', en: 'Celebrations and surprises', pt: 'Festas e surpresas', zh: '节日与惊喜' },
+  amor: { es: 'Amor y familia', en: 'Love and family', pt: 'Amor e família', zh: '爱情与家庭' },
+  eventos: { es: 'Bodas y eventos', en: 'Weddings and events', pt: 'Casamentos e eventos', zh: '婚礼与活动' },
+  diseno: { es: 'Diseño y vida', en: 'Design and everyday life', pt: 'Design e cotidiano', zh: '设计与生活' },
+  educacion: { es: 'Educación', en: 'Education', pt: 'Educação', zh: '教育' },
+} as const;
+
 export const PRODUCT_I18N: Record<string, { pt: string; zh: string }> = {
   GIFT_THEME_PREMIUM: { pt: 'Tema premium de Natal', zh: '高级圣诞皮肤' },
   GIFT_CALENDAR_GOLD: { pt: 'Calendário dourado', zh: '金色圣诞日历' },
