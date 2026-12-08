@@ -7,9 +7,9 @@ import { InterfaceIcon } from '@/components/interface/icon';
 import { homeFeatureCopy } from '@/lib/home-feature-copy';
 
 const features = [
-  { id: 'gifts', icon: 'gift', href: '/gifts/amigo-secreto', secondary: '/gifts/crear?tpl=advent_christmas_24' },
   { id: 'astro', icon: 'orbit', href: '/astro/horoscopo-2027', secondary: '/astro' },
   { id: 'shop', icon: 'bag', href: '/shop/agenda-digital', secondary: '/shop/calendario-personalizado' },
+  { id: 'gifts', icon: 'gift', href: '/gifts/amigo-secreto', secondary: '/gifts/crear?tpl=advent_christmas_24' },
   { id: 'studio', icon: 'canvas', href: '/gifts/album', secondary: '/gifts/canvas' },
 ] as const;
 const count = features.length;

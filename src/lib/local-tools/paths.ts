@@ -1,0 +1,6 @@
+export const localConversionPaths: ReadonlySet<string> = new Set([
+  '/tools',
+  '/tools/imagenes',
+  '/tools/pdf',
+  '/tools/texto',
+]);

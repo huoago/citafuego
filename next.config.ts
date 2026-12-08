@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { localConversionPaths } from './src/lib/local-tools/paths';
 
 const csp=["default-src 'self'","base-uri 'self'","object-src 'none'","frame-ancestors 'none'","form-action 'self'","script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com","style-src 'self' 'unsafe-inline'","img-src 'self' data: blob: https:","media-src 'self' blob: https:","font-src 'self' data:","connect-src 'self' https://*.supabase.co wss://*.supabase.co https://challenges.cloudflare.com https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com","frame-src https://challenges.cloudflare.com","worker-src 'self' blob:","manifest-src 'self'","upgrade-insecure-requests"].join('; ');
 
@@ -12,6 +13,10 @@ const securityHeaders=[
   {key:'X-DNS-Prefetch-Control',value:'off'},
   {key:'Content-Security-Policy',value:csp},
 ];
+
+const localConversionHeaders=securityHeaders.map(header=>header.key==='Content-Security-Policy'
+  ? {...header,value:header.value.replace(/connect-src [^;]+/,"connect-src 'self'")}
+  : header);
 
 const yapeSecurityHeaders=securityHeaders.map((header)=>header.key !== 'Content-Security-Policy' ? header : {
   ...header,
@@ -75,7 +80,17 @@ const nextConfig:NextConfig={
     formats:['image/avif','image/webp'],
   },
   async redirects(){
+    const closedGames = [
+      '/games/:path*',
+      '/tools/juegos-para-fiestas',
+      '/tools/verdad-o-reto',
+      '/tools/test-de-amistad',
+      '/gifts/sorteador-de-nombres',
+      '/gifts/ruleta-de-nombres',
+    ];
     return [
+      ...closedGames.flatMap((source) => [source, '/:locale(en|pt|zh)' + source]
+        .map((path) => ({source: path, destination: '/astro', permanent: false}))),
       {source:'/citas/peru',destination:'/peru',permanent:true},
       {source:'/citas/callao',destination:'/callao',permanent:true},
       {source:'/citas/lima',destination:'/lima',permanent:true},
@@ -95,6 +110,7 @@ const nextConfig:NextConfig={
     {source:'/como-funciona',destination:'/explorar',permanent:true},
       {source:'/signup',destination:'/registro',permanent:true},
       {source:'/register',destination:'/registro',permanent:true},
+      {source:'/apps/imagenes',destination:'/tools/imagenes',permanent:true},
       {source:'/comunidad',destination:'/community-guidelines',permanent:true},
       {source:'/seguridad',destination:'/safety',permanent:true},
     ];
@@ -104,6 +120,7 @@ const nextConfig:NextConfig={
       {source:'/:path*',headers:securityHeaders},
       {source:'/boost/yape',headers:yapeSecurityHeaders},
       {source:'/shop/:path*',headers:yapeSecurityHeaders},
+      ...Array.from(localConversionPaths, source=>({source,headers:localConversionHeaders})),
       ...privateRoutePatterns.map((source)=>({source,headers:privateRouteHeaders})),
       ...['/gifts/s/:path*', '/gifts/amigo-secreto/e/:path*'].map((source)=>({
         source,headers:[{key:'Referrer-Policy',value:'no-referrer'}],

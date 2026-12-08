@@ -1,7 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { localConversionPaths } from '@/lib/local-tools/paths';
 import { ANALYTICS_CONSENT_EVENT, ANALYTICS_CONSENT_KEY, analyticsConsent } from '@/lib/analytics/client';
 
 const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() ?? '';
@@ -25,23 +27,28 @@ function loadGtag() {
 }
 
 export function GoogleAnalytics() {
+  const pathname = usePathname();
+  const privateTools = localConversionPaths.has(pathname ?? '');
   useEffect(() => {
     if (!measurementId) return;
+    Object.assign(window, { [`ga-disable-${measurementId}`]: privateTools });
+    if (privateTools) return;
     if (analyticsConsent() === 'granted') loadGtag();
     const onChange = () => { if (analyticsConsent() === 'granted') loadGtag(); };
     window.addEventListener(ANALYTICS_CONSENT_EVENT, onChange);
     return () => window.removeEventListener(ANALYTICS_CONSENT_EVENT, onChange);
-  }, []);
+  }, [privateTools]);
   return null;
 }
 
 export function AnalyticsConsentBanner() {
+  const pathname = usePathname();
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     const frame = requestAnimationFrame(() => setVisible(analyticsConsent() === null));
     return () => cancelAnimationFrame(frame);
   }, []);
-  if (!visible) return null;
+  if (!visible || localConversionPaths.has(pathname ?? '')) return null;
 
   function choose(value: 'granted' | 'denied') {
     try { localStorage.setItem(ANALYTICS_CONSENT_KEY, value); } catch { /* no storage */ }

@@ -7,7 +7,48 @@ const base = appUrl.href.replace(/\/$/, '');
 function expect(value,message){if(!value)throw new Error(message);}
 
 const publicRoutes=['/','/iniciar-sesion','/registro','/community-guidelines','/help','/como-funciona','/explorar','/lima','/lima/miraflores','/guias','/guias/seguridad-en-citas-online','/safety','/seguridad-privacidad','/privacidad','/terminos','/verificacion','/blog-info','/stories-info','/premium-info','/para-ti-info','/random-connect','/match-intelligence'];
-const giftTiles = ['Amigo Secreto', 'Sorteador', 'Calendario', 'Ruleta', 'Tarjetas', 'Cumpleaños'];
+const giftTiles = ['Amigo Secreto', 'Calendario', 'Tarjetas', 'Cumpleaños'];
+
+async function assertLocalTools(page) {
+  await page.goto(base + '/tools/imagenes');
+  expect(!(await page.getByRole('dialog', {name:'Preferencias de medición'}).isVisible()), 'the converter is covered by the analytics prompt');
+  const image = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><rect width="24" height="24" fill="purple"/></svg>';
+  const requests = [];
+  const record = request => { if (request.method() !== 'GET') requests.push(request.url()); };
+  page.on('request', record);
+  try {
+    await page.getByLabel('Formato de salida').selectOption('png');
+    await page.locator('input[type="file"]').setInputFiles([
+      {name:'primera.svg', mimeType:'image/svg+xml', buffer:Buffer.from(image)},
+      {name:'segunda.svg', mimeType:'image/svg+xml', buffer:Buffer.from(image)},
+    ]);
+    await page.getByRole('button', {name:'Procesar en mi dispositivo'}).click();
+    await page.getByText('Archivos listos (2)', {exact:true}).waitFor();
+    const [download] = await Promise.all([
+      page.waitForEvent('download'), page.getByRole('button', {name:'Descargar ZIP'}).click(),
+    ]);
+    expect(download.suggestedFilename() === 'citafuego-archivos.zip', 'the batch did not provide a ZIP download');
+
+    await page.goto(base + '/tools/texto');
+    await page.getByLabel('Operación').selectOption('base64-encode');
+    await page.getByLabel('Pega o escribe texto').fill('Hola, CitaFuego');
+    await page.getByRole('button', {name:'Procesar en mi dispositivo'}).click();
+    await page.getByText('Archivos listos (1)', {exact:true}).waitFor();
+    await page.getByLabel('Operación').selectOption('data');
+    await page.getByLabel('Formato de entrada').selectOption('json');
+    await page.getByLabel('Formato de salida').selectOption('xml');
+    await page.getByLabel('Pega o escribe texto').fill('{"text":" value " ,"items":[1,false,null]}');
+    await page.getByRole('button', {name:'Procesar en mi dispositivo'}).click();
+    await page.getByText('Archivos listos (1)', {exact:true}).waitFor();
+    const [xml] = await Promise.all([
+      page.waitForEvent('download'), page.getByRole('button', {name:'Descargar', exact:true}).click(),
+    ]);
+    expect(xml.suggestedFilename() === 'texto.xml', 'XML conversion did not generate its output file');
+    expect(requests.length === 0, 'local conversion sent a non-GET request');
+  } finally {
+    page.off('request', record);
+  }
+}
 
 async function assertReportPreview(page, hiddenHeading) {
   const preview=page.locator('[data-report-mode="preview"]');
@@ -21,14 +62,14 @@ async function assertAstro(page) {
   const carousel = page.locator('[data-home-carousel]');
   await page.clock.install();
   await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
-  await carousel.getByRole('heading', { name: 'Amigo Secreto entre amigos' }).waitFor();
+  await carousel.getByRole('heading', { name: 'Horóscopo 2027 y carta natal' }).waitFor();
   const slides = await carousel.locator('.homeFeaturePanel').evaluateAll(panels => panels.map(panel => {
     const { x, width, height } = panel.getBoundingClientRect();
     return { x, width, height, viewport: document.documentElement.clientWidth };
   }));
   expect(slides.length === 4 && slides.every(slide => slide.x > 0 && slide.width < slide.viewport && slide.height === slides[0].height && slide.height <= 325),
     `carousel panels are not equally sized and compact: ${JSON.stringify(slides)}`);
-  for (const name of ['Horóscopo 2027 y carta natal', 'Agendas y calendarios personalizados', 'Tu 2026 en un álbum', 'Amigo Secreto entre amigos']) {
+  for (const name of ['Agendas y calendarios personalizados', 'Amigo Secreto entre amigos', 'Tu 2026 en un álbum', 'Horóscopo 2027 y carta natal']) {
     await page.clock.fastForward(3_100);
     await carousel.getByRole('heading', { name }).waitFor();
   }
@@ -228,7 +269,7 @@ async function assertShopCart(page) {
 
 async function assertGiftTiles(page, expectedColumns) {
   const grid = page.getByRole('region', { name: 'Herramientas de regalos gratis' });
-  expect(await grid.getByRole('link').count() === 6, 'The gift shortcut grid must contain six links');
+  expect(await grid.getByRole('link').count() === giftTiles.length, 'The gift shortcut grid must contain only digital gift links');
   for (const name of giftTiles) {
     expect(await grid.getByRole('link', { name, exact: true }).locator('svg[aria-hidden="true"]').count() === 1,
       `Gift shortcut ${name} is missing its accessible icon treatment`);
@@ -288,7 +329,20 @@ try{
   expect(await page.locator('[data-preview-profile]').count()===0,'fictional directory cards are visible');
   expect(await page.locator('[data-home-directory] a[href="/explorar"]').count()===1,'public directory link missing');
   await assertGlobalNavigation(page,'/');
-  await assertGiftTiles(page, 6);
+  await assertGiftTiles(page, 4);
+  const featuredAstro = page.locator('#astro-destacados');
+  for (const path of ['/astro/carta-natal','/astro/horoscopo-2027','/astro/liu-yao','/astro/mei-hua','/astro/quiromancia-china','/astro/fisonomia-china']) {
+    expect(await featuredAstro.locator(`a[href="${path}"]`).count() === 1, `missing featured link ${path}`);
+  }
+  expect(await page.locator('main a[href="/shop#astro"]').count() === 1, 'missing digital report catalog link');
+  expect(await page.locator('.globalSitePrimary a[href="/tools"]').isVisible(), 'free tools missing from desktop navigation');
+  const closedGames = ['/games','/games/tres-en-raya','/games/memoria','/games/piedra-papel-tijera','/tools/juegos-para-fiestas','/tools/verdad-o-reto','/tools/test-de-amistad','/gifts/sorteador-de-nombres','/gifts/ruleta-de-nombres','/zh/games/memoria'];
+  for (const path of closedGames) {
+    const retired = await page.request.get(base + path, {maxRedirects:0});
+    expect(retired.status() === 307 && new URL(retired.headers().location,base).pathname === '/astro', `game route remains open: ${path}`);
+  }
+
+  await assertLocalTools(page);
 
   for(const route of publicRoutes.filter(route=>route!=='/')){
     response=await page.goto(`${base}${route}`,{waitUntil:'domcontentloaded'});
@@ -351,6 +405,7 @@ try{
   const sitemapResponse=await desktop.request.get(`${base}/sitemap.xml`);
   expect(sitemapResponse.status()===200,'sitemap unavailable');
   const sitemap=await sitemapResponse.text();
+  for (const path of closedGames) expect(!sitemap.includes(path + '</loc>'), `game route remains in the sitemap: ${path}`);
   const urls=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match=>match[1]);
   expect(urls.length>=50,`sitemap contains only ${urls.length} URLs`);
   for(const token of ['/admin','/api','/chat','/perfil','/matches','/premium','/onboarding']){
@@ -388,7 +443,8 @@ try{
   await mobilePage.goto(`${base}/`,{waitUntil:'networkidle'});
   await declineAnalytics(mobilePage);
   await assertGlobalNavigation(mobilePage,'mobile /');
-  await assertGiftTiles(mobilePage, 3);
+  await assertGiftTiles(mobilePage, 2);
+  expect(await mobilePage.locator('.globalMobileTools a[href="/tools"]').isVisible(), 'free tools missing from mobile navigation');
   const mobileLanguage = mobilePage.locator('.globalSiteLanguage');
   await mobileLanguage.locator('summary').tap();
   await mobileLanguage.getByRole('button', { name: 'English' }).tap();

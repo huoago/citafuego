@@ -1,36 +1,31 @@
-import Link from 'next/link';
-import { InterfaceTile } from '@/components/interface/tile';
 import type { Metadata } from 'next';
+import { InterfaceTile } from '@/components/interface/tile';
+import { ToolCards, ToolShell } from '@/components/local-tools/tool-shell';
+import styles from '@/components/local-tools/tools.module.css';
 import { publicMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = publicMetadata({ title: 'Herramientas online gratis | CitaFuego Tools', description: 'Herramientas online gratuitas, sin registro y sin descargas: QR, equipos aleatorios, calculadoras, sorteos, invitaciones y más.', path: '/tools' });
+export const metadata: Metadata = publicMetadata({
+  title: 'Herramientas gratis para convertir imágenes, PDF y texto',
+  description: 'Convierte archivos gratis y sin registro. Comprime imágenes, une PDF y convierte JSON, YAML, XML o CSV en tu navegador sin subir tus archivos.',
+  path: '/tools',
+});
 
-const TOOLS = [
-  ['qr','Generador de QR','QR estático en tu navegador','/tools/generador-qr','popular'],
-  ['people','Generador de equipos','Reparte nombres en grupos al azar','/tools/generador-de-equipos','popular'],
-  ['cake','Calculadora de edad','Tu edad exacta al instante','/tools/calculadora-de-edad',null],
-  ['heart','Calculadora de aniversario','Días juntos y próximo aniversario','/tools/calculadora-de-aniversario',null],
-  ['gift','Amigo Secreto','Sorteo secreto de regalos','/gifts/amigo-secreto','popular'],
-  ['shuffle','Sorteador de nombres','Saca nombres al azar','/gifts/sorteador-de-nombres','popular'],
-  ['wheel','Ruleta de nombres','Gira y elige un ganador','/gifts/ruleta-de-nombres',null],
-  ['mail','Tarjetas navideñas','20 plantillas de tarjetas','/gifts/tarjetas-navidenas',null],
-  ['calendar','Calendario de Adviento','24 mensajes secretos','/gifts/crear',null],
-  ['cake','Caja de cumpleaños','Mensajes secretos que se abren el gran día','/gifts/cumpleanos',null],
+const utilities = [
+  ['qr', 'Generador de QR', 'Crea un QR estático', '/tools/generador-qr'],
+  ['cake', 'Calculadora de edad', 'Calcula tu edad exacta', '/tools/calculadora-de-edad'],
+  ['heart', 'Calculadora de aniversario', 'Días juntos y próximo aniversario', '/tools/calculadora-de-aniversario'],
+  ['calendar', 'Invitaciones digitales', 'Diseña invitaciones en PNG', '/tools/invitaciones-digitales'],
+  ['people', 'Generador de equipos', 'Reparte nombres en grupos al azar', '/tools/generador-de-equipos'],
 ] as const;
 
-export default function ToolsHome(){
-  const popular = TOOLS.filter((t) => t[4] === 'popular');
-  return <main className="legalPage">
-    <p className="eyebrow">🛠️ CitaFuego Tools · Gratis. Sin registro. Sin descargas.</p>
-    <h1>Herramientas online gratis</h1>
-    <p className="giftLead">Herramientas útiles para fiestas, regalos y el día a día. Todo gratis, sin crear cuenta y sin descargar aplicaciones.</p>
-    <section className="giftsToolMatrix">
-      <h2>Populares</h2>
-      <div className="interfaceTiles">{popular.map(([e,n,d,h])=><InterfaceTile key={h} href={h} icon={e} name={n} description={d}/>)}</div>
-      <h2>Todas las herramientas</h2>
-      <div className="interfaceTiles">{TOOLS.map(([e,n,d,h])=><InterfaceTile key={h} href={h} icon={e} name={n} description={d}/>)}</div>
+export default function ToolsHome() {
+  return <ToolShell>
+    <ToolCards/>
+    <section className={styles.more} aria-labelledby="other-tools">
+      <h2 id="other-tools">Más herramientas</h2>
+      <div className="interfaceTiles">
+        {utilities.map(([icon, name, description, href]) => <InterfaceTile key={href} {...{ href, icon, name, description }}/>)}
+      </div>
     </section>
-    <p className="giftHint">La lista &ldquo;Populares&rdquo; es una selección editorial (aún no hay datos reales de uso).</p>
-    <p><Link href="/astro">CitaFuego Astro</Link> · <Link href="/gifts">CitaFuego Gifts</Link></p>
-  </main>;
+  </ToolShell>;
 }

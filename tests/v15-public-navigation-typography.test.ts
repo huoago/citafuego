@@ -37,8 +37,8 @@ test('directory home uses compact headings while public feature detail pages ret
   const css=read('src/app/v15-public-polish.css');
   assert.match(home,/HomeDirectoryEnhancements/);
   assert.doesNotMatch(home,/HomeDirectoryControls|v15HomeHero/);
-  assert.match(homeCss,/\.directoryHeader h1\{[^}]*font-size:30px/);
-  assert.match(homeCss,/@media\(max-width:760px\)[\s\S]*\.directoryHeader h1\{font-size:25px/);
+  assert.match(homeCss,/\.directoryHeader h2\{[^}]*font-size:30px/);
+  assert.match(homeCss,/@media\(max-width:760px\)[\s\S]*\.directoryHeader h2\{font-size:25px/);
   assert.match(feature,/v15PublicFeatureHero/);
   assert.match(css,/v15PublicFeatureHero h1\{font-size:clamp\(34px,4\.5vw,58px\)!important/);
   assert.match(css,/@media\(max-width:760px\)[\s\S]*v15PublicFeatureHero h1\{font-size:34px!important/);

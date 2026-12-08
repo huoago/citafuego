@@ -44,3 +44,29 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 @media(max-width:1440px){.globalSitePrimary .interfaceIcon{display:none}}
 @media(max-width:1280px){.globalSitePrimary a[data-nav-optional]{display:none}}
 @media(max-width:1000px){.globalSitePrimary a[data-nav-compact]{display:none}}
+
+.globalMobileTools { display: none; }
+.globalSitePrimary a[href="/tools"], .globalMobileTools a {
+  background: #f0eaff;
+  color: #4b278f;
+  font-weight: 800;
+}
+@media (max-width: 770px) {
+  .globalMobileTools { display: flex; margin-left: auto; }
+  .globalMobileTools a {
+    display: inline-flex;
+    min-height: 38px;
+    align-items: center;
+    padding: 5px 9px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: .73rem;
+    line-height: 1.15;
+    text-align: center;
+  }
+  .globalMobileTools svg { display: none; }
+}
+@media (max-width: 430px) {
+  .globalMobileTools { min-width: 0; }
+  .globalSiteActions > .globalSiteIconButton { display: none; }
+}
