@@ -66,16 +66,22 @@ jobs:
               output="lighthouse/${target}-${sample}.json"
               rm -f "$output"
               success=0
-              for attempt in 1 2; do
-                if npx --yes lighthouse@latest "$url" --quiet \
+              for attempt in 1 2 3 4; do
+                rm -f "$output"
+                profile="$(mktemp -d)"
+                test -s /tmp/citafuego-next.pid
+                curl --retry 2 --retry-connrefused -fsS -o /dev/null "$url" || { rm -rf "$profile"; continue; }
+                if npx --yes lighthouse@13.7.0 "$url" --quiet \
                   --chrome-path="$CHROME_PATH" \
-                  --chrome-flags='--headless=new --no-sandbox --disable-dev-shm-usage --disable-gpu' \
-                  --output=json --output-path="$output"; then
+                  --chrome-flags="--headless=new --no-sandbox --disable-dev-shm-usage --disable-gpu --user-data-dir=$profile" \
+                  --output=json --output-path="$output" && node -e 'const r=require("./"+process.argv[1]);if(r.runtimeError||!Number.isFinite(r.categories?.performance?.score))process.exit(1)' "$output"; then
+                  rm -rf "$profile"
                   success=1
                   break
                 fi
                 echo "Lighthouse ${target} sample ${sample} attempt ${attempt} failed; retrying..." >&2
-                sleep 2
+                rm -rf "$profile"
+                sleep 4
               done
               if [ "$success" -ne 1 ] || [ ! -s "$output" ]; then
                 echo "Lighthouse failed for ${target} sample ${sample}" >&2
