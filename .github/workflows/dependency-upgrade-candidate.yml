@@ -22,6 +22,7 @@ jobs:
           cp package.json /tmp/base-package.json
           npm install --package-lock-only --ignore-scripts --save-exact next@16.5.1 sharp@0.35.5 zod@4.6.7
           npm install --package-lock-only --ignore-scripts --save-dev --save-exact eslint-config-next@16.5.1
+          npm audit fix --package-lock-only --ignore-scripts --audit-level=high || true
           node --input-type=module <<'JS'
           import fs from 'node:fs';
           const before=JSON.parse(fs.readFileSync('/tmp/base-lock.json','utf8'));
@@ -34,6 +35,8 @@ jobs:
           JS
       - name: Candidate production audit
         run: npm audit --omit=dev --audit-level=high
+      - name: Candidate full dependency audit
+        run: npm audit --audit-level=high
       - name: Candidate install and typecheck
         run: npm ci && npm run typecheck
       - name: Candidate lock files
