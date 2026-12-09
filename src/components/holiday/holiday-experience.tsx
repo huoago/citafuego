@@ -18,6 +18,7 @@ export function HolidayExperience(){
         <a className={styles.back} href="/gifts">Regalos <span aria-hidden="true">/</span> Navidad</a>
         <h1 id="holiday-title">Que la luz <em>te encuentre.</em></h1>
         <div className={styles.blessing}>
+          <span className={styles.writtenWish} aria-hidden="true">Feliz Navidad</span>
           <p>Para quienes están lejos y quienes tienes cerca. Que esta Navidad haya algo de ti en cada regalo.</p>
           <svg viewBox="0 0 185 22" aria-hidden="true"><path d="M2 17C44 3 85 5 114 8s35 9 69 4" fill="none" stroke="currentColor" strokeWidth="1.4" pathLength="1"/></svg>
         </div>
