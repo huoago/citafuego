@@ -25,12 +25,18 @@ export async function POST(request:Request){
   if((count??0)>=10)return json({error:'limit'},429);
   const id=randomBytes(24).toString('base64url');
   const {error}=await db.from('private_gift_stories').insert({id,owner_id:owner.id,envelope:parsed.data});
-  return error?json({error:'not_available'},503):json({id},201);
+  return error?json({error:error.message==='gift_story_limit'?'limit':'not_available'},error.message==='gift_story_limit'?429:503):json({id},201);
  }catch{return json({error:'not_available'},503);}
 }
 export async function GET(request:Request){
  try{
-  const id=new URL(request.url).searchParams.get('id')??'';if(!validId.test(id))return json({error:'not_found'},404);
+  const params=new URL(request.url).searchParams;
+  if(params.get('mine')==='1'){
+   const owner=await user();if(!owner)return json({error:'login_required'},401);
+   const {data,error}=await createServiceClient().from('private_gift_stories').select('id,created_at,expires_at').eq('owner_id',owner.id).order('created_at',{ascending:false}).limit(10);
+   return error?json({error:'not_available'},503):json({stories:data??[]});
+  }
+  const id=params.get('id')??'';if(!validId.test(id))return json({error:'not_found'},404);
   const {data,error}=await createServiceClient().from('private_gift_stories').select('envelope').eq('id',id).gt('expires_at',new Date().toISOString()).maybeSingle();
   if(error)return json({error:'not_available'},503);
   return data?json(data.envelope):json({error:'not_found'},404);
