@@ -21,17 +21,28 @@ function Stage({settings,label,enabled,onRoom}:{settings:StudioSettings;label:st
   const [ready,setReady]=useState(false);
   useEffect(()=>{config.current=settings;},[settings]);
   useEffect(()=>{
-    const node=host.current;if(!node||!enabled)return;
-    let disposed=false,started=false,cleanup:(()=>void)|undefined;
+    const node=host.current;if(!node)return;
+    const frame=node.parentElement;
+    let disposed=false,starting=false,near=false,failed=false,releaseTimer=0,generation=0;
+    let cleanup:(()=>void)|undefined;
+    const release=()=>{generation++;starting=false;cleanup?.();cleanup=undefined;if(!disposed)setReady(false);};
+    const onLost=(event:Event)=>{event.preventDefault();failed=true;release();};
+    node.addEventListener('webglcontextlost',onLost,true);
+    const visibility=new IntersectionObserver(([entry])=>{if(frame)frame.dataset.inView=String(entry.isIntersecting);});
+    visibility.observe(node);
     const observer=new IntersectionObserver(([entry])=>{
-      if(!entry.isIntersecting||started)return;started=true;observer.disconnect();
+      near=entry.isIntersecting;window.clearTimeout(releaseTimer);
+      if(!near){releaseTimer=window.setTimeout(release,1200);return;}
+      if(!enabled||starting||cleanup||failed)return;
+      starting=true;const ticket=++generation;
       void import('./studio-renderer').then(({mountStudio})=>{
-        if(disposed)return;
+        if(disposed||ticket!==generation||!near)return;
         cleanup=mountStudio(node,()=>config.current,onRoom);setReady(true);
-      }).catch(()=>{if(!disposed)setReady(false);});
-    },{rootMargin:'160px'});
+      }).catch(()=>{if(!disposed&&ticket===generation){failed=true;setReady(false);}}).finally(()=>{if(ticket===generation)starting=false;});
+    },{rootMargin:'200px'});
     observer.observe(node);
-    return()=>{disposed=true;observer.disconnect();cleanup?.();};
+    return()=>{disposed=true;window.clearTimeout(releaseTimer);visibility.disconnect();observer.disconnect();node.removeEventListener('webglcontextlost',onLost,true);cleanup?.();};
+
   },[enabled,onRoom]);
   const list=settings.mode==='hero'||settings.mode==='team'||settings.mode==='rooms'?colors:settings.mode==='review'||settings.mode==='cta'?[colors[1],colors[3]]:[settings.mode==='custom'?settings.color:settings.mode==='creative'||settings.mode==='desk'?colors[4]:colors[0]];
   return <div className={styles.stage} data-mode={settings.mode} data-finish={settings.finish} data-ready={ready&&enabled} role="img" aria-label={label}>
