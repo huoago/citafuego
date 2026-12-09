@@ -83,14 +83,16 @@ export function RobotStudio(){
   useEffect(()=>{
     const node=stepsRef.current;if(!node)return;
     const sections=Array.from(node.querySelectorAll<HTMLElement>('[data-studio-step]'));
-    let frame=0;
-    const update=()=>{frame=0;const bounds=node.getBoundingClientRect();if(bounds.bottom<0||bounds.top>window.innerHeight*1.5)return;const target=window.innerHeight*.48;let best=0,distance=Infinity;
+    let frame=0,nearStory=false;
+    const update=()=>{frame=0;if(!nearStory)return;const bounds=node.getBoundingClientRect();if(bounds.bottom<0||bounds.top>window.innerHeight*1.5)return;const target=window.innerHeight*.48;let best=0,distance=Infinity;
       sections.forEach((el,i)=>{const rect=el.getBoundingClientRect();const d=Math.abs((rect.top+rect.bottom)/2-target);if(d<distance){distance=d;best=i;}});
       setActive(best);
     };
-    const scroll=()=>{if(!frame)frame=requestAnimationFrame(update);};
-    window.addEventListener('scroll',scroll,{passive:true});window.addEventListener('resize',scroll);scroll();
-    return()=>{window.removeEventListener('scroll',scroll);window.removeEventListener('resize',scroll);cancelAnimationFrame(frame);};
+    const scroll=()=>{if(nearStory&&!frame)frame=requestAnimationFrame(update);};
+    const visibility=new IntersectionObserver(([entry])=>{nearStory=entry.isIntersecting;if(nearStory)scroll();else if(frame){cancelAnimationFrame(frame);frame=0;}},{rootMargin:'160px'});
+    visibility.observe(node);
+    window.addEventListener('scroll',scroll,{passive:true});window.addEventListener('resize',scroll);
+    return()=>{visibility.disconnect();window.removeEventListener('scroll',scroll);window.removeEventListener('resize',scroll);cancelAnimationFrame(frame);};
   },[]);
   const settings=(mode:StudioMode):StudioSettings=>({...initial,mode,color,eyes,finish,approved,room,customIndex,appearances});
   return <div className={styles.studio} data-robot-studio>
