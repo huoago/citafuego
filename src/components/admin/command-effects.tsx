@@ -41,7 +41,16 @@ export function CommandEffects({data,selected,onSelect}:{data:ObservatoryData;se
             <circle cx="260" cy="150" r="137" fill="url(#cf-command-halo)"/>
             {[45,78,110].map(r=><circle key={r} cx="260" cy="150" r={r} fill="none" stroke="#30454b" strokeDasharray="2 7"/>)}
             {metrics.map((m,i)=>{const a=i*Math.PI/3-Math.PI/2,x=260+Math.cos(a)*133,y=150+Math.sin(a)*107;return <g key={m.name} opacity={selected<0||selected===i?1:.38}><path d={'M260 150 Q '+(260+Math.cos(a+.4)*70)+' '+(150+Math.sin(a+.4)*70)+' '+x+' '+y} fill="none" stroke={palette[i]} strokeWidth={selected===i?2:1} className={styles.connection}/><circle cx={x} cy={y} r="5" fill={palette[i]}/></g>})}
-            {Array.from({length:150},(_,i)=>{const r=15+Math.sqrt((i+.5)/150)*93,a=i*2.399963;return <circle key={i} cx={260+Math.cos(a)*r} cy={150+Math.sin(a)*r*.87} r={i%9===0?1.7:.65} fill={palette[i%6]} opacity={.25+(i%5)*.14}/>})}
+            {Array.from({length:6},(_,sector)=>{
+              const a=sector*Math.PI/3-Math.PI/2;
+              const cx=260+Math.cos(a)*76,cy=150+Math.sin(a)*68;
+              const nodes=Array.from({length:38},(_,i)=>{const angle=i*2.399963+sector*.7,r=Math.sqrt((i+.5)/38)*43;return {x:cx+Math.cos(angle)*r,y:cy+Math.sin(angle)*r*.85};});
+              return <g key={sector} opacity={selected<0||selected===sector?.95:.23}>
+                {nodes.map((p,i)=>{const q=nodes[(i+5)%nodes.length];return <line key={'l'+i} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={palette[sector]} strokeWidth=".6" opacity=".22"/>;})}
+                {nodes.map((p,i)=><circle key={'n'+i} cx={p.x} cy={p.y} r={i%9===0?2.1:.8} fill={palette[sector]} opacity={.32+(i%5)*.13}/>)}
+                <path d={'M'+cx+' '+cy+' L'+(260+Math.cos(a+Math.PI/3)*76)+' '+(150+Math.sin(a+Math.PI/3)*68)} stroke={palette[sector]} strokeWidth=".85" opacity=".42"/>
+              </g>;
+            })}
             <circle cx="260" cy="150" r="25" stroke="#83ded3" fill="#0d292b"/><text x="260" y="154" fill="#e3fff9" textAnchor="middle" fontSize="10" fontFamily="monospace">CF CORE</text>
           </svg>
           {metrics.map((m,i)=><button type="button" className={styles.node} key={m.name} aria-pressed={selected===i} onClick={()=>onSelect(selected===i?-1:i)} style={{'--x':(50+Math.cos(i*Math.PI/3-Math.PI/2)*34)+'%','--y':(50+Math.sin(i*Math.PI/3-Math.PI/2)*37)+'%','--signal':palette[i]} as CSSProperties}><small>{m.name}</small><strong>{m.value}</strong></button>)}
