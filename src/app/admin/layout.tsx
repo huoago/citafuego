@@ -23,6 +23,7 @@ import './admin-v3.css';
 import './admin-logo.css';
 import './admin-mobile.css';
 import './admin-interface.css';
+import './admin-command-theme.css';
 
 export const dynamic='force-dynamic';
 
