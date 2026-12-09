@@ -34,7 +34,7 @@ function Stage({settings,label}:{settings:StudioSettings;label:string}){
     return()=>{disposed=true;observer.disconnect();cleanup?.();};
   },[]);
   const list=settings.mode==='hero'||settings.mode==='team'||settings.mode==='rooms'?colors:settings.mode==='review'||settings.mode==='cta'?[colors[1],colors[3]]:[settings.mode==='custom'?settings.color:settings.mode==='creative'||settings.mode==='desk'?colors[4]:colors[0]];
-  return <div className={styles.stage} data-mode={settings.mode} data-ready={ready} role="img" aria-label={label}>
+  return <div className={styles.stage} data-mode={settings.mode} data-finish={settings.finish} data-ready={ready} role="img" aria-label={label}>
     <div className={styles.fallback} aria-hidden="true">{list.map((color,i)=><div className={styles.mascot} key={i} style={{'--robot-color':color,'--eye-size':settings.eyes==='happy'?'6px':settings.eyes==='focus'?'10px':'16px'} as CSSProperties}><div className={styles.head}><span><i/><i/></span></div><div className={styles.body}/><div className={styles.feet}/></div>)}</div>
     <div className={styles.canvas} ref={host} aria-hidden="true"/>
   </div>;
@@ -62,7 +62,7 @@ export function RobotStudio(){
   return <div className={styles.studio} data-robot-studio>
     <nav className={styles.nav} aria-label="Navegación del estudio">
       <Link href="/" className={styles.wordmark}>citafuego<span>.com</span></Link>
-      <div className={styles.navLinks}><a href="#studio-tools">Herramientas</a><a href="#studio-team">Equipo</a><a href="#studio-rooms">Estudio</a><a href="#herramientas-destacadas">Marca</a><Link href="/gifts/navidad">Navidad</Link></div>
+      <div className={styles.navLinks}><a href="#studio-tools">Herramientas</a><a href="#studio-team">Equipo</a><a href="#studio-rooms">Estudio</a><Link href="/marca">Marca</Link><Link href="/gifts/navidad">Navidad</Link></div>
       <Link href="/shop" className={styles.button}>Explorar productos ↗</Link>
     </nav>
     <section className={styles.hero} aria-labelledby="studio-title">
@@ -83,7 +83,7 @@ export function RobotStudio(){
       <div className={styles.sticky}>
         <Stage settings={settings(steps[active].mode)} label={steps[active].title}/>
         <div className={styles.glass}><span>{steps[active].kicker}</span><strong>{steps[active].title}</strong><span>{String(active+1).padStart(2,'0')} / 05</span></div>
-        <div className={styles.dots} aria-label="Escenas del recorrido">{steps.map((s,i)=><button key={s.mode} type="button" aria-label={s.title} aria-pressed={active===i} onClick={()=>stepsRef.current?.querySelectorAll('[data-studio-step]')[i]?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}/>)}</div>
+        <div className={styles.dots} aria-label="Escenas del recorrido">{steps.map((s,i)=><button key={s.mode} type="button" aria-label={s.title} aria-pressed={active===i} onClick={()=>{setActive(i);stepsRef.current?.querySelectorAll('[data-studio-step]')[i]?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}}/>)}</div>
       </div>
       <div ref={stepsRef} className={styles.steps}>{steps.map((s,i)=><article key={s.mode} data-studio-step className={styles.step} data-current={active===i}>
         <p className={styles.eyebrow}>{s.kicker}</p><h2>{s.title}</h2><p>{s.copy}</p>
