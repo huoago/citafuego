@@ -375,10 +375,28 @@ try{
   for (const scene of ['wheel','zodiac','crystal','book','converter','studio']) {
     expect(await page.locator(`[data-scene="${scene}"]`).count() === 1, `missing home scene ${scene}`);
   }
-  await featuredAstro.getByRole('button',{name:'Leo',exact:true}).click();
+  const zodiacStage=featuredAstro.locator('[data-scene="zodiac"]');
+  const dial=zodiacStage.getByRole('group',{name:/Rueda zodiacal · Flechas/});
+  const stagePose=zodiacStage.locator('[data-dragging]');
+  const initialPose=await stagePose.getAttribute('style');
+  await dial.focus();
+  await dial.press('ArrowRight');
+  expect(await stagePose.getAttribute('style') !== initialPose, 'keyboard rotation did not move the zodiac scene');
+  await dial.getByRole('button',{name:'Seleccionar Leo',exact:true}).click();
+  await dial.locator('button[aria-label="Seleccionar Leo"][aria-pressed="true"]').waitFor();
   expect(await featuredAstro.getByRole('link',{name:/Ver signo/}).getAttribute('href') === '/astro/signos/leo', 'sign selection did not resolve to its own page');
-  await page.locator('[data-scene="converter"]').getByRole('button',{name:'PDF',exact:true}).click();
+  const planner=page.locator('[data-scene="book"]');
+  await planner.getByRole('button',{name:'Pasar la página en escena'}).click();
+  await planner.locator('[data-page="2"]').waitFor();
+  expect(await planner.getByRole('link',{name:/Abrir producto/}).getAttribute('href') === '/shop/calendario-personalizado', 'the scene did not turn the planner page');
+  const converter=page.locator('[data-scene="converter"]');
+  await converter.getByRole('button',{name:'Seleccionar PDF',exact:true}).click();
+  await converter.locator('button[aria-label="Seleccionar PDF"][aria-pressed="true"]').waitFor();
   expect(await page.getByRole('link',{name:/Usar herramienta/}).getAttribute('href') === '/tools/pdf', 'converter selection lost its actual tool');
+  const studio=page.locator('[data-scene="studio"]');
+  await studio.getByRole('button',{name:'Seleccionar Álbum',exact:true}).click();
+  await studio.locator('button[aria-label="Seleccionar Álbum"][aria-pressed="true"]').waitFor();
+  expect(await studio.getByRole('link',{name:/Abrir editor/}).getAttribute('href') === '/gifts/album', 'the gallery scene did not open the selected editor');
   const adminMetrics = await page.request.get(base+'/api/admin/observatory');
   expect(adminMetrics.status() === 401, 'unauthenticated admin metrics were exposed');
   expect(await page.locator('main a[href="/shop#astro"]').count() === 1, 'missing digital report catalog link');

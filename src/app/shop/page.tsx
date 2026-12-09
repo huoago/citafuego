@@ -1,3 +1,4 @@
+import { SceneView } from '@/components/immersive/scene-view';
 import { freeAccess } from '@/lib/features/free-access';
 import { isStudioMedia } from '@/lib/shop/studio-products';
 import Link from 'next/link';
@@ -42,6 +43,7 @@ export default async function ShopHome(){
     <InteriorIntro title={SHOP_TITLE}
       description={SHOP_INTRO} theme="shop"/>
 
+    <SceneView kind="book" compact/>
     <nav className="editorialCategoryNav" aria-label="Categorías de la tienda">
       {featuredCategories.map(category => <Link key={category.id} href={'#' + category.id}>
         <InterfaceIcon name={icons[category.id]}/>

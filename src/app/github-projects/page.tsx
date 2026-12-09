@@ -1,3 +1,4 @@
+import { SceneView } from '@/components/immersive/scene-view';
 import type { Metadata } from 'next';
 import { InteriorIntro } from '@/components/public/interior-intro';
 import { SiteText } from '@/components/site-language';
@@ -23,6 +24,7 @@ export default async function GithubProjectsPage() {
   return <main className="legalPage directoryPage">
     <InteriorIntro theme="studio" title={{ es: 'Proyectos de GitHub', en: 'GitHub projects', pt: 'Projetos do GitHub', zh: 'GitHub 项目' }}
       description={{ es: 'Descubre proyectos públicos con licencia abierta, con datos de GitHub.', en: 'Discover popular openly licensed projects using GitHub data.', pt: 'Descubra projetos populares com licenças abertas e dados do GitHub.', zh: '用 GitHub 数据发现热门、可免费使用的开放许可项目。' }}/>
+    <SceneView kind="github" compact/>
     <nav className="directorySections" aria-label="GitHub rankings">
       {periods.map(period => <a key={period} href={'#' + period}><SiteText copy={labels[period]}/></a>)}
     </nav>

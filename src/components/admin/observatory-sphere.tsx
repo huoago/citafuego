@@ -1,67 +1,148 @@
 'use client';
+
 import { useEffect, useRef } from 'react';
 
-export function ObservatorySphere({ activity }: { activity:number }) {
-  const canvasRef=useRef<HTMLCanvasElement>(null);
+const colors=['#80f4db','#6fc9fb','#ffc185','#b9a5ff','#62e8a8','#f2a7d4'];
+export const observatoryColors=colors;
+type Projected={x:number;y:number;depth:number;sector:number};
+type SphereProps={activity:number;selected:number;onSelect:(index:number)=>void};
+
+export function ObservatorySphere({activity,selected,onSelect}:SphereProps) {
+  const ref=useRef<HTMLCanvasElement>(null);
+  const state=useRef({selected,onSelect});
+  useEffect(()=>{state.current={selected,onSelect};},[selected,onSelect]);
+
   useEffect(()=>{
-    const canvas=canvasRef.current,context=canvas?.getContext('2d');
-    if(!canvas||!context)return;
-    const motion=matchMedia('(prefers-reduced-motion: reduce)');
-    const density=Math.min(620,250+Math.round(Math.log1p(activity)*24));
-    const points=Array.from({length:density},(_,i)=>{
-      const y=1-2*(i+.5)/density, length=Math.sqrt(1-y*y), angle=i*2.39996323;
-      return { x:Math.cos(angle)*length,y,z:Math.sin(angle)*length, i };
+    const canvas=ref.current;
+    const ctx=canvas?.getContext('2d');
+    if(!canvas||!ctx)return;
+    const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+    const sampleSize=530+Math.min(160,Math.round(Math.log1p(activity)*16));
+    const points=Array.from({length:sampleSize},(_,index)=>{
+      const latitude=Math.asin(1-2*(index+.5)/sampleSize), longitude=index*2.39996323;
+      return {latitude,longitude,sector:Math.floor(((longitude% (2*Math.PI))/(2*Math.PI))*colors.length)};
     });
-    let width=1,height=1, frame=0, targetX=0,targetY=0,tiltX=0,tiltY=0;
+    let width=1,height=1,frame=0,previous=0,visible=false,tilt=.19,yaw=0,hover=-1;
+    let projected:Projected[]=[];
+    let drag:{id:number;x:number;y:number;delta:number}|null=null;
     const start=performance.now();
+
     const resize=new ResizeObserver(([entry])=>{
-      const size=entry.contentRect,ratio=Math.min(devicePixelRatio,1.7);
-      width=size.width;height=size.height;
-      canvas.width=Math.ceil(width*ratio);canvas.height=Math.ceil(height*ratio);
-      context.setTransform(ratio,0,0,ratio,0,0);
+      const ratio=Math.min(devicePixelRatio,1.55);
+      width=entry.contentRect.width;height=entry.contentRect.height;
+      canvas.width=Math.ceil(width*ratio);
+      canvas.height=Math.ceil(height*ratio);
+      ctx.setTransform(ratio,0,0,ratio,0,0);
     });
     resize.observe(canvas);
-    function draw(now:number){
-      if(!canvas||!context)return;
-      context.clearRect(0,0,width,height);
-      const t=motion.matches?0:(now-start)/1000;
-      tiltX+=(targetX-tiltX)*.055;tiltY+=(targetY-tiltY)*.055;
-      const centerX=width/2,centerY=height/2;
-      const radius=Math.min(width,height)*(.297+Math.sin(t*.90)*.009);
-      const glow=context.createRadialGradient(centerX,centerY,4,centerX,centerY,radius*1.29);
-      glow.addColorStop(0,'rgba(60,145,255,.14)');glow.addColorStop(.73,'rgba(36,104,201,.12)');glow.addColorStop(1,'rgba(3,11,29,0)');
-      context.fillStyle=glow;context.fillRect(0,0,width,height);
-      for(let i=0;i<3;i++){
-        context.save();context.translate(centerX,centerY);context.rotate((i-1)*.62+t*.028);context.beginPath();
-        context.ellipse(0,0,radius*(1.29+i*.12),radius*(.64+i*.15),0,0,Math.PI*2);
-        context.strokeStyle=['rgba(77,218,255,.26)','rgba(70,128,240,.32)','rgba(106,160,233,.19)'][i];
-        context.setLineDash(i===2?[4,7]:[]);context.stroke();context.restore();
+
+    function hit(event:PointerEvent){
+      const bounds=canvas!.getBoundingClientRect();
+      const x=event.clientX-bounds.left,y=event.clientY-bounds.top;
+      let index=-1,distance=19;
+      for(const point of projected){
+        if(point.depth<.20)continue;
+        const candidate=Math.hypot(point.x-x,point.y-y);
+        if(candidate<distance){index=point.sector;distance=candidate;}
       }
-      const turn=t*.21+tiltX*.75, pitch=.25+tiltY*.65;
-      const projected=points.map(point=>{
-        const x=point.x*Math.cos(turn)-point.z*Math.sin(turn), rz=point.x*Math.sin(turn)+point.z*Math.cos(turn);
-        const y=point.y*Math.cos(pitch)-rz*Math.sin(pitch), z=point.y*Math.sin(pitch)+rz*Math.cos(pitch);
-        const scale=4/(4-z);
-        return {x:centerX+x*radius*scale,y:centerY+y*radius*scale,z,i:point.i};
-      });
-      for(let index=0;index<projected.length-8;index+=6){
-        const p=projected[index],q=projected[index+8];
-        if(p.z<-.28||Math.hypot(p.x-q.x,p.y-q.y)>radius*.42)continue;
-        context.strokeStyle='rgba(96,183,255,.15)';context.beginPath();context.moveTo(p.x,p.y);context.lineTo(q.x,q.y);context.stroke();
-      }
-      projected.sort((a,b)=>a.z-b.z).forEach(point=>{
-        const light=(point.z+1)/2;
-        context.fillStyle=point.i%23===0?'rgba(235,249,255,.94)':`rgba(103,202,255,${.22+.74*light})`;
-        context.beginPath();context.arc(point.x,point.y,.62+light*.72+(point.i%23===0?.7:0),0,Math.PI*2);context.fill();
-      });
-      frame=requestAnimationFrame(draw);
+      return index;
     }
-    const observer=new IntersectionObserver(([e])=>{cancelAnimationFrame(frame);if(e.isIntersecting)frame=requestAnimationFrame(draw);});
+    function move(event:PointerEvent){
+      if(drag?.id===event.pointerId){
+        const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+        drag.delta+=Math.hypot(dx,dy);drag.x=event.clientX;drag.y=event.clientY;
+        yaw+=dx*.009;tilt=Math.max(-1.1,Math.min(1.1,tilt+dy*.009));
+      }else{
+        hover=hit(event);canvas!.style.cursor=hover>=0?'pointer':'grab';
+      }
+    }
+    function down(event:PointerEvent){
+      if(!event.isPrimary||event.button!==0)return;
+      drag={id:event.pointerId,x:event.clientX,y:event.clientY,delta:0};
+      canvas!.setPointerCapture(event.pointerId);
+      canvas!.style.cursor='grabbing';
+    }
+    function up(event:PointerEvent){
+      if(drag?.id!==event.pointerId)return;
+      if(event.type==='pointerup'&&drag.delta<7){
+        const sector=hit(event);
+        if(sector>=0)state.current.onSelect(sector);
+      }
+      drag=null;canvas!.style.cursor='grab';
+    }
+    function key(event:KeyboardEvent){
+      const direction=event.key==='ArrowRight'?1:event.key==='ArrowLeft'?-1:0;
+      if(direction){event.preventDefault();yaw+=direction*.29;}
+      if(event.key==='Home'){event.preventDefault();yaw=0;tilt=.19;state.current.onSelect(-1);}
+      if(event.key==='ArrowUp'||event.key==='ArrowDown'){
+        event.preventDefault();
+        const current=state.current.selected;
+        state.current.onSelect(current<0?(event.key==='ArrowUp'?5:0):(current+(event.key==='ArrowUp'?5:1))%6);
+      }
+    }
+    function leave(){hover=-1;}
+
+    function draw(now:number){
+      if(!visible||!ctx)return;
+      frame=requestAnimationFrame(draw);
+      if(now-previous<31)return;
+      previous=now;
+      const step=reducedMotion.matches?0:(now-start)/1000;
+      const cx=width/2,cy=height/2;
+      const radius=Math.min(width,height)*.318;
+      const rotation=yaw+step*.14;
+      const active=state.current.selected, emphasis=hover>=0?hover:active;
+      ctx.clearRect(0,0,width,height);
+      const halo=ctx.createRadialGradient(cx,cy,radius*.18,cx,cy,radius*1.55);
+      halo.addColorStop(0,'#26588b42');halo.addColorStop(.63,'#16294a46');halo.addColorStop(1,'#08132100');
+      ctx.fillStyle=halo;ctx.fillRect(0,0,width,height);
+      for(const roll of [-.62,.22,.86]){
+        ctx.beginPath();ctx.strokeStyle='#729ad454';
+        ctx.ellipse(cx,cy,radius*1.42,radius*.54,roll,0,2*Math.PI);ctx.stroke();
+      }
+      projected=points.map(({latitude,longitude,sector})=>{
+        const equator=Math.cos(latitude);
+        const x=equator*Math.cos(longitude+rotation), z=equator*Math.sin(longitude+rotation), y=Math.sin(latitude);
+        const depth=y*Math.sin(tilt)+z*Math.cos(tilt);
+        const scale=3.7/(3.7-depth);
+        return {x:cx+radius*x*scale,y:cy+radius*(y*Math.cos(tilt)-z*Math.sin(tilt))*scale,depth,sector};
+      });
+      for(let i=0;i<projected.length-13;i+=3){
+        const a=projected[i],b=projected[i+13];
+        if(a.depth<-.35||Math.hypot(a.x-b.x,a.y-b.y)>radius*.7)continue;
+        ctx.globalAlpha=a.sector===emphasis?.48:.13;
+        ctx.strokeStyle=colors[a.sector];ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+      }
+      for(const point of projected){
+        const light=(point.depth+1)/2,featured=point.sector===emphasis;
+        ctx.globalAlpha=(.15+.72*light)*(featured||emphasis<0?1:.49);
+        ctx.fillStyle=colors[point.sector];ctx.beginPath();
+        ctx.arc(point.x,point.y,.55+light*(featured?1.85:1.15),0,Math.PI*2);ctx.fill();
+      }
+      ctx.globalAlpha=1;
+    }
+    const observer=new IntersectionObserver(([entry])=>{
+      visible=entry.isIntersecting;
+      cancelAnimationFrame(frame);
+      if(visible)frame=requestAnimationFrame(draw);
+    });
     observer.observe(canvas);
-    function move(event:PointerEvent){const rect=canvas!.getBoundingClientRect();targetX=(event.clientX-rect.left)/rect.width-.5;targetY=(event.clientY-rect.top)/rect.height-.5;}
-    function reset(){targetX=0;targetY=0;}
-    canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerleave',reset);
-    return()=>{resize.disconnect();observer.disconnect();cancelAnimationFrame(frame);canvas.removeEventListener('pointermove',move);canvas.removeEventListener('pointerleave',reset);};
+    canvas.addEventListener('pointermove',move);
+    canvas.addEventListener('pointerdown',down);
+    canvas.addEventListener('pointerup',up);
+    canvas.addEventListener('pointercancel',up);
+    canvas.addEventListener('pointerleave',leave);
+    canvas.addEventListener('keydown',key);
+    return()=>{
+      visible=false;resize.disconnect();observer.disconnect();cancelAnimationFrame(frame);
+      canvas.removeEventListener('pointermove',move);
+      canvas.removeEventListener('pointerdown',down);
+      canvas.removeEventListener('pointerup',up);
+      canvas.removeEventListener('pointercancel',up);
+      canvas.removeEventListener('pointerleave',leave);
+      canvas.removeEventListener('keydown',key);
+    };
   },[activity]);
-  return <canvas ref={canvasRef} aria-hidden="true"/>;
+
+  return <canvas ref={ref} tabIndex={0} aria-label="Red de métricas. Usa las flechas para girar o seleccionar una métrica. Inicio restablece la vista."/>;
 }
