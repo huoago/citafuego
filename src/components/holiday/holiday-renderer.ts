@@ -84,6 +84,8 @@ export function createHolidayScene(canvas:HTMLCanvasElement) {
     const spiral=ease(t,13.4,17.1);
     const heart=ease(t,17.2,19.8);
     const portalY=height*.46;
+    const tunnel=ease(t,0.85,3.10);
+    const ringTilt=.49+tunnel*.47;
     const inner=Math.min(width*.363,height*.335);
 
     ctx.globalCompositeOperation='lighter';
@@ -106,21 +108,32 @@ export function createHolidayScene(canvas:HTMLCanvasElement) {
     }
 
     if(portal>.012){
-      const radius=inner*(.60+reveal*.42);
+      const radius=inner*(.86+reveal*.64);
+      // Layered elliptical rails rotate into the camera before the gift opens.
+      for(let k=0;k<38;k++){
+        const angle=k*TAU/38+ambient*.22;
+        const reach=radius*(1.24+((k*7)%11)*.063);
+        const endAngle=angle+.30+((k*3)%5)*.045;
+        const fade=portal*(.13+tunnel*.21);
+        ctx.globalAlpha=fade;ctx.strokeStyle=k%5===0?'#ffd5ef':'#cc449a';ctx.lineWidth=k%5===0?1.3:.65;
+        ctx.beginPath();ctx.moveTo(cx+Math.cos(angle)*reach,portalY+Math.sin(angle)*reach*ringTilt);
+        ctx.bezierCurveTo(cx+Math.cos(endAngle)*reach*.85,portalY+Math.sin(endAngle)*reach*.65,cx+Math.cos(endAngle)*radius*.58,portalY+Math.sin(endAngle)*radius*.48,cx+Math.cos(endAngle)*radius*.14,portalY+Math.sin(endAngle)*radius*.10);ctx.stroke();
+      }
       ctx.globalAlpha=portal*.92;
       for(let i=0;i<8;i++){
         const r=radius*(.59+i*.061);
         ctx.strokeStyle=i%3===0?'#ffe0f0':'#ef4fa9';
         ctx.lineWidth=i===7?2.4:.8;
         ctx.shadowColor='#ff4ec2';ctx.shadowBlur=i===7?17:6;
-        ctx.beginPath();ctx.ellipse(cx,portalY,r,r*.92,-.07,ambient*.21+i*.44,ambient*.21+i*.44+TAU*(i%2===0?.82:.54));ctx.stroke();
+        ctx.beginPath();ctx.ellipse(cx,portalY,r,r*ringTilt,-.09,ambient*.21+i*.44,ambient*.21+i*.44+TAU*(i%2===0?.82:.54));ctx.stroke();
       }
       ctx.shadowBlur=0;
       for(let i=0;i<86;i++){
         const a=i*TAU/86+ambient*.13;
         const r=radius*(.93+.22*Math.sin(i*134.2)**2);
-        shine(cx+Math.cos(a)*r,portalY+Math.sin(a)*r*.92,i%11===0?13:4,i%5,portal*(i%11===0?.90:.61));
+        shine(cx+Math.cos(a)*r,portalY+Math.sin(a)*r*ringTilt,i%11===0?13:4,i%5,portal*(i%11===0?.90:.61));
       }
+      for(let i=0;i<22;i++){const a=i*TAU/22+ambient*.16;ctx.globalAlpha=portal*.65;ctx.strokeStyle='#ffafde';ctx.lineWidth=1.15;ctx.beginPath();ctx.ellipse(cx,portalY,radius*.96,radius*.96*ringTilt,-.09,a,a+.09);ctx.stroke();}
       const dx=Math.cos(ambient*.8)*radius*.26;
       const size=radius*.36;
       ctx.globalAlpha=portal*.86;
