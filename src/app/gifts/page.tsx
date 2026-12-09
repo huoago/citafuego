@@ -53,7 +53,7 @@ export default async function GiftsCenterPage(){
     <GiftsToolMatrix />
     <CreativeLinks />
     <SceneView kind="gifts" compact/>
-    <p><Link href="/gifts/temas">Ver muestras de temas y regalos</Link></p>
+    <p><Link href="/gifts/navidad">Explorar Navidad</Link> · <Link href="/gifts/temas">Ver muestras de temas y regalos</Link></p>
     <h2>Productos destacados</h2>
     <div className="interfaceTiles">
       {featured.map(t=><InterfaceTile key={t.id} href={`/gifts/crear?tpl=${t.id}`} icon={t.id === 'birthday_surprise_box' ? 'cake' : 'calendar'}

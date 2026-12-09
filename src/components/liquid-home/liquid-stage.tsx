@@ -4,6 +4,7 @@ import {useEffect,useRef,useState,type PointerEvent} from 'react';
 import Image from 'next/image';
 import type {createLiquidScene} from './liquid-renderer';
 import styles from './liquid-home.module.css';
+import {directedProgress,mountDirectedMedia,type DirectedMedia} from '../brand-media/directed-media';
 
 const labels=['Metal líquido','Llama CitaFuego','Formación de la llama','Astrología y herramientas','Tu espacio personal'];
 const boundaries=[0,.17,.34,.54,.86];
@@ -23,9 +24,10 @@ function acceleratedGraphics(){
   return !/swiftshader|llvmpipe|softpipe|software rasterizer/i.test(name);
 }
 
-export function LiquidStage(){
+export function LiquidStage({media}:{media?:DirectedMedia}){
   const stage=useRef<HTMLDivElement>(null);
   const graphics=useRef<HTMLDivElement>(null);
+  const rendered=useRef<HTMLDivElement>(null);
   const progress=useRef<HTMLInputElement>(null);
   const commands=useRef<Controller|null>(null);
   const tilt=useRef({x:0,y:0});
@@ -34,11 +36,13 @@ export function LiquidStage(){
   const [playing,setPlaying]=useState(false);
   const [engine,setEngine]=useState(false);
   const [loading,setLoading]=useState(false);
+  const [mediaReady,setMediaReady]=useState(false);
 
   useEffect(()=>{
     const host=stage.current;
     const surface=graphics.current;
     if(!host||!surface)return;
+    const alternate=media&&rendered.current ? mountDirectedMedia(rendered.current,media,setMediaReady) : null;
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     const desktop=matchMedia('(min-width: 800px)');
     const state={progress:reduced.matches?1:0,explosion:0};
@@ -49,6 +53,7 @@ export function LiquidStage(){
 
     function paint(){
       const value=state.progress;
+      if(media)alternate?.seek(directedProgress(media,value,state.explosion));
       const next=value>=boundaries[4]?4:value>=boundaries[3]?3:value>=boundaries[2]?2:value>=boundaries[1]?1:0;
       if(next!==displayed){displayed=next;setPhase(next);}
       if(progress.current)progress.current.value=String(Math.round(value*100));
@@ -88,7 +93,7 @@ export function LiquidStage(){
     observer.observe(host);
     paint();
     const wait=window.setTimeout(()=>{
-      if(!visible||!desktop.matches||reduced.matches)return;
+      if(!visible||!desktop.matches||reduced.matches||media)return;
       try{if(acceleratedGraphics())enable3d();}catch{}
     },720);
 
@@ -150,9 +155,9 @@ export function LiquidStage(){
     return()=>{
       alive=false;commands.current=null;window.clearTimeout(wait);cancelAnimationFrame(frame);
       reduced.removeEventListener('change',onReduce);observer.disconnect();
-      animation?.kill();scroll?.kill();scene?.dispose();
+      animation?.kill();scroll?.kill();scene?.dispose();alternate?.dispose();
     };
-  },[]);
+  },[media]);
 
   function pointer(event:PointerEvent<HTMLDivElement>){
     if(event.pointerType!=='mouse')return;
@@ -160,7 +165,7 @@ export function LiquidStage(){
     tilt.current={x:(event.clientX-box.left)/box.width-.5,y:(event.clientY-box.top)/box.height-.5};
   }
 
-  return <div className={styles.visual} ref={stage} data-liquid-stage data-3d={engine} data-phase={phase}>
+  return <div className={styles.visual} ref={stage} data-liquid-stage data-3d={engine} data-rendered={mediaReady} data-phase={phase}>
     <div className={styles.artwork} onPointerMove={pointer} onPointerLeave={()=>{tilt.current={x:0,y:0};}}>
       <div className={styles.surface} aria-hidden="true"/>
       <div className={styles.fallback} aria-hidden="true">
@@ -169,6 +174,7 @@ export function LiquidStage(){
         <div className={styles.fragments}><i/><i/><i/><i/></div>
       </div>
       <div ref={graphics} className={styles.graphics} aria-hidden="true"/>
+      <div ref={rendered} className={styles.rendered} aria-hidden="true"/>
     </div>
     <div className={styles.player}>
       <button className={styles.playback} type="button" disabled={!ready} onClick={()=>commands.current?.toggle()} aria-label={playing?'Pausar animación':'Reproducir animación'}>{playing?'Ⅱ':'▶︎'}</button>
@@ -178,7 +184,7 @@ export function LiquidStage(){
         <input ref={progress} type="range" min="0" max="100" defaultValue="0" disabled={!ready} onChange={event=>commands.current?.seek(Number(event.target.value)/100)}/>
       </label>
       <span className={styles.phase}>{labels[phase]}</span>
-      {!engine&&<button className={styles.enable} type="button" disabled={!ready||loading} onClick={()=>commands.current?.enable3d()} aria-label="Activar vista 3D">{loading?'…':'3D'}</button>}
+      {!engine&&!mediaReady&&<button className={styles.enable} type="button" disabled={!ready||loading} onClick={()=>commands.current?.enable3d()} aria-label="Activar vista 3D">{loading?'…':'3D'}</button>}
     </div>
   </div>;
 }

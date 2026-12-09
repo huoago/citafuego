@@ -1,0 +1,117 @@
+.holiday{
+  --rose:#ff8ed2;
+  --cream:#fff1e7;
+  --dim:#d1b6cf;
+  --night:#09040e;
+  color:var(--cream);
+  background:var(--night);
+  font-family:'DM Sans Variable',Arial,sans-serif;
+}
+.hero{
+  position:relative;
+  display:grid;
+  grid-template-columns:minmax(0,1.55fr) minmax(300px,.86fr);
+  align-items:center;
+  gap:clamp(15px,3.2vw,47px);
+  width:min(100% - 7%,1440px);
+  margin:auto;
+  padding:clamp(28px,5.4vw,83px) 0 clamp(37px,6.4vw,92px);
+}
+.hero::before{content:'';position:absolute;inset:0 -3vw;pointer-events:none;background:radial-gradient(ellipse at 40% 56%,#33122e74,transparent 65%);}
+.heroCopy,.exhibit{position:relative;min-width:0;}
+.stage{
+  position:relative;
+  height:clamp(372px,47vw,665px);
+  isolation:isolate;
+  overflow:hidden;
+  border:1px solid #bd74a14f;
+  border-bottom-color:#a3609255;
+  background:#130a20;
+  border-radius:18px;
+  box-shadow:0 35px 75px #000a;
+}
+.stage::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px #09040eac;border-radius:inherit;}
+.sky{object-fit:cover;object-position:center;opacity:.83;z-index:-1;}
+.canvas,.rendered{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+.rendered{opacity:0;transition:opacity .35s;}
+.rendered[data-ready=true]{opacity:1;}
+.rendered>canvas,.rendered>video{width:100%;height:100%;object-fit:cover;}
+.hud{
+  position:absolute;
+  z-index:2;
+  top:12px;
+  left:12px;
+  width:min(225px,60%);
+  padding:8px 10px;
+  border:1px solid #e8a0dd42;
+  border-radius:7px;
+  background:#130b1ade;
+  color:#edcdea;
+  font:500 clamp(.57rem,1.1vw,.72rem)/1.5 ui-monospace,'SFMono-Regular',monospace;
+  backdrop-filter:blur(9px);
+}
+.hud>div{display:flex;justify-content:space-between;gap:8px;padding-bottom:4px;border-bottom:1px solid #a25b8a39;}
+.hud>div:first-child span{font-weight:750;color:#ffe3f4;}
+.hud time{color:#ffa8de;font-variant-numeric:tabular-nums;}
+.hud ol{list-style:none;padding:4px 0 0;margin:0;}
+.hud li{padding-inline:5px;opacity:.7;}
+.hud li[data-current=true]{opacity:1;color:#ffcfed;background:#ac417849;border-left:2px solid #ff90d7;padding-inline-start:3px;}
+.controls{padding:13px 0 0;}
+.holiday :is(.control,.scrollButton,.steps button,.giftButton){
+  display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-height:37px;
+  padding:0 9px;border:1px solid #cf91c06f;border-radius:7px;
+  background:#1a1126!important;color:#ffe8f6!important;font:700 .75rem/1.18 'DM Sans Variable',Arial,sans-serif;
+  cursor:pointer;
+}
+.holiday .control{width:37px;padding:0;font-size:1rem;}
+.holiday :is(.control,.scrollButton,.steps button,.giftButton):hover{background:#3d1e38!important;transform:none!important;}
+.holiday :is(.scrollButton,.steps button)[aria-pressed=true]{background:#ec9ad2!important;color:#211021!important;border-color:#ffb4e9;}
+.holiday .slider{flex:1 1 100px;min-width:65px;accent-color:#f68bd2;cursor:ew-resize;margin:0 3px;}
+.holiday .giftButton{position:absolute;left:7%;bottom:4%;z-index:2;padding-inline:10px;color:#ffdaef!important;background:#1b0d1ccc!important;}
+.holiday .giftButton span{color:#ff9bdb;}
+.steps{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;}
+.holiday .steps button{min-height:30px;padding:3px 7px;font-size:.7rem;}
+.description{margin:8px 0 0;color:var(--dim);font-size:.76rem;min-height:20px;}
+.back{display:inline-block;color:#eab9e2;text-decoration:none;font-size:.78rem;font-weight:720;margin-bottom:18px;}
+.back span{padding:0 4px;color:var(--rose);}
+.heroCopy h1,.featured h2{font-family:'Cormorant Garamond Variable',Georgia,serif;font-weight:620;letter-spacing:-.058em;line-height:.88;margin:0;color:var(--cream);}
+.heroCopy h1{font-size:clamp(4rem,6.3vw,8rem);}
+.heroCopy h1 em{color:var(--rose);font-weight:610;}
+.blessing{color:#eed9eb;margin:21px 0 15px;}
+.blessing p{font-size:clamp(.97rem,1.18vw,1.13rem);line-height:1.54;max-width:31ch;margin:0;transition:color .5s;}
+.blessing svg{width:153px;height:26px;color:var(--rose);margin:4px 0 0;overflow:visible;}
+.blessing path{stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 7px #ff7fce);transition:stroke-dashoffset 1.22s cubic-bezier(.26,.6,.34,1);}
+.hero:has([data-holiday-stage="4"]) .blessing p{color:#fff3ea;}
+.hero:has([data-holiday-stage="4"]) .blessing path{stroke-dashoffset:0;}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px 10px;}
+.primary,.secondary{display:inline-flex;align-items:center;gap:9px;min-height:43px;border:1px solid #ce8bb265;border-radius:7px;padding:0 11px;text-decoration:none;font-size:.82rem;font-weight:760;}
+.primary{background:#ffaadd;color:#251123;border-color:#ffc7e7;}
+.primary:hover{background:#ffc1e6;color:#251123;}
+.secondary{background:#1b1125;color:#ffdaef;}
+.secondary:hover{background:#3d1a35;color:#fff0f8;}
+.primary svg,.secondary svg{width:16px;height:16px;}
+.featured{width:min(100% - 7%,1440px);padding:clamp(24px,4.5vw,65px) 0 58px;margin:auto;border-top:1px solid #c08ab44d;scroll-margin-top:86px;}
+.featured h2{font-size:clamp(2.85rem,4.4vw,5.35rem);}
+.featured>div:nth-child(2){margin-top:20px;}
+.feature{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;min-height:96px;border:1px solid #c984b25b;background:linear-gradient(140deg,#24142e,#130c1c);border-radius:13px;padding:13px;color:#fff0fa;text-decoration:none;}
+.feature:hover{border-color:#ffa6df;background:#2e1a37;color:#fff2fb;}
+.feature svg{width:21px;height:21px;color:#fa9bd7;}
+.feature span{display:grid;gap:4px;}
+.feature small{font-size:.78rem;color:#d7b6d2;}
+.holiday :is(a,button,input):focus-visible{outline:2px solid #ffc7eb;outline-offset:3px;}
+@media(max-width:800px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:18px;}
+  .heroCopy{grid-row:1;}
+  .heroCopy h1{font-size:clamp(3.26rem,11vw,5.6rem);}
+  .heroCopy h1 em{display:inline;}
+  .blessing{margin:12px 0 5px;}
+  .blessing svg{height:17px;}
+  .back{margin-bottom:9px;}
+  .stage{height:clamp(340px,98vw,530px);}
+  .hud{left:7px;top:7px;padding:5px 7px;}
+}
+@media(prefers-reduced-motion:reduce){
+  .holiday *{animation:none!important;transition:none!important;}
+}
+.blessing{opacity:.83;transform:translateY(4px);transition:opacity .7s,transform .7s;}
+.hero:has([data-holiday-stage="4"]) .blessing{opacity:1;transform:translateY(0);}

@@ -1,0 +1,11 @@
+body:has([data-holiday]){background:#09040e;}
+body:has([data-holiday]) .globalSiteNav{background:#130a1aed;border-color:#44263e;box-shadow:none;}
+body:has([data-holiday]) .globalSiteNav .globalSiteBrand,
+body:has([data-holiday]) .globalSiteNav .globalSitePrimary a{color:#fff0fa;}
+body:has([data-holiday]) .globalSiteNav .globalSitePrimary a:hover{background:#43263f;color:#ffd9f2;}
+body:has([data-holiday]) .globalSiteNav .globalSitePrimary a[href="/tools"]{color:#2b1a30;}
+[data-holiday-directory].legalPage{background:#120a1a;color:#f1ddec;border-top:1px solid #6e3e63;border-radius:0;padding-block:25px;}
+[data-holiday-directory] :is(a,h2,.giftLead){color:#f6d6ed;}
+[data-holiday-directory] .giftTemplateCard{background:#21132a;color:#fff0f9;border-color:#805073;}
+[data-holiday-directory] .giftTemplateCard small{color:#dcc2d7;}
+body:has([data-holiday]) .globalSiteNav .globalSitePrimary a[aria-current=page]{background:#3b2036;color:#ffe2f2;}

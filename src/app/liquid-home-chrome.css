@@ -22,3 +22,5 @@ body:has([data-liquid-home]) .globalSiteMenuPanel .globalLiquidMenuLink{display:
   body:has([data-liquid-home]) .globalMobileTools a svg{display:block;width:17px;height:17px}
   body:has([data-liquid-home]) .globalMobileTools a span{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
 }
+body:has([data-liquid-home]),[data-liquid-home]{background:#f7f7f7!important;}
+body:has([data-liquid-home]) .globalSiteNav{background:#f7f7f7ed;}

@@ -1,4 +1,7 @@
 import Link from 'next/link';
+import {HolidayExperience} from '@/components/holiday/holiday-experience';
+import '../../brand-utilities.css';
+import './holiday-chrome.css';
 import type { Metadata } from 'next';
 import { publicMetadata, absoluteUrl } from '@/lib/seo';
 
@@ -22,16 +25,19 @@ const tools=[
 ] as const;
 
 export default function NavidadPage(){
-  return <main className="legalPage">
+  return <main>
+    <HolidayExperience/>
+    <div className="legalPage" data-holiday-directory>
 
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumb)}} />
     <p className="eyebrow">🎄 CitaFuego Gifts · Navidad 2026</p>
-    <h1>Navidad 2026: Calendario de Adviento, Amigo Secreto y Regalos Gratis</h1>
+    <h2>Navidad 2026: Calendario de Adviento, Amigo Secreto y Regalos Gratis</h2>
     <p className="giftLead">Gratis. Sin registro. Sin descargar aplicaciones. Organiza toda tu Navidad en un solo lugar.</p>
     <div className="giftTemplateGrid">
       {tools.map(([emoji,name,desc,href])=><Link key={name} className="giftTemplateCard" href={href}><span className="giftTemplateEmoji">{emoji}</span><strong>{name}</strong><small>{desc}</small></Link>)}
     </div>
     <p><Link href="/gifts/temas">Explorar muestras de temas navideños</Link> · <Link href="/gifts/new-year-wishes">Muro de deseos de Año Nuevo</Link></p>
     <p><Link href="/gifts">Todos los regalos</Link> · <Link href="/events">Calendario de eventos</Link> · <Link href="/gifts/amigo-secreto">Amigo Secreto</Link></p>
+    </div>
   </main>;
 }
