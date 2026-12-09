@@ -35,7 +35,7 @@ function Stage({settings,label,enabled}:{settings:StudioSettings;label:string;en
   },[enabled]);
   const list=settings.mode==='hero'||settings.mode==='team'||settings.mode==='rooms'?colors:settings.mode==='review'||settings.mode==='cta'?[colors[1],colors[3]]:[settings.mode==='custom'?settings.color:settings.mode==='creative'||settings.mode==='desk'?colors[4]:colors[0]];
   return <div className={styles.stage} data-mode={settings.mode} data-finish={settings.finish} data-ready={ready&&enabled} role="img" aria-label={label}>
-    <div className={styles.fallback} aria-hidden="true">{list.map((color,i)=><div className={styles.mascot} key={i} style={{'--robot-color':color,'--eye-size':settings.eyes==='happy'?'6px':settings.eyes==='focus'?'10px':'16px'} as CSSProperties}><div className={styles.head}><span><i/><i/></span></div><div className={styles.body}/><div className={styles.feet}/></div>)}</div>
+    <div className={styles.fallback} aria-hidden="true">{settings.mode==='hero'&&<><div className={styles.starTunnel}/><div className={styles.studioFloor}/></>}{list.map((color,i)=><div className={styles.mascot} key={i} style={{'--robot-color':color,'--eye-size':settings.eyes==='happy'?'6px':settings.eyes==='focus'?'10px':'16px'} as CSSProperties}><div className={styles.head}><span><i/><i/></span></div><div className={styles.body}/><div className={styles.feet}/>{settings.mode==='hero'&&i%2===0&&<div className={styles.miniDesk}><i/><b/></div>}</div>)}</div>
     <div className={styles.canvas} ref={host} aria-hidden="true"/>
   </div>;
 }
@@ -43,10 +43,22 @@ function Stage({settings,label,enabled}:{settings:StudioSettings;label:string;en
 export function RobotStudio(){
   const [active,setActive]=useState(0);
   const [enabled,setEnabled]=useState(false);
+  const userChoice=useRef(false);
   const [color,setColor]=useState(colors[0]);const [eyes,setEyes]=useState<StudioSettings['eyes']>('calm');
   const [finish,setFinish]=useState<StudioSettings['finish']>('gloss');
   const [approved,setApproved]=useState(false);const [room,setRoom]=useState(0);
   const stepsRef=useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    // Start the full studio automatically on capable desktops, after essential page work.
+    // A lightweight animated CSS stage remains available on every device.
+    const connection=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection;
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches||connection?.saveData||!matchMedia('(min-width: 900px) and (pointer: fine)').matches||(navigator.hardwareConcurrency||2)<4)return;
+    let idle=0,timeout=0;
+    const start=()=>{if(!userChoice.current&&!document.hidden)setEnabled(true);};
+    const schedule=()=>{if('requestIdleCallback' in window)idle=window.requestIdleCallback(start,{timeout:2500});else timeout=globalThis.setTimeout(start,1200);};
+    if(document.readyState==='complete')schedule();else window.addEventListener('load',schedule,{once:true});
+    return()=>{window.removeEventListener('load',schedule);if(idle)window.cancelIdleCallback(idle);clearTimeout(timeout);};
+  },[]);
   useEffect(()=>{
     const node=stepsRef.current;if(!node)return;
     const sections=Array.from(node.querySelectorAll<HTMLElement>('[data-studio-step]'));
@@ -72,7 +84,7 @@ export function RobotStudio(){
       <p>Regalos digitales, astrología, cultura oriental y herramientas para dar forma a tus ideas.</p>
       <div className={styles.actions}><Link prefetch={false} href="/gifts/crear" className={styles.button}>Crear una sorpresa ↗</Link><a href="#studio-tools" className={styles.secondary}>Descubrir el estudio ↓</a></div>
       <Stage enabled={enabled} settings={settings('hero')} label="Seis personajes CitaFuego en un estudio blanco con estrellas en movimiento"/>
-      <div className={styles.stageCaption}><button type="button" className={styles.textLink} aria-pressed={enabled} onClick={()=>setEnabled(v=>!v)}>{enabled?"Desactivar 3D":"Activar estudio 3D"}</button><span>01 — El estudio</span><span>Regalos · Cultura · Creación</span></div>
+      <div className={styles.stageCaption}><button type="button" className={styles.textLink} aria-pressed={enabled} onClick={()=>{userChoice.current=true;setEnabled(v=>!v);}}>{enabled?"Desactivar 3D":"Activar estudio 3D"}</button><span>01 — El estudio</span><span>Regalos · Cultura · Creación</span></div>
     </section>
     <section id="studio-tools" className={styles.section}>
       <p className={styles.eyebrow}>06 / MÓDULOS CONECTADOS</p><h2>Todo un universo.<br/>Una sola entrada.</h2>
