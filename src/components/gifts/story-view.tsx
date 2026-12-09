@@ -32,7 +32,7 @@ export function StoryView({story}:{story:Story}){
  const photos=story.photos;const current=story.questions[question];const touch=useRef(0);
  const advance=(delta:number)=>setPhoto(i=>(i+delta+photos.length)%photos.length);
  function answer(){if(!current||choice===null)return;if(choice!==current.correct){setError('Casi… inténtalo otra vez ♥');return;}setError('');setChoice(null);if(question+1===story.questions.length)setUnlocked(true);else setQuestion(i=>i+1);}
- if(!opened)return <div className={styles.opening}><small>CITAFUEGO · UN RECUERDO HECHO CON CARIÑO</small><button type="button" className={styles.heart} aria-label="Abrir nuestro regalo" onClick={()=>setOpened(true)}>♡</button><h2>Para {story.recipient}</h2><p>Toca el corazón para abrir un pedacito de nuestros recuerdos.</p></div>;
+ if(!opened)return <div className={styles.opening}><small>CITAFUEGO · UN RECUERDO HECHO CON CARIÑO</small><button type="button" className={styles.heart} aria-label="Abrir nuestro regalo" onClick={()=>setOpened(true)}><span aria-hidden="true">♡</span></button><h2>Para {story.recipient}</h2><p>Toca el corazón para abrir un pedacito de nuestros recuerdos.</p></div>;
  return <article className={styles.story} data-story-opened>
  <header className={styles.cover}>{story.cover?<img src={story.cover} alt="Nuestra fotografía de portada"/>:null}<div><small>UN REGALO PARA TI</small><h1>{story.title}</h1><p>{story.sender} &amp; {story.recipient}</p><time>{story.since}</time></div></header>
  {story.song&&<Audio source={story.song} title={story.songTitle||'Nuestra canción'}/>}
