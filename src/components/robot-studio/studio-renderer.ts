@@ -13,7 +13,7 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
   const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
   const adapter=debug?String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)):'';
   const software=/swiftshader|llvmpipe|softpipe|software rasterizer/i.test(adapter);
-  const maxRatio=software?.65:Math.min(devicePixelRatio,1.5);
+  const maxRatio=software?.5:Math.min(devicePixelRatio,1.5);
   let renderRatio=maxRatio;
   renderer.setPixelRatio(renderRatio);renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.01;
@@ -21,13 +21,13 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
   const scene=new THREE.Scene();scene.background=new THREE.Color('#f6f6f5');
   const camera=new THREE.PerspectiveCamera(37,1,.1,100);
   const pmrem=new THREE.PMREMGenerator(renderer), environment=new RoomEnvironment();
-  const env=pmrem.fromScene(environment,.035,.1,30,{size:128});scene.environment=env.texture;environment.dispose();pmrem.dispose();
+  const env=pmrem.fromScene(environment,.035,.1,30,{size:software?64:128});scene.environment=env.texture;environment.dispose();pmrem.dispose();
   scene.add(new THREE.HemisphereLight(0xffffff,0xaab1bd,1.2));
   const key=new THREE.DirectionalLight(0xfff3e3,2.6);key.position.set(-4,7,5);scene.add(key);
   const fill=new THREE.DirectionalLight(0xffffff,.95);fill.position.set(2,4,6);scene.add(fill);
   const rim=new THREE.DirectionalLight(0xc2ddff,2.1);rim.position.set(6,3,-5);scene.add(rim);
-  const box=new RoundedBoxGeometry(1,1,1,software?2:5,.20);
-  const headShape=new RoundedBoxGeometry(1,1,1,software?3:7,.31);
+  const box=new RoundedBoxGeometry(1,1,1,software?1:5,.20);
+  const headShape=new RoundedBoxGeometry(1,1,1,software?2:7,.31);
   const capsule=new THREE.CapsuleGeometry(.5,.38,software?3:6,software?8:16);
   const ringGeo=new THREE.TorusGeometry(.38,.05,software?5:8,software?16:32);
   const sphere=new THREE.SphereGeometry(1,software?12:24,software?8:16);
@@ -146,7 +146,7 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
   }
   // Static geometries can be removed from every visible render's draw-call list.
   batch(rooms,new Set<THREE.Object3D>(roomTargets));batch(board,new Set<THREE.Object3D>(ticks));screenCards.children.forEach(card=>batch(card));
-  const count=700,positions=new Float32Array(count*3);
+  const count=software?360:700,positions=new Float32Array(count*3);
   let seed=1234;const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
   for(let i=0;i<count;i++){const a=random()*Math.PI*2,r=1.5+random()*13;positions[i*3]=Math.cos(a)*r;positions[i*3+1]=1+Math.abs(Math.sin(a)*r);positions[i*3+2]=-random()*58;}
   const starGeo=new THREE.BufferGeometry();starGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xe1eaff,size:.06,sizeAttenuation:true,transparent:true,opacity:.85}));scene.add(stars);
@@ -155,6 +155,7 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
   let frame=0,last=0,t=0,visible=false,dead=false,firstFrame=true;const motion=matchMedia('(prefers-reduced-motion: reduce)');
   let resizeRevision=0,drawnRevision=-1,previousSettings:StudioSettings|undefined;
   let slowFrames=0,fastFrames=0,lastQualityChange=0;
+  const materialKeys=Array<string>(robots.length).fill('');
   const originalGeometries=[box,headShape,capsule,ringGeo,sphere,shadowGeo];
   function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();resizeRevision++;}
   const ro=new ResizeObserver(resize);ro.observe(host);resize();
@@ -166,12 +167,14 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
   const palette=new THREE.Color(),bg=new THREE.Color();
   function draw(now:number){
     if(dead||!visible)return;frame=requestAnimationFrame(draw);
-    const elapsed=Math.max(0,now-last),dt=Math.min(.10,elapsed/1000);last=now;if(!motion.matches)t+=dt;
+    const elapsed=Math.max(0,now-last),dt=Math.min(.25,elapsed/1000);last=now;if(document.hidden)return;
+    if(!motion.matches)t+=dt;
+    const damping=(rate:number)=>motion.matches||firstFrame?1:1-Math.exp(-rate*dt);
     if(!motion.matches&&!firstFrame){
       slowFrames=elapsed>34?slowFrames+1:Math.max(0,slowFrames-1);
       fastFrames=elapsed<19?fastFrames+1:0;
-      if(now-lastQualityChange>1800&&slowFrames>=8&&renderRatio>(software?.45:.65)){
-        renderRatio=Math.max(software?.45:.65,renderRatio*.82);renderer.setPixelRatio(renderRatio);resize();slowFrames=0;fastFrames=0;lastQualityChange=now;
+      if(now-lastQualityChange>1800&&slowFrames>=8&&renderRatio>(software?.35:.65)){
+        renderRatio=Math.max(software?.35:.65,renderRatio*.82);renderer.setPixelRatio(renderRatio);resize();slowFrames=0;fastFrames=0;lastQualityChange=now;
       }else if(now-lastQualityChange>5000&&fastFrames>=160&&renderRatio<maxRatio){
         renderRatio=Math.min(maxRatio,renderRatio*1.1);renderer.setPixelRatio(renderRatio);resize();fastFrames=0;lastQualityChange=now;
       }
@@ -188,9 +191,9 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
     const isoFit=Math.max(1,1.36/camera.aspect);
     const tx=iso?6.8*isoFit:m==='automation'?.65:0,ty=iso?12.5*isoFit:hero?2.95:customGroup?2.35:wide?2.6:m==='automation'?2.45:2.1;
     const tz=iso?12.5*isoFit:customGroup?groupDepth(8.05,7.4)+1.0:hero?groupDepth(8.5,6.9):wide?groupDepth(9.2,7.4):m==='automation'?groupDepth(4.0,5.45):5.8*fit;
-    target.set(tx+(motion.matches?0:pointer.x*.42),ty+(motion.matches?0:pointer.y*.24),tz);camera.position.lerp(target,motion.matches||firstFrame?1:.075);
-    look.lerp(lookTarget.set(m==='automation'?.1:0,iso?0:m==='automation'?1.05:.92,0),motion.matches||firstFrame?1:.1);camera.lookAt(look);
-    (scene.background as THREE.Color).lerp(bg.set(iso?0x121923:hero?0x101528:0xf6f6f5),firstFrame||motion.matches?1:.09);
+    target.set(tx+(motion.matches?0:pointer.x*.42),ty+(motion.matches?0:pointer.y*.24),tz);camera.position.lerp(target,damping(4.68));
+    look.lerp(lookTarget.set(m==='automation'?.1:0,iso?0:m==='automation'?1.05:.92,0),damping(6.32));camera.lookAt(look);
+    (scene.background as THREE.Color).lerp(bg.set(iso?0x121923:hero?0x101528:0xf6f6f5),damping(5.66));
     stars.visible=hero;floor.visible=!iso;rooms.visible=iso;board.visible=boardMode;
     if(iso)roomEdges.forEach((edge,i)=>edge.color.set(i===s.room?0xffe4a6:edgeColors[i]));
     desks.visible=hero||m==='automation'||m==='creative'||m==='desk';desksList.forEach((d,i)=>{d.visible=hero||i===1;d.position.x=hero?(i*2-2.5)*1.30:(i-1)*2.2;d.position.z=hero?1.30:.20;d.scale.setScalar(hero?.66:1);const monitor=d.getObjectByName('workstation-monitor');if(monitor)monitor.visible=!(m==='automation'&&i===1);});
@@ -222,9 +225,9 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
       if(boardMode){x=1.6;z=.3;}
       if(m==='automation'){x=i===0?.75:-1.38;z=i===0?.88:-1.86;}
       if(m==='desk'){x=.85;z=.48;}
-      robot.root.position.lerp(robotTarget.set(x,0,z),motion.matches||firstFrame?1:.13);
+      robot.root.position.lerp(robotTarget.set(x,0,z),damping(8.36));
       const scale=iso?.67:customGroup?(i===selected?1.10:i%2===0?.92:1.02):custom?1.22:hero?.98:m==='automation'?(i===1?.80:1.35):1;
-      robot.root.scale.lerp(scaleTarget.setScalar(scale),motion.matches||firstFrame?1:.12);
+      robot.root.scale.lerp(scaleTarget.setScalar(scale),damping(7.67));
       robot.root.rotation.y=(m==='automation'?.24:0)+(customGroup?(i<selected?.11:i>selected?-.11:0):0)+(motion.matches?0:Math.sin(t*.72+i)*.08+pointer.x*.22);
       robot.body.position.y=motion.matches?0:Math.sin(t*1.65+i*.8)*.035+.04;
       robot.head.rotation.x=!motion.matches&&m==='review'&&s.approved?Math.sin(t*5)*.14:0;
@@ -235,14 +238,24 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
       robot.arms[1].rotation.z=motion.matches?.17:(m==='automation'||m==='desk'?.52+Math.sin(t*7)*.12:m==='review'&&s.approved?1.5+Math.sin(t*5)*.23:boardMode?1.2+Math.sin(t*1.5)*.28:hero&&i%2===1?1.6+Math.sin(t*3+i)*.25:.23+Math.sin(t*2+i)*.19);
       const blink=!motion.matches&&Math.sin(t*.82+i*1.3)>.992;
       robot.eyes.forEach((eye,j)=>{eye.scale.y=blink?.025:appearance?.eyes==='happy'?.085:appearance?.eyes==='focus'?.12:.19;eye.scale.x=appearance?.eyes==='happy'?.15:.095;eye.rotation.z=appearance?.eyes==='happy'?(j===0?-.25:.25):0;});
-      const color=appearance?.color??studioColors[i];const finishColor=palette.set(color);if(color!=='#e4e8ef'&&color!=='#25272e'&&(appearance?.finish??'gloss')==='gloss')finishColor.multiplyScalar(.71);robot.shade.color.lerp(finishColor,firstFrame||motion.matches?1:.18);robot.trim.color.copy(robot.shade.color);
-      const finish=appearance?.finish??'gloss';robot.shade.roughness=finish==='matte'?.7:finish==='jelly'?.09:.10;robot.trim.roughness=finish==='matte'?.65:.12;robot.trim.metalness=finish==='matte'?.05:.74;
-      robot.shade.clearcoat=finish==='matte'?0:1;robot.shade.clearcoatRoughness=.045;robot.shade.transmission=finish==='jelly'?.55:0;
-      robot.shade.metalness=finish==='jelly'||finish==='matte'?0:color==='#e4e8ef'?.90:.77;robot.shade.envMapIntensity=finish==='matte'?.55:1.35;
-      robot.shade.emissive.set(iso&&s.room===i?studioColors[i]:0x000000);robot.shade.emissiveIntensity=.28;
+      const color=appearance?.color??studioColors[i],finish=appearance?.finish??'gloss';
+      const highlighted=iso&&s.room===i,materialKey=color+'|'+finish+'|'+highlighted;
+      if(materialKeys[i]!==materialKey){
+        materialKeys[i]=materialKey;
+        robot.shade.roughness=finish==='matte'?.7:finish==='jelly'?.09:.10;robot.trim.roughness=finish==='matte'?.65:.12;robot.trim.metalness=finish==='matte'?.05:.74;
+        robot.shade.clearcoat=finish==='matte'?0:1;robot.shade.clearcoatRoughness=.045;robot.shade.transmission=finish==='jelly'?.55:0;
+        robot.shade.metalness=finish==='jelly'||finish==='matte'?0:color==='#e4e8ef'?.90:.77;robot.shade.envMapIntensity=finish==='matte'?.55:1.35;
+        robot.shade.emissive.set(highlighted?studioColors[i]:0x000000);robot.shade.emissiveIntensity=.28;
+      }
+      const finishColor=palette.set(color);if(color!=='#e4e8ef'&&color!=='#25272e'&&finish==='gloss')finishColor.multiplyScalar(.71);
+      if(!robot.shade.color.equals(finishColor)){
+        robot.shade.color.lerp(finishColor,damping(11.9));
+        if(Math.abs(robot.shade.color.r-finishColor.r)+Math.abs(robot.shade.color.g-finishColor.g)+Math.abs(robot.shade.color.b-finishColor.b)<.001)robot.shade.color.copy(finishColor);
+        robot.trim.color.copy(robot.shade.color);
+      }
     });
     renderer.render(scene,camera);
-    host.dataset.drawCalls=String(renderer.info.render.calls);host.dataset.triangles=String(renderer.info.render.triangles);
+    host.dataset.drawCalls=String(renderer.info.render.calls);host.dataset.triangles=String(renderer.info.render.triangles);host.dataset.pixelRatio=String(renderRatio);host.dataset.renderAdapter=software?'software':'hardware-or-unknown';
     previousSettings=s;drawnRevision=resizeRevision;
     if(host.dataset.renderedMode!==m)host.dataset.renderedMode=m;
     if(firstFrame){firstFrame=false;onReady?.();}
