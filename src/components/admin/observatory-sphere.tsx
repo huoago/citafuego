@@ -17,7 +17,7 @@ export function ObservatorySphere({activity,selected,onSelect}:SphereProps) {
     const ctx=canvas?.getContext('2d');
     if(!canvas||!ctx)return;
     const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-    const sampleSize=530+Math.min(160,Math.round(Math.log1p(activity)*16));
+    const sampleSize=950+Math.min(280,Math.round(Math.log1p(activity)*25));
     const points=Array.from({length:sampleSize},(_,index)=>{
       const latitude=Math.asin(1-2*(index+.5)/sampleSize), longitude=index*2.39996323;
       return {latitude,longitude,sector:Math.floor(((longitude% (2*Math.PI))/(2*Math.PI))*colors.length)};
@@ -89,15 +89,15 @@ export function ObservatorySphere({activity,selected,onSelect}:SphereProps) {
       previous=now;
       const step=reducedMotion.matches?0:(now-start)/1000;
       const cx=width/2,cy=height/2;
-      const radius=Math.min(width,height)*.318;
+      const radius=Math.min(width,height)*.35;
       const rotation=yaw+step*.14;
       const active=state.current.selected, emphasis=hover>=0?hover:active;
       ctx.clearRect(0,0,width,height);
       const halo=ctx.createRadialGradient(cx,cy,radius*.18,cx,cy,radius*1.55);
-      halo.addColorStop(0,'#26588b42');halo.addColorStop(.63,'#16294a46');halo.addColorStop(1,'#08132100');
+      halo.addColorStop(0,'#242e3a18');halo.addColorStop(.63,'#3341512b');halo.addColorStop(1,'#08132100');
       ctx.fillStyle=halo;ctx.fillRect(0,0,width,height);
       for(const roll of [-.62,.22,.86]){
-        ctx.beginPath();ctx.strokeStyle='#729ad454';
+        ctx.beginPath();ctx.strokeStyle='#71819326';
         ctx.ellipse(cx,cy,radius*1.42,radius*.54,roll,0,2*Math.PI);ctx.stroke();
       }
       projected=points.map(({latitude,longitude,sector})=>{
@@ -111,13 +111,13 @@ export function ObservatorySphere({activity,selected,onSelect}:SphereProps) {
         const a=projected[i],b=projected[i+13];
         if(a.depth<-.35||Math.hypot(a.x-b.x,a.y-b.y)>radius*.7)continue;
         ctx.globalAlpha=a.sector===emphasis?.48:.13;
-        ctx.strokeStyle=colors[a.sector];ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+        ctx.strokeStyle=a.sector===emphasis?colors[a.sector]:'#aeb9c5';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
       }
       for(const point of projected){
         const light=(point.depth+1)/2,featured=point.sector===emphasis;
         ctx.globalAlpha=(.15+.72*light)*(featured||emphasis<0?1:.49);
-        ctx.fillStyle=colors[point.sector];ctx.beginPath();
-        ctx.arc(point.x,point.y,.55+light*(featured?1.85:1.15),0,Math.PI*2);ctx.fill();
+        ctx.fillStyle=featured?colors[point.sector]:'#dce4ed';ctx.beginPath();
+        ctx.arc(point.x,point.y,.32+light*(featured?1.55:.66),0,Math.PI*2);ctx.fill();
       }
       ctx.globalAlpha=1;
     }
