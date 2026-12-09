@@ -47,7 +47,9 @@ export function LiquidStage({media}:{media?:DirectedMedia}){
     const desktop=matchMedia('(min-width: 800px)');
     const state={progress:reduced.matches?1:0,explosion:0};
     let displayed=-1,frame=0,last=0,sceneTime=0,visible=false,alive=true,requested=false;
-    let initialized=false,graphicsChecked=false,interacted=false,resumeWhenVisible=false;
+    let initialized=false,graphicsChecked=false,interacted=false,resumeWhenVisible=false,firstFrame=true;
+    let painted: {progress:number;explosion:number;x:number;y:number;width:number;height:number}|undefined;
+    let pendingPlay=false;
     let animation:{pause:()=>unknown;play:()=>unknown;restart:()=>unknown;progress:(n:number)=>unknown;kill:()=>void}|undefined;
     let scroll:{kill:()=>void}|undefined;
     let scene:ReturnType<typeof createLiquidScene>|undefined;
@@ -73,9 +75,9 @@ export function LiquidStage({media}:{media?:DirectedMedia}){
       void import('./liquid-renderer').then(({createLiquidScene})=>{
         if(!alive)return;
         scene=createLiquidScene(surface!);
-        setEngine(true);
+        firstFrame=true;painted=undefined;
         if(visible){cancelAnimationFrame(frame);last=performance.now();frame=requestAnimationFrame(render);}
-      }).catch(()=>{}).finally(()=>{if(alive)setLoading(false);});
+      }).catch(()=>{requested=false;}).finally(()=>{if(alive)setLoading(false);});
     }
 
     function render(now:number){
@@ -85,7 +87,13 @@ export function LiquidStage({media}:{media?:DirectedMedia}){
         const elapsed=Math.min(.05,Math.max(0,(now-last)*.001));
         last=now;
         if(playingState&&!reduced.matches)sceneTime+=elapsed;
-        scene.draw({time:sceneTime,progress:state.progress,explosion:state.explosion,...tilt.current});
+        const next={progress:state.progress,explosion:state.explosion,...tilt.current,width:surface!.clientWidth,height:surface!.clientHeight};
+        if(next.width<1||next.height<1)return;
+        const changed=!painted||Object.entries(next).some(([k,v])=>v!==painted![k as keyof typeof next]);
+        if(!playingState&&!changed&&!firstFrame)return;
+        scene.draw({time:sceneTime,progress:next.progress,explosion:next.explosion,x:next.x,y:next.y});
+        painted=next;
+        if(firstFrame){firstFrame=false;setEngine(true);}
       }
     }
 
@@ -103,13 +111,13 @@ export function LiquidStage({media}:{media?:DirectedMedia}){
 
     commands.current={
       seek(value){
-        interacted=true;resumeWhenVisible=false;animation?.pause();
+        interacted=true;resumeWhenVisible=false;pendingPlay=false;animation?.pause();
         animation?.progress(value);playingState=false;
         state.progress=value;state.explosion=0;paint();setPlaying(false);
       },
       toggle(){
         interacted=true;resumeWhenVisible=false;
-        if(!animation){initialize();return;}
+        if(!animation){pendingPlay=true;initialize();return;}
         if(playingState){
           animation.pause();playingState=false;setPlaying(false);
         }else{
@@ -123,7 +131,8 @@ export function LiquidStage({media}:{media?:DirectedMedia}){
         interacted=true;resumeWhenVisible=false;sceneTime=0;
         state.explosion=0;
         if(reduced.matches){state.progress=1;paint();return;}
-        animation?.restart();playingState=true;setPlaying(true);
+        if(!animation){state.progress=0;pendingPlay=true;paint();initialize();return;}
+        animation.restart();playingState=true;setPlaying(true);
       },
       enable3d,
     };
@@ -141,7 +150,7 @@ export function LiquidStage({media}:{media?:DirectedMedia}){
         playingState=false;setPlaying(false);
       }});
       animation.progress(requestedProgress);
-      if(visible&&!interacted&&!reduced.matches){animation.play();playingState=true;setPlaying(true);}
+      if(visible&&(!interacted||pendingPlay)&&!reduced.matches){pendingPlay=false;animation.play();playingState=true;setPlaying(true);}
       scroll=ScrollTrigger.create({
         trigger:host!.closest('[data-liquid-hero]')??host!,
         start:'top top+=68',end:'bottom top+=110',
@@ -149,7 +158,7 @@ export function LiquidStage({media}:{media?:DirectedMedia}){
           if(reduced.matches)return;
           // Scroll reveals the sequence and then spreads the assembled modules.
           const scrollValue=Math.min(1,Math.max(0,trigger.progress));
-          if(trigger.progress>.035){
+          if(trigger.progress>.035||trigger.direction<0){
             if(playingState){animation?.pause();playingState=false;setPlaying(false);}
             state.progress=ease(scrollValue,.035,.72);
           }
