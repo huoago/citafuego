@@ -9,6 +9,11 @@ import { ANALYTICS_CONSENT_EVENT, ANALYTICS_CONSENT_KEY, analyticsConsent } from
 
 const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() ?? '';
 
+function isPrivatePage(path: string | null) {
+  return path === '/admin' || path?.startsWith('/admin/') ||
+    localConversionPaths.has(path ?? '') || isToolWidget(path ?? '');
+}
+
 function loadGtag() {
   if (!measurementId || document.getElementById('cf-ga4')) return;
   const script = document.createElement('script');
@@ -29,16 +34,16 @@ function loadGtag() {
 
 export function GoogleAnalytics() {
   const pathname = usePathname();
-  const privateTools = (localConversionPaths.has(pathname ?? '') || isToolWidget(pathname ?? ''));
+  const privatePage = isPrivatePage(pathname);
   useEffect(() => {
     if (!measurementId) return;
-    Object.assign(window, { [`ga-disable-${measurementId}`]: privateTools });
-    if (privateTools) return;
+    Object.assign(window, { [`ga-disable-${measurementId}`]: privatePage });
+    if (privatePage) return;
     if (analyticsConsent() === 'granted') loadGtag();
     const onChange = () => { if (analyticsConsent() === 'granted') loadGtag(); };
     window.addEventListener(ANALYTICS_CONSENT_EVENT, onChange);
     return () => window.removeEventListener(ANALYTICS_CONSENT_EVENT, onChange);
-  }, [privateTools]);
+  }, [privatePage]);
   return null;
 }
 
@@ -49,7 +54,7 @@ export function AnalyticsConsentBanner() {
     const frame = requestAnimationFrame(() => setVisible(analyticsConsent() === null));
     return () => cancelAnimationFrame(frame);
   }, []);
-  if (!visible || (localConversionPaths.has(pathname ?? '') || isToolWidget(pathname ?? ''))) return null;
+  if (!visible || isPrivatePage(pathname)) return null;
 
   function choose(value: 'granted' | 'denied') {
     try { localStorage.setItem(ANALYTICS_CONSENT_KEY, value); } catch { /* no storage */ }
