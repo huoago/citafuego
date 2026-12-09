@@ -16,7 +16,7 @@ const steps:{mode:StudioMode;kicker:string;title:string;copy:string;href:string;
   {mode:'desk',kicker:'05 / PRODUCTOS',title:'Diseña algo que sea tuyo.',copy:'Agendas, calendarios e informes digitales. Explora los productos y sus opciones de personalización.',href:'/shop',cta:'Ver tienda'},
 ];
 const initial:StudioSettings={mode:'hero',color:colors[0],eyes:'calm',finish:'gloss',approved:false,room:0};
-function Stage({settings,label,enabled}:{settings:StudioSettings;label:string;enabled:boolean}){
+function Stage({settings,label,enabled,onRoom}:{settings:StudioSettings;label:string;enabled:boolean;onRoom?:(i:number)=>void}){
   const host=useRef<HTMLDivElement>(null);const config=useRef(settings);
   const [ready,setReady]=useState(false);
   useEffect(()=>{config.current=settings;},[settings]);
@@ -27,12 +27,12 @@ function Stage({settings,label,enabled}:{settings:StudioSettings;label:string;en
       if(!entry.isIntersecting||started)return;started=true;observer.disconnect();
       void import('./studio-renderer').then(({mountStudio})=>{
         if(disposed)return;
-        cleanup=mountStudio(node,()=>config.current);setReady(true);
+        cleanup=mountStudio(node,()=>config.current,onRoom);setReady(true);
       }).catch(()=>{if(!disposed)setReady(false);});
     },{rootMargin:'160px'});
     observer.observe(node);
     return()=>{disposed=true;observer.disconnect();cleanup?.();};
-  },[enabled]);
+  },[enabled,onRoom]);
   const list=settings.mode==='hero'||settings.mode==='team'||settings.mode==='rooms'?colors:settings.mode==='review'||settings.mode==='cta'?[colors[1],colors[3]]:[settings.mode==='custom'?settings.color:settings.mode==='creative'||settings.mode==='desk'?colors[4]:colors[0]];
   return <div className={styles.stage} data-mode={settings.mode} data-finish={settings.finish} data-ready={ready&&enabled} role="img" aria-label={label}>
     <div className={styles.fallback} aria-hidden="true">{settings.mode==='hero'&&<><div className={styles.starTunnel}/><div className={styles.studioFloor}/></>}{list.map((color,i)=><div className={styles.mascot} key={i} style={{'--robot-color':color,'--eye-size':settings.eyes==='happy'?'6px':settings.eyes==='focus'?'10px':'16px'} as CSSProperties}><div className={styles.head}><span><i/><i/></span></div><div className={styles.body}/><div className={styles.feet}/>{settings.mode==='hero'&&i%2===0&&<div className={styles.miniDesk}><i/><b/></div>}</div>)}</div>
@@ -54,7 +54,7 @@ export function RobotStudio(){
     const connection=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection;
     if(matchMedia('(prefers-reduced-motion: reduce)').matches||connection?.saveData||!matchMedia('(min-width: 900px) and (pointer: fine)').matches||(navigator.hardwareConcurrency||2)<4)return;
     let idle=0,timeout=0;
-    const start=()=>{if(!userChoice.current&&!document.hidden)setEnabled(true);};
+    const start=()=>{if(userChoice.current||document.hidden)return;try{const gl=document.createElement('canvas').getContext('webgl2');if(!gl)return;const info=gl.getExtension('WEBGL_debug_renderer_info');const adapter=info?String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)):'';gl.getExtension('WEBGL_lose_context')?.loseContext();if(/swiftshader|llvmpipe|softpipe|software rasterizer/i.test(adapter))return;setEnabled(true);}catch{/* Preserve the lightweight scene if graphics are unavailable. */}};
     const schedule=()=>{if(typeof window.requestIdleCallback==='function')idle=window.requestIdleCallback(start,{timeout:2500});else timeout=window.setTimeout(start,1200);};
     if(document.readyState==='complete')schedule();else window.addEventListener('load',schedule,{once:true});
     return()=>{window.removeEventListener('load',schedule);if(idle)window.cancelIdleCallback(idle);clearTimeout(timeout);};
@@ -124,7 +124,7 @@ export function RobotStudio(){
     </section>
     <section className={styles.section} id="studio-rooms">
       <p className={styles.eyebrow}>VIRTUAL STUDIO / 06 ROOMS</p><h2>El estudio, desde arriba.</h2><p>Explora los espacios y entra directamente a cada herramienta.</p>
-      <div className={styles.rooms}><Stage enabled={enabled} settings={settings('rooms')} label="Vista isométrica de los seis espacios"/>
+      <div className={styles.rooms}><Stage enabled={enabled} onRoom={setRoom} settings={settings('rooms')} label="Vista isométrica de los seis espacios"/>
         <div className={styles.roomList}>{names.map((n,i)=><button key={n} type="button" aria-pressed={room===i} onFocus={()=>setRoom(i)} onPointerEnter={()=>setRoom(i)} onClick={()=>setRoom(i)}><span style={{background:colors[i]}}/>{n}<span>↗</span></button>)}
           <div className={styles.roomDetail} aria-live="polite"><strong>{names[room]}</strong><p>{descriptions[room]}</p><Link prefetch={false} href={links[room]} className={styles.button}>Entrar ↗</Link></div>
         </div>
