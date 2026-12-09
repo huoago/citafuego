@@ -35,11 +35,18 @@ try{
  await page.screenshot({path:out+'/neural.png',fullPage:true});
  await page.locator('input[type=file]').setInputFiles({name:'synthetic-photo.png',mimeType:'image/png',buffer:Buffer.from(fixture,'base64')});
  await page.getByRole('radio',{name:/Reparación localizada/}).check();
- const brush=page.locator('svg[aria-label="Marcar zona dañada"]');await brush.scrollIntoViewIfNeeded();const b=await brush.boundingBox();
+ const brush=page.locator('svg[aria-label="Marcar zona dañada"]');await brush.evaluate(el=>el.scrollIntoView({block:'center',inline:'center',behavior:'instant'}));await page.waitForFunction(()=>{const e=document.querySelector('svg[aria-label="Marcar zona dañada"]');if(!e)return false;const b=e.getBoundingClientRect(),hit=document.elementFromPoint(b.left+b.width*40/300,b.top+b.height*40/220);return !!hit&&e.contains(hit);});const b=await brush.boundingBox();
  assert(b,'Missing brush stage');await page.mouse.move(b.x+b.width*40/300,b.y+b.height*40/220);await page.mouse.down();await page.mouse.move(b.x+b.width*40/300,b.y+b.height*180/220,{steps:20});await page.mouse.up();
- await page.getByRole('button',{name:'Restaurar en un clic'}).click();await page.getByAltText('Fotografía mejorada',{exact:true}).waitFor({timeout:20000});
+ assert(Number(await brush.getAttribute('data-strokes'))>0,'No brush stroke reached the canvas');
+ await page.screenshot({path:out+'/manual-mask.png',fullPage:true});
+ await page.getByRole('button',{name:'Restaurar en un clic'}).click();
+ try{await page.getByAltText('Fotografía mejorada',{exact:true}).waitFor({timeout:20000});}catch(e){await page.screenshot({path:out+'/manual-failure.png',fullPage:true});throw Error('Masked repair failed: '+(await page.locator('[role=status]').allTextContents()).join(' | '),{cause:e});}
  assert(uploads===0,'Neural or masked workflow uploaded image');
  await page.screenshot({path:out+'/manual.png',fullPage:true});
+ await page.getByRole('radio',{name:/Desenfoque suave/}).check();
+ await page.getByRole('button',{name:'Restaurar en un clic'}).click();
+ await page.getByAltText('Fotografía mejorada',{exact:true}).waitFor({timeout:20000});
+ await page.screenshot({path:out+'/deblur.png',fullPage:true});
  const r=await context.request.post(base+'/api/tools/photo-restoration',{data:Buffer.from(fixture,'base64'),headers:{'Content-Type':'image/png'}});
  assert(r.status()===503,'Unconfigured inference endpoint did not fail closed');
  await context.close();console.log('Local photo enhancement, pixel comparison, download and disabled AI endpoint verified.');
