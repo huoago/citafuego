@@ -16,6 +16,7 @@ export function CommandEffects({data,selected,onSelect}:{data:ObservatoryData;se
   const [mode,setMode]=useState<Mode>('network');
   const [paused,setPaused]=useState(false);
   const [fracture,setFracture]=useState(0);
+  const [spread,setSpread]=useState(1);
   const [date,setDate]=useState('');
   const [zoom,setZoom]=useState(false);
   const [focus,setFocus]=useState(false);
@@ -62,7 +63,13 @@ export function CommandEffects({data,selected,onSelect}:{data:ObservatoryData;se
           </svg>
           {metrics.map((m,i)=><button type="button" className={styles.node} key={m.name} aria-pressed={selected===i} onClick={()=>onSelect(selected===i?-1:i)} style={{'--x':(50+Math.cos(i*Math.PI/3-Math.PI/2)*34)+'%','--y':(50+Math.sin(i*Math.PI/3-Math.PI/2)*37)+'%','--signal':palette[i]} as CSSProperties}><small>{m.name}</small><strong>{m.value}</strong></button>)}
         </div>:mode==='code'?<div className={styles.codeBody}>
-          <div className={styles.codeCloud} aria-hidden="true">{Array.from({length:28},(_,i)=><span key={i} style={{color:palette[i%6]}}>{codeLines[i%6]}</span>)}</div>
+          <div className={styles.codeCloud} aria-hidden="true">
+            {Array.from({length:26},(_,i)=>{
+              const y=(i-12.5)/13;
+              const width=Math.sqrt(Math.max(0,1-y*y));
+              return <span key={i} style={{'--band':(width*96)+'%',color:i%4===0?'#d8e8df':palette[i%6]}}>{codeLines[i%6].repeat(3)}</span>;
+            })}
+          </div>
           <div className={styles.codeCore}><small>AGGREGATE / READ ONLY</small><strong>{current?.value??fmt.format(data.active)}</strong><span>{current?.name??'Usuarios activos'}</span></div>
         </div>:mode==='fracture'?<div className={styles.fracture}>
           <svg viewBox="0 0 520 300" aria-hidden="true">
@@ -71,7 +78,11 @@ export function CommandEffects({data,selected,onSelect}:{data:ObservatoryData;se
           </svg>
           <label>Dispersión de partículas <input aria-label="Dispersión de partículas" type="range" min="0" max="100" value={Math.round(fracture*100)} onChange={e=>setFracture(Number(e.target.value)/100)}/></label>
           <div className={styles.fractureActions}><button type="button" onClick={()=>setFracture(1)}>Dispersar</button><button type="button" onClick={()=>setFracture(0)}>Reunir</button></div>
-        </div>:<div className={styles.layers}>{metrics.map((m,i)=><button type="button" key={m.name} aria-pressed={selected===i} onClick={()=>onSelect(selected===i?-1:i)} style={{'--layer':i,'--signal':palette[i]} as CSSProperties}><span>0{i+1} / {m.name}</span><strong>{m.value}</strong></button>)}</div>}
+        </div>:<div className={styles.layerWorkspace}>
+          <div className={styles.layers} data-spread={spread===0?'closed':'open'} style={{'--spread':spread} as CSSProperties}>{metrics.map((m,i)=><button type="button" key={m.name} aria-pressed={selected===i} onClick={()=>onSelect(selected===i?-1:i)} style={{'--layer':i,'--signal':palette[i]} as CSSProperties}><span>0{i+1} / {m.name}</span><strong>{m.value}</strong></button>)}</div>
+          <label className={styles.layerControl}>Separación de capas<input aria-label="Separación de capas" type="range" min="0" max="100" value={Math.round(spread*100)} onChange={e=>setSpread(Number(e.target.value)/100)}/></label>
+          <div className={styles.fractureActions}><button type="button" onClick={()=>setSpread(0)}>Reunir capas</button><button type="button" onClick={()=>setSpread(1)}>Expandir capas</button></div>
+        </div>}
         <div className={styles.bottom}>{current?current.name+' · '+current.value:'Selección de métricas sincronizada con el centro de mando'}</div>
       </div>
       <div className={styles.flow}><h3>Flujo comercial</h3><small>Etapas agregadas, no seguimiento individual</small>{flow.map(([label,value],i)=><div className={styles.flowItem} key={label} style={{'--signal':palette[i]} as CSSProperties}><span>0{i+1} / {label}</span><strong>{fmt.format(value)}</strong></div>)}<div className={styles.terminal}><small>AGGREGATE TELEMETRY</small>{codeLines.map(line=><code key={line}>{line}</code>)}</div></div>
