@@ -12,3 +12,6 @@
 :global(.adminLayout) .whiteChart strong,:global(.adminLayout) .whiteChart label{color:#273b34!important}
 :global(.adminLayout) .panel header select{background:#18222a!important;color:#e0e9ee!important;-webkit-text-fill-color:#e0e9ee!important}
 :global(.adminLayout) .whiteChart select{background:#e7eeea!important;color:#20372f!important;-webkit-text-fill-color:#20372f!important}
+
+.panel svg.ribbonVisual{height:clamp(62px,8vw,104px);width:100%;overflow:visible}.stageStats button{padding:7px 10px}.stageStats strong{font-variant-numeric:tabular-nums}.stageStats small{letter-spacing:.05em}
+@media(max-width:620px){.panel svg.ribbonVisual{height:72px}}
