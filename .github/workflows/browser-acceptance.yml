@@ -35,6 +35,7 @@ jobs:
           npm install --no-save --package-lock=false playwright@latest
           npx playwright install --with-deps chromium
       - name: Start app
+        id: start_app
         shell: bash
         run: |
           npm run start >/tmp/citafuego-browser.log 2>&1 &
@@ -49,7 +50,7 @@ jobs:
           E2E_BASE_URL: http://127.0.0.1:3000
         run: node e2e/browser-smoke.mjs
       - name: Reference-scene visual acceptance
-        if: success() || failure()
+        if: always() && steps.start_app.outcome == 'success'
         env:
           E2E_BASE_URL: http://127.0.0.1:3000
         run: node e2e/visual-smoke.mjs
@@ -59,7 +60,7 @@ jobs:
           E2E_BASE_URL: http://127.0.0.1:3000
         run: node e2e/motion-smoke.mjs
       - name: Private gift story browser fixture
-        if: success() || failure()
+        if: always() && steps.start_app.outcome == 'success'
         env:
           E2E_BASE_URL: http://127.0.0.1:3000
         run: node e2e/story-smoke.mjs
