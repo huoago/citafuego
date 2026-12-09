@@ -82,6 +82,14 @@ try{
   const effects=admin.locator('[data-command-effects]');
   for(const mode of ['Red','Code body','Layer explode','Particle fracture']){
     await effects.getByRole('button',{name:mode,exact:true}).click();
+    if(mode==='Layer explode'){
+      const layers=effects.getByRole('slider',{name:'Separación de capas'});
+      await effects.getByRole('button',{name:'Reunir capas',exact:true}).click();
+      assert(await layers.inputValue()==='0','Layer stack did not collapse');
+      await effects.screenshot({path:out+'/admin-layer-collapsed.png'});
+      await effects.getByRole('button',{name:'Expandir capas',exact:true}).click();
+      assert(await layers.inputValue()==='100','Layer stack did not expand');
+    }
     if(mode==='Particle fracture')await effects.getByRole('button',{name:'Dispersar',exact:true}).click();
     await effects.screenshot({path:out+'/admin-'+mode.toLowerCase().replaceAll(' ','-')+'.png'});
   }
