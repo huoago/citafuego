@@ -64,6 +64,7 @@ const privateRoutePatterns=[
   '/me/:path*',
   '/invitar/:path*',
   '/gifts/s/:path*',
+  '/gifts/historia/ver',
   '/gifts/amigo-secreto/e/:path*',
   '/gifts/ai-music',
   '/gifts/ai-video',
@@ -133,7 +134,7 @@ const nextConfig:NextConfig={
       {source:'/shop/:path*',headers:yapeSecurityHeaders},
       ...Array.from(localConversionPaths, source=>({source,headers:localConversionHeaders})),
       ...privateRoutePatterns.map((source)=>({source,headers:privateRouteHeaders})),
-      ...['/gifts/s/:path*', '/gifts/amigo-secreto/e/:path*'].map((source)=>({
+      ...['/gifts/s/:path*', '/gifts/amigo-secreto/e/:path*', '/gifts/historia/ver'].map((source)=>({
         source,headers:[{key:'Referrer-Policy',value:'no-referrer'}],
       })),
     ];
