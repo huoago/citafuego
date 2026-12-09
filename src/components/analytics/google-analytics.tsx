@@ -10,7 +10,7 @@ import { ANALYTICS_CONSENT_EVENT, ANALYTICS_CONSENT_KEY, analyticsConsent } from
 const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() ?? '';
 
 function isPrivatePage(path: string | null) {
-  return path === '/admin' || path?.startsWith('/admin/') ||
+  return path === '/admin' || path?.startsWith('/admin/') || path?.startsWith('/gifts/historia') ||
     localConversionPaths.has(path ?? '') || isToolWidget(path ?? '');
 }
 
