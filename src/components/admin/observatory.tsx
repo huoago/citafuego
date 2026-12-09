@@ -1,8 +1,9 @@
 'use client';
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { InterfaceIcon, type InterfaceIconName } from '@/components/interface/icon';
 import type { Currency, ObservatoryData, ObservatoryRange, Order } from '@/lib/admin/observatory';
+import { CommandEffects } from './command-effects';
 import { PerformanceChart, Sparkline } from './observatory-charts';
 import { ObservatorySphere, observatoryColors } from './observatory-sphere';
 import styles from './observatory.module.css';
@@ -80,6 +81,7 @@ function Donut({values,title}:{values:Record<string,number>;title:string}) {
 function Orders({orders}:{orders:Order[]|null}) {
   const [sort,setSort]=useState<{key:'created_at'|'amount_minor'|'status';ascending:boolean}>({key:'created_at',ascending:false});
   const [currency,setCurrency]=useState('all');
+  const [expanded,setExpanded]=useState<string|null>(null);
   const [search,setSearch]=useState('');
   if(!orders)return <p className={styles.empty}>El detalle de órdenes está disponible para los roles de pagos.</p>;
   const filtered=orders.filter(order=>(currency==='all'||currency===order.currency)&&
@@ -94,10 +96,10 @@ function Orders({orders}:{orders:Order[]|null}) {
     <div className={styles.orderControls}><input type="search" aria-label="Buscar orden" placeholder="ID, producto o proveedor" value={search} onChange={e=>setSearch(e.target.value)}/>
       <select aria-label="Filtrar moneda" value={currency} onChange={e=>setCurrency(e.target.value)}><option value="all">Todas las monedas</option><option>PEN</option><option>USD</option></select></div>
     <div className={styles.tableWrap}><table><thead><tr><th scope="col">Orden</th>{th('created_at','Fecha')}{th('amount_minor','Importe')}{th('status','Estado')}<th scope="col">Acción</th></tr></thead>
-      <tbody>{filtered.map(order=><tr key={order.id}><td><strong title={order.id}>#{order.id.slice(0,8)}</strong><small>{order.product_id}</small></td>
+      <tbody>{filtered.map(order=><Fragment key={order.id}><tr><td><button type="button" className={styles.expandOrder} aria-expanded={expanded===order.id} onClick={()=>setExpanded(v=>v===order.id?null:order.id)} title={order.id}>#{order.id.slice(0,8)} {expanded===order.id?"−":"+"}</button><small>{order.product_id}</small></td>
         <td>{dateShort.format(new Date(order.created_at))}</td><td>{money(order.amount_minor,order.currency)}</td>
         <td><span className={styles.badge} data-order-state={order.status}>{statusText(order.status)}</span></td>
-        <td><Link href={order.product_id==='SHOP_CART'?'/admin/payments/shop?status='+order.status:'/admin/gifts'}>Revisar ↗</Link></td></tr>)}
+        <td><Link href={order.product_id==='SHOP_CART'?'/admin/payments/shop?status='+order.status:'/admin/gifts'}>Revisar ↗</Link></td></tr>{expanded===order.id&&<tr className={styles.expandedOrder}><td colSpan={5}><div><span>ID: <b>{order.id}</b></span><span>Proveedor: <b>{order.provider}</b></span><span>Producto: <b>{order.product_id}</b></span><span>Estado: <b>{statusText(order.status)}</b></span><span>Importe: <b>{money(order.amount_minor,order.currency)}</b></span></div></td></tr>}</Fragment>)}
       {!filtered.length&&<tr><td colSpan={5}>Sin órdenes para el filtro seleccionado.</td></tr>}</tbody></table></div>
   </>;
 }
@@ -183,6 +185,7 @@ export function Observatory({ initial, initialRange, roles }: { initial:Observat
             <div className={styles.metricColumn}>{values.slice(3).map((item,index)=>metric(item,index+3))}</div>
           </div>
 
+          <CommandEffects data={data} selected={focusMetric} onSelect={setFocusMetric}/>
           <div className={styles.chartGrid}>
             <PerformanceChart key={range.from+range.to} days={days}/>
             <section className={styles.panel}><header className={styles.panelHead}><h2>Productos destacados</h2><span>Unidades vendidas</span></header>
