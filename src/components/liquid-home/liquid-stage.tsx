@@ -47,6 +47,7 @@ export function LiquidStage({media}:{media?:DirectedMedia}){
     const desktop=matchMedia('(min-width: 800px)');
     const state={progress:reduced.matches?1:0,explosion:0};
     let displayed=-1,frame=0,last=0,sceneTime=0,visible=false,alive=true,requested=false;
+    let initialized=false;
     let animation:{pause:()=>unknown;play:()=>unknown;restart:()=>unknown;progress:(n:number)=>unknown;kill:()=>void}|undefined;
     let scroll:{kill:()=>void}|undefined;
     let scene:ReturnType<typeof createLiquidScene>|undefined;
@@ -73,11 +74,12 @@ export function LiquidStage({media}:{media?:DirectedMedia}){
         if(!alive)return;
         scene=createLiquidScene(surface!);
         setEngine(true);
+        if(visible){cancelAnimationFrame(frame);last=performance.now();frame=requestAnimationFrame(render);}
       }).catch(()=>{}).finally(()=>{if(alive)setLoading(false);});
     }
 
     function render(now:number){
-      if(!alive||!visible)return;
+      if(!alive||!visible||!scene)return;
       frame=requestAnimationFrame(render);
       if(scene&&now-last>=32){
         const elapsed=Math.min(.05,Math.max(0,(now-last)*.001));
@@ -90,7 +92,7 @@ export function LiquidStage({media}:{media?:DirectedMedia}){
     const observer=new IntersectionObserver(([entry])=>{
       visible=entry.isIntersecting;
       cancelAnimationFrame(frame);
-      if(visible){last=performance.now();frame=requestAnimationFrame(render);}
+      if(visible){last=performance.now();frame=requestAnimationFrame(render);initialize();}
     });
     observer.observe(host);
     paint();
@@ -106,7 +108,7 @@ export function LiquidStage({media}:{media?:DirectedMedia}){
         state.progress=value;state.explosion=0;paint();setPlaying(false);
       },
       toggle(){
-        if(!animation)return;
+        if(!animation){initialize();return;}
         if(playingState){
           animation.pause();playingState=false;setPlaying(false);
         }else{
@@ -127,13 +129,16 @@ export function LiquidStage({media}:{media?:DirectedMedia}){
     let playingState=false;
     setReady(true);
 
+    function initialize(){
+    if(initialized||!alive)return;
+    initialized=true;
     void Promise.all([import('gsap'),import('gsap/ScrollTrigger')]).then(([{gsap},{ScrollTrigger}])=>{
       if(!alive)return;
       gsap.registerPlugin(ScrollTrigger);
       animation=gsap.to(state,{progress:1,duration:9,ease:'none',paused:true,onUpdate:paint,onComplete:()=>{
         playingState=false;setPlaying(false);
       }});
-      if(state.progress<.001&&!reduced.matches){animation.play();playingState=true;setPlaying(true);}
+      if(visible&&state.progress<.001&&!reduced.matches){animation.play();playingState=true;setPlaying(true);}
       scroll=ScrollTrigger.create({
         trigger:host.closest('[data-liquid-hero]')??host,
         start:'top top+=68',end:'bottom top+=110',
@@ -148,6 +153,7 @@ export function LiquidStage({media}:{media?:DirectedMedia}){
         },
       });
     }).catch(()=>{if(alive){state.progress=1;paint();}});
+    }
     const onReduce=()=>{
       if(!reduced.matches)return;
       animation?.pause();
