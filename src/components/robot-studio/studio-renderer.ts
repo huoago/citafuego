@@ -51,9 +51,15 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings){
   function desk(x:number,z:number){const g=new THREE.Group();g.position.set(x,0,z);desks.add(g);part(g,box,deskMat,0,.7,0,1.35,.12,.76);for(const dx of [-.53,.53])part(g,box,deskMat,dx,.35,0,.09,.7,.56);
     part(g,box,black,0,1.11,-.1,.75,.43,.08);part(g,box,deskMat,0,.92,-.1,.12,.3,.09);part(g,box,glow,0,1.11,-.049,.59,.29,.014);return g;}
   const desksList=[desk(-2.2,.2),desk(0,.2),desk(2.2,.2)];
+  const keyboard=new THREE.Group();desksList[1].add(keyboard);keyboard.position.set(0,.782,.2);
+  part(keyboard,box,black,0,0,0,.56,.035,.18);
+  for(let row=0;row<3;row++)for(let col=0;col<10;col++)part(keyboard,box,deskMat,(col-4.5)*.05,.025,(row-1)*.048,.037,.015,.034);
+  const screenCards=new THREE.Group();scene.add(screenCards);
+  for(let i=0;i<3;i++){const card=new THREE.Group();screenCards.add(card);card.position.set(-.92+i*.92,1.86+i%2*.25,-.28);part(card,box,new THREE.MeshPhysicalMaterial({color:0xf5f7ff,roughness:.19,transparent:true,opacity:.86,clearcoat:1}),0,0,0,.78,.46,.045);part(card,box,black,-.11,.125,.03,.44,.036,.01);for(let r=0;r<3;r++)part(card,box,i===1?green:glow,-.05,-.025-r*.075,.031,.53-r*.10,.025,.012);}
+  const ticks:THREE.Mesh[]=[];
   const board=new THREE.Group();scene.add(board);board.position.set(0,0,-.9);
   part(board,box,deskMat,0,1.55,0,2.5,1.6,.16);
-  for(let i=0;i<4;i++){part(board,box,black,.28,2.06-i*.32,.09,1.38,.055,.025);const tick=part(board,box,green,-.73,2.06-i*.32,.1,.19,.12,.05);tick.rotation.z=.55;}
+  for(let i=0;i<4;i++){part(board,box,black,.28,2.06-i*.32,.09,1.38,.055,.025);const tick=part(board,box,green,-.73,2.06-i*.32,.1,.19,.12,.05);tick.rotation.z=.55;ticks.push(tick);}
   for(const x of [-.9,.9])part(board,box,black,x,.43,0,.07,.85,.13);
   const rooms=new THREE.Group();scene.add(rooms);
   const roomMaterials=studioColors.map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.55,transparent:true,opacity:.19}));
@@ -82,6 +88,9 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings){
     (scene.background as THREE.Color).lerp(bg.set(hero?0x101528:0xf6f6f5),.09);
     stars.visible=hero;floor.visible=true;rooms.visible=iso;board.visible=boardMode;
     desks.visible=hero||m==='automation'||m==='creative'||m==='desk';desksList.forEach((d,i)=>{d.visible=hero||i===1;});
+    screenCards.visible=m==='automation'||m==='creative'||m==='desk';
+    screenCards.children.forEach((card,i)=>{card.position.y=1.86+i%2*.25+(motion.matches?0:Math.sin(t*1.3+i)*.06);card.rotation.y=motion.matches?0:Math.sin(t*.8+i)*.08;});
+    ticks.forEach((tick,i)=>{tick.visible=motion.matches||Math.floor(t/1.3)%6>=i;});
     if(hero&&!motion.matches){for(let i=0;i<count;i++){positions[i*3+2]+=dt*6;if(positions[i*3+2]>8)positions[i*3+2]-=66;}starGeo.attributes.position.needsUpdate=true;}
     robots.forEach((robot,i)=>{
       const index=active.indexOf(i);robot.root.visible=index>=0;
@@ -89,6 +98,7 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings){
       let x=(index-(active.length-1)/2)*(wide?1.42:pair?1.9:1.65),z=hero?1.18:0;
       if(iso){x=(index%3-1)*2.65;z=Math.floor(index/3)*2.5-1.25;}
       if(boardMode){x=1.6;z=.3;}
+      if(m==='automation'||m==='desk'){x=.85;z=.48;}
       robot.root.position.lerp(new THREE.Vector3(x,0,z),motion.matches?1:.13);
       const scale=iso?.76:custom?1.22:1;
       robot.root.scale.lerp(new THREE.Vector3(scale,scale,scale),.12);
@@ -97,7 +107,9 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings){
       robot.head.rotation.x=!motion.matches&&m==='review'&&s.approved?Math.sin(t*5)*.14:0;
       robot.head.rotation.y=motion.matches?0:Math.sin(t*.85+i)*.08;
       robot.arms[0].rotation.z=-.17;
-      robot.arms[1].rotation.z=motion.matches?.17:(m==='automation'||m==='desk'?.52+Math.sin(t*7)*.12:m==='review'&&s.approved?1.5+Math.sin(t*5)*.23:.23+Math.sin(t*2+i)*.19);
+      robot.arms[0].rotation.x=!motion.matches&&(m==='automation'||m==='desk')?-.5+Math.sin(t*8+i)*.17:0;
+      robot.arms[1].rotation.x=!motion.matches&&(m==='automation'||m==='desk')?-.7+Math.cos(t*8+i)*.17:0;
+      robot.arms[1].rotation.z=motion.matches?.17:(m==='automation'||m==='desk'?.52+Math.sin(t*7)*.12:m==='review'&&s.approved?1.5+Math.sin(t*5)*.23:boardMode?1.2+Math.sin(t*1.5)*.28:hero&&i%2===1?1.6+Math.sin(t*3+i)*.25:.23+Math.sin(t*2+i)*.19);
       const blink=!motion.matches&&Math.sin(t*.82+i*1.3)>.992;
       robot.eyes.forEach((eye,j)=>{eye.scale.y=blink?.025:custom&&s.eyes==='happy'?.075:custom&&s.eyes==='focus'?.12:.19;eye.rotation.z=custom&&s.eyes==='happy'?(j===0?-.25:.25):0;});
       const color=custom?s.color:studioColors[i];robot.shade.color.lerp(palette.set(color),.18);
