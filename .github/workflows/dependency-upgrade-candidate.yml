@@ -1,0 +1,47 @@
+name: Dependency Upgrade Candidate
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'codex/robot-studio-scrollytelling'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Resolve security upgrades without executing package scripts
+        shell: bash
+        run: |
+          cp package-lock.json /tmp/base-lock.json
+          cp package.json /tmp/base-package.json
+          npm install --package-lock-only --ignore-scripts --save-exact next@16.5.1 sharp@0.35.5 zod@4.6.7
+          npm install --package-lock-only --ignore-scripts --save-dev --save-exact eslint-config-next@16.5.1
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const before=JSON.parse(fs.readFileSync('/tmp/base-lock.json','utf8'));
+          const after=JSON.parse(fs.readFileSync('package-lock.json','utf8'));
+          for(const key of new Set([...Object.keys(before.packages),...Object.keys(after.packages)])){
+            if(JSON.stringify(before.packages[key])!==JSON.stringify(after.packages[key]))console.log('LOCK_DELTA '+JSON.stringify([key,after.packages[key]??null]));
+          }
+          console.log('PACKAGE_CANDIDATE '+JSON.stringify(JSON.parse(fs.readFileSync('package.json','utf8'))));
+          console.log('LOCK_DELTA_END');
+          JS
+      - name: Candidate production audit
+        run: npm audit --omit=dev --audit-level=high
+      - name: Candidate install and typecheck
+        run: npm ci && npm run typecheck
+      - name: Candidate lock files
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: dependency-upgrade-candidate
+          path: |
+            package.json
+            package-lock.json
+          retention-days: 3
