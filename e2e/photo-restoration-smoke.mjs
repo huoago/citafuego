@@ -8,7 +8,7 @@ try{
  const page=await context.newPage();
  await page.goto(base+'/tools/restaurar-fotos',{waitUntil:'domcontentloaded'});
  const decline=page.getByRole('button',{name:'Rechazar',exact:true});if(await decline.isVisible())await decline.click();
- const fixture=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=300;c.height=220;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,300,220);g.addColorStop(0,'#736f69');g.addColorStop(1,'#b4ada4');x.fillStyle=g;x.fillRect(0,0,300,220);x.fillStyle='#938a7e';x.fillRect(72,48,150,120);x.fillStyle='#69615a';x.beginPath();x.arc(150,110,45,0,2*Math.PI);x.fill();return c.toDataURL('image/png').split(',')[1];});
+ const fixture=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=300;c.height=220;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,300,220);g.addColorStop(0,'#736f69');g.addColorStop(1,'#b4ada4');x.fillStyle=g;x.fillRect(0,0,300,220);x.fillStyle='#938a7e';x.fillRect(72,48,150,120);x.fillStyle='#69615a';x.beginPath();x.arc(150,110,45,0,2*Math.PI);x.fill();x.fillStyle='#f7f7f7';x.fillRect(40,35,1,150);return c.toDataURL('image/png').split(',')[1];});
  await page.locator('input[type=file]').setInputFiles({name:'synthetic-photo.png',mimeType:'image/png',buffer:Buffer.from(fixture,'base64')});
  await page.getByAltText('Fotografía original',{exact:true}).waitFor();
  assert(await page.getByRole('radio',{name:/Automática/}).isChecked(),'Local engine must be selected by default');
@@ -20,6 +20,8 @@ try{
  assert(uploads===0,'Local processing unexpectedly uploaded the image');
  const changed=await page.evaluate(async()=>{const images=[...document.images].filter(i=>['Fotografía original','Fotografía mejorada'].includes(i.alt));await Promise.all(images.map(i=>i.decode()));const pixels=images.map(i=>{const c=document.createElement('canvas');c.width=300;c.height=220;const x=c.getContext('2d');x.drawImage(i,0,0,300,220);return x.getImageData(0,0,300,220).data;});return pixels[0].some((v,i)=>Math.abs(v-pixels[1][i])>15);});
  assert(changed,'The local enhancement did not actually change image pixels');
+ const residual=await page.getByAltText('Fotografía mejorada',{exact:true}).evaluate(async img=>{await img.decode();const c=document.createElement('canvas');c.width=300;c.height=220;const ctx=c.getContext('2d');ctx.drawImage(img,0,0,300,220);const sample=x=>ctx.getImageData(x,100,1,1).data[0];return Math.abs(sample(40)-(sample(37)+sample(43))/2);});
+ assert(residual<55,'The visible scratch remained in the restored image: '+residual);
  const size=await page.getByAltText('Fotografía mejorada',{exact:true}).evaluate(async img=>{await img.decode();return [img.naturalWidth,img.naturalHeight];});
  assert(size[0]===600&&size[1]===440,'2x export has wrong dimensions: '+size);
  await page.getByText(/CitaFuego Restore · 600 × 440 px/).waitFor();
