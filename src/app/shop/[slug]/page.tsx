@@ -2,10 +2,14 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { publicMetadata } from '@/lib/seo';
+import { DigitalPlanner } from '@/components/shop/planner-tools';
 import { PriceLabel } from '@/components/shop/price-label';
 import { getDigitalPrices } from '@/lib/shop/prices-server';
 import { shopProductBySlug, SHOP_CATEGORIES } from '@/lib/shop/catalog';
 import { giftCheckoutEnabled } from '@/lib/gifts/catalog';
+import { getGiftCheckoutConfiguration } from '@/lib/gifts/sales';
+import { giftPriceOffers } from '@/lib/gifts/price-offers';
+import { noShopPaymentsCopy, shopPaymentOptions } from '@/lib/shop/payment-options';
 import { hasShopGenerator } from '@/lib/shop/product-delivery';
 import { ShopProductActions } from '@/components/shop/add-to-cart-button';
 import { isDesignEdition, isStudioMedia } from '@/lib/shop/studio-products';
@@ -35,7 +39,13 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
   const quote=(await getDigitalPrices())[p.sku];
   const price = media ? await studioMediaOffer(p.sku) : quote?.amountMinor ?? p.priceMinor;
   const edition = media || isDesignEdition(p.sku);
-  const purchasable = ready && price !== null && price > 0;
+  const listable = ready && price !== null && price > 0 && quote?.active !== false;
+  const payment = listable ? await shopPaymentOptions([p.sku], price) : null;
+  const purchasable = !!(payment?.mercadoPago || payment?.paypal || payment?.yape);
+  const gift = giftCheckoutEnabled(p.sku);
+  const giftAvailable = gift && await Promise.all([getGiftCheckoutConfiguration(), giftPriceOffers()])
+    .then(([config, offers]) => !!config?.live && offers.some(offer => offer.sku === p.sku && offer.sellable))
+    .catch(() => false);
   const astro = isAstroProduct(p.sku) ? p.sku : undefined;
   const translation = PRODUCT_I18N[p.sku];
 
@@ -51,18 +61,22 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
       <Link href={astroProducts[astro].tool} className="homeFeaturePrimary"><SiteText copy={viewFreeTool}/></Link>
       <AstrologicalSample product={astro}/>
     </div>}
-    <ShopProductActions sku={p.sku} slug={p.slug} canBuy={purchasable} canCart={purchasable && !media}/>
-    {giftCheckoutEnabled(p.sku) ? (
+    {(p.sku === 'DESIGN_DIGITAL_PLANNER' || p.sku === 'DESIGN_CUSTOM_CALENDAR') && <section className="giftPanel">
+      <h2>Muestra imprimible</h2>
+      <DigitalPlanner calendar={p.sku === 'DESIGN_CUSTOM_CALENDAR'} sample/>
+    </section>}
+    <ShopProductActions sku={p.sku} slug={p.slug} canBuy={purchasable} canCart={listable && !media}/>
+    {gift ? (
       <div className="giftPanel">
         <h2>Compra y entrega</h2>
-        <p>Este producto se compra y se entrega desde el panel del regalo. Abre tu calendario y entra en «Administrar» con tu clave para ver la opción de compra y su descarga.</p>
-        <Link className="ctaButton" href="/gifts/crear">Crear mi regalo</Link>
+        <p>Este complemento se aplica a un regalo desde su panel de administración. Entra en «Administrar» con tu clave para ver las opciones de ese regalo.</p>
+        {giftAvailable ? <Link className="ctaButton" href="/gifts/crear">Crear mi regalo</Link> : <p><SiteText copy={noShopPaymentsCopy}/></p>}
       </div>
     ) : ready && price !== null ? (
       <div className="giftPanel">
         <h2>Compra y entrega</h2>
-        <p>{edition ? 'Tras la confirmación de Yape podrás encargar y descargar una edición exclusiva desde la orden.'
-          : 'Tras la confirmación de Yape podrás abrir el generador y descargar tu archivo desde la orden.'}</p>
+        {purchasable ? <p>{edition ? 'Tras confirmarse el pago podrás encargar y descargar una edición exclusiva desde la orden.'
+          : 'Tras confirmarse el pago podrás abrir el generador y descargar tu archivo desde la orden.'}</p> : <p role="status"><SiteText copy={noShopPaymentsCopy}/></p>}
 
       </div>
     ) : (

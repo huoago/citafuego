@@ -50,6 +50,22 @@ async function assertLocalTools(page) {
   }
 }
 
+async function assertPublicQualityFixes(page) {
+  const widget = await page.goto(base + '/tools/widget/generador-qr');
+  expect(widget?.status() === 200, 'the QR embed route is missing');
+  expect(!widget.headers()['x-frame-options'], 'the public tool widget is blocked from embedding');
+  expect(widget.headers()['content-security-policy']?.includes('frame-ancestors https: http:'), 'the widget embedding policy is missing');
+  await page.locator('[data-tool-widget]').getByRole('heading', {name:'Generador de QR'}).waitFor();
+  const normalTool = await page.request.get(base + '/tools/generador-qr');
+  expect(normalTool.headers()['x-frame-options'] === 'DENY', 'the full tool page lost framing protection');
+
+  await page.goto(base + '/shop/agenda-digital');
+  const [sample] = await Promise.all([
+    page.waitForEvent('download'), page.getByRole('button', {name:'Descargar muestra PDF'}).click(),
+  ]);
+  expect(/^muestra-agenda-\d{4}\.pdf$/.test(sample.suggestedFilename()), 'the planner sample did not download as PDF');
+}
+
 async function assertReportPreview(page, hiddenHeading) {
   const preview=page.locator('[data-report-mode="preview"]');
   await preview.getByRole('link',{name:'Comprar informe completo'}).waitFor();
@@ -335,6 +351,7 @@ try{
   }
 
   await assertLocalTools(page);
+  await assertPublicQualityFixes(page);
 
   for(const route of publicRoutes.filter(route=>route!=='/')){
     response=await page.goto(`${base}${route}`,{waitUntil:'domcontentloaded'});

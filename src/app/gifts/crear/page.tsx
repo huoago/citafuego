@@ -13,13 +13,14 @@ export const metadata: Metadata = publicMetadata({
   path: '/gifts/crear',
 });
 
-export default async function CreateGiftPage(){
+export default async function CreateGiftPage({searchParams}: {searchParams: Promise<{tpl?:string | string[]}>}){
+  const {tpl}=await searchParams;
   const supabase=await createClient();
   const {data}=await supabase.rpc('gift_list_templates');
   const templates=((data as {templates?:GiftTemplate[]}|null)?.templates??[]) as GiftTemplate[];
   return <main className="legalPage">
     <InteriorIntro theme="gifts" title="Crear sorpresa" description="Elige un calendario, una caja sorpresa o un muro de deseos." back={{href:'/gifts',label:'Regalos'}}/>
-    <GiftCreateForm templates={templates}/>
+    <GiftCreateForm key={typeof tpl === 'string' ? tpl : 'all'} templates={templates} initialTemplateId={typeof tpl === 'string' ? tpl : undefined}/>
     <p><Link href="/gifts">Volver al centro de regalos</Link></p>
   </main>;
 }

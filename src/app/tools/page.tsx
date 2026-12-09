@@ -16,6 +16,8 @@ const utilities = [
   ['heart', 'Calculadora de aniversario', 'Días juntos y próximo aniversario', '/tools/calculadora-de-aniversario'],
   ['calendar', 'Invitaciones digitales', 'Diseña invitaciones en PNG', '/tools/invitaciones-digitales'],
   ['people', 'Generador de equipos', 'Reparte nombres en grupos al azar', '/tools/generador-de-equipos'],
+  ['canvas', 'Pósters', 'Diseña y descarga un cartel', '/tools/poster'],
+  ['file', 'Herramientas para tu web', 'Incrusta herramientas gratuitas', '/tools/embed'],
 ] as const;
 
 export default function ToolsHome() {

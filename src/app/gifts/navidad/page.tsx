@@ -17,7 +17,7 @@ const tools=[
   ['💌','Tarjetas navideñas','Crea y descarga tu tarjeta de Navidad.','/gifts/tarjetas-navidenas'],
   ['🎨','Estudio Canvas','Diseña un póster navideño y descárgalo en tu navegador.','/gifts/canvas'],
   ['📖','Álbum de recuerdos','Guarda fotos autorizadas y mensajes en un PDF.','/gifts/album'],
-  ['✨','Muro de deseos','Todos dejan su deseo y se revela en Navidad.','/gifts/crear?tpl=new_year_wish_wall'],
+  ['✨','Muro de deseos','Reúne los deseos y elige en qué fecha de Navidad abrirlos.','/gifts/crear?tpl=event_wish_wall'],
   ['🛍️','Lista de deseos','Comparte qué regalo te gustaría recibir.','/gifts/amigo-secreto'],
   ['🧾','Presupuesto de regalos','Organiza tu intercambio con presupuesto.','/gifts/amigo-secreto'],
 ] as const;

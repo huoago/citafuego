@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { isToolWidget } from '@/lib/local-tools/widgets';
 import { localConversionPaths } from '@/lib/local-tools/paths';
 import { ANALYTICS_CONSENT_EVENT, ANALYTICS_CONSENT_KEY, analyticsConsent } from '@/lib/analytics/client';
 
@@ -28,7 +29,7 @@ function loadGtag() {
 
 export function GoogleAnalytics() {
   const pathname = usePathname();
-  const privateTools = localConversionPaths.has(pathname ?? '');
+  const privateTools = (localConversionPaths.has(pathname ?? '') || isToolWidget(pathname ?? ''));
   useEffect(() => {
     if (!measurementId) return;
     Object.assign(window, { [`ga-disable-${measurementId}`]: privateTools });
@@ -48,7 +49,7 @@ export function AnalyticsConsentBanner() {
     const frame = requestAnimationFrame(() => setVisible(analyticsConsent() === null));
     return () => cancelAnimationFrame(frame);
   }, []);
-  if (!visible || localConversionPaths.has(pathname ?? '')) return null;
+  if (!visible || (localConversionPaths.has(pathname ?? '') || isToolWidget(pathname ?? ''))) return null;
 
   function choose(value: 'granted' | 'denied') {
     try { localStorage.setItem(ANALYTICS_CONSENT_KEY, value); } catch { /* no storage */ }

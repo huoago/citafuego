@@ -9,9 +9,16 @@ export function RandomGenerators(){
   const [a,setA]=useState(1);const [b,setB]=useState(100);
   const [orderText,setOrderText]=useState('');const [order,setOrder]=useState('');
 
-  function flip(){setCoin(Math.random()<0.5?'Cara':'Sello');}
+  function flip(){setCoin(cryptoIndex(2)===0?'Cara':'Sello');}
   function roll(sides:number){setDice(String(1+cryptoIndex(sides)));}
-  function rand(){const lo=Math.min(a,b),hi=Math.max(a,b);setNum(String(lo+cryptoIndex(hi-lo+1)));}
+  function rand(){
+    const lo=Math.min(a,b), hi=Math.max(a,b);
+    if (!Number.isSafeInteger(lo) || !Number.isSafeInteger(hi) || hi-lo+1>2**32) {
+      setNum('Usa números enteros y un intervalo de hasta 4 294 967 296 valores.');
+      return;
+    }
+    setNum(String(lo+cryptoIndex(hi-lo+1)));
+  }
   function sortOrder(){const items=orderText.split(/\r?\n|,/).map(s=>s.trim()).filter(Boolean);setOrder(shuffle(items).join(' · '));}
 
   return <div className="giftPanel">

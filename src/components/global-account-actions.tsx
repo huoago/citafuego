@@ -3,6 +3,7 @@ import { SiteLanguageMenu, SiteNavLink, SiteText } from '@/components/site-langu
 
 const accountStateScript=String.raw`(()=>{
   const init=()=>{
+    if(location.pathname.startsWith('/tools/widget/'))return;
     const root=document.querySelector('[data-global-account-actions]');
     if(!root||root.dataset.bound==='true')return;
     root.dataset.bound='true';

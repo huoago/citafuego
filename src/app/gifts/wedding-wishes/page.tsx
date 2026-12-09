@@ -23,7 +23,7 @@ export default function WeddingWishesPage(){
     <p className="eyebrow">💍 CitaFuego Gifts · Bodas</p>
     <h1>Muro de deseos para bodas</h1>
     <p className="giftLead">Reúne los buenos deseos de todos tus invitados en un solo lugar y entrégalos a los novios en el momento perfecto.</p>
-    <div className="marketingActions"><Link className="ctaButton" href="/gifts/crear?tpl=new_year_wish_wall">Crear muro de deseos</Link><Link className="ghostButton" href="/gifts">Ver todos los regalos</Link></div>
+    <div className="marketingActions"><Link className="ctaButton" href="/gifts/crear?tpl=wedding_wish_wall">Crear muro de deseos</Link><Link className="ghostButton" href="/gifts">Ver todos los regalos</Link></div>
     <h2>¿Cómo funciona?</h2>
     <ol><li>Crea el muro con los nombres de los novios.</li><li>Comparte el enlace en la invitación o el grupo de la boda.</li><li>Los invitados dejan sus deseos (anonimato opcional).</li><li>Los mensajes se revelan en la fecha elegida.</li></ol>
     <h2>Preguntas frecuentes</h2>

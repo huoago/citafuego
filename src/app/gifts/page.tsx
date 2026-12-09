@@ -8,6 +8,7 @@ import { GiftsToolMatrix } from '@/components/gifts/gifts-tool-matrix';
 import { PRODUCT_VERSION } from '@/lib/product-version';
 import { formatGiftPrice, giftCheckoutEnabled } from '@/lib/gifts/catalog';
 import { giftPriceOffers } from '@/lib/gifts/price-offers';
+import { getGiftCheckoutConfiguration } from '@/lib/gifts/sales';
 import { InterfaceTile } from '@/components/interface/tile';
 
 export const dynamic='force-dynamic';
@@ -32,7 +33,8 @@ export const metadata: Metadata = {
 type Template={id:string;kind:string;label:Record<string,string>;description:Record<string,string>;defaultSlots:number;isPremium:boolean;themeCss:string};
 
 export default async function GiftsCenterPage(){
-  const prices=await giftPriceOffers();
+  const [prices, payment]=await Promise.all([giftPriceOffers(),getGiftCheckoutConfiguration().catch(()=>null)]);
+  const enabled=payment?.live ? prices.filter(offer=>giftCheckoutEnabled(offer.sku)&&offer.sellable) : [];
   const supabase=await createClient();
   const {data}=await supabase.rpc('gift_list_templates');
   const templates=(Array.isArray((data as {templates?:Template[]}|null)?.templates)?((data as {templates:Template[]}).templates):[]) as Template[];
@@ -65,10 +67,11 @@ export default async function GiftsCenterPage(){
       <li><strong>Crea</strong> un calendario o caja sorpresa en menos de un minuto (sin registro).</li>
       <li><strong>Comparte</strong> el enlace por WhatsApp, Instagram, TikTok o donde quieras.</li>
       <li><strong>Tus amigos dejan mensajes secretos</strong> en las casillas libres (máx. 200 caracteres, hasta 3 por persona).</li>
-      <li><strong>Desbloquea</strong> un mensaje cada día. Nadie puede leerlos antes de su fecha: ni tú, ni nosotros.</li>
+      <li><strong>Abre los mensajes</strong> al instante, uno por día o todos juntos en la fecha elegida, según la plantilla.</li>
     </ol>
     <h2>Preguntas frecuentes</h2>
-    <p><strong>¿Es gratis?</strong> Sí: crear, compartir, escribir y desbloquear es 100% gratis y sin registro. Las funciones premium opcionales ya están disponibles: {prices.filter(({ sku }) => giftCheckoutEnabled(sku)).map(({ name, amountMinor }) => `${name} ${formatGiftPrice(amountMinor)}`).join(', ')} (pago con Yape).</p>
+    <p><strong>¿Es gratis?</strong> Sí: crear, compartir, escribir y desbloquear es 100% gratis y sin registro. {enabled.length > 0 && <> Complementos con Yape: {enabled.map(({ name, amountMinor }) =>
+      `${name} ${formatGiftPrice(amountMinor)}`).join(', ')}.</>}</p>
     <p><strong>¿Mis amigos necesitan cuenta?</strong> No. Solo abren el enlace y escriben su mensaje.</p>
     <p><strong>¿Pueden leer los mensajes antes de tiempo?</strong> El calendario entrega los mensajes cuando llega su fecha de desbloqueo, incluso para quien creó el regalo.</p>
     <p><strong>¿Qué pasa si perdí mi clave de administración?</strong> Guarda la clave que se muestra al crear. Si la pierdes, tu calendario sigue funcionando, pero no podrás administrarlo.</p>

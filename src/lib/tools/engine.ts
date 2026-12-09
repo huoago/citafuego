@@ -2,11 +2,16 @@
 // Shared browser-local tool engines: Web Crypto randomness + date/calendar math.
 // No server, no paid AI, no external API.
 
+const randomSpace = 2 ** 32;
+
 export function cryptoIndex(maxExclusive: number): number {
-  if (maxExclusive <= 0) throw new Error('range');
-  const buf = new Uint32Array(1);
-  crypto.getRandomValues(buf);
-  return buf[0] % maxExclusive;
+  if (!Number.isSafeInteger(maxExclusive) || maxExclusive < 1 || maxExclusive > randomSpace) throw new Error('range');
+  const limit = randomSpace - randomSpace % maxExclusive;
+  const sample = new Uint32Array(1);
+  do {
+    crypto.getRandomValues(sample);
+  } while (sample[0] >= limit);
+  return sample[0] % maxExclusive;
 }
 
 export function pick<T>(arr: readonly T[]): T {
@@ -31,6 +36,7 @@ export type GroupResult = { groups: string[][]; rest: string[] };
 
 export function makeGroups(names: string[], opts: { mode: 'count' | 'size'; value: number }): GroupResult | { error: string } {
   const items = names.map((n) => n.trim()).filter(Boolean);
+  if (!Number.isSafeInteger(opts.value) || opts.value < 1 || opts.value > 50) return { error: 'cantidad_invalida' };
   if (items.length < 2) return { error: 'necesitas_al_menos_2' };
   const shuffled = shuffle(items);
   const n = shuffled.length;
@@ -50,31 +56,42 @@ export function makeGroups(names: string[], opts: { mode: 'count' | 'size'; valu
 // --- Date math (all local browser time; documented) ---
 
 export function daysBetween(a: Date, b: Date): number {
-  const ms = 1000 * 60 * 60 * 24;
-  return Math.floor((startOfDay(b).getTime() - startOfDay(a).getTime()) / ms);
+  const ordinal = (date: Date) => {
+    const utc = new Date(0);
+    utc.setUTCFullYear(date.getFullYear(), date.getMonth(), date.getDate());
+    return utc.getTime() / 86_400_000;
+  };
+  return ordinal(b) - ordinal(a);
 }
 
 export function startOfDay(d: Date): Date {
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const local = new Date(0);
+  local.setHours(0, 0, 0, 0);
+  local.setFullYear(d.getFullYear(), d.getMonth(), d.getDate());
+  return local;
+}
+
+function anniversaryInYear(event: Date, year: number) {
+  const result = startOfDay(event);
+  result.setFullYear(year);
+  if (result.getMonth() !== event.getMonth()) result.setDate(0);
+  return result;
 }
 
 export function anniversary(relationshipDate: Date, today: Date = new Date()) {
-  const rel = startOfDay(relationshipDate);
   const now = startOfDay(today);
-  const totalDays = daysBetween(rel, now);
-  const years = now.getFullYear() - rel.getFullYear();
-  let next = new Date(now.getFullYear(), rel.getMonth(), rel.getDate());
-  if (next < now) next = new Date(now.getFullYear() + 1, rel.getMonth(), rel.getDate());
-  return { totalDays, years, daysToNext: daysBetween(now, next), nextDate: next };
+  const totalDays = daysBetween(relationshipDate, now);
+  const year = now.getFullYear();
+  const thisYear = anniversaryInYear(relationshipDate, year);
+  const occurred = thisYear <= now;
+  const years = year - relationshipDate.getFullYear() - (occurred ? 0 : 1);
+  const nextDate = thisYear < now ? anniversaryInYear(relationshipDate, year + 1) : thisYear;
+  return { totalDays, years, daysToNext: daysBetween(now, nextDate), nextDate };
 }
 
 export function age(birth: Date, today: Date = new Date()) {
-  let years = today.getFullYear() - birth.getFullYear();
-  const m = today.getMonth() - birth.getMonth();
-  if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) years--;
-  let next = new Date(today.getFullYear(), birth.getMonth(), birth.getDate());
-  if (next < today) next = new Date(today.getFullYear() + 1, birth.getMonth(), birth.getDate());
-  return { years, daysToNext: daysBetween(today, next) };
+  const { years, daysToNext } = anniversary(birth, today);
+  return { years, daysToNext };
 }
 
 export function countdown(target: Date, today: Date = new Date()) {

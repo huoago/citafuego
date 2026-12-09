@@ -104,7 +104,7 @@ export function GiftAdminView({slug}:{slug:string}){
       </section>
       <section className="giftPanel">
         <h3>Calendario dorado</h3>
-        <p>Aplica una presentación dorada al enlace y descarga un póster PNG numerado con su código QR.</p>
+        <p>Descarga un póster dorado PNG numerado con el código QR que abre tu regalo.</p>
         {gold ? <>
           <p>Número de edición <Link href={'/shop/verify?n='+editionNumber('G', gold.id)}><code>{editionNumber('G', gold.id)}</code></Link></p>
           <button type="button" className="ctaButton" disabled={poster.busy} onClick={()=>poster.downloadPoster({

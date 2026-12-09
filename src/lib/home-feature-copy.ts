@@ -1,10 +1,10 @@
 import type { SiteLanguage } from './site-language';
 
 export const creativeToolCopy: Record<SiteLanguage, [string, string, string, string, string]> = {
-  es: ['Estudio creativo', 'Estudio Canvas · en preparación', 'Álbum · en preparación', 'Música con Suno · en preparación', 'Video con Seedance · en preparación'],
-  en: ['Creative studio', 'Canvas Studio · in progress', 'Scrapbook · in progress', 'Suno music · in progress', 'Seedance video · in progress'],
-  pt: ['Estúdio criativo', 'Estúdio Canvas · em preparação', 'Álbum · em preparação', 'Música com Suno · em preparação', 'Vídeo com Seedance · em preparação'],
-  zh: ['创意工作室', 'Canvas Studio创建中...', '剪贴簿创建中...', 'Suno的音乐创建中...', 'Seedance 的视频创建中...'],
+  es: ['Estudio creativo', 'Estudio Canvas', 'Álbum de recuerdos', 'Música con Suno · en preparación', 'Video con Seedance · en preparación'],
+  en: ['Creative studio', 'Canvas Studio', 'Scrapbook', 'Suno music · in progress', 'Seedance video · in progress'],
+  pt: ['Estúdio criativo', 'Estúdio Canvas', 'Álbum de lembranças', 'Música com Suno · em preparação', 'Vídeo com Seedance · em preparação'],
+  zh: ['创意工作室', 'Canvas 设计工作室', '数字纪念相册', 'Suno的音乐创建中...', 'Seedance 的视频创建中...'],
 };
 
 export const homeDirectoryCopy = {
