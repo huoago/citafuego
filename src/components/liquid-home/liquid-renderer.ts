@@ -178,18 +178,18 @@ export function createLiquidScene(host:HTMLElement) {
       const radial=spatial[i*2],theta=spatial[i*2+1];
       const ripples=(Math.sin(bx*5.7+by*4.4+time*1.85)*.12+Math.cos(bz*7-by*6-time*1.25)*.055)*(1-assembly*.87);
       const surfaceWave=Math.sin(theta*3.0+time*1.25)*.06+Math.sin(theta*7.0-time*1.1)*.025;
-      const edge=T.MathUtils.lerp(1,radial,spikes)+surfaceWave*(1-assembly);
+      const edge=T.MathUtils.lerp(1,radial,spikes*(1-surge*.8))+surfaceWave*(1-assembly);
       const tail=1+wave*.32*(1-bx)*.5;
       // Rise as an asymmetric continuous wave instead of translating a sphere.
       const hump=Math.exp(-((bx-.48)**2/.16+bz*bz*.32));
       const crest=wave*hump*(.22+.78*Math.max(0,(by+1)*.5));
       const roll=wave*hump*Math.max(0,by)*.42;
-      const down=by*(1-pool*.80);
+      const down=by*(1-Math.max(pool*.80,surge*.72));
       verts.setXYZ(i,bx*edge*(1+ripples)*tail-roll,down*edge*(1+ripples)+crest*2.15,bz*(.52-spikes*.19)*(1+ripples));
     }
     verts.needsUpdate=true;fluidGeo.computeVertexNormals();
     const fluidShrink=1-assembly*.68;
-    fluid.scale.set((1.89-gather*.62+pool*.38)*fluidShrink,(.37+gather*.81-wave*.38+surge*.10)*fluidShrink,1.15-assembly*.3);
+    fluid.scale.set((1.89-gather*.62+pool*.38+surge*.23)*fluidShrink,(.37+gather*.81-wave*.38-surge*.30)*fluidShrink,1.15-assembly*.3);
     fluid.position.set(-assembly*1.30-eject*.65,-.51+gather*.23-wave*.18+surge*.18,assembly*.17);
     fluid.rotation.z=-.13*(1-assembly);
     fluid.visible=assembly<.985||eject>.12;
@@ -224,12 +224,12 @@ export function createLiquidScene(host:HTMLElement) {
     }
     const crown=surge;
     crests.forEach((crest,i)=>{
-      const a=i*2.399963+time*.08, r=.36+(i%5)*.17;
-      const height=(.82+(i%7)*.13)*crown;
+      const a=i*2.399963+time*.08, r=.42+(i%5)*.19;
+      const height=(1.12+(i%7)*.19)*crown;
       crest.visible=crown>.015;
-      crest.position.set(Math.cos(a)*r,-.46+height*.43,Math.sin(a)*r*.72);
-      crest.rotation.set(Math.sin(a)*(.22+r*.40), -a, -Math.cos(a)*(.22+r*.50));
-      crest.scale.set(.48+crown*.45,Math.max(.001,height),.48+crown*.45);
+      crest.position.set(Math.cos(a)*(r+height*.12),-.50+height*.42,Math.sin(a)*(r+height*.12)*.72);
+      crest.rotation.set(Math.sin(a)*(.28+r*.46), -a, -Math.cos(a)*(.28+r*.56));
+      crest.scale.set(.33+crown*.50,Math.max(.001,height),.33+crown*.50);
     });
     const breakApart=span(progress,.46,.64)*(1-span(progress,.68,.94));
     shards.forEach((shard,index)=>{
