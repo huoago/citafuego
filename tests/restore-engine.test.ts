@@ -26,3 +26,12 @@ test('monochrome preset and alpha preservation',()=>{
  const r=restorePixels(p,2,1,{...options,monochrome:true});
  assert.equal(r.pixels[0],r.pixels[1]);assert.equal(r.pixels[1],r.pixels[2]);assert.equal(r.pixels[3],128);assert.equal(r.pixels[7],255);
 });
+
+test('trained neural pass reduces noise on a separate seeded smooth gradient',()=>{
+ const original=make((x,y)=>80+Math.round(.65*x+.4*y));const noisy=original.slice();let seed=78241;
+ for(let i=0;i<width*height;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const n=Math.round((seed/4294967296-.5)*52);for(let c=0;c<3;c++)noisy[i*4+c]=original[i*4+c]+n;}
+ const result=restorePixels(noisy,width,height,{strength:1,neural:true,damage:0,tone:0,detail:0,denoise:1});
+ const mse=(a:Uint8ClampedArray)=>a.reduce((sum,v,i)=>sum+(v-original[i])**2,0)/a.length;
+ assert.ok(mse(result.pixels)<mse(noisy)*.65,'The neural pipeline must reduce independent synthetic noise');
+ assert.equal(result.repaired,0);
+});
