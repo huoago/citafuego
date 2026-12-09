@@ -24,3 +24,9 @@ body:has([data-liquid-home]) .globalSiteMenuPanel .globalLiquidMenuLink{display:
 }
 body:has([data-liquid-home]),[data-liquid-home]{background:#f7f7f7!important;}
 body:has([data-liquid-home]) .globalSiteNav{background:#f7f7f7ed;}
+
+/* Contrast for the light home/brand shell, including shared global elements. */
+body:has([data-liquid-home]) .siteAdPlacement{background:#fff!important;color:#30343a!important;border-color:#d8dade!important}
+body:has([data-liquid-home]) .siteAdPlacement :is(small,strong,p,span,a){color:#30343a!important}
+[data-home-page] .directoryEmpty{background:#fff!important;color:#20242a!important;border-color:#d8dade!important}
+[data-home-page] .directoryEmpty :is(h2,p,p span){color:#343840!important}
