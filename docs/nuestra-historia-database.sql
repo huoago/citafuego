@@ -14,7 +14,7 @@ grant select,insert,delete on public.private_gift_stories to service_role;
 -- No direct anonymous/authenticated access. Only server routes authorize writes.
 -- Serialize inserts per owner so concurrent requests cannot bypass the quota.
 create or replace function public.guard_private_gift_story_quota() returns trigger
-language plpgsql security invoker set search_path = '' as $
+language plpgsql security invoker set search_path = '' as $quota$
 begin
  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(new.owner_id::text, 2147));
  if (select count(*) from public.private_gift_stories where owner_id = new.owner_id) >= 10 then
@@ -22,7 +22,7 @@ begin
  end if;
  return new;
 end;
-$;
+$quota$;
 revoke all on function public.guard_private_gift_story_quota() from public, anon, authenticated;
 grant execute on function public.guard_private_gift_story_quota() to service_role;
 drop trigger if exists guard_private_gift_story_quota on public.private_gift_stories;
