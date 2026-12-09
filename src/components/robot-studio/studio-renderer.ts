@@ -98,12 +98,16 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
     const selected=s.customIndex??0,customGroup=custom&&camera.aspect>=1.18;
     const active=wide||iso||customGroup?[0,1,2,3,4,5]:pair?[1,3]:custom?[selected]:m==='creative'?[4,2]:m==='desk'?[4]:[0];
     const fit=Math.max(1,1.26/camera.aspect);
-    const tx=iso?5.9:0,ty=iso?8.3:wide||customGroup?2.7:2.1,tz=(iso?8.1:customGroup?12.8:wide?10.9:5.8)*fit;
+    // Frame the actors against the actual available horizontal field of view.
+    const halfFov=Math.tan(THREE.MathUtils.degToRad(camera.fov*.5));
+    const groupDepth=(width:number,min:number)=>Math.max(min,width/(2*halfFov*camera.aspect));
+    const tx=iso?5.9:0,ty=iso?8.3:hero?2.95:customGroup?2.35:wide?2.6:2.1;
+    const tz=iso?8.1*fit:customGroup?groupDepth(6.5,6.9):hero?groupDepth(8.5,6.9):wide?groupDepth(9.2,7.4):5.8*fit;
     target.set(tx+pointer.x*.42,ty+pointer.y*.24,tz);camera.position.lerp(target,motion.matches||firstFrame?1:.075);
     look.lerp(lookTarget.set(0,iso?0:.92,0),motion.matches||firstFrame?1:.1);camera.lookAt(look);
     (scene.background as THREE.Color).lerp(bg.set(hero?0x101528:0xf6f6f5),firstFrame||motion.matches?1:.09);
     stars.visible=hero;floor.visible=true;rooms.visible=iso;board.visible=boardMode;
-    desks.visible=hero||m==='automation'||m==='creative'||m==='desk';desksList.forEach((d,i)=>{d.visible=hero||i===1;});
+    desks.visible=hero||m==='automation'||m==='creative'||m==='desk';desksList.forEach((d,i)=>{d.visible=hero||i===1;d.position.x=hero?(i*2-2.5)*1.30:(i-1)*2.2;d.position.z=hero?1.30:.20;d.scale.setScalar(hero?.66:1);});
     screenCards.visible=m==='automation'||m==='creative'||m==='desk';
     screenCards.children.forEach((card,i)=>{card.position.y=1.86+i%2*.25+(motion.matches?0:Math.sin(t*1.3+i)*.06);card.rotation.y=motion.matches?0:Math.sin(t*.8+i)*.08;});
     ticks.forEach((tick,i)=>{tick.visible=motion.matches||Math.floor(t/1.3)%6>=i;});
@@ -113,14 +117,21 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
       if(index<0)return;
       const appearance=custom?(s.appearances?.[i]??s):undefined;
       let x=(index-(active.length-1)/2)*(wide||customGroup?1.43:pair?1.9:1.65),z=hero?1.18:0;
-      if(customGroup)z=i===selected?.65:-.25;
+      if(customGroup){
+        // Three forward actors and three offset actors: preserve every face.
+        const order=[-2.25,-1.14,-.12,.91,1.96,2.89];
+        x=order[i]-.24;
+        z=i%2===0?.18:-.94;
+        if(i===selected)z+=.55;
+      }
+      if(hero){x=(i-2.5)*1.30;z=i%2===0?.38:1.05;}
       if(iso){x=(index%3-1)*2.65;z=Math.floor(index/3)*2.5-1.25;}
       if(boardMode){x=1.6;z=.3;}
       if(m==='automation'||m==='desk'){x=.85;z=.48;}
       robot.root.position.lerp(robotTarget.set(x,0,z),motion.matches||firstFrame?1:.13);
-      const scale=iso?.76:customGroup?(i===selected?1.08:.86):custom?1.22:1;
+      const scale=iso?.76:customGroup?(i===selected?1.19:i%2===0?.98:1.04):custom?1.22:hero?.98:1;
       robot.root.scale.lerp(scaleTarget.setScalar(scale),motion.matches||firstFrame?1:.12);
-      robot.root.rotation.y=motion.matches?0:Math.sin(t*.72+i)*.08+pointer.x*.22+(custom?-.13:0);
+      robot.root.rotation.y=(customGroup?(i<selected?.11:i>selected?-.11:0):0)+(motion.matches?0:Math.sin(t*.72+i)*.08+pointer.x*.22);
       robot.body.position.y=motion.matches?0:Math.sin(t*1.65+i*.8)*.035+.04;
       robot.head.rotation.x=!motion.matches&&m==='review'&&s.approved?Math.sin(t*5)*.14:0;
       robot.head.rotation.y=motion.matches?0:Math.sin(t*.85+i)*.08;
@@ -144,5 +155,5 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
   return ()=>{dead=true;cancelAnimationFrame(frame);observer.disconnect();ro.disconnect();host.removeEventListener('pointermove',move);host.removeEventListener('pointerleave',leave);host.removeEventListener('pointerup',tap);
     const materials=new Set<THREE.Material>(),geometries=new Set<THREE.BufferGeometry>();
     scene.traverse(o=>{if(o instanceof THREE.Mesh||o instanceof THREE.Points){geometries.add(o.geometry);const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>materials.add(m));}});
-    geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());shadowTex.dispose();env.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};
+    geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());shadowTex.dispose();env.dispose();renderer.domElement.remove();renderer.dispose();renderer.forceContextLoss();};
 }
