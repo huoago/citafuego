@@ -38,6 +38,18 @@ try{
     await liquid.getByRole('slider').fill(String(value));
     await page.locator('[data-liquid-hero]').screenshot({path:out+'/brand-'+value+'.png'});
   }
+  // Verify continuous playback independently of slider-driven still captures.
+  const chromeProgress=liquid.getByRole('slider');
+  await chromeProgress.fill('0');
+  await liquid.getByRole('button',{name:'Reproducir animación'}).click();
+  await page.waitForFunction(()=>Number(document.querySelector('[data-liquid-stage] input[type=range]')?.value)>5,{},{timeout:15000});
+  await liquid.getByRole('button',{name:'Pausar animación'}).click();
+  const pausedAt=Number(await chromeProgress.inputValue());
+  await page.waitForTimeout(450);
+  assert(Math.abs(Number(await chromeProgress.inputValue())-pausedAt)<=1,'Chrome timeline advanced after pause');
+  await page.locator('[data-liquid-hero]').screenshot({path:out+'/brand-playback-paused.png'});
+  await chromeProgress.fill('0');
+  assert(Number(await chromeProgress.inputValue())===0,'Chrome rewind did not restore beginning');
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto(base+'/gifts/navidad',{waitUntil:'domcontentloaded'});
   const holiday=page.locator('[data-holiday-stage]');
