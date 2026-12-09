@@ -34,7 +34,7 @@ try{
   const liquid=page.locator('[data-liquid-stage]');
   await liquid.getByRole('button',{name:'Activar vista 3D'}).click();
   await page.locator('[data-liquid-stage][data-3d="true"]').waitFor({timeout:20000});
-  for(const value of [0,35,64,100]){
+  for(const value of [0,15,23,35,50,58,64,80,100]){
     await liquid.getByRole('slider').fill(String(value));
     await page.locator('[data-liquid-hero]').screenshot({path:out+'/brand-'+value+'.png'});
   }
