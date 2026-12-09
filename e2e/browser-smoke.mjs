@@ -393,6 +393,10 @@ try{
   await converter.getByRole('button',{name:'Seleccionar PDF',exact:true}).click();
   await converter.locator('button[aria-label="Seleccionar PDF"][aria-pressed="true"]').waitFor();
   expect(await page.getByRole('link',{name:/Usar herramienta/}).getAttribute('href') === '/tools/pdf', 'converter selection lost its actual tool');
+  const studio=page.locator('[data-scene="studio"]');
+  await studio.getByRole('button',{name:'Seleccionar Álbum',exact:true}).click();
+  await studio.locator('button[aria-label="Seleccionar Álbum"][aria-pressed="true"]').waitFor();
+  expect(await studio.getByRole('link',{name:/Abrir editor/}).getAttribute('href') === '/gifts/album', 'the gallery scene did not open the selected editor');
   const adminMetrics = await page.request.get(base+'/api/admin/observatory');
   expect(adminMetrics.status() === 401, 'unauthenticated admin metrics were exposed');
   expect(await page.locator('main a[href="/shop#astro"]').count() === 1, 'missing digital report catalog link');

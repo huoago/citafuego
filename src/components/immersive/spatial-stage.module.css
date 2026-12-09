@@ -107,8 +107,10 @@
 .deviceKeys button{min-height:37px;padding:4px;border:1px solid var(--key);border-radius:8px;color:var(--key);background:#19272c;font:800 .78rem ui-monospace,monospace;cursor:pointer;box-shadow:0 3px 0 #142021}
 .deviceKeys button:hover,.deviceKeys button[aria-pressed=true]{color:#11251e;background:var(--key);box-shadow:0 0 19px var(--key)}
 .gallery{position:relative;width:min(96%,425px);height:90%;display:grid;place-items:center;transform-style:preserve-3d}
-.galleryCard{position:absolute;width:47%;max-width:184px;aspect-ratio:.72;display:grid;grid-template-rows:1fr auto;gap:9px;align-items:center;padding:10px;transform:translateX(calc(var(--offset) * 54%)) translateZ(-78px) rotateY(calc(var(--offset) * -23deg));border:1px solid #fff8;border-radius:13px;background:#2e223ddc;color:#ffedf8;box-shadow:0 16px 27px #2412307a;cursor:pointer;transition:transform .55s cubic-bezier(.22,.74,.22,1),background .55s}
-.galleryCard[aria-pressed=true]{transform:translateZ(50px);z-index:1;border-color:var(--pigment);background:#382a43}
+.galleryLayer{position:absolute;width:47%;max-width:184px;aspect-ratio:.72;transform:translateX(calc(var(--offset) * 61%)) translateZ(-78px) rotateY(calc(var(--offset) * -17deg));transition:transform .55s cubic-bezier(.22,.74,.22,1)}
+.galleryLayer[data-selected=true]{transform:translateZ(50px);z-index:1}
+.galleryCard{width:100%;height:100%;display:grid;grid-template-rows:1fr auto;gap:9px;align-items:center;padding:10px;border:1px solid #fff8;border-radius:13px;background:#2e223ddc;color:#ffedf8;box-shadow:0 16px 27px #2412307a;cursor:pointer;transition:background .55s}
+.galleryCard[aria-pressed=true]{border-color:var(--pigment);background:#382a43}
 .galleryCard strong{font-size:.82rem}
 .galleryArt{position:relative;overflow:hidden;display:grid;place-items:center;width:100%;height:100%;border-radius:8px;background:linear-gradient(142deg,var(--pigment),#fce6d2 75%);color:#422d52;font:700 clamp(2rem,6vw,5rem)/1 Georgia,serif}
 .galleryArt i{position:absolute;width:90%;aspect-ratio:1;border:1px solid #39244876;border-radius:50%;transform:translate(-22%,-16%)}
@@ -117,9 +119,7 @@
 
 .viewport :is(.orbitPin,.crystalPin):is(:hover,:active){transform:translate(-50%,-50%) rotate(var(--orbit-counter))!important}
 .viewport .planner:is(:hover,:active){transform:rotateX(14deg) rotateZ(-9deg)!important}
-.viewport .galleryCard:is(:hover,:active){transform:translateX(calc(var(--offset) * 54%)) translateZ(-78px) rotateY(calc(var(--offset) * -23deg))!important}
-.viewport .galleryCard[aria-pressed=true]:is(:hover,:active){transform:translateZ(50px)!important}
-.viewport .deviceKeys button:is(:hover,:active){transform:none!important}
+.viewport :is(.galleryCard,.deviceKeys button):is(:hover,:active){transform:none!important}
 .viewport :is(.orbitPin,.crystalPin,.galleryCard)>span{pointer-events:none}
 
 @media(max-width:675px){
@@ -128,7 +128,7 @@
   .orbit{width:min(70vw,100%,310px)}
   .crystal{width:min(74%,258px)}
   .choices button{padding-inline:7px}
-  .galleryCard{width:40%}
+  .galleryLayer{width:40%}
 }
 @media(prefers-reduced-motion:reduce){
   .experience *{animation:none!important;transition:none!important}

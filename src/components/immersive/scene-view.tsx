@@ -63,12 +63,14 @@ function Console({items,selection,select}:{items:SceneItem[];selection:number;se
 
 function Gallery({items,selection,select}:{items:SceneItem[];selection:number;select:(index:number)=>void}) {
   return <div className={styles.gallery}>
-    {items.map((item,i)=><button key={item.name} type="button" aria-label={'Seleccionar '+item.name} aria-pressed={i===selection}
-      className={styles.galleryCard} onClick={()=>select(i)}
+    {items.map((item,i)=><div className={styles.galleryLayer} key={item.name} data-selected={i===selection}
       style={{'--offset':i-selection,'--pigment':item.color} as CSSProperties}>
-      <span className={styles.galleryArt} aria-hidden="true"><i/><i/><b>{item.mark}</b></span>
-      <strong>{item.name}</strong>
-    </button>)}
+      <button type="button" aria-label={'Seleccionar '+item.name} aria-pressed={i===selection}
+        className={styles.galleryCard} onClick={()=>select(i)}>
+        <span className={styles.galleryArt} aria-hidden="true"><i/><i/><b>{item.mark}</b></span>
+        <strong>{item.name}</strong>
+      </button>
+    </div>)}
   </div>;
 }
 
