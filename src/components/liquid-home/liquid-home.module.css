@@ -1,8 +1,8 @@
 .intro{--orange:#ff6b35;--paper:#faf9f6;--ink:#141415;background:var(--paper);color:var(--ink);font-family:'DM Sans Variable',Arial,sans-serif}
 .hero{position:relative;display:grid;grid-template-columns:minmax(330px,.89fr) minmax(0,1.31fr);align-items:center;width:min(100% - 7vw,1500px);margin:auto;min-height:min(755px,calc(100svh - 64px));padding:44px 0 60px;isolation:isolate}
 .copy{position:relative;z-index:1;align-self:center}
-.copy h1{font-size:clamp(4.2rem,7.1vw,8.3rem);letter-spacing:-.084em;line-height:.86;font-weight:910;margin:0;color:var(--ink);white-space:nowrap}
-.copy h1 span,.features h2 span{color:var(--orange)}
+.copy h2{font-size:clamp(4.2rem,7.1vw,8.3rem);letter-spacing:-.084em;line-height:.86;font-weight:910;margin:0;color:var(--ink);white-space:nowrap}
+.copy h2 span,.features h2 span{color:var(--orange)}
 .copy p{font-size:clamp(1rem,1.43vw,1.3rem);font-weight:510;line-height:1.45;color:#42423f;max-width:29ch;margin:30px 0 24px}
 .cta{display:inline-flex;align-items:center;gap:15px;min-height:44px;padding:0 15px;background:#151515;color:white;border-radius:4px;font-weight:830;font-size:.73rem;letter-spacing:.04em;text-decoration:none}
 .cta:hover{background:#333;color:white}
@@ -58,10 +58,10 @@
 .card .icon{grid-column:1/-1;align-self:start;display:grid;place-items:center;width:44px;height:44px;border:1px solid #d7d5d0;border-radius:11px;background:linear-gradient(145deg,#fff 22%,#eae8e3 66%,#fefbf7);color:#79472f}
 @property --glint{syntax:"<angle>";initial-value:0deg;inherits:false}
 @keyframes glint{to{--glint:360deg}}
-@media(max-width:1050px){.hero{grid-template-columns:minmax(282px,.90fr) minmax(0,1.1fr)}.copy h1{font-size:clamp(3.65rem,7.8vw,6.4rem)}}
+@media(max-width:1050px){.hero{grid-template-columns:minmax(282px,.90fr) minmax(0,1.1fr)}.copy h2{font-size:clamp(3.65rem,7.8vw,6.4rem)}}
 @media(max-width:799px){
   .hero{grid-template-columns:minmax(0,1fr);padding:clamp(34px,6vw,58px) 0 65px;min-height:auto}
-  .copy h1{font-size:clamp(3.5rem,11vw,6.1rem)}
+  .copy h2{font-size:clamp(3.5rem,11vw,6.1rem)}
   .copy p{margin:19px 0 17px}
   .artwork{height:clamp(246px,64vw,443px)}
   .player{margin:-8px 0 0;grid-template-columns:auto auto minmax(55px,1fr) minmax(105px,auto);width:min(100%,385px)}
@@ -77,7 +77,7 @@
   .player{grid-template-columns:minmax(65px,1fr) minmax(105px,auto)}
 }
 
-@media(max-width:420px){.copy h1{font-size:clamp(2.75rem,12vw,3.35rem)}}
+@media(max-width:420px){.copy h2{font-size:clamp(2.75rem,12vw,3.35rem)}}
 
 .intro{--paper:#f7f7f7;}
 .surface{background:radial-gradient(ellipse at 54% 67%,#e8e9ed 0%,#f2f2f3 38%,transparent 69%);}
