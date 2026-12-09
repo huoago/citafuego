@@ -1,6 +1,5 @@
 'use client';
 
-/* eslint-disable @next/next/no-html-link-for-pages */
 import { usePathname } from 'next/navigation';
 import { InterfaceIcon } from '@/components/interface/icon';
 import { useSiteLanguage } from '@/components/site-language';
