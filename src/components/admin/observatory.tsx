@@ -154,8 +154,8 @@ export function Observatory({ initial, initialRange, roles, reviewTasks=[] }: { 
   const maxViews=Math.max(1,...days.map(day=>day.views)), maxUnits=Math.max(1,...(data?.products??[]).map(item=>item.units));
   return <section className={styles.observatory} data-observatory data-collapsed={collapsed}>
     <Header nav={visibleNav} status={status} at={data?.at} updates={data?.feed.length??0} onRefresh={()=>void reload(range)} collapsed={collapsed} onCollapse={()=>setCollapsed(value=>!value)}/>
-    <div className={styles.shell}>
-      <nav className={styles.side} aria-label="Navegación del centro de mando">
+    <div className={styles.shell} data-observatory-shell>
+      <nav className={styles.side} data-observatory-nav aria-label="Navegación del centro de mando">
         {visibleNav.map(item=><Link key={item.href} href={item.href} title={item.name} aria-label={item.name} aria-current={item.href==='/admin'?'page':undefined}><InterfaceIcon name={item.icon}/><span>{item.name}</span></Link>)}
       </nav>
       <div className={styles.content}>
