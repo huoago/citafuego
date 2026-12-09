@@ -16,9 +16,20 @@ try{
   await studio.getByRole('button',{name:'Activar estudio 3D',exact:true}).click();
   await studio.locator('[data-mode="hero"][data-ready="true"]').waitFor({timeout:20000});
   await studio.locator('[data-mode="hero"]').screenshot({path:out+'/studio-hero-webgl.png'});
+  // Capture all five editorial chapters without scrolling the canvas again during capture.
+  const story=studio.locator('[data-scene-side]');
+  const chapters=['automation','creative','review','whiteboard','desk'];
+  for(const [index,mode] of chapters.entries()){
+    await story.locator('[aria-label="Escenas del recorrido"] button').nth(index).click();
+    await story.locator('[data-mode="'+mode+'"][data-ready="true"]').waitFor({timeout:20000});
+    assert(await story.getAttribute('data-scene-side')===([1,2,4].includes(index)?'right':'left'),'Wrong editorial scene side for '+mode);
+    await page.screenshot({path:out+'/studio-chapter-'+mode+'.png'});
+  }
   await studio.getByRole('button',{name:'Azul',exact:true}).click();
   await studio.getByRole('button',{name:'Gel translúcido',exact:true}).click();
   await studio.locator('[data-mode="custom"][data-ready="true"]').waitFor({timeout:20000});
+  await studio.locator('[data-mode="custom"]').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await page.screenshot({path:out+'/studio-custom-workspace.png'});
   await studio.locator('[data-mode="custom"]').screenshot({path:out+'/studio-custom.png'});
   await studio.getByRole('button',{name:'Seleccionar Astrología',exact:true}).click();
   await studio.getByRole('button',{name:'Mate',exact:true}).click();
