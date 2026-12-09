@@ -9,7 +9,7 @@ export function EmbedPage() {
     <p>Elige una herramienta e incrústala en tu sitio. Los visitantes pueden usarla sin iniciar sesión.</p>
     {widgets.map(({ title, slug }) => {
       const url = 'https://citafuego.com/tools/widget/' + slug;
-      const code = `<iframe src="${url}" width="100%" height="680" style="border:0" loading="lazy" title="${title}" sandbox="allow-scripts allow-same-origin allow-downloads allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe>`;
+      const code = `<iframe src="${url}" width="100%" height="680" style="border:0" loading="lazy" title="${title}" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe>`;
       return <section className="giftPanel" key={slug}>
         <h2>{title}</h2>
         <textarea readOnly rows={3} value={code} aria-label={'Código para ' + title}

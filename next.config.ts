@@ -124,6 +124,7 @@ const nextConfig:NextConfig={
         headers:[{
           key:'Content-Security-Policy',
           value:csp.replace("frame-ancestors 'none'","frame-ancestors https: http:")
+            .replace("form-action 'self'","form-action 'none'")
             .replace(/connect-src [^;]+/,"connect-src 'self'")
             .replace(/script-src [^;]+/,"script-src 'self' 'unsafe-inline'"),
         },{key:'Referrer-Policy',value:'no-referrer'}],

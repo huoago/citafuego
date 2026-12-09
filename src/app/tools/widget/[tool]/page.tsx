@@ -21,7 +21,7 @@ const tools = {
   'que-comer-hoy': LunchPicker,
   poster: PosterGenerator,
   'horoscopo-hoy': HoroscopeToday,
-  'tarot-del-amor': LoveTarot,
+  'tarot-del-amor': () => <LoveTarot embedded/>,
 } satisfies Record<typeof widgets[number]['slug'], ComponentType>;
 
 export default async function WidgetPage({ params }: { params: Promise<{ tool: string }> }) {
