@@ -30,8 +30,15 @@ function Ribbon({data}:{data:ObservatoryData}){
   return <section className={styles.panel} aria-label="Flujo comercial agregado">
     <header><div><small>DATA FLOW</small><h3>De la visita al pago</h3></div><span>Totales del periodo</span></header>
     <div className={styles.stageStats}>{stages.map(([label,v],i)=><button key={label} type="button" aria-pressed={active===i} onClick={()=>setActive(a=>a===i?null:i)}><small>{label}</small><strong>{num.format(v)}</strong></button>)}</div>
-    <svg viewBox="0 0 640 170" role="img" aria-label="Flujo de totales agregados, no trayectorias de usuarios">
-      <defs><linearGradient id={uid}><stop stopColor="#8395a8"/><stop offset=".55" stopColor="#d7dfe5"/><stop offset="1" stopColor="#6eb69a"/></linearGradient></defs>
+    <svg viewBox="0 0 640 170" className={styles.ribbonVisual} role="img" aria-label="Flujo de totales agregados, no trayectorias de usuarios">
+      <defs><linearGradient id={uid}><stop stopColor="#8395a8"/><stop offset=".55" stopColor="#d7b279"/><stop offset="1" stopColor="#6eb69a"/></linearGradient></defs>
+      <path d={(()=>{
+        const xs=[24,220,420,616];
+        const h=stages.map(([,v])=>v>0?Math.sqrt(v/max)*48:0);
+        const edge=(sign:number)=>xs.slice(1).reduce((p,x,j)=>p+' C '+(xs[j]+95)+' '+(85+sign*h[j])+' '+(x-95)+' '+(85+sign*h[j+1])+' '+x+' '+(85+sign*h[j+1]),'M '+xs[0]+' '+(85+sign*h[0]));
+        const lower=xs.slice(0,3).reverse().reduce((p,x,j)=>p+' C '+(xs[3-j]-95)+' '+(85+h[3-j])+' '+(x+95)+' '+(85+h[2-j])+' '+x+' '+(85+h[2-j]),'L 616 '+(85+h[3]));
+        return edge(-1)+' '+lower+' Z';
+      })()} fill={'url(#'+uid+')'} opacity=".22"/>
       {[20,60,100,140].map(y=><line key={y} x1="0" y1={y} x2="640" y2={y} stroke="#25303a" strokeDasharray="2 8"/>)}
       {Array.from({length:30},(_,i)=>{
         const t=(i-14.5)/14.5;
