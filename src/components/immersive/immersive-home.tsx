@@ -77,8 +77,8 @@ export function ImmersiveHome() {
     </section>
 
     </div>
-    <section id="productos" className={styles.module} data-tone="paper" data-home-products aria-labelledby="home-digital">
-      <div className={styles.moduleCopy}>
+    <section id="productos" className={styles.module} data-tone="paper" aria-labelledby="home-digital">
+      <div className={styles.moduleCopy} data-home-products>
         <h2 id="home-digital">Productos digitales</h2>
         <p>Abre la agenda y hojea sus páginas. Personaliza calendarios, álbumes e informes y descárgalos gratis.</p>
         <FeatureLinks links={[
