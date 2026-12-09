@@ -14,4 +14,11 @@ body:has([data-liquid-home]) .globalSiteActions .globalLiquidLogin{background:#1
 [data-liquid-home] footer.editorialFooter a:hover{text-decoration:underline}
 @media(max-width:900px){body:has([data-liquid-home]) .globalSitePrimary .globalLiquidLink{display:none!important}}
 @media(max-width:450px){body:has([data-liquid-home]) .globalSiteActions .globalLiquidLogin{font-size:.61rem;padding-inline:6px;min-height:36px}}
-@media(max-width:360px){body:has([data-liquid-home]) .globalMobileTools{display:none!important}}
+body:has([data-liquid-home]) .globalSitePrimary a[href="/tools"]{background:transparent!important;box-shadow:none!important;color:#171615!important}
+body:has([data-liquid-home]) .globalSitePrimary a:hover{color:#9b3d22!important}
+body:has([data-liquid-home]) .globalSiteMenuPanel .globalLiquidMenuLink{display:flex!important}
+@media(max-width:650px){
+  body:has([data-liquid-home]) .globalMobileTools a{position:relative;min-width:34px;min-height:36px;background:#fff!important;color:#1c1b18!important;padding:0}
+  body:has([data-liquid-home]) .globalMobileTools a svg{display:block;width:17px;height:17px}
+  body:has([data-liquid-home]) .globalMobileTools a span{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+}

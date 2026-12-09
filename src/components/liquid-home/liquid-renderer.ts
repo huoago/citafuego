@@ -7,7 +7,7 @@ const span=(value:number,start:number,end:number)=>{
   const t=clamp((value-start)/(end-start));
   return t*t*(3-2*t);
 };
-const orange=0xff6b35;
+const orange=0xfb4b1e;
 
 function rounded(w:number,h:number,r:number) {
   const x=-w/2,y=-h/2,s=new T.Shape();
@@ -18,7 +18,7 @@ function rounded(w:number,h:number,r:number) {
 }
 
 function extrusion(shape:T.Shape,depth=.08,bevel=.035) {
-  return new T.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelSize:bevel,bevelThickness:bevel,bevelSegments:3,curveSegments:13,steps:1});
+  return new T.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelSize:bevel,bevelThickness:bevel,bevelSegments:5,curveSegments:16,steps:1});
 }
 
 function flame() {
@@ -70,7 +70,7 @@ export function createLiquidScene(host:HTMLElement) {
   const bright=new T.MeshStandardMaterial({color:0xc8cad0,metalness:1,roughness:.19,envMapIntensity:1.22});
   const almostWhite=new T.MeshStandardMaterial({color:0xeae8e3,metalness:.38,roughness:.25});
   const dark=new T.MeshStandardMaterial({color:0x1b2028,metalness:.63,roughness:.25});
-  const ember=new T.MeshPhysicalMaterial({color:orange,metalness:.48,roughness:.16,emissive:0x552010,emissiveIntensity:.25,clearcoat:1});
+  const ember=new T.MeshPhysicalMaterial({color:orange,metalness:.62,roughness:.16,emissive:0x8d1700,emissiveIntensity:.31,clearcoat:1});
   const add=(parent:T.Group,g:T.BufferGeometry,m:T.Material,x=0,y=0,z=0)=>{
     const mesh=new T.Mesh(g,m);
     mesh.position.set(x,y,z);parent.add(mesh);return mesh;
@@ -95,8 +95,9 @@ export function createLiquidScene(host:HTMLElement) {
 
   const plates=new T.Group();
   group.add(plates);
-  add(plates,extrusion(rounded(4.62,2.80,.24),.13,.075),chrome,0,-.08,-.25);
-  add(plates,extrusion(rounded(4.47,2.65,.22),.053,.035),almostWhite,0,-.08,-.09);
+  add(plates,extrusion(rounded(4.62,2.80,.27),.13,.094),chrome,0,-.08,-.25);
+  add(plates,extrusion(rounded(4.46,2.64,.23),.053,.045),bright,0,-.08,-.09);
+  add(plates,extrusion(rounded(4.35,2.53,.20),.026,.024),almostWhite,0,-.08,.005);
   add(plates,extrusion(rounded(4.28,.23,.09),.028,.018),dark,0,1.015,.003);
   for(let i=0;i<3;i++) add(plates,new T.SphereGeometry(.032,9,8),i===0?ember:bright,-1.93+i*.115,1.015,.058);
 
@@ -111,8 +112,10 @@ export function createLiquidScene(host:HTMLElement) {
     add(card,extrusion(rounded(slot.w,slot.h,.10),.065,.025),index===0?dark:bright);
     add(card,extrusion(rounded(slot.w-.12,slot.h-.11,.075),.015,.01),index===0?chrome:almostWhite,0,0,.081);
     if(index===0){
+      add(card,new T.TorusGeometry(.45,.025,10,56),bright,0,.19,.153);
+      add(card,new T.TorusGeometry(.39,.011,8,48),dark,0,.19,.15);
       const icon=add(card,extrusion(flame(),.086,.04),ember,0,.20,.15);
-      icon.scale.setScalar(.29);
+      icon.scale.setScalar(.25);
       for(let i=0;i<2;i++)add(card,new T.BoxGeometry(.72-i*.19,.036,.024),bright,-.04-i*.1,-.39-i*.12,.14);
     }else if(index===1){
       for(let row=0;row<2;row++)for(let col=0;col<5;col++)
@@ -140,7 +143,7 @@ export function createLiquidScene(host:HTMLElement) {
     if(width<1||height<1)return;
     renderer.setSize(width,height,false);
     camera.aspect=width/height;
-    camera.position.z=camera.aspect<1.23?9.7:8.8;
+    camera.position.z=camera.aspect<1.23?8.75:7.07;
     camera.updateProjectionMatrix();
   });
   resize.observe(host);
@@ -160,7 +163,7 @@ export function createLiquidScene(host:HTMLElement) {
     }
     verts.needsUpdate=true;fluidGeo.computeVertexNormals();
     const fluidShrink=1-assembly*.68;
-    fluid.scale.set((1.68-gather*.51)*fluidShrink,(.37+gather*.81)*fluidShrink,1.15-assembly*.3);
+    fluid.scale.set((1.89-gather*.62)*fluidShrink,(.37+gather*.81)*fluidShrink,1.15-assembly*.3);
     fluid.position.set(-assembly*1.30-eject*.65,-.51+gather*.43,assembly*.17);
     fluid.rotation.z=-.13*(1-assembly);
     fluid.visible=assembly<.985||eject>.12;

@@ -171,7 +171,7 @@ export function LiquidStage(){
       <div ref={graphics} className={styles.graphics} aria-hidden="true"/>
     </div>
     <div className={styles.player}>
-      <button className={styles.playback} type="button" disabled={!ready} onClick={()=>commands.current?.toggle()} aria-label={playing?'Pausar animación':'Reproducir animación'}>{playing?'Ⅱ':'▶'}</button>
+      <button className={styles.playback} type="button" disabled={!ready} onClick={()=>commands.current?.toggle()} aria-label={playing?'Pausar animación':'Reproducir animación'}>{playing?'Ⅱ':'▶︎'}</button>
       <button className={styles.playback} type="button" disabled={!ready} onClick={()=>commands.current?.reset()} aria-label="Reiniciar animación">↺</button>
       <label>
         <span className={styles.visuallyHidden}>Progreso de la presentación</span>
