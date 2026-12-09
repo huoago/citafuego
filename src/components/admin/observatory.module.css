@@ -57,7 +57,7 @@
 .metric span {font-size:.65rem;color:#a0b5d0;z-index:1;}
 .metric svg {width:52%;height:31px;color:#75d8f1;position:absolute;right:4px;bottom:5px;opacity:.66;}
 .metricColumn:last-child .metric svg {color:#9d94fa;}
-.core {position:relative;min-height:302px;isolation:isolate;display:grid;place-items:center;background:radial-gradient(ellipse at center,#112241,#080e1a 76%);overflow:hidden;}
+.core {position:relative;min-height:302px;isolation:isolate;display:grid;place-items:center;background:radial-gradient(ellipse at center,#0d1738a6,#080e1ad9 82%),url('/images/spatial/github.webp') center/cover #080e1a;overflow:hidden;}
 .core:before,.core:after {content:'';position:absolute;height:1px;width:23%;top:50%;left:0;background:linear-gradient(90deg,transparent,#5bcce79c);}
 .core:after {left:auto;right:0;transform:rotate(180deg);}
 .core canvas{position:absolute;inset:0;width:100%;height:100%;}
@@ -128,3 +128,9 @@
 @media(max-width:1070px){.shell{grid-template-columns:61px minmax(0,1fr)}.side span{display:none}.side a{justify-content:center}.topTitle>strong{display:none}.hero{gap:8px}.metric{padding:8px}.metric svg{opacity:.48;}}
 @media(max-width:680px){.top{padding-inline:8px;gap:5px}.topActions,.topTitle{gap:5px}.systemStatus small,.systemStatus{display:none}.observatory .search input{width:90px}.topTitle>span{font-size:.89rem}.shell,.observatory[data-collapsed=true] .shell{grid-template-columns:1fr}.side{flex-direction:row;overflow:auto;padding:4px 6px;border-right:0;border-bottom:1px solid var(--edge);gap:4px}.side a{flex:none;min-width:37px}.observatory[data-collapsed=true] .side{display:none}.chartGrid{grid-template-columns:1fr}.hero{grid-template-columns:1fr 1fr}.core{grid-column:1/-1;grid-row:1;min-height:260px}.metric strong{font-size:1.4rem}.overview{align-items:flex-start}.content{padding:10px}.chartReadout{gap:5px}.plot{height:170px}}
 @media(prefers-reduced-motion:reduce){.observatory *{animation:none!important;transition:none!important;}}
+.metric{text-align:left;width:100%;cursor:pointer;border-left:3px solid color-mix(in srgb,var(--signal) 46%,var(--edge));transition:border-color .2s,background .2s}
+.metric:hover,.metric[aria-pressed=true]{border-color:var(--signal);background:linear-gradient(130deg,color-mix(in srgb,var(--signal) 15%,#111c30),#0b111d)}
+.metricColumn .metric svg{color:var(--signal)}
+.core canvas{touch-action:pan-y;cursor:grab}
+.core canvas:focus-visible{outline:2px solid var(--cyan);outline-offset:-4px}
+.coreTitle{background:#081321ca;border:1px solid #729ad450;border-radius:999px;margin-top:8px;padding:6px 10px}

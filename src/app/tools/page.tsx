@@ -1,3 +1,4 @@
+import { SceneView } from '@/components/immersive/scene-view';
 import type { Metadata } from 'next';
 import { InterfaceTile } from '@/components/interface/tile';
 import { ToolCards, ToolShell } from '@/components/local-tools/tool-shell';
@@ -25,6 +26,7 @@ const utilities = [
 export default function ToolsHome() {
   return <ToolShell>
     <ToolCards/>
+    <SceneView kind="converter" compact/>
     <section className={styles.more} aria-labelledby="other-tools">
       <h2 id="other-tools">Más herramientas</h2>
       <div className="interfaceTiles">

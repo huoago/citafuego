@@ -1,3 +1,4 @@
+import { SceneView } from '@/components/immersive/scene-view';
 import type { Metadata } from 'next';
 import { InteriorIntro } from '@/components/public/interior-intro';
 import { SiteText } from '@/components/site-language';
@@ -46,6 +47,7 @@ export default function FreeAiPage() {
         en:'Find productivity assistants and video and image generators. Open each tool on its official site.',
         pt:'Assistentes de trabalho e geradores de vídeo e imagem, com acesso ao site oficial.',
         zh:'从常用办公助手到视频和图片生成器，直接进入工具官方页面。' }}/>
+    <SceneView kind="ai" compact/>
     <nav className="directorySections" aria-label="AI categories">
       <a href="#guest"><SiteText copy={labels.guest}/></a>
       {categories.map(category => <a key={category} href={'#' + category}><SiteText copy={labels[category]}/></a>)}

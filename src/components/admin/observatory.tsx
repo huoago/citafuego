@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { InterfaceIcon, type InterfaceIconName } from '@/components/interface/icon';
 import type { Currency, ObservatoryData, ObservatoryRange, Order } from '@/lib/admin/observatory';
 import { PerformanceChart, Sparkline } from './observatory-charts';
-import { ObservatorySphere } from './observatory-sphere';
+import { ObservatorySphere, observatoryColors } from './observatory-sphere';
 import styles from './observatory.module.css';
 
 const number=new Intl.NumberFormat('es-PE');
@@ -25,8 +25,10 @@ const navigation: {href:string;name:string;icon:InterfaceIconName;roles?:string[
 
 const periods=[['today','Hoy'],['week','7D'],['month','30D'],['custom','Personalizado']] as const;
 type MetricValue={ id:string;title:string;value:string;sub:string;spark:number[] };
-function Metric({item}:{item:MetricValue}) {
-  return <article className={styles.metric} id={item.id}><small>{item.title}</small><strong>{item.value}</strong><span>{item.sub}</span><Sparkline values={item.spark}/></article>;
+function Metric({item,active,color,onSelect}:{item:MetricValue;active:boolean;color:string;onSelect:()=>void}) {
+  return <button type="button" className={styles.metric} id={item.id} aria-pressed={active} onClick={onSelect}
+    style={{'--signal':color} as React.CSSProperties}><small>{item.title}</small><strong>{item.value}</strong>
+    <span>{item.sub}</span><Sparkline values={item.spark}/></button>;
 }
 const statusText=(value:string)=>labels[value]??value;
 const formatPct=(value:number)=>new Intl.NumberFormat('es-PE',{style:'percent',maximumFractionDigits:2}).format(value);
@@ -106,6 +108,7 @@ export function Observatory({ initial, initialRange, roles }: { initial:Observat
   const [formOpen,setFormOpen]=useState(false);
   const [status,setStatus]=useState(initial?'live':'error');
   const [collapsed,setCollapsed]=useState(false);
+  const [focusMetric,setFocusMetric]=useState(-1);
   const requests=useRef({ latest:0, pending:false });
   const visibleNav=navigation.filter(item=>!item.roles||item.roles.some(role=>roles.includes(role)));
   const reload=useCallback(async(selected:ObservatoryRange, signal?:AbortSignal)=>{
@@ -142,6 +145,9 @@ export function Observatory({ initial, initialRange, roles }: { initial:Observat
     {id:'conversion',title:'Conversión de tienda',value:sum('views')?formatPct(paid/sum('views')):'—',sub:'Pedidos pagados / vistas del sitio',spark:days.map(day=>day.views?day.paid/day.views:0)},
     {id:'average',title:'Pedido medio',value:data.paidPen?money(sum('pen')/data.paidPen):'—',sub:data.paidUsd?'USD: '+money(sum('usd')/data.paidUsd,'USD'):'Importe medio de pedidos PEN',spark:data.paidUsd?[]:days.map(day=>day.paid?day.pen/day.paid:0)},
   ] : [];
+  const focused=values[focusMetric];
+  const metric=(item:MetricValue,index:number)=><Metric key={item.id} item={item} color={observatoryColors[index]} active={focusMetric===index}
+    onSelect={()=>setFocusMetric(previous=>previous===index?-1:index)}/>;
   const maxViews=Math.max(1,...days.map(day=>day.views)), maxUnits=Math.max(1,...(data?.products??[]).map(item=>item.units));
   return <section className={styles.observatory} data-observatory data-collapsed={collapsed}>
     <Header nav={visibleNav} status={status} at={data?.at} updates={data?.feed.length??0} onRefresh={()=>void reload(range)} collapsed={collapsed} onCollapse={()=>setCollapsed(value=>!value)}/>
@@ -164,17 +170,17 @@ export function Observatory({ initial, initialRange, roles }: { initial:Observat
         {status==='error'&&<p role="status" className={styles.alert}>No se pudieron actualizar las métricas para el periodo. Usa Actualizar datos o elige un rango de hasta 90 días.</p>}
         {data&&<>
           <div className={styles.hero}>
-            <div className={styles.metricColumn}>{values.slice(0,3).map(item=><Metric key={item.id} item={item}/>)}</div>
+            <div className={styles.metricColumn}>{values.slice(0,3).map(metric)}</div>
             <div className={styles.core}>
-              <div className={styles.coreTitle}><i/> Actividad de plataforma</div>
-              <ObservatorySphere activity={sum('views')+data.active}/>
+              <div className={styles.coreTitle}><i/><span aria-live="polite">{focused?focused.title+' · '+focused.value:'Actividad de plataforma'}</span></div>
+              <ObservatorySphere activity={sum('views')+data.active} selected={focusMetric} onSelect={setFocusMetric}/>
               <div className={styles.coreBalance}>
                 {(['today','week','month'] as const).map((period,i)=>
                   <span key={period}><small>{['Hoy','7 días','30 días'][i]}</small><b>{money(data.balances[period].PEN)}</b>
                     {data.balances[period].USD>0&&<small>{money(data.balances[period].USD,'USD')}</small>}</span>)}
               </div>
             </div>
-            <div className={styles.metricColumn}>{values.slice(3).map(item=><Metric key={item.id} item={item}/>)}</div>
+            <div className={styles.metricColumn}>{values.slice(3).map((item,index)=>metric(item,index+3))}</div>
           </div>
 
           <div className={styles.chartGrid}>

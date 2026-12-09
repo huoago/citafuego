@@ -1,3 +1,4 @@
+import { SceneView } from '@/components/immersive/scene-view';
 import { freeAccess } from '@/lib/features/free-access';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -51,6 +52,7 @@ export default async function GiftsCenterPage(){
 
     <GiftsToolMatrix />
     <CreativeLinks />
+    <SceneView kind="gifts" compact/>
     <p><Link href="/gifts/temas">Ver muestras de temas y regalos</Link></p>
     <h2>Productos destacados</h2>
     <div className="interfaceTiles">
