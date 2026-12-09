@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Fragment, useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { InterfaceIcon, type InterfaceIconName } from '@/components/interface/icon';
 import type { Currency, ObservatoryData, ObservatoryRange, Order } from '@/lib/admin/observatory';
+import { ReviewQueue, VideoCommand, type ReviewTask } from './video-command';
 import { CommandEffects } from './command-effects';
 import { PerformanceChart, Sparkline } from './observatory-charts';
 import { ObservatorySphere, observatoryColors } from './observatory-sphere';
@@ -104,7 +105,7 @@ function Orders({orders}:{orders:Order[]|null}) {
   </>;
 }
 
-export function Observatory({ initial, initialRange, roles }: { initial:ObservatoryData|null;initialRange:ObservatoryRange;roles:string[] }) {
+export function Observatory({ initial, initialRange, roles, reviewTasks=[] }: { initial:ObservatoryData|null;initialRange:ObservatoryRange;roles:string[];reviewTasks?:ReviewTask[] }) {
   const [data,setData]=useState(initial);
   const [range,setRange]=useState(initialRange);
   const [formOpen,setFormOpen]=useState(false);
@@ -144,7 +145,7 @@ export function Observatory({ initial, initialRange, roles }: { initial:Observat
     {id:'active',title:'Usuarios activos',value:number.format(data.active),sub:'Con al menos un evento',spark:days.map(day=>day.users)},
     {id:'sales',title:'Productos vendidos',value:number.format(sum('units')),sub:'Unidades pagadas',spark:days.map(day=>day.units)},
     {id:'astro-metric',title:'Vistas de horóscopo',value:number.format(sum('horoscope')),sub:'Visitas registradas',spark:days.map(day=>day.horoscope)},
-    {id:'conversion',title:'Conversión de tienda',value:sum('views')?formatPct(paid/sum('views')):'—',sub:'Pedidos pagados / vistas del sitio',spark:days.map(day=>day.views?day.paid/day.views:0)},
+    {id:'conversion',title:'Conversión de tienda',value:views?formatPct(conversion):'—',sub:'Pedidos pagados / vistas de producto',spark:[]},
     {id:'average',title:'Pedido medio',value:data.paidPen?money(sum('pen')/data.paidPen):'—',sub:data.paidUsd?'USD: '+money(sum('usd')/data.paidUsd,'USD'):'Importe medio de pedidos PEN',spark:data.paidUsd?[]:days.map(day=>day.paid?day.pen/day.paid:0)},
   ] : [];
   const focused=values[focusMetric];
@@ -182,10 +183,12 @@ export function Observatory({ initial, initialRange, roles }: { initial:Observat
                     {data.balances[period].USD>0&&<small>{money(data.balances[period].USD,'USD')}</small>}</span>)}
               </div>
             </div>
-            <div className={styles.metricColumn}>{values.slice(3).map((item,index)=>metric(item,index+3))}</div>
+            <ReviewQueue tasks={reviewTasks}/>
+            <div className={styles.secondaryMetrics}>{values.slice(3).map((item,index)=>metric(item,index+3))}</div>
           </div>
 
-          <CommandEffects data={data} selected={focusMetric} onSelect={setFocusMetric}/>
+          <VideoCommand data={data}/>
+          <details className={styles.effectDetails}><summary>Laboratorio de efectos · Code body / Layer explode</summary><CommandEffects data={data} selected={focusMetric} onSelect={setFocusMetric}/></details>
           <div className={styles.chartGrid}>
             <PerformanceChart key={range.from+range.to} days={days}/>
             <section className={styles.panel}><header className={styles.panelHead}><h2>Productos destacados</h2><span>Unidades vendidas</span></header>
