@@ -53,6 +53,17 @@ export function createHolidayScene(canvas:HTMLCanvasElement) {
     };
   });
 
+  // Fine needles form radial branches, separate from the bright animated ornaments.
+  // Draw in three batches instead of thousands of individual canvas strokes.
+  const needles=Array.from({length:10500},(_,i)=>{
+    const level=Math.floor(rng()*19), base=.045+level*.047;
+    const a=(i%13)*TAU/13+level*2.399963+(rng()-.5)*.36;
+    const reach=(1-base)*(.16+.84*Math.sqrt(rng()));
+    const y=Math.min(.99,base+(1-reach/Math.max(.01,1-base))*.092+(rng()-.5)*.035);
+    const jitter=(rng()-.5)*.065*(1-base);
+    return {x:Math.cos(a)*reach-Math.sin(a)*jitter,y,z:Math.sin(a)*reach+Math.cos(a)*jitter,size:.32+rng()*.85,phase:rng()*TAU};
+  });
+
   function resize(w:number,h:number){
     width=Math.max(1,w);height=Math.max(1,h);compact=width<620;
     const ratio=Math.min(devicePixelRatio,compact?1.35:1.7);
@@ -169,6 +180,24 @@ export function createHolidayScene(canvas:HTMLCanvasElement) {
       // Add fine radial boughs of light within the assembled tree, not extra particles on mobile.
       if(bloom>.75&&burst<.75){for(let tier=0;tier<7;tier++){const h=.10+tier*.125;const rad=.86*(1-h);for(let j=0;j<8;j++){const a=j*TAU/8+tier*.77;const p=project([Math.cos(a)*rad,h,Math.sin(a)*rad]);const q=project([Math.cos(a)*rad*.18,h+.1,Math.sin(a)*rad*.18]);ctx.globalAlpha=.12*(1-burst);ctx.strokeStyle='#ffd2ea';ctx.lineWidth=.65;path(ctx,[q,p]);ctx.stroke();}}}
 
+      // Reveal the branch structure during assembly and fade it during the crystal burst.
+      const branchFade=ease(t,4.2,6.7)*(1-burst);
+      if(branchFade>.02){
+        const n=compact?4200:needles.length;
+        for(let color=0;color<3;color++){
+          ctx.beginPath();
+          for(let i=color;i<n;i+=3){
+            const p=needles[i],z=p.x*sinTurn+p.z*cosTurn,x=p.x*cosTurn-p.z*sinTurn;
+            const depth=3.6/(3.6-z*.5);
+            const sx=cx+x*unit*.53*depth,sy=floor-p.y*unit*depth+z*unit*.085;
+            const size=p.size*(compact?.9:1)*( .82+.18*Math.sin(ambient*2+p.phase));
+            ctx.rect(sx,sy,size,size*1.5);
+          }
+          ctx.fillStyle=color===0?'#ffc0e0':color===1?'#ffefea':'#f887c6';
+          ctx.globalAlpha=branchFade*(color===1?.72:.54);
+          ctx.fill();
+        }
+      }
       const count=compact?1150:particles.length;
       for(let i=0;i<count;i++){
         const particle=particles[i];
@@ -208,9 +237,9 @@ export function createHolidayScene(canvas:HTMLCanvasElement) {
       };
       ctx.globalAlpha=.74;ctx.lineCap='round';ctx.lineJoin='round';
       const ribbonPoints=ribbon(1.07);
-      ctx.strokeStyle='#ff62c43a';ctx.lineWidth=15;ctx.shadowColor='#ff83d3';ctx.shadowBlur=20;
+      ctx.strokeStyle='#ff62c43a';ctx.lineWidth=12;ctx.shadowColor='#ff83d3';ctx.shadowBlur=20;
       path(ctx,ribbonPoints);ctx.stroke();
-      ctx.strokeStyle='#ff9ed69c';ctx.lineWidth=6;ctx.shadowBlur=12;
+      ctx.strokeStyle='#ff9ed69c';ctx.lineWidth=4;ctx.shadowBlur=12;
       path(ctx,ribbonPoints);ctx.stroke();
       ctx.shadowBlur=3;ctx.strokeStyle='#fff4e9';ctx.lineWidth=1.45;
       path(ctx,ribbonPoints);ctx.stroke();ctx.shadowBlur=0;
