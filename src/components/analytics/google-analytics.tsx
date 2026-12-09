@@ -66,8 +66,8 @@ export function AnalyticsConsentBanner() {
     window.dispatchEvent(new Event(ANALYTICS_CONSENT_EVENT));
   }
 
-  return <aside className="analyticsConsent" role="dialog" aria-label="Preferencias de medición" aria-live="polite">
+  return <div className="analyticsConsent" role="dialog" aria-label="Preferencias de medición" aria-live="polite">
     <div><strong>¿Podemos medir el uso de forma agregada?</strong><p>Con tu permiso medimos visitas a páginas públicas y categorías de productos, con Google Analytics 4 si está disponible. Puedes rechazar y seguir usando CitaFuego.</p></div>
     <div className="analyticsConsentActions"><button type="button" className="ctaButton" onClick={() => choose('granted')}>Aceptar medición</button><button type="button" className="ghostButton" onClick={() => choose('denied')}>Rechazar</button><Link href="/cookies" prefetch={false}>Cookies</Link></div>
-  </aside>;
+  </div>;
 }
