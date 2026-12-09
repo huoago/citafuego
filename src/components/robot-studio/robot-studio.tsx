@@ -55,7 +55,7 @@ export function RobotStudio(){
       setActive(best);
     };
     const scroll=()=>{if(!frame)frame=requestAnimationFrame(update);};
-    window.addEventListener('scroll',scroll,{passive:true});window.addEventListener('resize',scroll);update();
+    window.addEventListener('scroll',scroll,{passive:true});window.addEventListener('resize',scroll);scroll();
     return()=>{window.removeEventListener('scroll',scroll);window.removeEventListener('resize',scroll);cancelAnimationFrame(frame);};
   },[]);
   const settings=(mode:StudioMode):StudioSettings=>({...initial,mode,color,eyes,finish,approved,room});
