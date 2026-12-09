@@ -35,3 +35,16 @@ test('trained neural pass reduces noise on a separate seeded smooth gradient',()
  assert.ok(mse(result.pixels)<mse(noisy)*.65,'The neural pipeline must reduce independent synthetic noise');
  assert.equal(result.repaired,0);
 });
+
+test('learned mild deblur reduces error on blurred bars without modifying input',()=>{
+ const original=make(x=>x<18?55:x<35?150:95);
+ const blurred=original.slice();const kernel=[1,4,6,4,1];
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+  let sum=0;for(let k=-2;k<=2;k++)sum+=kernel[k+2]*original[(y*width+Math.min(width-1,Math.max(0,x+k)))*4];
+  const p=(y*width+x)*4;blurred[p]=blurred[p+1]=blurred[p+2]=sum/16;
+ }
+ const copy=blurred.slice();const result=restorePixels(blurred,width,height,{strength:1,deblur:true,damage:0,detail:0,tone:0,denoise:0});
+ const mse=(a:Uint8ClampedArray)=>a.reduce((sum,v,i)=>sum+(v-original[i])**2,0)/a.length;
+ assert.ok(mse(result.pixels)<mse(blurred),'Deblur should improve the synthetic edge fixture');
+ assert.deepEqual(blurred,copy);assert.equal(result.repaired,0);
+});
