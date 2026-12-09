@@ -1,4 +1,8 @@
 import Link from 'next/link';
+import { Observatory } from '@/components/admin/observatory';
+import { observatoryRange, observatoryRoles, type ObservatoryData } from '@/lib/admin/observatory';
+import '../immersive-fonts.css';
+import './admin-observatory.css';
 import {ALL_ADMIN_ROLES,requireAdmin} from '@/lib/admin/auth';
 export const dynamic='force-dynamic';
 type Metrics={inactivePolicyDays?:number;users?:Record<string,number>;quality?:Record<string,number>;safety?:Record<string,number>;engagement?:Record<string,number>;deletionJobs?:Record<string,number>};
@@ -11,16 +15,19 @@ const growthValue=(g:Growth|undefined|null,section:keyof Growth,key:string)=>Num
 const pct=(part:number,total:number)=>total>0?Math.round(part/total*100):0;
 export default async function AdminHome(){
  const auth=await requireAdmin(ALL_ADMIN_ROLES);if(!auth)return null;
- const[{data,error},{data:funnelData,error:funnelError},{data:growthData}]=await Promise.all([
+ const range=observatoryRange();
+ const canObserve=auth.roles.some(role=>observatoryRoles.some(allowed=>allowed===role));
+ const[{data,error},{data:funnelData,error:funnelError},{data:growthData}, observatory]=await Promise.all([
    auth.admin.rpc('admin_get_dashboard_v2'),
    auth.admin.rpc('admin_get_lifecycle_funnel'),
    auth.admin.rpc('admin_get_growth_metrics'),
+   canObserve ? auth.admin.rpc('admin_merchant_observatory',{p_from:range.from,p_to:range.to}) : null,
  ]);
  const m=(data??{}) as Metrics;const f=(funnelData??{}) as Funnel;const g=(growthData??null) as Growth|null;
- if(error)return <section><h2>Dashboard</h2><div className="adminNotice danger">No se pudieron cargar las métricas operativas: {error.message}</div></section>;
+ if(error&&!canObserve)return <section><h2>Dashboard</h2><div className="adminNotice danger">No se pudieron cargar las métricas operativas: {error.message}</div></section>;
  const total=Math.max(1,n(m.users,'total'));const active7=n(m.users,'active7d');const complete=n(m.quality,'profileComplete');const openRisk=n(m.safety,'openReports')+n(m.safety,'pendingAppeals')+n(m.safety,'activeSanctions');
  const rawAccounts=funnelValue(f,'realAccounts');const legacyResidue=funnelValue(f,'legacyRegistrationResidue');const operationalAccounts=funnelValue(f,'operationalAccounts');const privateStarted=funnelValue(f,'privateStarted');const legalConsented=funnelValue(f,'legalConsented');const profilesCreated=funnelValue(f,'profilesCreated');const activeProfiles=funnelValue(f,'activeProfiles');const profiles80Plus=funnelValue(f,'profiles80Plus');const approvedPhotoUsers=funnelValue(f,'usersWithApprovedPhotos');const activeLegalGap=funnelValue(f,'activeWithoutCurrentLegalConsent');
- return <section className="adminCommandCenter">
+ const legacy=<section className="adminCommandCenter">
    <div className="adminCommandHero"><div><p className="eyebrow">CitaFuego · Centro de mando</p><h2>Operación en tiempo real</h2><p>Usuarios, seguridad, crecimiento y estabilidad en una sola vista. Los chats privados nunca se cargan aquí.</p></div><div className="adminCommandPulse"><span/><b>SISTEMA EN LÍNEA</b><small>Producción · Lima</small></div></div>
    {auth.roles.some(role=>['super_admin','finance','growth','analyst','content'].includes(role))&&<div className="marketingActions">
      <Link className="ctaButton" href="/admin/analytics">Panel de tienda</Link>
@@ -74,4 +81,8 @@ export default async function AdminHome(){
    </div>
    {auth.roles.includes('super_admin')?<div className="adminPanel adminDangerZone"><h3>Cola de eliminación</h3><p>Pendientes: <b>{value(m.deletionJobs,'pending')}</b> · Listos para finalizar: <b>{value(m.deletionJobs,'due')}</b>. La inactividad nunca elimina cuentas automáticamente.</p><Link className="adminButton danger" href="/admin/operations">Abrir zona de operaciones</Link></div>:null}
  </section>;
+ return canObserve ? <>
+   <Observatory initial={(observatory?.data ?? null) as ObservatoryData|null} initialRange={range} roles={auth.roles}/>
+   <details className="admin-legacy-details"><summary>Operación administrativa y seguridad</summary>{legacy}</details>
+ </> : legacy;
 }

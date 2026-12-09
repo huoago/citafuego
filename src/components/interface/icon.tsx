@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
 
 const icons = {
+  chart: <><path d="M3 3v18h18M6 15l4-4 3 2 5-7"/><circle cx="18" cy="6" r="1"/></>,
+  bell: <path d="M18 8a6 6 0 0 0-12 0c0 8-3 8-3 9h18c0-1-3-1-3-9Zm-8 12a2 2 0 0 0 4 0"/>,
+  settings: <><path d="M3 6h18M3 12h18M3 18h18"/><path d="M7 4v4m10 2v4m-7 2v4"/></>,
   home: <path d="m3 11 9-8 9 8v9h-6v-6H9v6H3z"/>,
   compass: <><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5z"/></>,
   orbit: <><circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-32 12 12)"/></>,

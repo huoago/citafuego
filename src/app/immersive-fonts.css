@@ -1,0 +1,6 @@
+@import '@fontsource-variable/cormorant-garamond/wght.css';
+@import '@fontsource-variable/cormorant-garamond/wght-italic.css';
+@import '@fontsource-variable/dm-sans/wght.css';
+
+body:has([data-home-page]) {background:#f7f2e9;}
+[data-home-page] {background:#f7f2e9!important;}

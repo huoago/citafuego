@@ -1,0 +1,13 @@
+body:has([data-observatory]) {background:#050810;}
+body:has([data-observatory]) .globalSiteNav,body:has([data-observatory]) [data-service-rail]{display:none;}
+body:has([data-observatory]) .siteAdPlacement {background:#0b1220;color:#cdd8ea;border-color:#20324a;}
+body:has([data-observatory]) .siteAdPlacement a{color:#77e4f2;}
+.adminLayout:has([data-observatory]){max-width:none!important;width:100%!important;margin:0!important;padding:0!important;background:#050810!important;}
+.adminLayout:has([data-observatory]) > .adminHeader,
+.adminLayout:has([data-observatory]) .adminWorkspace > details,
+.adminLayout:has([data-observatory]) .adminWorkspace > nav,.adminLayout:has([data-observatory]) .adminWorkspace > aside{display:none;}
+.adminLayout:has([data-observatory]) .adminWorkspace{display:block!important;}
+.adminLayout:has([data-observatory]) .adminContent{background:transparent!important;}
+.admin-legacy-details{margin:16px; color:#edf5ff;}
+.admin-legacy-details > summary{cursor:pointer;padding:10px;border:1px solid #263754;border-radius:7px;}
+.admin-legacy-details > section{color:#152338;}

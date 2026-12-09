@@ -2,6 +2,7 @@
 import { createContext,useContext,useSyncExternalStore,type ReactNode } from 'react';
 import { SHOP_PRODUCTS,formatPEN,type ShopProduct } from '@/lib/shop/catalog';
 
+import { trackMerchantEvent } from '@/lib/analytics/merchant-client';
 import type { DigitalPrices } from './prices';
 
 type CartItem = { sku:string; selected:boolean };
@@ -47,7 +48,9 @@ export function useShopCart(prices:DigitalPrices) {
   const selected=productList(state.items.filter(item=>item.selected).map(item=>item.sku),prices);
   const totalMinor=selected.reduce((total,product)=>total+product.priceMinor,0);
   function add(sku:string) {
-    update(old=>old.items.some(item=>item.sku===sku) ? old : {...old,items:[...old.items,{sku,selected:true}]});
+    if (parse(stored()).items.some(item=>item.sku===sku)) return;
+    update(old=>({...old,items:[...old.items,{sku,selected:true}]}));
+    trackMerchantEvent('cart',sku);
   }
   function remove(sku:string) { removePurchased([sku]); }
   function removePurchased(skus:string[]) {

@@ -1,3 +1,4 @@
+import { signs } from '@/lib/immersive/zodiac';
 import type { MetadataRoute } from 'next';
 import { PUBLIC_INDEXABLE_ROUTES, absoluteUrl } from '@/lib/seo';
 import { LIMA_DISTRICTS, CALLAO_DISTRICTS, SEO_GUIDES } from '@/lib/seo-content';
@@ -40,6 +41,7 @@ export default function sitemap():MetadataRoute.Sitemap{
     {url:absoluteUrl('/tools/imagenes'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/tools/pdf'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/tools/texto'),changeFrequency:'weekly',priority:0.8},
+    ...signs.map(([key])=>({url:absoluteUrl('/astro/signos/'+key),changeFrequency:'monthly' as const,priority:0.65})),
     {url:absoluteUrl('/astro'),changeFrequency:'daily',priority:0.9},
     {url:absoluteUrl('/astro/bazi'),changeFrequency:'monthly',priority:0.8},
     {url:absoluteUrl('/astro/carta-natal'),changeFrequency:'monthly',priority:0.8},

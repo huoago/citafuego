@@ -372,6 +372,15 @@ try{
   for (const path of ['/astro/carta-natal','/astro/horoscopo-2027','/astro/liu-yao','/astro/mei-hua','/astro/quiromancia-china','/astro/fisonomia-china']) {
     expect(await featuredAstro.locator(`a[href="${path}"]`).count() === 1, `missing featured link ${path}`);
   }
+  for (const scene of ['wheel','zodiac','crystal','book','converter','studio']) {
+    expect(await page.locator(`[data-scene="${scene}"]`).count() === 1, `missing home scene ${scene}`);
+  }
+  await featuredAstro.getByRole('button',{name:'Leo',exact:true}).click();
+  expect(await featuredAstro.getByRole('link',{name:/Ver signo/}).getAttribute('href') === '/astro/signos/leo', 'sign selection did not resolve to its own page');
+  await page.locator('[data-scene="converter"]').getByRole('button',{name:'PDF',exact:true}).click();
+  expect(await page.getByRole('link',{name:/Usar herramienta/}).getAttribute('href') === '/tools/pdf', 'converter selection lost its actual tool');
+  const adminMetrics = await page.request.get(base+'/api/admin/observatory');
+  expect(adminMetrics.status() === 401, 'unauthenticated admin metrics were exposed');
   expect(await page.locator('main a[href="/shop#astro"]').count() === 1, 'missing digital report catalog link');
   expect(await page.locator('.globalSitePrimary a[href="/tools"]').isVisible(), 'free tools missing from desktop navigation');
   const closedGames = ['/games','/games/tres-en-raya','/games/memoria','/games/piedra-papel-tijera','/tools/juegos-para-fiestas','/tools/verdad-o-reto','/tools/test-de-amistad','/gifts/sorteador-de-nombres','/gifts/ruleta-de-nombres','/zh/games/memoria'];
