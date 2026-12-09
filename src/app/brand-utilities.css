@@ -3,3 +3,5 @@
 @import "tailwindcss/utilities.css" layer(utilities) prefix(cf) source(none);
 @source "../components/holiday";
 @source "../components/liquid-home";
+
+@source "../components/robot-studio";
