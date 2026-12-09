@@ -6,7 +6,7 @@ export type StudioMode='hero'|'automation'|'creative'|'review'|'team'|'custom'|'
 export type StudioSettings={mode:StudioMode;color:string;eyes:'calm'|'happy'|'focus';finish:'gloss'|'matte'|'jelly';approved:boolean;room:number};
 export const studioColors=['#ff8c20','#e4e8ef','#25272e','#2d8dff','#f04449','#9757f6'];
 
-export function mountStudio(host:HTMLElement,read:()=>StudioSettings){
+export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(index:number)=>void){
   const renderer=new THREE.WebGLRenderer({alpha:false,antialias:true,powerPreference:'low-power'});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
@@ -72,20 +72,24 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings){
   for(let i=0;i<4;i++){part(board,box,black,.28,2.06-i*.32,.09,1.38,.055,.025);const tick=part(board,box,green,-.73,2.06-i*.32,.1,.19,.12,.05);tick.rotation.z=.55;ticks.push(tick);}
   for(const x of [-.9,.9])part(board,box,black,x,.43,0,.07,.85,.13);
   const rooms=new THREE.Group();scene.add(rooms);
+  const roomTargets:THREE.Mesh[]=[];
   const roomMaterials=studioColors.map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.55,transparent:true,opacity:.19}));
-  for(let i=0;i<6;i++){const x=(i%3-1)*2.65,z=Math.floor(i/3)*2.5-1.25;part(rooms,box,roomMaterials[i],x,.035,z,2.35,.08,2.18);const border=new THREE.MeshStandardMaterial({color:studioColors[i],roughness:.52});for(const side of [-1,1]){part(rooms,box,border,x+side*1.14,.08,z,.035,.045,2.10);part(rooms,box,border,x,.08,z+side*1.05,2.30,.045,.035);}part(rooms,box,deskMat,x,.54,z-.69,1.24,.08,.48);for(const dx of [-.49,.49])part(rooms,box,deskMat,x+dx,.29,z-.69,.08,.49,.36);part(rooms,box,black,x,.77,z-.77,.64,.34,.06);part(rooms,box,glow,x,.77,z-.728,.50,.22,.02);part(rooms,box,border,x-.85,.21,z+.78,.29,.35,.29);}
+  for(let i=0;i<6;i++){const x=(i%3-1)*2.65,z=Math.floor(i/3)*2.5-1.25;roomTargets.push(part(rooms,box,roomMaterials[i],x,.035,z,2.35,.08,2.18));const border=new THREE.MeshStandardMaterial({color:studioColors[i],roughness:.52});for(const side of [-1,1]){part(rooms,box,border,x+side*1.14,.08,z,.035,.045,2.10);part(rooms,box,border,x,.08,z+side*1.05,2.30,.045,.035);}part(rooms,box,deskMat,x,.54,z-.69,1.24,.08,.48);for(const dx of [-.49,.49])part(rooms,box,deskMat,x+dx,.29,z-.69,.08,.49,.36);part(rooms,box,black,x,.77,z-.77,.64,.34,.06);part(rooms,box,glow,x,.77,z-.728,.50,.22,.02);part(rooms,box,border,x-.85,.21,z+.78,.29,.35,.29);}
   part(rooms,box,deskMat,0,.05,0,5.6,.07,.12);
   const count=700,positions=new Float32Array(count*3);
   let seed=1234;const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
   for(let i=0;i<count;i++){const a=random()*Math.PI*2,r=1.5+random()*13;positions[i*3]=Math.cos(a)*r;positions[i*3+1]=1+Math.abs(Math.sin(a)*r);positions[i*3+2]=-random()*58;}
   const starGeo=new THREE.BufferGeometry();starGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xe1eaff,size:.06,sizeAttenuation:true,transparent:true,opacity:.85}));scene.add(stars);
   const pointer=new THREE.Vector2(),target=new THREE.Vector3(),look=new THREE.Vector3(0,1,0);
+  const raycaster=new THREE.Raycaster(),hitPoint=new THREE.Vector2(),robotTarget=new THREE.Vector3(),scaleTarget=new THREE.Vector3(),lookTarget=new THREE.Vector3();
   let frame=0,last=0,t=0,visible=false,dead=false;const motion=matchMedia('(prefers-reduced-motion: reduce)');
   function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
   const ro=new ResizeObserver(resize);ro.observe(host);resize();
-  function move(e:PointerEvent){if(e.pointerType!=='mouse')return;const b=host.getBoundingClientRect();pointer.set((e.clientX-b.left)/b.width-.5,(e.clientY-b.top)/b.height-.5);}
+  function selectRoom(e:PointerEvent){if(read().mode!=='rooms'||!onRoom)return;const b=host.getBoundingClientRect();if(!b.width||!b.height)return;hitPoint.set((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2);raycaster.setFromCamera(hitPoint,camera);const hit=raycaster.intersectObjects(roomTargets,false)[0];if(hit){const i=roomTargets.indexOf(hit.object as THREE.Mesh);if(i>=0&&read().room!==i)onRoom(i);}}
+  function move(e:PointerEvent){if(e.pointerType!=='mouse')return;const b=host.getBoundingClientRect();if(!b.width||!b.height)return;pointer.set((e.clientX-b.left)/b.width-.5,(e.clientY-b.top)/b.height-.5);selectRoom(e);}
+  function tap(e:PointerEvent){if(e.pointerType!=='mouse')selectRoom(e);}
   function leave(){pointer.set(0,0);}
-  host.addEventListener('pointermove',move);host.addEventListener('pointerleave',leave);
+  host.addEventListener('pointermove',move);host.addEventListener('pointerleave',leave);host.addEventListener('pointerup',tap);
   const palette=new THREE.Color(),bg=new THREE.Color();
   function draw(now:number){
     if(dead||!visible)return;frame=requestAnimationFrame(draw);const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(!motion.matches)t+=dt;
@@ -94,7 +98,7 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings){
     const fit=Math.max(1,1.26/camera.aspect);
     const tx=iso?5.9:0,ty=iso?8.3:wide?2.7:2.1,tz=(iso?8.1:wide?10.9:5.8)*fit;
     target.set(tx+pointer.x*.42,ty+pointer.y*.24,tz);camera.position.lerp(target,motion.matches?1:.075);
-    look.lerp(new THREE.Vector3(0,iso?0:.92,0),.1);camera.lookAt(look);
+    look.lerp(lookTarget.set(0,iso?0:.92,0),motion.matches?1:.1);camera.lookAt(look);
     (scene.background as THREE.Color).lerp(bg.set(hero?0x101528:0xf6f6f5),.09);
     stars.visible=hero;floor.visible=true;rooms.visible=iso;board.visible=boardMode;
     desks.visible=hero||m==='automation'||m==='creative'||m==='desk';desksList.forEach((d,i)=>{d.visible=hero||i===1;});
@@ -109,9 +113,9 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings){
       if(iso){x=(index%3-1)*2.65;z=Math.floor(index/3)*2.5-1.25;}
       if(boardMode){x=1.6;z=.3;}
       if(m==='automation'||m==='desk'){x=.85;z=.48;}
-      robot.root.position.lerp(new THREE.Vector3(x,0,z),motion.matches?1:.13);
+      robot.root.position.lerp(robotTarget.set(x,0,z),motion.matches?1:.13);
       const scale=iso?.76:custom?1.22:1;
-      robot.root.scale.lerp(new THREE.Vector3(scale,scale,scale),.12);
+      robot.root.scale.lerp(scaleTarget.setScalar(scale),motion.matches?1:.12);
       robot.root.rotation.y=motion.matches?0:Math.sin(t*.72+i)*.08+pointer.x*.22+(custom?-.13:0);
       robot.body.position.y=motion.matches?0:Math.sin(t*1.65+i*.8)*.035+.04;
       robot.head.rotation.x=!motion.matches&&m==='review'&&s.approved?Math.sin(t*5)*.14:0;
@@ -132,7 +136,7 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings){
   }
   camera.position.set(0,2.7,10.9);
   const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;cancelAnimationFrame(frame);if(visible){last=performance.now();frame=requestAnimationFrame(draw);}});observer.observe(host);
-  return ()=>{dead=true;cancelAnimationFrame(frame);observer.disconnect();ro.disconnect();host.removeEventListener('pointermove',move);host.removeEventListener('pointerleave',leave);
+  return ()=>{dead=true;cancelAnimationFrame(frame);observer.disconnect();ro.disconnect();host.removeEventListener('pointermove',move);host.removeEventListener('pointerleave',leave);host.removeEventListener('pointerup',tap);
     const materials=new Set<THREE.Material>(),geometries=new Set<THREE.BufferGeometry>();
     scene.traverse(o=>{if(o instanceof THREE.Mesh||o instanceof THREE.Points){geometries.add(o.geometry);const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>materials.add(m));}});
     geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());shadowTex.dispose();env.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};
