@@ -1,5 +1,6 @@
 // CitaFuego Restore: original deterministic restoration pipeline. No external model weights.
 import {learnedResidual} from './restore-neural.mjs';
+import {deblurResidual} from './restore-deblur.mjs';
 export function restorePixels(data,width,height,options={},report=()=>{}){
  const n=width*height;
  if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||n>4000000||!(data instanceof Uint8ClampedArray)||data.length!==n*4)throw Error('Invalid image');
@@ -53,12 +54,13 @@ export function restorePixels(data,width,height,options={},report=()=>{}){
  let lo=0,hi=255,count=0;while(lo<255&&(count+=hist[lo])<n*.015)lo++;count=0;while(hi>0&&(count+=hist[hi])<n*.015)hi--;
  const mid=(lo+hi)*.5,gain=Math.min(1.55,255/Math.max(hi-lo,48));
  const smooth=new Float32Array(n), patch=new Float32Array(8);
- const learned=options.neural===true;
+ const learned=options.neural===true;const deblur=options.deblur===true,blurPatch=new Float32Array(24);
  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
   const i=y*width+x,l=lum[i],left=x?lum[i-1]:l,right=x+1<width?lum[i+1]:l,up=y?lum[i-width]:l,down=y+1<height?lum[i+width]:l;
   let sum=l*4,w=4;const range=12+denoise*22;
   for(const v of [left,right,up,down]){const delta=Math.abs(v-l);const weight=delta<range?1-delta/range:0;sum+=weight*v;w+=weight;}
-  if(learned&&x>0&&x+1<width&&y>0&&y+1<height){
+  if(deblur&&x>1&&x<width-2&&y>1&&y<height-2){let k=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(dx||dy)blurPatch[k++]=(lum[i+dy*width+dx]-l)/64;smooth[i]=clamp(l+deblurResidual(blurPatch)*strength,0,255);}
+  else if(learned&&x>0&&x+1<width&&y>0&&y+1<height){
     let k=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(dx||dy)patch[k++]=(lum[i+dy*width+dx]-l)/64;
     smooth[i]=clamp(l+learnedResidual(patch)*denoise*strength,0,255);
   }else smooth[i]=l+(sum/w-l)*denoise*strength*.9;
