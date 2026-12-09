@@ -7,7 +7,7 @@
 .fracture{position:relative;display:grid;align-content:center;gap:7px;min-height:280px;overflow:hidden}.fracture svg{display:block;width:100%;max-height:300px}.fracture label{display:grid;gap:5px;color:#a9b9c1;font-size:11px}.fracture input{accent-color:#8ec9b7;width:100%}.fractureActions{display:flex;gap:6px;justify-content:center}.fractureActions button{background:#17252e;border:1px solid #3c4c55;color:#e5efed;border-radius:5px;padding:5px 12px}.root[data-paused=true] .fracture svg g{transition:none!important}@media(prefers-reduced-motion:reduce){.fracture svg g{transition:none!important}}
 
 .codeCloud{width:min(80%,290px);height:85%;inset:50% auto auto 50%;translate:-50% -50%;mask-image:radial-gradient(ellipse at center,#000 40%,#000d 65%,transparent 75%);animation:none;filter:drop-shadow(0 0 6px #8bbbab44)}
-.codeCloud span{width:var(--band);overflow:hidden;white-space:nowrap;text-align:center;font-size:9px;line-height:1.12;opacity:.78;translate:0!important;animation:code-band 11s ease-in-out infinite;animation-delay:calc(var(--band) * 0s)}
+.codeCloud span{width:var(--band);overflow:hidden;white-space:nowrap;text-align:center;font-size:9px;line-height:1.12;opacity:.78;translate:0!important;animation:code-band 11s ease-in-out infinite}
 @keyframes code-band{50%{opacity:.42}}
 .layerWorkspace{display:grid;gap:6px;min-width:0}
 .layerWorkspace .layers{position:relative;display:block;height:290px;min-height:290px;perspective:760px;transform-style:preserve-3d;overflow:visible}
@@ -19,3 +19,5 @@
 .root[data-paused=true] .layerWorkspace .layers button{transition:none}
 @media(max-width:620px){.layerWorkspace .layers button{width:86%;transform:translate(-50%,-50%) translateY(calc((var(--layer) - 2.5)*40px*var(--spread))) rotateY(calc(-10deg*var(--spread)))}}
 @media(prefers-reduced-motion:reduce){.codeCloud span{animation:none}.layerWorkspace .layers button{transition:none}}
+
+.layerWorkspace .layers[data-spread=closed]:has(button[aria-pressed=true]) button:not([aria-pressed=true]){visibility:hidden}
