@@ -46,7 +46,7 @@ export function LiquidStage({media}:{media?:DirectedMedia}){
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     const desktop=matchMedia('(min-width: 800px)');
     const state={progress:reduced.matches?1:0,explosion:0};
-    let displayed=-1,frame=0,last=0,visible=false,alive=true,requested=false;
+    let displayed=-1,frame=0,last=0,sceneTime=0,visible=false,alive=true,requested=false;
     let animation:{pause:()=>unknown;play:()=>unknown;restart:()=>unknown;progress:(n:number)=>unknown;kill:()=>void}|undefined;
     let scroll:{kill:()=>void}|undefined;
     let scene:ReturnType<typeof createLiquidScene>|undefined;
@@ -80,15 +80,17 @@ export function LiquidStage({media}:{media?:DirectedMedia}){
       if(!alive||!visible)return;
       frame=requestAnimationFrame(render);
       if(scene&&now-last>=32){
+        const elapsed=Math.min(.05,Math.max(0,(now-last)*.001));
         last=now;
-        scene.draw({time:reduced.matches?0:now*.001,progress:state.progress,explosion:state.explosion,...tilt.current});
+        if(playingState&&!reduced.matches)sceneTime+=elapsed;
+        scene.draw({time:sceneTime,progress:state.progress,explosion:state.explosion,...tilt.current});
       }
     }
 
     const observer=new IntersectionObserver(([entry])=>{
       visible=entry.isIntersecting;
       cancelAnimationFrame(frame);
-      if(visible)frame=requestAnimationFrame(render);
+      if(visible){last=performance.now();frame=requestAnimationFrame(render);}
     });
     observer.observe(host);
     paint();
@@ -115,6 +117,7 @@ export function LiquidStage({media}:{media?:DirectedMedia}){
         }
       },
       reset(){
+        sceneTime=0;
         state.explosion=0;
         if(reduced.matches){state.progress=1;paint();return;}
         animation?.restart();playingState=true;setPlaying(true);
