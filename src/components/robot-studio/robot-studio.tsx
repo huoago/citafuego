@@ -106,7 +106,7 @@ export function RobotStudio(){
         <span className={styles.toolIcon} style={{'--robot-color':colors[i]} as CSSProperties}>{['✦','▤','☷','◉','✧','⌘'][i]}</span><strong>{name}</strong><small>{descriptions[i]}</small><span className={styles.arrow}>↗</span>
       </Link>)}</div>
     </section>
-    <section className={styles.story} aria-label="Recorrido por el estudio">
+    <section className={styles.story} data-scene-side={active===1||active===2||active===4?"right":"left"} aria-label="Recorrido por el estudio">
       <div className={styles.sticky}>
         <Stage enabled={enabled} settings={settings(steps[active].mode)} label={steps[active].title}/>
         <div className={styles.glass}><span>{steps[active].kicker}</span><strong>{steps[active].title}</strong><span>{String(active+1).padStart(2,'0')} / 05</span></div>
