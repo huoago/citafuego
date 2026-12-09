@@ -140,7 +140,7 @@ export function LiquidStage({media}:{media?:DirectedMedia}){
       }});
       if(visible&&state.progress<.001&&!reduced.matches){animation.play();playingState=true;setPlaying(true);}
       scroll=ScrollTrigger.create({
-        trigger:host.closest('[data-liquid-hero]')??host,
+        trigger:host!.closest('[data-liquid-hero]')??host!,
         start:'top top+=68',end:'bottom top+=110',
         onUpdate(trigger){
           if(reduced.matches)return;
