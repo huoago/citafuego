@@ -41,10 +41,10 @@ export function createHolidayScene(canvas:HTMLCanvasElement) {
   const rng=randomSource(202612);
   const sprites=palette.map(sprite);
   const flakes=Array.from({length:138},()=>({x:rng(),y:rng(),z:rng(),speed:rng(),phase:rng()*TAU}));
-  const particles=Array.from({length:1900},(_,i)=>{
+  const particles=Array.from({length:2600},(_,i)=>{
     const fraction=rng(),tier=Math.floor(fraction*7),within=fraction*7-tier;
     const angle=i*2.39996323+rng()*.52;
-    const radius=(.15+.81*fraction)*(1-within*.51)*(.34+rng()*.68);
+    const radius=(.055+1.04*fraction)*(1-within*.29)*(.52+rng()*.50);
     return {
       point:[Math.cos(angle)*radius,1-fraction,Math.sin(angle)*radius] as Vector,
       scatter:[(rng()-.5)*3.8,rng()*1.83-.35,(rng()-.5)*2.9] as Vector,
@@ -69,7 +69,7 @@ export function createHolidayScene(canvas:HTMLCanvasElement) {
     const project=([x,y,z]:Vector):Point=>{
       const seenX=x*Math.cos(turn)-z*Math.sin(turn),seenZ=x*Math.sin(turn)+z*Math.cos(turn);
       const perspective=3.6/(3.6-seenZ*.5);
-      return [cx+seenX*unit*.43*perspective,floor-y*unit*perspective+seenZ*unit*.085];
+      return [cx+seenX*unit*.53*perspective,floor-y*unit*perspective+seenZ*unit*.085];
     };
     const shine=(x:number,y:number,radius:number,index:number,opacity:number)=>{
       if(opacity<.016)return;
@@ -161,7 +161,7 @@ export function createHolidayScene(canvas:HTMLCanvasElement) {
       // Add fine radial boughs of light within the assembled tree, not extra particles on mobile.
       if(bloom>.75&&burst<.75){for(let tier=0;tier<7;tier++){const h=.10+tier*.125;const rad=.86*(1-h);for(let j=0;j<8;j++){const a=j*TAU/8+tier*.77;const p=project([Math.cos(a)*rad,h,Math.sin(a)*rad]);const q=project([Math.cos(a)*rad*.18,h+.1,Math.sin(a)*rad*.18]);ctx.globalAlpha=.12*(1-burst);ctx.strokeStyle='#ffd2ea';ctx.lineWidth=.65;path(ctx,[q,p]);ctx.stroke();}}}
 
-      const count=compact?1000:particles.length;
+      const count=compact?1150:particles.length;
       for(let i=0;i<count;i++){
         const particle=particles[i];
         const arriving=ease(t,3.25+particle.launch,5.48+particle.launch*3);
@@ -172,8 +172,9 @@ export function createHolidayScene(canvas:HTMLCanvasElement) {
         const twist=Math.sin(particle.angle+arriving*TAU)*unit*.10*(1-arriving);
         const px=blend(gx,screenX,arriving)+twist,py=blend(gy,screenY,arriving)-Math.sin(arriving*Math.PI)*unit*.17;
         const opacity=(.30+particle.size*.63)*arriving*(.83+.17*Math.sin(ambient*2.4+particle.angle));
-        const radius=(1.6+particle.size*5.3)*(1+point[2]*.15);
+        const radius=(1.7+particle.size*6.2)*(1+point[2]*.15)*(compact?1.08:1);
         shine(px,py,radius,particle.color,opacity);
+        if(i%17===0&&particle.size>.68&&burst<.25){shine(px,py,radius*2.1,2,opacity*.30*(1-burst));}
         if(i%13===0&&particle.size>.56&&burst>.05){
           ctx.globalAlpha=opacity*burst;
           const size=(3+particle.size*9)*(.5+burst);
@@ -191,7 +192,7 @@ export function createHolidayScene(canvas:HTMLCanvasElement) {
         const points:Point[]=[];
         for(let i=0;i<=Math.ceil(300*spiral);i++){
           const h=Math.min(spiral,i/300);
-          const rad=.90*(1-h)+.055;
+          const rad=1.05*(1-h)+.055;
           const a=h*TAU*loops+offset;
           points.push(project([Math.cos(a)*rad,h,Math.sin(a)*rad]));
         }
