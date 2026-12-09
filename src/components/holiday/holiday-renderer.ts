@@ -40,6 +40,7 @@ export function createHolidayScene(canvas:HTMLCanvasElement) {
   let width=1,height=1,compact=false;
   const rng=randomSource(202612);
   const sprites=palette.map(sprite);
+  const aura=sprite('#f69dcd');
   const flakes=Array.from({length:138},()=>({x:rng(),y:rng(),z:rng(),speed:rng(),phase:rng()*TAU}));
   const particles=Array.from({length:2600},(_,i)=>{
     const fraction=rng(),tier=Math.floor(fraction*7),within=fraction*7-tier;
@@ -65,9 +66,9 @@ export function createHolidayScene(canvas:HTMLCanvasElement) {
     const unit=Math.min(height*.72,width*.70);
     const cx=width*.53+pointerX*15;
     const floor=height*.864+pointerY*8;
-    const turn=ambient*.19+pointerX*.75;
+    const turn=ambient*.19+pointerX*.75,cosTurn=Math.cos(turn),sinTurn=Math.sin(turn);
     const project=([x,y,z]:Vector):Point=>{
-      const seenX=x*Math.cos(turn)-z*Math.sin(turn),seenZ=x*Math.sin(turn)+z*Math.cos(turn);
+      const seenX=x*cosTurn-z*sinTurn,seenZ=x*sinTurn+z*cosTurn;
       const perspective=3.6/(3.6-seenZ*.5);
       return [cx+seenX*unit*.53*perspective,floor-y*unit*perspective+seenZ*unit*.085];
     };
@@ -158,6 +159,13 @@ export function createHolidayScene(canvas:HTMLCanvasElement) {
     }
 
     if(bloom>.012){
+      // Cached soft sprites fill the interior of the assembled fir without costly blur filters.
+      if(bloom>.65&&burst<.9){for(let band=0;band<14;band++){
+        const h=.045+band*.065,wide=(1-h)*unit*.48;
+        const [sx,sy]=project([0,h,0]);
+        ctx.globalAlpha=bloom*(1-burst)*(.11+.035*Math.sin(ambient*1.6+band));
+        ctx.drawImage(aura,sx-wide,sy-unit*.08,wide*2,unit*.16);
+      }}
       // Add fine radial boughs of light within the assembled tree, not extra particles on mobile.
       if(bloom>.75&&burst<.75){for(let tier=0;tier<7;tier++){const h=.10+tier*.125;const rad=.86*(1-h);for(let j=0;j<8;j++){const a=j*TAU/8+tier*.77;const p=project([Math.cos(a)*rad,h,Math.sin(a)*rad]);const q=project([Math.cos(a)*rad*.18,h+.1,Math.sin(a)*rad*.18]);ctx.globalAlpha=.12*(1-burst);ctx.strokeStyle='#ffd2ea';ctx.lineWidth=.65;path(ctx,[q,p]);ctx.stroke();}}}
 
@@ -171,10 +179,10 @@ export function createHolidayScene(canvas:HTMLCanvasElement) {
         const [screenX,screenY]=project(point);
         const twist=Math.sin(particle.angle+arriving*TAU)*unit*.10*(1-arriving);
         const px=blend(gx,screenX,arriving)+twist,py=blend(gy,screenY,arriving)-Math.sin(arriving*Math.PI)*unit*.17;
-        const opacity=(.37+particle.size*.59)*arriving*(.80+.20*Math.sin(ambient*2.4+particle.angle));
-        const radius=(1.7+particle.size*6.2)*(1+point[2]*.15)*(compact?1.08:1);
+        const opacity=(.45+particle.size*.53)*arriving*(.83+.17*Math.sin(ambient*2.4+particle.angle));
+        const radius=(2.1+particle.size*7.1)*(1+point[2]*.15)*(compact?1.08:1);
         shine(px,py,radius,particle.color,opacity);
-        if(i%17===0&&particle.size>.68&&burst<.25){shine(px,py,radius*2.1,2,opacity*.30*(1-burst));}
+        if(i%9===0&&particle.size>.55&&burst<.25){shine(px,py,radius*1.85,2,opacity*.40*(1-burst));}
         if(i%13===0&&particle.size>.56&&burst>.05){
           ctx.globalAlpha=opacity*burst;
           const size=(3+particle.size*9)*(.5+burst);
@@ -198,13 +206,13 @@ export function createHolidayScene(canvas:HTMLCanvasElement) {
         }
         return points;
       };
-      ctx.globalAlpha=.82;ctx.lineCap='round';ctx.lineJoin='round';
+      ctx.globalAlpha=.74;ctx.lineCap='round';ctx.lineJoin='round';
       const ribbonPoints=ribbon(1.07);
       ctx.strokeStyle='#ff62c43a';ctx.lineWidth=15;ctx.shadowColor='#ff83d3';ctx.shadowBlur=20;
       path(ctx,ribbonPoints);ctx.stroke();
       ctx.strokeStyle='#ff9ed69c';ctx.lineWidth=6;ctx.shadowBlur=12;
       path(ctx,ribbonPoints);ctx.stroke();
-      ctx.shadowBlur=3;ctx.strokeStyle='#fff4e9';ctx.lineWidth=1.9;
+      ctx.shadowBlur=3;ctx.strokeStyle='#fff4e9';ctx.lineWidth=1.45;
       path(ctx,ribbonPoints);ctx.stroke();ctx.shadowBlur=0;
       for(let k=0;k<ribbonPoints.length;k+=3){const [rx,ry]=ribbonPoints[k];const pulse=.55+.45*Math.sin(k*.29-ambient*3.5)**2;shine(rx,ry,3.5+pulse*5,2,pulse*.68);}
       const tip=ribbonPoints.at(-1);if(tip)shine(tip[0],tip[1],unit*.045,2,.93);
