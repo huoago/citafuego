@@ -1,0 +1,71 @@
+import { chromium } from 'playwright';
+import { mkdir } from 'node:fs/promises';
+const base=(process.env.E2E_BASE_URL||'http://127.0.0.1:3000').replace('127.0.0.1','localhost').replace(/\/$/,'');
+const out='test-output/visual';
+await mkdir(out,{recursive:true});
+const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const assert=(ok,message)=>{if(!ok)throw Error(message);};
+try{
+  const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
+  const page=await context.newPage();
+  await page.goto(base+'/',{waitUntil:'domcontentloaded'});
+  const consent=page.getByRole('button',{name:'Rechazar',exact:true});
+  if(await consent.isVisible())await consent.click();
+  await page.locator('[data-robot-studio] [data-mode="hero"]').screenshot({path:out+'/studio-hero.png'});
+  const studio=page.locator('[data-robot-studio]');
+  await studio.getByRole('button',{name:'Azul',exact:true}).click();
+  await studio.getByRole('button',{name:'Gel translúcido',exact:true}).click();
+  await studio.locator('[data-mode="custom"]').screenshot({path:out+'/studio-custom.png'});
+  await studio.locator('[data-mode="rooms"]').screenshot({path:out+'/studio-rooms.png'});
+  await page.goto(base+'/marca',{waitUntil:'domcontentloaded'});
+  const liquid=page.locator('[data-liquid-stage]');
+  for(const value of [0,35,64,100]){
+    await liquid.getByRole('slider').fill(String(value));
+    await liquid.screenshot({path:out+'/brand-'+value+'.png'});
+  }
+  await page.goto(base+'/gifts/navidad',{waitUntil:'domcontentloaded'});
+  const holiday=page.locator('[data-holiday-stage]');
+  for(const [phase,time] of [[0,1.9],[1,6.8],[2,10.5],[3,15.8],[4,21.5]]){
+    await holiday.getByRole('slider').fill(String(time));
+    await page.locator('[data-holiday-stage="'+phase+'"]').waitFor();
+    await holiday.screenshot({path:out+'/christmas-'+phase+'.png'});
+  }
+  // This route exists only in this local CI build. It uses explicitly marked fixture data.
+  await page.goto(base+'/visual-admin-fixture',{waitUntil:'domcontentloaded'});
+  await page.getByText('CI · DATOS SINTÉTICOS / TEST ONLY',{exact:true}).waitFor();
+  const admin=page.locator('[data-observatory]');
+  await admin.locator('canvas').waitFor();
+  await page.screenshot({path:out+'/admin-overview.png'});
+  await admin.locator('details').filter({hasText:'Laboratorio de efectos'}).locator('summary').click();
+  const effects=admin.locator('[data-command-effects]');
+  for(const mode of ['Red','Code body','Layer explode','Particle fracture']){
+    await effects.getByRole('button',{name:mode,exact:true}).click();
+    if(mode==='Particle fracture')await effects.getByRole('button',{name:'Dispersar',exact:true}).click();
+    await effects.screenshot({path:out+'/admin-'+mode.toLowerCase().replaceAll(' ','-')+'.png'});
+  }
+  await effects.getByRole('button',{name:'Reunir',exact:true}).click();
+  const slider=effects.getByRole('slider',{name:'Dispersión de partículas'});
+  assert(await slider.inputValue()==='0','Particle reconstruction did not reset');
+  const video=admin.locator('[data-video-command]');
+  await video.getByRole('searchbox',{name:'Buscar concepto'}).fill('Ingresos');
+  assert(await video.getByRole('button',{name:'Ingresos capturados',exact:true}).isVisible(),'Dictionary search lost its result');
+  await video.screenshot({path:out+'/admin-data-review.png'});
+  await context.close();
+  const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  const p=await mobile.newPage();
+  await p.goto(base+'/',{waitUntil:'domcontentloaded'});
+  const decline=p.getByRole('button',{name:'Rechazar',exact:true});
+  if(await decline.isVisible())await decline.click();
+  await p.screenshot({path:out+'/mobile-home.png'});
+  const link=p.locator('[data-service-rail] a[href="/contacto#comentarios"]');
+  await link.scrollIntoViewIfNeeded();
+  await p.screenshot({path:out+'/mobile-feedback-before.png'});
+  try{
+    await link.tap();
+    await p.waitForURL('**/contacto#comentarios',{timeout:15000});
+    await p.locator('#comentarios').waitFor();
+    await p.screenshot({path:out+'/mobile-feedback-after.png'});
+  }catch(err){await p.screenshot({path:out+'/mobile-feedback-failure.png'});console.error('Feedback navigation location:',p.url());throw err;}
+  await mobile.close();
+  console.log('Visual fixture and public scene captures completed.');
+}finally{await browser.close();}
