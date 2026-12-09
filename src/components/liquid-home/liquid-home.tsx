@@ -15,7 +15,7 @@ export function LiquidHome(){
   return <div className={styles.intro}>
     <section className={styles.hero} data-liquid-hero aria-labelledby="liquid-title">
       <div className={styles.copy}>
-        <h1 id="liquid-title">TU VIDA,<br/>TUS REGLAS<span>.</span></h1>
+        <h2 id="liquid-title">TU VIDA,<br/>TUS REGLAS<span>.</span></h2>
         <p>Perfiles personales, astrología y herramientas digitales para mayores de 18 años.</p>
         <Link className={styles.cta} href="/explorar" prefetch={false}>EXPLORA AHORA <InterfaceIcon name="external"/></Link>
       </div>
