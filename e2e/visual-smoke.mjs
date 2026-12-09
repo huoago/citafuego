@@ -99,6 +99,7 @@ try{
   const video=admin.locator('[data-video-command]');
   await video.getByRole('searchbox',{name:'Buscar concepto'}).fill('Ingresos');
   assert(await video.getByRole('button',{name:'Ingresos capturados',exact:true}).isVisible(),'Dictionary search lost its result');
+  assert(await video.getByRole('heading',{name:'Ingresos capturados',exact:true}).isVisible(),'Dictionary detail did not follow the search result');
   await video.screenshot({path:out+'/admin-data-review.png'});
   await context.close();
   const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
