@@ -41,7 +41,7 @@ export function createHolidayScene(canvas:HTMLCanvasElement) {
   const rng=randomSource(202612);
   const sprites=palette.map(sprite);
   const flakes=Array.from({length:138},()=>({x:rng(),y:rng(),z:rng(),speed:rng(),phase:rng()*TAU}));
-  const particles=Array.from({length:1450},(_,i)=>{
+  const particles=Array.from({length:1900},(_,i)=>{
     const fraction=rng(),tier=Math.floor(fraction*7),within=fraction*7-tier;
     const angle=i*2.39996323+rng()*.52;
     const radius=(.15+.81*fraction)*(1-within*.51)*(.34+rng()*.68);
@@ -80,9 +80,9 @@ export function createHolidayScene(canvas:HTMLCanvasElement) {
     const reveal=ease(t,0,2.6);
     const portal=(.6+.40*reveal)*(1-ease(t,3.05,6));
     const bloom=ease(t,3.25,6.62);
-    const burst=ease(t,6.8,8.35)*(1-ease(t,8.4,10.4));
-    const spiral=ease(t,10.5,14.16);
-    const heart=ease(t,14.2,16.95);
+    const burst=ease(t,8.4,10.4)*(1-ease(t,11.1,13.35));
+    const spiral=ease(t,13.4,17.1);
+    const heart=ease(t,17.2,19.8);
     const portalY=height*.46;
     const inner=Math.min(width*.363,height*.335);
 
@@ -145,7 +145,10 @@ export function createHolidayScene(canvas:HTMLCanvasElement) {
     }
 
     if(bloom>.012){
-      const count=compact?750:particles.length;
+      // Add fine radial boughs of light within the assembled tree, not extra particles on mobile.
+      if(bloom>.75&&burst<.75){for(let tier=0;tier<7;tier++){const h=.10+tier*.125;const rad=.86*(1-h);for(let j=0;j<8;j++){const a=j*TAU/8+tier*.77;const p=project([Math.cos(a)*rad,h,Math.sin(a)*rad]);const q=project([Math.cos(a)*rad*.18,h+.1,Math.sin(a)*rad*.18]);ctx.globalAlpha=.12*(1-burst);ctx.strokeStyle='#ffd2ea';ctx.lineWidth=.65;path(ctx,[q,p]);ctx.stroke();}}}
+
+      const count=compact?1000:particles.length;
       for(let i=0;i<count;i++){
         const particle=particles[i];
         const arriving=ease(t,3.25+particle.launch,5.48+particle.launch*3);
@@ -160,8 +163,11 @@ export function createHolidayScene(canvas:HTMLCanvasElement) {
         shine(px,py,radius,particle.color,opacity);
         if(i%13===0&&particle.size>.56&&burst>.05){
           ctx.globalAlpha=opacity*burst;
-          const flit=Math.cos(ambient*1.2+i)*5;
-          polygon(ctx,[[px+flit,py-4],[px+5,py],[px-flit,py+5],[px-5,py]],palette[particle.color]);
+          const size=(3+particle.size*9)*(.5+burst);
+          const angle=ambient*(.6+particle.size)+i*.71;
+          ctx.save();ctx.translate(px,py);ctx.rotate(angle);
+          polygon(ctx,[[0,-size], [size*.52,-size*.23], [size*.36,size*.8], [-size*.7,size*.15]],palette[particle.color], '#ffd9f3');
+          ctx.globalAlpha=opacity*burst*.6;polygon(ctx,[[0,-size],[size*.36,size*.8],[-size*.7,size*.15]],'#ffe9f8');ctx.restore();
         }
       }
     }
@@ -187,6 +193,7 @@ export function createHolidayScene(canvas:HTMLCanvasElement) {
       path(ctx,ribbon(1.24));ctx.stroke();
     }
 
+    if(spiral>.99&&heart<.98){const [sx,sy]=project([0,1.05,0]);shine(sx,sy,unit*.075,2,1-heart);}
     if(heart>.009){
       const [hx,hy]=project([0,1.05,0]);
       const scale=unit*.0038*(1+.075*Math.sin(ambient*4.5));
