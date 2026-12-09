@@ -35,6 +35,7 @@ export function HolidayStage({media}:{media?:DirectedMedia}){
       showingMedia=visible;setMediaReady(visible);
     }) : null;
     let seconds=reduced.matches?holidayDuration:0,playing=!reduced.matches,scrolling=false,visible=false;
+    let dirty=true;
     let offset=0,last=0,frame=0,lastPaint=0,phase=-1,displayTime=-1,pending=true,x=0,y=0;
     let active=true;
 
@@ -54,16 +55,17 @@ export function HolidayStage({media}:{media?:DirectedMedia}){
     function run(now:number){
       frame=0;
       if(!active||!visible)return;
-      const elapsed=last?Math.min((now-last)/1000,.065):0;
+      const elapsed=last?Math.max(0,(now-last)/1000):0;
       last=now;
       if(playing){
         seconds=Math.min(holidayDuration,seconds+elapsed);
-        if(seconds===holidayDuration){playing=false;pending=true;}
+        if(seconds===holidayDuration){playing=false;pending=true;dirty=true;}
       }
-      if(!reduced.matches)offset+=elapsed;
-      x+=(pointer.current.x-x)*.085;y+=(pointer.current.y-y)*.085;
-      if(now-lastPaint>27){lastPaint=now;paint();}
-      if(!reduced.matches||playing)schedule();
+      if(playing&&!reduced.matches)offset+=Math.min(elapsed,.1);
+      const moving=!reduced.matches&&playing;
+      if(moving){x+=(pointer.current.x-x)*.085;y+=(pointer.current.y-y)*.085;}
+      if((moving||pending||dirty||playing)&&now-lastPaint>27){lastPaint=now;dirty=false;paint();}
+      if(playing||pending||dirty)schedule();
     }
     function onScroll(){
       if(!scrolling||!area)return;
@@ -81,7 +83,7 @@ export function HolidayStage({media}:{media?:DirectedMedia}){
     observer.observe(area);
     const resize=new ResizeObserver(([entry])=>{
       scene?.resize(entry.contentRect.width,entry.contentRect.height);
-      if(visible)paint();
+      dirty=true;if(visible){paint();schedule();}
     });
     resize.observe(drawing);
     commands.current={
@@ -91,8 +93,8 @@ export function HolidayStage({media}:{media?:DirectedMedia}){
       },
       play(){
         scrolling=false;
-        if(seconds>=holidayDuration-.001)seconds=0;
-        playing=!playing;
+        if(seconds>=holidayDuration-.001){seconds=0;playing=true;}
+        else playing=!playing;
         last=0;pending=true;paint();schedule();
       },
       scroll(){

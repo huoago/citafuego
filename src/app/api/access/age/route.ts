@@ -1,7 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ageDeclarationCookie, ageDeclarationDestination, ageDeclarationLifetime, ageDeclarationVersion } from '@/lib/age-declaration';
 
+import {hasAgeDeclaration} from '@/lib/age-declaration.server';
+
 const noStore = { 'Cache-Control': 'private, no-store' };
+
+export async function GET() {
+  return NextResponse.json({confirmed:await hasAgeDeclaration()},{headers:noStore});
+}
 
 export async function POST(request: NextRequest) {
   if (request.headers.get('origin') !== request.nextUrl.origin) {

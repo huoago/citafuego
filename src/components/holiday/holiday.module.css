@@ -115,3 +115,7 @@
 }
 .blessing{opacity:.83;transform:translateY(4px);transition:opacity .7s,transform .7s;}
 .hero:has([data-holiday-stage="4"]) .blessing{opacity:1;transform:translateY(0);}
+
+.writtenWish{display:block;width:max-content;max-width:100%;margin:0 0 8px;font-family:'Cormorant Garamond Variable',Georgia,serif;font-style:italic;font-size:clamp(1.55rem,2.9vw,2.7rem);font-weight:500;line-height:1.1;color:#fff0f7;text-shadow:0 0 9px #ff9ed6,0 0 24px #ef74b6;clip-path:inset(0 100% 0 0);opacity:0;transition:clip-path 1.45s cubic-bezier(.3,.6,.4,1),opacity .35s}
+.hero:has([data-holiday-stage="4"]) .writtenWish{clip-path:inset(0);opacity:1}
+@media(prefers-reduced-motion:reduce){.writtenWish{clip-path:inset(0);opacity:1;transition:none}}

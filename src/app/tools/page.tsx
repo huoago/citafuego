@@ -12,6 +12,7 @@ export const metadata: Metadata = publicMetadata({
 });
 
 const utilities = [
+  ['canvas', 'Restaurar fotos antiguas', 'Motor propio: reparación de marcas finas, retrato fiel y mejora local privada', '/tools/restaurar-fotos'],
   ['star', 'IA gratis', 'Generadores de video, imágenes y asistentes de trabajo', '/ai'],
   ['grid', 'Proyectos de GitHub', 'Rankings abiertos de la semana y del mes', '/github-projects'],
   ['qr', 'Generador de QR', 'Crea un QR estático', '/tools/generador-qr'],

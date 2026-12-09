@@ -136,7 +136,7 @@ export function SceneView({kind,className,compact=false}:{kind:SceneKind;classNa
   return <section className={[styles.experience,className].filter(Boolean).join(' ')} data-scene={kind} data-compact={compact||undefined} aria-label={title}>
     <div className={styles.stage} data-dragging={dragging} style={spatialPose}>
       <Image className={styles.backdrop} src={'/images/spatial/'+kind+'.webp'} alt="" fill unoptimized
-        loading={kind==='wheel'?'eager':'lazy'} fetchPriority={kind==='wheel'?'high':'auto'}/>
+        loading="lazy" fetchPriority="low"/>
       <div className={styles.sparks} aria-hidden="true">{Array.from({length:18},(_,i)=><i key={i} style={{
         '--x':(9+(i*29)%83)+'%','--y':(12+(i*41)%67)+'%','--delay':-(i%7)*.9+'s',
       } as CSSProperties}/>)}</div>

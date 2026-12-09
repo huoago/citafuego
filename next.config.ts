@@ -18,6 +18,10 @@ const localConversionHeaders=securityHeaders.map(header=>header.key==='Content-S
   ? {...header,value:header.value.replace(/connect-src [^;]+/,"connect-src 'self'")}
   : header);
 
+// The private gift recipient and restoration worker must not load third-party scripts.
+const privateMemoryHeaders=securityHeaders.map(header=>header.key==='Content-Security-Policy'
+  ? {...header,value:header.value.replace(/script-src [^;]+/,"script-src 'self' 'unsafe-inline'").replace(/connect-src [^;]+/,"connect-src 'self'").replace(/frame-src [^;]+/,"frame-src 'none'").replace(/img-src [^;]+/,"img-src 'self' data: blob: https://tile.openstreetmap.org")}
+  : header.key==='Referrer-Policy'?{...header,value:'no-referrer'}:header);
 const yapeSecurityHeaders=securityHeaders.map((header)=>header.key !== 'Content-Security-Policy' ? header : {
   ...header,
   value: header.value
@@ -64,6 +68,7 @@ const privateRoutePatterns=[
   '/me/:path*',
   '/invitar/:path*',
   '/gifts/s/:path*',
+  '/gifts/historia/ver',
   '/gifts/amigo-secreto/e/:path*',
   '/gifts/ai-music',
   '/gifts/ai-video',
@@ -132,8 +137,10 @@ const nextConfig:NextConfig={
       {source:'/boost/yape',headers:yapeSecurityHeaders},
       {source:'/shop/:path*',headers:yapeSecurityHeaders},
       ...Array.from(localConversionPaths, source=>({source,headers:localConversionHeaders})),
+      {source:'/tools/restaurar-fotos',headers:privateMemoryHeaders},
+      {source:'/gifts/historia/ver',headers:privateMemoryHeaders},
       ...privateRoutePatterns.map((source)=>({source,headers:privateRouteHeaders})),
-      ...['/gifts/s/:path*', '/gifts/amigo-secreto/e/:path*'].map((source)=>({
+      ...['/gifts/s/:path*', '/gifts/amigo-secreto/e/:path*', '/gifts/historia/ver'].map((source)=>({
         source,headers:[{key:'Referrer-Policy',value:'no-referrer'}],
       })),
     ];

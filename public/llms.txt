@@ -7,8 +7,8 @@
 
 - Brand: **CitaFuego**
 - Gift product line: **CitaFuego Gifts**
-- Official website: https://citafuego.com
-- Gift center: https://citafuego.com/gifts
+- Official website: [CitaFuego](https://citafuego.com/)
+- Gift center: [Regalos digitales](https://citafuego.com/gifts)
 - Categories: Digital Gifts, Social Surprise, Personalized Gifts
 - Languages: es-PE (default), es, en, pt-BR (zh-CN planned)
 - Default timezone: America/Lima
@@ -36,13 +36,22 @@ its unlock time.
 
 ## Core pages
 
-- https://citafuego.com/gifts
-- https://citafuego.com/gifts/crear
-- https://citafuego.com/gifts/christmas-advent-calendar
-- https://citafuego.com/gifts/new-year-wishes
-- https://citafuego.com/gifts/birthday-surprise
-- https://citafuego.com/events
-- https://citafuego.com/events/peru
+- [gifts](https://citafuego.com/gifts)
+- [gifts / crear](https://citafuego.com/gifts/crear)
+- [gifts / christmas-advent-calendar](https://citafuego.com/gifts/christmas-advent-calendar)
+- [gifts / new-year-wishes](https://citafuego.com/gifts/new-year-wishes)
+- [gifts / birthday-surprise](https://citafuego.com/gifts/birthday-surprise)
+- [events](https://citafuego.com/events)
+- [events / peru](https://citafuego.com/events/peru)
+
+## Public tools and experiences
+
+- [Digital products](https://citafuego.com/shop)
+- [Astrology and cultural tools](https://citafuego.com/astro)
+- [Free tools](https://citafuego.com/tools)
+- [Christmas experience](https://citafuego.com/gifts/navidad)
+- [Brand studio](https://citafuego.com/marca)
+- [Privacy policy](https://citafuego.com/privacidad)
 
 ## Content policies
 

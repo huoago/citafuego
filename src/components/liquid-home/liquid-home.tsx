@@ -11,12 +11,13 @@ const modules:{name:string;detail:string;icon:InterfaceIconName;href:string}[]=[
   {name:'Carta Astral',detail:'Explora el cielo del día en que naciste.',icon:'orbit',href:'/astro/carta-natal'},
 ];
 
-export function LiquidHome(){
+export function LiquidHome({standalone=false}:{standalone?:boolean}){
+  const Heading=standalone?'h1':'h2';
   return <div className={styles.intro}>
     <section className={styles.hero} data-liquid-hero aria-labelledby="liquid-title">
       <div className={styles.copy}>
-        <h1 id="liquid-title">TU VIDA,<br/>TUS REGLAS<span>.</span></h1>
-        <p>Perfiles personales, astrología y herramientas digitales para mayores de 18 años.</p>
+        <Heading id="liquid-title">TU VIDA,<br/>TUS REGLAS<span>.</span></Heading>
+        <p>Productos digitales, regalos, astrología y herramientas creativas. Tu espacio personal, cuando tú lo decidas.</p>
         <Link className={styles.cta} href="/explorar" prefetch={false}>EXPLORA AHORA <InterfaceIcon name="external"/></Link>
       </div>
       <LiquidStage media={liquidMedia}/>

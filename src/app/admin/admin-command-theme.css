@@ -1,0 +1,44 @@
+/* Shared authenticated backoffice theme. Public routes are unaffected. */
+.adminLayout{--admin-canvas:#0a1115;--admin-surface:#111d22;--admin-ink:#e2eeed;--admin-muted:#a9bcbf;--admin-line:#304349;--admin-action:#246b63;--admin-selection:#20383b;--admin-link:#9be8d8;color-scheme:dark;color:var(--admin-ink);background:var(--admin-canvas)}
+body:has(.adminLayout){background:#0a1115}
+.adminLayout .adminHeader{padding:12px 0}.adminLayout .adminEyebrow{color:#8fdbce}
+.adminLayout .adminSidebarBrand,.adminLayout .adminNavGroupButton,.adminLayout .adminNavItems a,.adminLayout .adminMobileNavGroup a{color:var(--admin-ink)}
+.adminLayout .adminNavGroupIcon{background:#20363a;color:#91e3d4}
+.adminLayout .adminNavGroupButton:is(:hover,.current),.adminLayout .adminNavItems a:is(:hover,.active),.adminLayout .adminMobileNavGroup a:is(:hover,.active){background:#20383b;color:#baf3e8}
+.adminLayout .adminContent .adminTable th{background:#192c31;color:#cde1e0}
+.adminLayout .adminContent :is(.adminPanel,.softPanel,.adminPage)>p,.adminLayout .adminContent section>p,.adminLayout .adminSettingRow p{color:var(--admin-muted)}
+.adminLayout :is(.adminLocaleSwitch,.adminEditMode,.adminMobileNavPanel,.adminMobileNavGroup,.adminUserPicker){background:var(--admin-surface);color:var(--admin-ink);border-color:var(--admin-line)}
+.adminLayout :is(.adminLocaleSwitch,.adminEditMode) button{color:var(--admin-ink)}
+.adminLayout :is(.adminLocaleSwitch,.adminEditMode) button.active{background:#28655e;color:#fff}
+.adminLayout .adminContent :is(.adminFilters input,.adminFilters select,.adminField input,.adminField select,.adminField textarea,.adminSettingRow input,.adminSettingRow select,.adminGeneratedManual){background:#0d171b!important;color:#e1eeed!important;-webkit-text-fill-color:#e1eeed!important;border-color:#40555a!important}
+.adminLayout .adminContent :is(.adminActions button,.adminActions a,.adminFilters button,.adminFilters a){background:#16292e;color:#d8efea;border-color:#3b5255}
+.adminLayout .adminContent :is(.adminActions button,.adminActions a,.adminFilters button,.adminFilters a):hover{background:#284349}
+.adminLayout .adminContent :is(.adminNotice,.adminNotice.warn,.adminNotice.danger){color:#c5e4ee;background:#18323d;border:1px solid #345464}
+.adminLayout .adminContent .adminNotice.warn{background:#3b3020;color:#f8d99d;border-color:#6a5331}
+.adminLayout .adminContent .adminNotice.danger{background:#42272d;color:#ffd0d5;border-color:#714047}
+.adminLayout .adminContent .adminDangerZone{background:#271a20;border-color:#6d4148}
+.adminLayout .adminContent .adminTable tr:hover td{background:#1c2e33}
+.adminLayout .adminContent .adminCode{color:#b9d8b4}
+.adminLayout .adminContent .adminContextControls{color:var(--admin-ink);background:var(--admin-surface)}
+.adminLayout :is(a,button,input,select,textarea,summary):focus-visible{outline-color:#8ce4d6}
+.adminLayout:has([data-observatory])>.adminHeader{display:flex!important;padding:8px 14px;margin:0;max-width:none;background:#0d171b;border-bottom:1px solid #304349}
+.adminLayout:has([data-observatory])>.adminHeader h1{font-size:18px}
+.adminLayout:has([data-observatory]) .adminWorkspace{display:grid!important;grid-template-columns:210px minmax(0,1fr);gap:10px;max-width:none;padding:10px}
+.adminLayout:has([data-observatory]) .adminWorkspace>aside.adminSidebarDesktop{display:block!important;top:12px}
+.adminLayout:has([data-observatory]) [data-observatory] [data-observatory-shell]{grid-template-columns:1fr}
+.adminLayout:has([data-observatory]) [data-observatory] [data-observatory-shell]>nav{display:none}
+.adminLayout:has([data-observatory]) .admin-legacy-details>section{color:var(--admin-ink)}
+.adminLayout .adminContent [data-observatory] :is(h1,h2,h3){color:#eaf4f3}
+@media(max-width:900px){.adminLayout:has([data-observatory]) .adminWorkspace{display:block!important}.adminLayout:has([data-observatory]) .adminWorkspace>aside.adminSidebarDesktop{display:none!important}.adminLayout:has([data-observatory]) .adminWorkspace>details.adminMobileNav{display:block!important;margin-bottom:8px}}
+@media(prefers-reduced-motion:reduce){.adminLayout *{animation:none!important;transition:none!important}}
+
+/* One full-width protected workspace, one role-filtered navigation. */
+body:has(.adminLayout)>.globalSiteNav,
+body:has(.adminLayout) [data-service-rail],
+body:has(.adminLayout) .siteAdPlacement{display:none!important}
+body:has(.adminLayout) .adminLayout{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;min-height:100svh}
+.adminLayout:has([data-observatory]) .adminContent{width:100%;max-width:none;margin:0;padding:0;min-width:0}
+.adminLayout [data-observatory] [data-observatory-shell]{grid-template-columns:minmax(0,1fr)!important}
+.adminLayout [data-observatory] [data-observatory-nav]{display:none!important}
+@media(min-width:901px){.adminLayout:has([data-observatory][data-collapsed=true]) .adminWorkspace{grid-template-columns:minmax(0,1fr)}.adminLayout:has([data-observatory][data-collapsed=true]) .adminWorkspace>aside.adminSidebarDesktop{display:none!important}}
+@media(max-width:900px){.adminLayout:has([data-observatory][data-collapsed=true]) .adminWorkspace>details.adminMobileNav{display:none!important}}

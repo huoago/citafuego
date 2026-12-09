@@ -77,7 +77,9 @@ export function createLiquidScene(host:HTMLElement) {
   };
   const fluidGeo=new T.SphereGeometry(1,64,46);
   const baseline=new Float32Array(fluidGeo.attributes.position.array);
+  const spatial=new Float32Array(fluidGeo.attributes.position.count*2);
   const rays=outlineRadii();
+  for(let i=0;i<fluidGeo.attributes.position.count;i++){const a=Math.atan2(baseline[i*3+1],baseline[i*3]);const l=((a+2*Math.PI)%(2*Math.PI))/(2*Math.PI)*512;const n=Math.floor(l);spatial[i*2]=T.MathUtils.lerp(rays[n],rays[(n+1)%512],l-n);spatial[i*2+1]=a; }
   const fluid=add(group,fluidGeo,chrome);
   fluidGeo.boundingSphere=new T.Sphere(new T.Vector3(),3);
 
@@ -134,6 +136,16 @@ export function createLiquidScene(host:HTMLElement) {
     const drop=add(group,new T.SphereGeometry(.035+(i%5)*.014,12,9),i%6===0?ember:chrome);
     return {drop,i};
   });
+  // A tapered, curved crown grows out of the mercury surface before assembly.
+  const crestGeometry=new T.ConeGeometry(.14,1.05,9,10);
+  const crestPosition=crestGeometry.attributes.position;
+  for(let i=0;i<crestPosition.count;i++){
+    const h=crestPosition.getY(i)+.525;
+    crestPosition.setX(i,crestPosition.getX(i)+h*h*.24);
+    crestPosition.setZ(i,crestPosition.getZ(i)+h*h*.13);
+  }
+  crestGeometry.computeVertexNormals();
+  const crests=Array.from({length:26},(_,i)=>add(group,crestGeometry,i%7===0?bright:chrome));
   const shards=Array.from({length:16},(_,index)=>{
     const shard=add(group,new T.IcosahedronGeometry(.10+(index%4)*.027,0),index%6===0?bright:chrome);
     shard.scale.set(1.16,.52,.63);
@@ -148,33 +160,42 @@ export function createLiquidScene(host:HTMLElement) {
     if(width<1||height<1)return;
     renderer.setSize(width,height,false);
     camera.aspect=width/height;
-    camera.position.z=camera.aspect<1.23?8.75:7.07;
+    camera.position.z=camera.aspect<1.10?8.5:camera.aspect<1.40?7.15:6.5;
     camera.updateProjectionMatrix();
   });
   resize.observe(host);
 
   function draw({time,progress,explosion,x,y}:LiquidFrame){
-    const gather=span(progress,0,.36), spikes=span(progress,.24,.50);
-    const assembly=span(progress,.51,.97), eject=span(explosion,0,1);
-    const reveal=span(progress,.13,.29), plateEnter=span(progress,.68,.99);
+    const gather=span(progress,0,.36), spikes=span(progress,.48,.63);
+    const wave=span(progress,.035,.205)*(1-span(progress,.205,.365));
+    const pool=span(progress,.235,.365)*(1-span(progress,.39,.55));
+    const surge=span(progress,.40,.52)*(1-span(progress,.62,.79));
+    const assembly=span(progress,.58,.97), eject=span(explosion,0,1);
+    const reveal=span(progress,.68,.86), plateEnter=span(progress,.70,.99);
     const verts=fluidGeo.attributes.position;
     for(let i=0;i<verts.count;i++){
       const bx=baseline[i*3],by=baseline[i*3+1],bz=baseline[i*3+2];
-      const theta=Math.atan2(by,bx), lookup=((theta+2*Math.PI)%(2*Math.PI))/(2*Math.PI)*512;
-      const lower=Math.floor(lookup), radial=T.MathUtils.lerp(rays[lower],rays[(lower+1)%512],lookup-lower);
+      const radial=spatial[i*2],theta=spatial[i*2+1];
       const ripples=(Math.sin(bx*5.7+by*4.4+time*1.85)*.12+Math.cos(bz*7-by*6-time*1.25)*.055)*(1-assembly*.87);
-      const edge=T.MathUtils.lerp(1,radial,spikes);
-      verts.setXYZ(i,bx*edge*(1+ripples),by*edge*(1+ripples),bz*(.52-spikes*.19)*(1+ripples));
+      const surfaceWave=Math.sin(theta*3.0+time*1.25)*.06+Math.sin(theta*7.0-time*1.1)*.025;
+      const edge=T.MathUtils.lerp(1,radial,spikes*(1-surge*.8))+surfaceWave*(1-assembly);
+      const tail=1+wave*.32*(1-bx)*.5;
+      // Rise as an asymmetric continuous wave instead of translating a sphere.
+      const hump=Math.exp(-((bx-.48)**2/.16+bz*bz*.32));
+      const crest=wave*hump*(.22+.78*Math.max(0,(by+1)*.5));
+      const roll=wave*hump*Math.max(0,by)*.42;
+      const down=by*(1-Math.max(pool*.80,surge*.72));
+      verts.setXYZ(i,bx*edge*(1+ripples)*tail-roll,down*edge*(1+ripples)+crest*2.15,bz*(.52-spikes*.19)*(1+ripples));
     }
     verts.needsUpdate=true;fluidGeo.computeVertexNormals();
     const fluidShrink=1-assembly*.68;
-    fluid.scale.set((1.89-gather*.62)*fluidShrink,(.37+gather*.81)*fluidShrink,1.15-assembly*.3);
-    fluid.position.set(-assembly*1.30-eject*.65,-.51+gather*.43,assembly*.17);
+    fluid.scale.set((1.89-gather*.62+pool*.38+surge*.23)*fluidShrink,(.37+gather*.81-wave*.38-surge*.30)*fluidShrink,1.15-assembly*.3);
+    fluid.position.set(-assembly*1.30-eject*.65,-.51+gather*.23-wave*.18+surge*.18,assembly*.17);
     fluid.rotation.z=-.13*(1-assembly);
     fluid.visible=assembly<.985||eject>.12;
     flameMark.visible=reveal>.01&&assembly<.99;
     flameMark.position.set(-assembly*1.31,-.44+gather*.41,.29+reveal*.19);
-    flameMark.scale.setScalar(Math.max(.001,reveal*(.53-assembly*.27)));
+    flameMark.scale.setScalar(Math.max(.001,reveal*(.40-assembly*.16)));
     const orbit=span(progress,.42,.64);
     ring.visible=orbit>.01&&assembly<.97;
     ring.position.set(-assembly*.68,.18*orbit,.19);
@@ -201,7 +222,16 @@ export function createLiquidScene(host:HTMLElement) {
       drop.position.set(Math.cos(a)*amount*(1+i%3*.28),Math.sin(a)*amount*.62-.43,Math.sin(i*4.1)*.45);
       drop.scale.setScalar(.33+gather*.77+eject*.30);
     }
-    const breakApart=span(progress,.34,.54)*(1-span(progress,.57,.94));
+    const crown=surge;
+    crests.forEach((crest,i)=>{
+      const a=i*2.399963+time*.08, r=.42+(i%5)*.19;
+      const height=(1.12+(i%7)*.19)*crown;
+      crest.visible=crown>.015;
+      crest.position.set(Math.cos(a)*(r+height*.12),-.50+height*.42,Math.sin(a)*(r+height*.12)*.72);
+      crest.rotation.set(Math.sin(a)*(.28+r*.46), -a, -Math.cos(a)*(.28+r*.56));
+      crest.scale.set(.33+crown*.50,Math.max(.001,height),.33+crown*.50);
+    });
+    const breakApart=span(progress,.46,.64)*(1-span(progress,.68,.94));
     shards.forEach((shard,index)=>{
       const a=index*Math.PI/8+time*.22;
       const spread=breakApart+eject*.70;
@@ -212,6 +242,7 @@ export function createLiquidScene(host:HTMLElement) {
     });
     group.rotation.set(-.14+Math.cos(time*.58)*.035+y*.24,-.26+Math.sin(time*.54)*.105+x*.38,-.05);
     group.position.y=Math.sin(time*.87)*.045;
+    group.scale.setScalar(1+.12*(1-assembly)-.10*eject);
     renderer.render(scene,camera);
   }
   return {

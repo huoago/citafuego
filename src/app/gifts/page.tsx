@@ -50,6 +50,7 @@ export default async function GiftsCenterPage(){
       <div className="marketingActions"><Link className="ctaButton" href="/gifts/crear">Crear mi regalo gratis</Link><Link className="ghostButton" href="/events">Calendario de eventos</Link></div>
     </header>
 
+    <section className="giftPanel"><p className="eyebrow">NUEVO · REGALO DE PAREJA</p><h2>Nuestra historia</h2><p>Una carta, fotos, música, recuerdos, lugares y una sorpresa final. Crea un regalo íntimo y entrégalo en una tarjeta con QR.</p><Link className="ctaButton" href="/gifts/historia">Crear nuestra historia ↗</Link></section>
     <GiftsToolMatrix />
     <CreativeLinks />
     <SceneView kind="gifts" compact/>

@@ -11,7 +11,7 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v6
@@ -20,6 +20,10 @@ jobs:
           cache: npm
       - name: Install application
         run: npm ci
+      - name: Prepare isolated visual fixture
+        run: |
+          mkdir -p src/app/visual-admin-fixture
+          cp e2e/fixtures/admin-visual.tsx.fixture src/app/visual-admin-fixture/page.tsx
       - name: Build
         run: npm run build
         env:
@@ -31,6 +35,7 @@ jobs:
           npm install --no-save --package-lock=false playwright@latest
           npx playwright install --with-deps chromium
       - name: Start app
+        id: start_app
         shell: bash
         run: |
           npm run start >/tmp/citafuego-browser.log 2>&1 &
@@ -44,3 +49,31 @@ jobs:
         env:
           E2E_BASE_URL: http://127.0.0.1:3000
         run: node e2e/browser-smoke.mjs
+      - name: Reference-scene visual acceptance
+        if: always() && steps.start_app.outcome == 'success'
+        env:
+          E2E_BASE_URL: http://127.0.0.1:3000
+        run: node e2e/visual-smoke.mjs
+      - name: Live motion recording and timing
+        if: success()
+        env:
+          E2E_BASE_URL: http://127.0.0.1:3000
+        run: node e2e/motion-smoke.mjs
+      - name: Private gift story browser fixture
+        if: always() && steps.start_app.outcome == 'success'
+        env:
+          E2E_BASE_URL: http://127.0.0.1:3000
+        run: node e2e/story-smoke.mjs
+      - name: Local photo restoration acceptance
+        if: always() && steps.start_app.outcome == 'success'
+        env:
+          E2E_BASE_URL: http://127.0.0.1:3000
+        run: node e2e/photo-restoration-smoke.mjs
+      - name: Upload visual diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-qa-${{ github.run_id }}
+          path: test-output/visual/
+          if-no-files-found: ignore
+          retention-days: 7

@@ -81,8 +81,15 @@ export default async function AdminHome(){
    </div>
    {auth.roles.includes('super_admin')?<div className="adminPanel adminDangerZone"><h3>Cola de eliminación</h3><p>Pendientes: <b>{value(m.deletionJobs,'pending')}</b> · Listos para finalizar: <b>{value(m.deletionJobs,'due')}</b>. La inactividad nunca elimina cuentas automáticamente.</p><Link className="adminButton danger" href="/admin/operations">Abrir zona de operaciones</Link></div>:null}
  </section>;
+ const hasRole=(allowed:string[])=>allowed.some(role=>auth.roles.includes(role as typeof auth.roles[number]));
+ const reviewTasks=[
+   {label:'Fotos pendientes',count:error?null:n(m.safety,'pendingPhotos'),href:'/admin/photos',detail:'Revisar fotografías pendientes de moderación.',allowed:['super_admin','trust_safety']},
+   {label:'Reportes abiertos',count:error?null:n(m.safety,'openReports'),href:'/admin/reports',detail:'Revisar reportes de seguridad activos.',allowed:['super_admin','trust_safety','support']},
+   {label:'Apelaciones pendientes',count:error?null:n(m.safety,'pendingAppeals'),href:'/admin/appeals',detail:'Revisar solicitudes pendientes de resolución.',allowed:['super_admin','trust_safety','support']},
+   {label:'Eliminación solicitada',count:error?null:n(m.deletionJobs,'pending'),href:'/admin/operations',detail:'Revisar la cola de eliminación con autorización.',allowed:['super_admin']},
+ ].filter(task=>hasRole(task.allowed)).map(({label,count,href,detail})=>({label,count,href,detail}));
  return canObserve ? <>
-   <Observatory initial={(observatory?.data ?? null) as ObservatoryData|null} initialRange={range} roles={auth.roles}/>
+   <Observatory initial={(observatory?.data ?? null) as ObservatoryData|null} initialRange={range} roles={auth.roles} reviewTasks={reviewTasks}/>
    <details className="admin-legacy-details"><summary>Operación administrativa y seguridad</summary>{legacy}</details>
  </> : legacy;
 }

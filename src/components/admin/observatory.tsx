@@ -1,8 +1,10 @@
 'use client';
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { InterfaceIcon, type InterfaceIconName } from '@/components/interface/icon';
 import type { Currency, ObservatoryData, ObservatoryRange, Order } from '@/lib/admin/observatory';
+import { ReviewQueue, VideoCommand, type ReviewTask } from './video-command';
+import { CommandEffects } from './command-effects';
 import { PerformanceChart, Sparkline } from './observatory-charts';
 import { ObservatorySphere, observatoryColors } from './observatory-sphere';
 import styles from './observatory.module.css';
@@ -80,6 +82,7 @@ function Donut({values,title}:{values:Record<string,number>;title:string}) {
 function Orders({orders}:{orders:Order[]|null}) {
   const [sort,setSort]=useState<{key:'created_at'|'amount_minor'|'status';ascending:boolean}>({key:'created_at',ascending:false});
   const [currency,setCurrency]=useState('all');
+  const [expanded,setExpanded]=useState<string|null>(null);
   const [search,setSearch]=useState('');
   if(!orders)return <p className={styles.empty}>El detalle de órdenes está disponible para los roles de pagos.</p>;
   const filtered=orders.filter(order=>(currency==='all'||currency===order.currency)&&
@@ -94,15 +97,15 @@ function Orders({orders}:{orders:Order[]|null}) {
     <div className={styles.orderControls}><input type="search" aria-label="Buscar orden" placeholder="ID, producto o proveedor" value={search} onChange={e=>setSearch(e.target.value)}/>
       <select aria-label="Filtrar moneda" value={currency} onChange={e=>setCurrency(e.target.value)}><option value="all">Todas las monedas</option><option>PEN</option><option>USD</option></select></div>
     <div className={styles.tableWrap}><table><thead><tr><th scope="col">Orden</th>{th('created_at','Fecha')}{th('amount_minor','Importe')}{th('status','Estado')}<th scope="col">Acción</th></tr></thead>
-      <tbody>{filtered.map(order=><tr key={order.id}><td><strong title={order.id}>#{order.id.slice(0,8)}</strong><small>{order.product_id}</small></td>
+      <tbody>{filtered.map(order=><Fragment key={order.id}><tr><td><button type="button" className={styles.expandOrder} aria-expanded={expanded===order.id} onClick={()=>setExpanded(v=>v===order.id?null:order.id)} title={order.id}>#{order.id.slice(0,8)} {expanded===order.id?"−":"+"}</button><small>{order.product_id}</small></td>
         <td>{dateShort.format(new Date(order.created_at))}</td><td>{money(order.amount_minor,order.currency)}</td>
         <td><span className={styles.badge} data-order-state={order.status}>{statusText(order.status)}</span></td>
-        <td><Link href={order.product_id==='SHOP_CART'?'/admin/payments/shop?status='+order.status:'/admin/gifts'}>Revisar ↗</Link></td></tr>)}
+        <td><Link href={order.product_id==='SHOP_CART'?'/admin/payments/shop?status='+order.status:'/admin/gifts'}>Revisar ↗</Link></td></tr>{expanded===order.id&&<tr className={styles.expandedOrder}><td colSpan={5}><div><span>ID: <b>{order.id}</b></span><span>Proveedor: <b>{order.provider}</b></span><span>Producto: <b>{order.product_id}</b></span><span>Estado: <b>{statusText(order.status)}</b></span><span>Importe: <b>{money(order.amount_minor,order.currency)}</b></span></div></td></tr>}</Fragment>)}
       {!filtered.length&&<tr><td colSpan={5}>Sin órdenes para el filtro seleccionado.</td></tr>}</tbody></table></div>
   </>;
 }
 
-export function Observatory({ initial, initialRange, roles }: { initial:ObservatoryData|null;initialRange:ObservatoryRange;roles:string[] }) {
+export function Observatory({ initial, initialRange, roles, reviewTasks=[] }: { initial:ObservatoryData|null;initialRange:ObservatoryRange;roles:string[];reviewTasks?:ReviewTask[] }) {
   const [data,setData]=useState(initial);
   const [range,setRange]=useState(initialRange);
   const [formOpen,setFormOpen]=useState(false);
@@ -142,7 +145,7 @@ export function Observatory({ initial, initialRange, roles }: { initial:Observat
     {id:'active',title:'Usuarios activos',value:number.format(data.active),sub:'Con al menos un evento',spark:days.map(day=>day.users)},
     {id:'sales',title:'Productos vendidos',value:number.format(sum('units')),sub:'Unidades pagadas',spark:days.map(day=>day.units)},
     {id:'astro-metric',title:'Vistas de horóscopo',value:number.format(sum('horoscope')),sub:'Visitas registradas',spark:days.map(day=>day.horoscope)},
-    {id:'conversion',title:'Conversión de tienda',value:sum('views')?formatPct(paid/sum('views')):'—',sub:'Pedidos pagados / vistas del sitio',spark:days.map(day=>day.views?day.paid/day.views:0)},
+    {id:'conversion',title:'Conversión de tienda',value:views?formatPct(conversion):'—',sub:'Pedidos pagados / vistas de producto',spark:[]},
     {id:'average',title:'Pedido medio',value:data.paidPen?money(sum('pen')/data.paidPen):'—',sub:data.paidUsd?'USD: '+money(sum('usd')/data.paidUsd,'USD'):'Importe medio de pedidos PEN',spark:data.paidUsd?[]:days.map(day=>day.paid?day.pen/day.paid:0)},
   ] : [];
   const focused=values[focusMetric];
@@ -151,8 +154,8 @@ export function Observatory({ initial, initialRange, roles }: { initial:Observat
   const maxViews=Math.max(1,...days.map(day=>day.views)), maxUnits=Math.max(1,...(data?.products??[]).map(item=>item.units));
   return <section className={styles.observatory} data-observatory data-collapsed={collapsed}>
     <Header nav={visibleNav} status={status} at={data?.at} updates={data?.feed.length??0} onRefresh={()=>void reload(range)} collapsed={collapsed} onCollapse={()=>setCollapsed(value=>!value)}/>
-    <div className={styles.shell}>
-      <nav className={styles.side} aria-label="Navegación del centro de mando">
+    <div className={styles.shell} data-observatory-shell>
+      <nav className={styles.side} data-observatory-nav aria-label="Navegación del centro de mando">
         {visibleNav.map(item=><Link key={item.href} href={item.href} title={item.name} aria-label={item.name} aria-current={item.href==='/admin'?'page':undefined}><InterfaceIcon name={item.icon}/><span>{item.name}</span></Link>)}
       </nav>
       <div className={styles.content}>
@@ -174,15 +177,23 @@ export function Observatory({ initial, initialRange, roles }: { initial:Observat
             <div className={styles.core}>
               <div className={styles.coreTitle}><i/><span aria-live="polite">{focused?focused.title+' · '+focused.value:'Actividad de plataforma'}</span></div>
               <ObservatorySphere activity={sum('views')+data.active} selected={focusMetric} onSelect={setFocusMetric}/>
+              <div className={styles.coreSignals} aria-label="Entradas y salidas agregadas">
+                <svg viewBox="0 0 480 240" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#718a9c" strokeWidth=".8" opacity=".55"><path d="M0 55 C120 55 102 117 174 117"/><path d="M0 150 C120 150 102 125 174 125"/><path d="M306 110 C378 110 360 55 480 55"/><path d="M306 128 C378 128 360 150 480 150"/></g></svg>
+                <div><span>Entradas <b>{number.format(data.funnels.entries)}</b></span><span>Vistas <b>{number.format(data.funnels.productViews)}</b></span></div>
+                <div><span>Carrito <b>{number.format(data.funnels.cart)}</b></span><span>Pago <b>{number.format(data.funnels.paid)}</b></span></div>
+              </div>
               <div className={styles.coreBalance}>
                 {(['today','week','month'] as const).map((period,i)=>
                   <span key={period}><small>{['Hoy','7 días','30 días'][i]}</small><b>{money(data.balances[period].PEN)}</b>
                     {data.balances[period].USD>0&&<small>{money(data.balances[period].USD,'USD')}</small>}</span>)}
               </div>
             </div>
-            <div className={styles.metricColumn}>{values.slice(3).map((item,index)=>metric(item,index+3))}</div>
+            <ReviewQueue tasks={reviewTasks}/>
+            <div className={styles.secondaryMetrics}>{values.slice(3).map((item,index)=>metric(item,index+3))}</div>
           </div>
 
+          <VideoCommand data={data}/>
+          <details className={styles.effectDetails}><summary>Laboratorio de efectos · Code body / Layer explode</summary><CommandEffects data={data} selected={focusMetric} onSelect={setFocusMetric}/></details>
           <div className={styles.chartGrid}>
             <PerformanceChart key={range.from+range.to} days={days}/>
             <section className={styles.panel}><header className={styles.panelHead}><h2>Productos destacados</h2><span>Unidades vendidas</span></header>

@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-html-link-for-pages */
+import {RobotStudio} from '@/components/robot-studio/robot-studio';
 import {LiquidHome} from '@/components/liquid-home/liquid-home';
 import {ImmersiveHome} from '@/components/immersive/immersive-home';
 import {HomeDirectoryEnhancements} from '@/components/public/HomeDirectoryEnhancements';
@@ -26,6 +27,7 @@ const districtLinks=[
 
 export default function LandingPage(){
   return <main className={`${styles.page} publicShowcase`} data-home-page data-liquid-home>
+    <RobotStudio/>
     <LiquidHome/>
     <ImmersiveHome/>
     <div className={`${styles.shell} homeShowcaseContent`}>
