@@ -55,12 +55,12 @@ function DailyReview({data}:{data:ObservatoryData}){
   const current=days.find(d=>d.day===date)??days.at(-1);
   const index=current?days.indexOf(current):-1;
   const value=(f:Series,v:number)=>f==='pen'?cash(v):num.format(v);
-  const chart=(field:Series,change:(f:Series)=>void)=>{
+  const chart=(field:Series,change:(f:Series)=>void,chartLabel:string)=>{
     const max=Math.max(1,...days.map(d=>d[field]));
     const xs=(i:number)=>days.length>1?20+i/(days.length-1)*300:170;
     const ys=(v:number)=>137-v/max*104;
     const path=days.map((d,i)=>xs(i)+','+ys(d[field])).join(' ');
-    return <div className={styles.whiteChart}><label>Serie<select aria-label={field===track?'Serie del gráfico principal':'Serie del gráfico comparativo'} value={field} onChange={e=>change(e.target.value as Series)}>{series.map(([f,l])=><option key={f} value={f}>{l}</option>)}</select></label>
+    return <div className={styles.whiteChart}><label>Serie<select aria-label={chartLabel} value={field} onChange={e=>change(e.target.value as Series)}>{series.map(([f,l])=><option key={f} value={f}>{l}</option>)}</select></label>
       <strong>{current?value(field,current[field]):'—'}</strong>
       <svg viewBox="0 0 340 160" tabIndex={0} aria-label="Gráfico diario, usa izquierda y derecha para cambiar fecha" onKeyDown={e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();const next=days[Math.max(0,Math.min(days.length-1,index+(e.key==='ArrowLeft'?-1:1)))];if(next)setDate(next.day);}} onPointerMove={e=>{if(e.pointerType!=='mouse'||!days.length)return;const r=e.currentTarget.getBoundingClientRect();const n=Math.round(((e.clientX-r.left)/r.width*340-20)/300*(days.length-1));const next=days[Math.max(0,Math.min(days.length-1,n))];if(next)setDate(next.day);}}>
         {[33,68,103,137].map(y=><line key={y} x1="20" x2="320" y1={y} y2={y} stroke="#dbe0e3"/>)}
@@ -69,7 +69,7 @@ function DailyReview({data}:{data:ObservatoryData}){
         {current&&<><line x1={xs(index)} x2={xs(index)} y1="16" y2="137" stroke="#768b83" strokeDasharray="3 4"/><circle cx={xs(index)} cy={ys(current[field])} r="4" fill="#208465"/></>}
       </svg><div className={styles.axis}><span>{days[0]?.day??'—'}</span><span>{days.at(-1)?.day??'—'}</span></div></div>;
   };
-  return <section className={styles.panel} aria-label="Revisión de datos diarios"><header><div><small>DATA REVIEW</small><h3>Revisión de actividad</h3></div><label>Fecha <select aria-label="Fecha de revisión comparativa" value={current?.day??''} onChange={e=>setDate(e.target.value)}>{days.map(d=><option key={d.day} value={d.day}>{d.day}</option>)}</select></label></header><div className={styles.dual}>{chart(track,setTrack)}{chart(second,setSecond)}</div>
+  return <section className={styles.panel} aria-label="Revisión de datos diarios"><header><div><small>DATA REVIEW</small><h3>Revisión de actividad</h3></div><label>Fecha <select aria-label="Fecha de revisión comparativa" value={current?.day??''} onChange={e=>setDate(e.target.value)}>{days.map(d=><option key={d.day} value={d.day}>{d.day}</option>)}</select></label></header><div className={styles.dual}>{chart(track,setTrack,'Serie del gráfico principal')}{chart(second,setSecond,'Serie del gráfico comparativo')}</div>
     <div className={styles.calendar}>{days.map(d=><button type="button" key={d.day} aria-pressed={d.day===current?.day} aria-label={d.day+' · '+d.views+' vistas'} data-activity={d.views>0||d.paid>0} onClick={()=>setDate(d.day)}>{d.day.slice(8)}</button>)}</div>
     <p>Series históricas reales, sin simulaciones ni previsiones. Las escalas son independientes.</p></section>;
 }
