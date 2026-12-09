@@ -134,6 +134,16 @@ export function createLiquidScene(host:HTMLElement) {
     const drop=add(group,new T.SphereGeometry(.035+(i%5)*.014,12,9),i%6===0?ember:chrome);
     return {drop,i};
   });
+  // A tapered, curved crown grows out of the mercury surface before assembly.
+  const crestGeometry=new T.ConeGeometry(.14,1.05,9,10);
+  const crestPosition=crestGeometry.attributes.position;
+  for(let i=0;i<crestPosition.count;i++){
+    const h=crestPosition.getY(i)+.525;
+    crestPosition.setX(i,crestPosition.getX(i)+h*h*.24);
+    crestPosition.setZ(i,crestPosition.getZ(i)+h*h*.13);
+  }
+  crestGeometry.computeVertexNormals();
+  const crests=Array.from({length:26},(_,i)=>add(group,crestGeometry,i%7===0?bright:chrome));
   const shards=Array.from({length:16},(_,index)=>{
     const shard=add(group,new T.IcosahedronGeometry(.10+(index%4)*.027,0),index%6===0?bright:chrome);
     shard.scale.set(1.16,.52,.63);
@@ -174,7 +184,7 @@ export function createLiquidScene(host:HTMLElement) {
     fluid.visible=assembly<.985||eject>.12;
     flameMark.visible=reveal>.01&&assembly<.99;
     flameMark.position.set(-assembly*1.31,-.44+gather*.41,.29+reveal*.19);
-    flameMark.scale.setScalar(Math.max(.001,reveal*(.53-assembly*.27)));
+    flameMark.scale.setScalar(Math.max(.001,reveal*(.40-assembly*.16)));
     const orbit=span(progress,.42,.64);
     ring.visible=orbit>.01&&assembly<.97;
     ring.position.set(-assembly*.68,.18*orbit,.19);
@@ -201,6 +211,15 @@ export function createLiquidScene(host:HTMLElement) {
       drop.position.set(Math.cos(a)*amount*(1+i%3*.28),Math.sin(a)*amount*.62-.43,Math.sin(i*4.1)*.45);
       drop.scale.setScalar(.33+gather*.77+eject*.30);
     }
+    const crown=span(progress,.32,.49)*(1-span(progress,.63,.83));
+    crests.forEach((crest,i)=>{
+      const a=i*2.399963+time*.08, r=.36+(i%5)*.17;
+      const height=(.53+(i%7)*.105)*crown;
+      crest.visible=crown>.015;
+      crest.position.set(Math.cos(a)*r,-.40+height*.43,Math.sin(a)*r*.72);
+      crest.rotation.set(Math.sin(a)*.40, -a, -Math.cos(a)*.42);
+      crest.scale.set(.48+crown*.45,Math.max(.001,height),.48+crown*.45);
+    });
     const breakApart=span(progress,.34,.54)*(1-span(progress,.57,.94));
     shards.forEach((shard,index)=>{
       const a=index*Math.PI/8+time*.22;
