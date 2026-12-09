@@ -42,13 +42,20 @@ export function CommandEffects({data,selected,onSelect}:{data:ObservatoryData;se
             {[45,78,110].map(r=><circle key={r} cx="260" cy="150" r={r} fill="none" stroke="#30454b" strokeDasharray="2 7"/>)}
             {metrics.map((m,i)=>{const a=i*Math.PI/3-Math.PI/2,x=260+Math.cos(a)*133,y=150+Math.sin(a)*107;return <g key={m.name} opacity={selected<0||selected===i?1:.38}><path d={'M260 150 Q '+(260+Math.cos(a+.4)*70)+' '+(150+Math.sin(a+.4)*70)+' '+x+' '+y} fill="none" stroke={palette[i]} strokeWidth={selected===i?2:1} className={styles.connection}/><circle cx={x} cy={y} r="5" fill={palette[i]}/></g>})}
             {Array.from({length:6},(_,sector)=>{
-              const a=sector*Math.PI/3-Math.PI/2;
-              const cx=260+Math.cos(a)*76,cy=150+Math.sin(a)*68;
-              const nodes=Array.from({length:38},(_,i)=>{const angle=i*2.399963+sector*.7,r=Math.sqrt((i+.5)/38)*43;return {x:cx+Math.cos(angle)*r,y:cy+Math.sin(angle)*r*.85};});
-              return <g key={sector} opacity={selected<0||selected===sector?.95:.23}>
-                {nodes.map((p,i)=>{const q=nodes[(i+5)%nodes.length];return <line key={'l'+i} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={palette[sector]} strokeWidth=".6" opacity=".22"/>;})}
-                {nodes.map((p,i)=><circle key={'n'+i} cx={p.x} cy={p.y} r={i%9===0?2.1:.8} fill={palette[sector]} opacity={.32+(i%5)*.13}/>)}
-                <path d={'M'+cx+' '+cy+' L'+(260+Math.cos(a+Math.PI/3)*76)+' '+(150+Math.sin(a+Math.PI/3)*68)} stroke={palette[sector]} strokeWidth=".85" opacity=".42"/>
+              // Decorative geometry describes category relationships, never individual user journeys.
+              const centers=[[258,56],[383,104],[350,224],[223,245],[137,181],[152,88]];
+              const [cx,cy]=centers[sector];
+              const nodes=Array.from({length:64},(_,i)=>{
+                const angle=i*2.399963+sector*.7,r=Math.sqrt((i+.5)/64)*(48+sector%3*7);
+                const depth=.5+.5*Math.sin(i*4.17+sector);
+                return {x:cx+Math.cos(angle)*r*(.72+depth*.35),y:cy+Math.sin(angle)*r*.68,depth};
+              });
+              const [nx,ny]=centers[(sector+1)%6];
+              return <g key={sector} opacity={selected<0||selected===sector?.95:.20}>
+                {nodes.map((p,i)=>{const q=nodes[(i+5+i%3)%nodes.length];return <line key={'l'+i} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={palette[sector]} strokeWidth={.35+p.depth*.55} opacity={.12+p.depth*.26}/>;})}
+                {nodes.filter((_,i)=>i%11===0).map((p,i)=><path key={'bridge'+i} d={'M'+p.x+' '+p.y+' Q '+(260+(p.x-260)*.25)+' '+(150+(p.y-150)*.25)+' '+(nx+Math.cos(i*4.7)*17)+' '+(ny+Math.sin(i*4.7)*14)} fill="none" stroke={palette[sector]} strokeWidth=".65" opacity=".28"/>)}
+                {nodes.map((p,i)=><g key={'n'+i}>{i%10===0&&<circle cx={p.x} cy={p.y} r={4.5+p.depth*3} fill={palette[sector]} opacity=".13"/>}<circle cx={p.x} cy={p.y} r={i%10===0?2.2+p.depth:0.5+p.depth*.95} fill={palette[sector]} opacity={.28+p.depth*.7}/></g>)}
+                <path d={'M'+cx+' '+cy+' L'+nx+' '+ny} stroke={palette[sector]} strokeWidth="1.1" opacity=".48"/>
               </g>;
             })}
             <circle cx="260" cy="150" r="25" stroke="#83ded3" fill="#0d292b"/><text x="260" y="154" fill="#e3fff9" textAnchor="middle" fontSize="10" fontFamily="monospace">CF CORE</text>
