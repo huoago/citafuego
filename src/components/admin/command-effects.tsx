@@ -9,12 +9,13 @@ const money=(amount:number,currency:'PEN'|'USD')=>new Intl.NumberFormat('es-PE',
 const labels:Record<string,string>={home:'Inicio',shop:'Tienda',astro:'Astrología',gifts:'Regalos',tools:'Herramientas',ai:'IA',direct:'Directo',search:'Buscadores',social:'Redes sociales',referral:'Referencias',other:'Otros'};
 const palette=['#83ded3','#b69cff','#e8c46b','#84baf2','#eaa1be','#8ed4a7'];
 const name=(key:string)=>labels[key]??key;
-type Mode='network'|'code'|'layers';
-const modes:[Mode,string][]=[['network','Red'],['code','Code body'],['layers','Layer explode']];
+type Mode='network'|'code'|'layers'|'fracture';
+const modes:[Mode,string][]=[['network','Red'],['code','Code body'],['layers','Layer explode'],['fracture','Particle fracture']];
 
 export function CommandEffects({data,selected,onSelect}:{data:ObservatoryData;selected:number;onSelect:(i:number)=>void}){
   const [mode,setMode]=useState<Mode>('network');
   const [paused,setPaused]=useState(false);
+  const [fracture,setFracture]=useState(0);
   const [date,setDate]=useState('');
   const [zoom,setZoom]=useState(false);
   const [focus,setFocus]=useState(false);
@@ -47,6 +48,13 @@ export function CommandEffects({data,selected,onSelect}:{data:ObservatoryData;se
         </div>:mode==='code'?<div className={styles.codeBody}>
           <div className={styles.codeCloud} aria-hidden="true">{Array.from({length:28},(_,i)=><span key={i} style={{color:palette[i%6]}}>{codeLines[i%6]}</span>)}</div>
           <div className={styles.codeCore}><small>AGGREGATE / READ ONLY</small><strong>{current?.value??fmt.format(data.active)}</strong><span>{current?.name??'Usuarios activos'}</span></div>
+        </div>:mode==='fracture'?<div className={styles.fracture}>
+          <svg viewBox="0 0 520 300" aria-hidden="true">
+            {Array.from({length:360},(_,i)=>{const a=i*2.399963,r=Math.sqrt((i+.5)/360),spread=1+fracture*1.8;const x=260+Math.cos(a)*r*130*spread,y=145+Math.sin(a)*r*103*spread;return <g key={i} style={{transition:'transform .55s cubic-bezier(.2,.7,.2,1)',transform:'translate('+x+'px,'+y+'px) rotate('+(i*31+fracture*150)+'deg)'}} opacity={.25+i%6*.12}>{i%13===0?<path d="M-4 -6 L7 -2 L3 6 L-5 3Z" fill="#e8edf0"/>:<circle r={i%9===0?1.8:.65} fill={i%4===0?palette[i%6]:'#dce4ea'}/>}</g>})}
+            <text x="260" y="148" textAnchor="middle" fill="#eef5f7" fontSize="17" fontFamily="monospace">{current?.value??fmt.format(data.active)}</text>
+          </svg>
+          <label>Dispersión de partículas <input aria-label="Dispersión de partículas" type="range" min="0" max="100" value={Math.round(fracture*100)} onChange={e=>setFracture(Number(e.target.value)/100)}/></label>
+          <div className={styles.fractureActions}><button type="button" onClick={()=>setFracture(1)}>Dispersar</button><button type="button" onClick={()=>setFracture(0)}>Reunir</button></div>
         </div>:<div className={styles.layers}>{metrics.map((m,i)=><button type="button" key={m.name} aria-pressed={selected===i} onClick={()=>onSelect(selected===i?-1:i)} style={{'--layer':i,'--signal':palette[i]} as CSSProperties}><span>0{i+1} / {m.name}</span><strong>{m.value}</strong></button>)}</div>}
         <div className={styles.bottom}>{current?current.name+' · '+current.value:'Selección de métricas sincronizada con el centro de mando'}</div>
       </div>
