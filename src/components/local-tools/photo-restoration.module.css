@@ -2,3 +2,5 @@
 .controls .preset{align-items:flex-start;padding:10px 9px;border:1px solid transparent;border-radius:9px;margin:3px 0}.controls .preset:has(input:checked){background:#f6f2eb;border-color:#b5a28a}.preset input{margin-top:3px}.preset span{display:grid;gap:2px}.preset small{font-size:11px;font-weight:400;color:#615c55}.controls progress{width:100%;height:8px;accent-color:#8f6745}.controls fieldset:disabled{opacity:.7}.compare span{pointer-events:none}.stage>label small{color:#615c55}.controls>button:not(.primary){min-height:42px;border:1px solid #c6bfb4;border-radius:8px;background:#fff;color:#292824}
 
 .brushOverlay{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;z-index:2}.compare{max-height:75vh}.compare:has(.brushOverlay){max-height:none}.compare:has(.brushOverlay) span{pointer-events:none}
+
+.brushOverlay{pointer-events:all;scroll-margin-block:100px}.stage{scroll-margin-block-start:100px}.brushOverlay>g{pointer-events:none}
