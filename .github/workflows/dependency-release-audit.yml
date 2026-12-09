@@ -1,0 +1,31 @@
+name: Production Dependency Release Audit
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  production-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Audit production dependency lock
+        shell: bash
+        run: |
+          mkdir -p test-output/security
+          status=0
+          npm audit --omit=dev --audit-level=high --json > test-output/security/npm-production-audit.json || status=$?
+          node -e 'const r=require("./test-output/security/npm-production-audit.json"); console.log(JSON.stringify(r.metadata?.vulnerabilities||r.error)); for(const [name,v] of Object.entries(r.vulnerabilities||{})) if(["high","critical"].includes(v.severity)) console.log(JSON.stringify({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable,via:v.via})); if(r.error||!r.metadata)process.exit(1)'
+          exit "$status"
+      - name: Retain advisory report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: npm-production-audit
+          path: test-output/security/npm-production-audit.json
+          retention-days: 7
