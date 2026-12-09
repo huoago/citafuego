@@ -51,11 +51,12 @@ export const popularAi: Record<AiCategory, AiTool[]> = {
 
 export const guestAi: Record<'video' | 'image', AiTool[]> = {
   video: [
-    { name:'Movoa', url:'https://movoa.ai/video', terms:'https://movoa.ai/video', guest:true, en:'The provider offers a first guest clip at 480p, up to four seconds.', zh:'供应商开放首次游客生成，480p、最长 4 秒。', es:'El proveedor ofrece un primer clip como visitante en 480p, de hasta cuatro segundos.' },
-    { name:'OpenSourceGen Video', url:'https://opensourcegen.com/studio/create-video', terms:'https://opensourcegen.com/', guest:true, en:'Public studio with a guest trial. Choose a video model in the studio.', zh:'公共工作台提供游客试用，在工作台选择视频模型。', es:'Estudio público con prueba como visitante. Elige un modelo de video.' },
+    { name:'Flyne AI', url:'https://flyne.ai/free-text-to-video/', terms:'https://flyne.ai/free-ai-video-generator', guest:true, en:'The publisher offers 5-second text-to-video at 480p through a public free queue.', zh:'供应商开放 480p、5 秒的文字转视频，使用公共免费队列。', es:'El proveedor ofrece videos de 5 segundos en 480p desde texto, con cola pública gratuita.' },
+    { name:'Free AI Video', url:'https://www.freeaivideo.app/#tool', terms:'https://www.freeaivideo.app/', guest:true, en:'Select Daily free trial. Guest generation is offered while daily slots last.', zh:'选择 Daily free trial。每日游客名额用完后需等待恢复。', es:'Elige Daily free trial. Se ofrece acceso de visitante mientras queden cupos diarios.' },
   ],
   image: [
-    { name:'Perchance', url:'https://perchance.org/ai-images-generator', terms:'https://perchance.org/ai-images-generator', guest:true, en:'Generate images from text in the public editor.', zh:'打开公开编辑器，输入文字即可开始生成图片。', es:'Genera imágenes desde texto en el editor público.' },
-    { name:'OpenSourceGen Image', url:'https://opensourcegen.com/studio/create-image', terms:'https://opensourcegen.com/', guest:true, en:'Public image studio with a guest trial and multiple models.', zh:'公开生图工作台，提供多个模型的游客试用。', es:'Estudio público con prueba como visitante y varios modelos de imagen.' },
+    { name:'Dezgo', url:'https://dezgo.com/text2image', terms:'https://dezgo.com/info/faq', guest:true, en:'The publisher offers text-to-image without signup, with size and rate limits.', zh:'供应商开放免注册文字生图，对分辨率及生成频率有限制。', es:'El proveedor ofrece generación desde texto sin registro, con límites de resolución y frecuencia.' },
+    { name:'Free.ai', url:'https://free.ai/image', terms:'https://free.ai/image', guest:true, en:'Select an eligible free model. The publisher offers a daily guest token allowance.', zh:'选择带免费标记的模型，供应商为游客提供每日生成额度。', es:'Elige un modelo gratuito. El proveedor ofrece un cupo diario a los visitantes.' },
+    { name:'Perchance', url:'https://perchance.org/ai-text-to-image-generator', terms:'https://perchance.org/ai-text-to-image-generator', guest:true, en:'Public text-to-image editor. Availability depends on the generation queue.', zh:'公开的文字生图编辑器，可用性取决于生成队列。', es:'Editor público de texto a imagen. La disponibilidad depende de la cola.' },
   ],
 };

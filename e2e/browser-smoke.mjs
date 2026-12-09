@@ -1,4 +1,5 @@
 import { chromium } from 'playwright';
+import { createServer } from 'node:http';
 
 const appUrl = new URL(process.env.E2E_BASE_URL || 'http://localhost:3000');
 // Next normalizes the loopback IP to localhost in its same-origin guard.
@@ -61,17 +62,21 @@ async function assertPublicQualityFixes(page) {
 
   await page.goto(base + '/tools/embed');
   const code = await page.getByLabel('Código para Horóscopo de hoy').inputValue();
-  const host = 'http://127.0.0.1:3108/horoscope-widget';
-  await page.route(host, route => route.fulfill({
-    contentType: 'text/html',
-    body: code.replace('https://citafuego.com', base),
-  }));
-  await page.goto(host);
-  const horoscope = page.frameLocator('iframe');
-  await horoscope.locator('form.astroForm:not([inert])').waitFor();
-  await horoscope.locator('[name="solar-date"]').fill('1993-05-02');
-  await horoscope.getByRole('button', {name:'Ver mi signo y lectura de hoy'}).click();
-  await horoscope.getByText(/de iluminación al mediodía/).waitFor();
+  const host = createServer((request, response) => {
+    response.setHeader('Content-Type', 'text/html; charset=utf-8');
+    response.end(code.replace('https://citafuego.com', base));
+  });
+  await new Promise(resolve => host.listen(0, 'localhost', resolve));
+  try {
+    await page.goto('http://localhost:' + host.address().port);
+    const horoscope = page.frameLocator('iframe');
+    await horoscope.locator('form.astroForm:not([inert])').waitFor();
+    await horoscope.locator('[name="solar-date"]').fill('1993-05-02');
+    await horoscope.getByRole('button', {name:'Ver mi signo y lectura de hoy'}).click();
+    await horoscope.getByText(/de iluminación al mediodía/).waitFor();
+  } finally {
+    host.close();
+  }
 
   await page.goto(base + '/shop/agenda-digital');
   const [sample] = await Promise.all([
@@ -155,9 +160,9 @@ async function assertAstro(page) {
 
   await page.goto(base + '/astro/iching');
   const hexagrams = page.getByLabel('Elegir hexagrama');
-  expect(await hexagrams.locator('option').count() === 8, 'the free I Ching index should show a limited excerpt');
+  expect(await hexagrams.locator('option').count() === 64, 'the entire I Ching index should be open');
   await page.getByRole('button',{name:'Lanzar las tres monedas'}).click();
-  await assertFreeReport(page,'Método');
+  await assertFreeReport(page,'Tu tirada');
 }
 
 async function assertTraditionalTools(page) {
@@ -219,7 +224,7 @@ async function assertTraditionalTools(page) {
     await panel.getByRole('combobox').nth(0).selectOption('1');
     await panel.getByRole('combobox').nth(1).selectOption('2');
   }
-  await page.getByRole('button',{name:'Generar vista previa gratuita'}).click();
+  await page.getByRole('button',{name:'Generar informe completo gratis'}).click();
   await assertFreeReport(page,'Comparación por zona');
 
   await page.goto(base + '/astro/fisonomia-china');
@@ -273,6 +278,7 @@ async function assertFreeAccess(page) {
 
   await page.goto(base+'/astro/tarot-del-amor');
   await page.getByRole('button',{name:'Sacar 3 cartas del amor'}).click();
+  await page.locator('[data-report-mode=free]').waitFor();
   const [pdf] = await Promise.all([
     page.waitForEvent('download'), page.getByRole('button',{name:'Descargar informe PDF'}).click(),
   ]);

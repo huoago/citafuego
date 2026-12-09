@@ -1,4 +1,5 @@
 'use client';
+import { freeAccess } from '@/lib/features/free-access';
 import { useState } from 'react';
 import { WU_XING_ES, WU_XING_ZH, WU_XING_SHENG, WU_XING_KE, wuxingRelation, BAGUA_XIAN_TIAN, BAGUA_HOU_TIAN, YIN_YANG } from '@/lib/astro/wuxing';
 import { tossSixLines, hexagramFor, hexagrams, resolveLines, type Line, type Toss } from '@/lib/astro/iching';
@@ -56,9 +57,9 @@ export function IChingToss({order}: {order?:string} = {}) {
       </div>}
     </section>
     <section className="astroResult">
-      <h2>Muestra del índice de los 64 hexagramas</h2>
+      <h2>{freeAccess ? 'Índice de los 64 hexagramas' : 'Muestra del índice de los 64 hexagramas'}</h2>
       <div className="astroForm"><label className="astroField">Elegir hexagrama<select value={selected} onChange={event => setSelected(Number(event.target.value))}>
-        {hexagrams.slice(0,8).map(item => <option value={item.number} key={item.number}>{item.number}. {item.name} {item.chinese}</option>)}
+        {(freeAccess ? hexagrams : hexagrams.slice(0,8)).map(item => <option value={item.number} key={item.number}>{item.number}. {item.name} {item.chinese}</option>)}
       </select></label></div>
       <article className="astroReadingCard"><h3>{entry.symbol} {entry.number}. {entry.name} <span lang="zh-Hant">{entry.chinese}</span></h3>
         <p>{entry.upper.name} / {entry.lower.name}</p>

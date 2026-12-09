@@ -51,6 +51,10 @@ export default async function GithubProjectsPage() {
       pt: 'O ranking geral usa até 100 repositórios populares: 70% estrelas, 20% forks e 10% atividade em 180 dias. As listas por período mantêm a ordem do GitHub Trending após filtrar as licenças. A página informa a data dos dados.',
       zh: '综合榜从最多 100 个高星项目中计算，星标占 70%，Fork 占 20%，近 180 天的更新活跃度占 10%。周榜和月榜沿用 GitHub Trending 顺序并筛选许可证。每 12 小时尝试刷新，榜单显示数据日期。',
     }}/></p>
+    <p><SiteText copy={{ es:'Las licencias de los repositorios son abiertas. Los servicios externos, el alojamiento o el hardware pueden tener costos propios.',
+      en:'Repositories have open licenses. External services, hosting and hardware may have their own costs.',
+      pt:'Os repositórios têm licenças abertas. Serviços externos, hospedagem e hardware podem ter custos próprios.',
+      zh:'榜单项目采用开放许可证。使用外部 API、托管服务或硬件可能产生费用。' }}/></p>
     <p><a href="https://github.com/trending" target="_blank" rel="noopener noreferrer">GitHub Trending ↗</a></p>
   </main>;
 }

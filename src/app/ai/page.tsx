@@ -8,7 +8,7 @@ const labels = {
   office: { es:'Oficina y estudio', en:'Office and study', pt:'Escritório e estudo', zh:'AI 办公' },
   video: { es:'Generación de video', en:'Video generation', pt:'Geração de vídeo', zh:'AI 生成视频' },
   image: { es:'Generación de imágenes', en:'Image generation', pt:'Geração de imagens', zh:'AI 生成图片' },
-  guest: { es:'Sin registro', en:'Without signing up', pt:'Sem cadastro', zh:'游客直用' },
+  guest: { es:'Acceso de visitante', en:'Guest access', pt:'Acesso de visitante', zh:'游客试用' },
 };
 const categories = ['office','video','image'] as const;
 
@@ -32,7 +32,7 @@ function Tool({ tool }: { tool: AiTool }) {
         <SiteText copy={tool.guest ? { es:'Abrir el generador', en:'Open generator', pt:'Abrir gerador', zh:'直达生成器' }
           : { es:'Abrir herramienta', en:'Open tool', pt:'Abrir ferramenta', zh:'打开工具' }}/> ↗
       </a>
-      {!tool.guest && <a href={tool.terms} rel="noopener noreferrer" target="_blank">
+      {(!tool.guest || tool.url !== tool.terms) && <a href={tool.terms} rel="noopener noreferrer" target="_blank">
         <SiteText copy={{ es:'Cupos y requisitos', en:'Limits and access', pt:'Limites e acesso', zh:'额度与登录要求' }}/>
       </a>}
     </div>
@@ -52,10 +52,10 @@ export default function FreeAiPage() {
     </nav>
     <section className="directorySection" id="guest">
       <header><h2><SiteText copy={labels.guest}/></h2></header>
-      <p><SiteText copy={{ es:'El proveedor abre su editor para visitantes. La disponibilidad, la cola y los límites dependen del proveedor y la región.',
-        en:'These providers offer guest access in their own editors. Availability, queues, and limits depend on the provider and your region.',
-        pt:'Os provedores oferecem acesso como visitante. A disponibilidade e os limites variam por região.',
-        zh:'供应商在自己的编辑器中开放游客入口。排队、可用模型和额度因供应商与地区而异。' }}/></p>
+      <p><SiteText copy={{ es:'Estos proveedores anuncian una modalidad para visitantes. La disponibilidad de generación depende de la región, la cola y los controles del proveedor.',
+        en:'These providers advertise guest access. Generation depends on regional availability, queue capacity and the provider’s checks.',
+        pt:'Os provedores anunciam acesso para visitantes. A geração depende da região, da fila e dos controles do fornecedor.',
+        zh:'下列供应商公开提供游客模式。生成是否可用取决于地区、队列和平台验证。' }}/></p>
       {(['video','image'] as const).map(category => <section key={category}>
         <h3><SiteText copy={labels[category]}/></h3>
         <div className="aiDirectoryGrid">{guestAi[category].map(tool => <Tool key={tool.name} tool={tool}/>)}</div>
