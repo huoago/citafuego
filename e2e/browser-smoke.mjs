@@ -50,9 +50,39 @@ async function assertLocalTools(page) {
   }
 }
 
+async function assertPublicQualityFixes(page) {
+  const widget = await page.goto(base + '/tools/widget/generador-qr');
+  expect(widget?.status() === 200, 'the QR embed route is missing');
+  expect(!widget.headers()['x-frame-options'], 'the public tool widget is blocked from embedding');
+  expect(widget.headers()['content-security-policy']?.includes('frame-ancestors https: http:'), 'the widget embedding policy is missing');
+  await page.locator('[data-tool-widget]').getByRole('heading', {name:'Generador de QR'}).waitFor();
+  const normalTool = await page.request.get(base + '/tools/generador-qr');
+  expect(normalTool.headers()['x-frame-options'] === 'DENY', 'the full tool page lost framing protection');
+
+  await page.goto(base + '/tools/embed');
+  const code = await page.getByLabel('Código para Horóscopo de hoy').inputValue();
+  const host = 'http://127.0.0.1:3108/horoscope-widget';
+  await page.route(host, route => route.fulfill({
+    contentType: 'text/html',
+    body: code.replace('https://citafuego.com', base),
+  }));
+  await page.goto(host);
+  const horoscope = page.frameLocator('iframe');
+  await horoscope.locator('form.astroForm:not([inert])').waitFor();
+  await horoscope.locator('[name="solar-date"]').fill('1993-05-02');
+  await horoscope.getByRole('button', {name:'Ver mi signo y lectura de hoy'}).click();
+  await horoscope.getByText(/de iluminación al mediodía/).waitFor();
+
+  await page.goto(base + '/shop/agenda-digital');
+  const [sample] = await Promise.all([
+    page.waitForEvent('download'), page.getByRole('button', {name:'Descargar muestra PDF'}).click(),
+  ]);
+  expect(/^muestra-agenda-\d{4}\.pdf$/.test(sample.suggestedFilename()), 'the planner sample did not download as PDF');
+}
+
 async function assertReportPreview(page, hiddenHeading) {
   const preview=page.locator('[data-report-mode="preview"]');
-  await preview.getByRole('link',{name:'Comprar informe completo'}).waitFor();
+  await preview.getByRole('link',{name:'Mis pedidos'}).waitFor();
   expect(await preview.locator('article').count() === 1, 'public response displays more than one section');
   expect(!(await page.getByRole('button',{name:'Descargar informe PDF'}).isVisible()), 'free PDF download must remain locked');
   expect(!(await preview.getByRole('heading',{name:hiddenHeading,exact:true}).isVisible()), 'full report content leaked to a preview');
@@ -335,6 +365,7 @@ try{
   }
 
   await assertLocalTools(page);
+  await assertPublicQualityFixes(page);
 
   for(const route of publicRoutes.filter(route=>route!=='/')){
     response=await page.goto(`${base}${route}`,{waitUntil:'domcontentloaded'});

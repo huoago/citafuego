@@ -2,8 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SiteText } from '@/components/site-language';
 import { HostedCheckout } from '@/components/shop/hosted-checkout';
-import { shopPaypalQuote } from '@/lib/paypal/shop';
-import { getCheckoutProOffer } from '@/lib/mercado-pago/checkout-pro';
+import { noShopPaymentsCopy, shopPaymentOptions } from '@/lib/shop/payment-options';
 import { ShopCheckoutButton } from '@/components/shop/shop-checkout-button';
 import { InteriorIntro } from '@/components/public/interior-intro';
 import { getDigitalPrices } from '@/lib/shop/prices-server';
@@ -27,13 +26,13 @@ export default async function CheckoutPage({searchParams}: {searchParams:Promise
     if(!product || !hasShopGenerator(sku) || (fromCart && isStudioMedia(sku))) return null;
     const quote=prices[sku];
     const amount=isStudioMedia(sku) ? await studioMediaOffer(sku) : quote?.amountMinor ?? product.priceMinor;
-    return amount && amount>0 ? {product,amount,quote} : null;
+    return amount && amount>0 && quote?.active !== false ? {product,amount,quote} : null;
   }));
   const items=lines.filter(line=>line!==null);
   const total=items.reduce((sum,line)=>sum+line.amount,0);
   const saleSkus=items.map(({product})=>product.sku);
-  const mercadoPago=items.length===requested.length && Boolean(await getCheckoutProOffer(saleSkus,total));
-  const paypal=items.length===requested.length ? await shopPaypalQuote(saleSkus).catch(()=>null) : null;
+  const { mercadoPago, paypal, yape } = await shopPaymentOptions(items.length === requested.length ? saleSkus : [], total);
+  const canPay = mercadoPago || Boolean(paypal) || yape;
   return <main className="legalPage">
     <InteriorIntro theme="shop" title={{es:'Confirmar pedido',en:'Review order',pt:'Revisar pedido',zh:'确认订单'}}
       back={{href:fromCart ? '/shop/cart' : '/shop',label:fromCart ? 'Carrito' : 'Tienda'}}/>
@@ -43,10 +42,10 @@ export default async function CheckoutPage({searchParams}: {searchParams:Promise
         <Link href={'/shop/'+product.slug}>{product.name}</Link><PriceLabel offer={quote} base={amount}/>
       </li>)}</ul>
       <p><strong>Total {formatPEN(total)}</strong></p>
-      <p><SiteText copy={{es:'Entrega digital en Mis pedidos al confirmarse el pago.',en:'Digital delivery in My orders after payment is confirmed.',pt:'Entrega digital em Meus pedidos após a confirmação do pagamento.',zh:'支付确认后，商品自动发放到「我的订单」。'}}/></p>
+      {canPay ? <p><SiteText copy={{es:'Entrega digital en Mis pedidos al confirmarse el pago.',en:'Digital delivery in My orders after payment is confirmed.',pt:'Entrega digital em Meus pedidos após a confirmação do pagamento.',zh:'支付确认后，商品自动发放到「我的订单」。'}}/></p> : <p role="status"><SiteText copy={noShopPaymentsCopy}/></p>}
       {mercadoPago&&<HostedCheckout skus={saleSkus} amountMinor={total} provider="mercadopago"/>}
       {paypal&&<HostedCheckout skus={saleSkus} amountMinor={paypal} provider="paypal"/>}
-      <ShopCheckoutButton skus={saleSkus} amountMinor={total} fromCart={fromCart} alternativeAvailable={mercadoPago||!!paypal}/>
+      {yape && <ShopCheckoutButton skus={saleSkus} amountMinor={total} fromCart={fromCart} alternativeAvailable={mercadoPago||!!paypal}/>}
     </section>}
   </main>;
 }

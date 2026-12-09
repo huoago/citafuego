@@ -1,0 +1,14 @@
+:global(body:has([data-tool-widget]) .globalSiteNav),
+:global(body:has([data-tool-widget]) .siteServiceRail) {
+  display: none;
+}
+
+.widget {
+  margin-inline: auto;
+  max-width: 740px;
+  padding: 16px;
+  color: #29212a;
+  background: #fffdf9;
+}
+.widget h1 { font-size: clamp(1.35rem, 5vw, 2rem); margin: 0 0 12px; }
+.widget a { color: #66405d; }

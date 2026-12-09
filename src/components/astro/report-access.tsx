@@ -15,6 +15,7 @@ export function usePaidReport(sku: AstroProduct, order?: string) {
   const [fields,setFields] = useState<ReportFields>();
   const [edition,setEdition] = useState<string>();
   const [draft,setDraft] = useState<ReportFields>();
+  const [canBuy,setCanBuy] = useState(false);
   const [busy,setBusy] = useState(Boolean(order));
   const [error,setError] = useState('');
   const current = useRef<AbortController | null>(null);
@@ -31,9 +32,9 @@ export function usePaidReport(sku: AstroProduct, order?: string) {
         method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:input,order,...(draw?{draw:true}:{})}),
         signal:controller.signal,
       });
-      const data=await result.json() as {report?:CulturalReport;fields?:ReportFields;message?:string;error?:string;edition?:string};
-      if (!result.ok || !data.report) throw Error(data.error==='payment_required' ? 'Verifica la compra desde Mis pedidos.' : data.message ?? 'No se pudo generar el informe.');
-      if (!controller.signal.aborted) { setFields(data.fields ?? input); setReport(data.report); setEdition(data.edition); }
+      const data=await result.json().catch(()=>null) as {report?:CulturalReport;fields?:ReportFields;message?:string;error?:string;edition?:string;canBuy?:boolean} | null;
+      if (!result.ok || !data?.report) throw Error(data?.error==='payment_required' ? 'Verifica la compra desde Mis pedidos.' : data?.message ?? 'No se pudo generar el informe.');
+      if (!controller.signal.aborted) { setFields(data.fields ?? input); setReport(data.report); setEdition(data.edition); setCanBuy(data.canBuy===true); }
     } catch (cause) {
       if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : 'No se pudo generar el informe.');
     } finally { if (!controller.signal.aborted) setBusy(false); }
@@ -84,11 +85,11 @@ export function usePaidReport(sku: AstroProduct, order?: string) {
       setError(cause instanceof Error ? cause.message : 'No se pudo descargar el informe.');
     } finally { setBusy(false); }
   }
-  return { report,edition,draft,busy,error,generate,download,rememberDraft };
+  return { report,edition,draft,busy,error,canBuy,generate,download,rememberDraft };
 }
 
-export function ReportResult({sku,order,access}: {sku:AstroProduct;order?:string;access:ReturnType<typeof usePaidReport>}) {
-  const {report,edition,draft,busy,error,generate,download,rememberDraft}=access;
+export function ReportResult({sku,order,access,embedded=false}: {sku:AstroProduct;order?:string;access:ReturnType<typeof usePaidReport>;embedded?:boolean}) {
+  const {report,edition,draft,busy,error,canBuy,generate,download,rememberDraft}=access;
   const slug=astroProducts[sku].slug;
   return <>
     {busy && <p role="status"><SiteText copy={{es:'Preparando informe…',en:'Preparing report…',pt:'Preparando relatório…',zh:'正在准备报告…'}}/></p>}
@@ -105,15 +106,19 @@ export function ReportResult({sku,order,access}: {sku:AstroProduct;order?:string
       </article>)}</div>
       {order ? <button className="ctaButton" type="button" onClick={()=>void download()} disabled={busy}>
         <SiteText copy={{es:'Descargar informe PDF',en:'Download PDF report',pt:'Baixar relatório PDF',zh:'下载完整报告 PDF'}}/>
-      </button> : <div className="giftPanel">
-        <p><SiteText copy={{es:'Vista previa. La compra desbloquea el informe completo y su PDF.',
+      </button> : !embedded && <div className="giftPanel">
+        <p><SiteText copy={canBuy ? {es:'Vista previa. La compra desbloquea el informe completo y su PDF.',
           en:'Preview. Purchase unlocks the complete report and PDF.',
           pt:'Prévia. A compra libera o relatório completo e o PDF.',
-          zh:'这是部分预览。付款后可阅读完整报告并下载 PDF。'}}/></p>
+          zh:'这是部分预览。付款后可阅读完整报告并下载 PDF。'}
+          : {es:'Vista previa. El pago en línea para el informe completo está temporalmente cerrado.',
+            en:'Preview. Online payment for the complete report is temporarily unavailable.',
+            pt:'Prévia. O pagamento on-line do relatório completo está temporariamente indisponível.',
+            zh:'这是部分预览。完整报告暂未开放在线支付。'}}/></p>
         <div className="marketingActions">
-          <Link className="ctaButton" href={'/shop/checkout?producto='+slug} onClick={rememberDraft}>
+          {canBuy && <Link className="ctaButton" href={'/shop/checkout?producto='+slug} onClick={rememberDraft}>
             <SiteText copy={{es:'Comprar informe completo',en:'Buy complete report',pt:'Comprar relatório completo',zh:'购买完整报告'}}/>
-          </Link>
+          </Link>}
           <Link className="ghostButton" href="/shop/orders" onClick={rememberDraft}>
             <SiteText copy={{es:'Mis pedidos',en:'My orders',pt:'Meus pedidos',zh:'我的订单'}}/>
           </Link>

@@ -3,6 +3,8 @@
 'use client';
 import { createClient } from '@/lib/supabase/client';
 
+export const giftLanguages = { es: 'Español', en: 'English', pt: 'Português', zh: '中文' } as const;
+
 export type GiftTemplate={id:string;kind:string;label:Record<string,string>;description:Record<string,string>;defaultSlots:number;minSlots:number;maxSlots:number;unlockRule:'daily'|'instant'|'custom';isPremium:boolean;themeCss:string};
 export type GiftSlotPublic={position:number;locked:boolean;unlockAt:string;filled:boolean;anonymous:boolean|null};
 export type GiftPublic={found:boolean;projectId?:string;shareSlug?:string;templateId?:string;creatorNickname?:string;language?:string;timezone?:string;slotCount?:number;startDate?:string;endDate?:string;slots?:GiftSlotPublic[];filledCount?:number;unlockedCount?:number};

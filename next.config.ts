@@ -1,11 +1,11 @@
 import type { NextConfig } from 'next';
 import { localConversionPaths } from './src/lib/local-tools/paths';
+import { widgets } from './src/lib/local-tools/widgets';
 
 const csp=["default-src 'self'","base-uri 'self'","object-src 'none'","frame-ancestors 'none'","form-action 'self'","script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com","style-src 'self' 'unsafe-inline'","img-src 'self' data: blob: https:","media-src 'self' blob: https:","font-src 'self' data:","connect-src 'self' https://*.supabase.co wss://*.supabase.co https://challenges.cloudflare.com https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com","frame-src https://challenges.cloudflare.com","worker-src 'self' blob:","manifest-src 'self'","upgrade-insecure-requests"].join('; ');
 
 const securityHeaders=[
   {key:'X-Content-Type-Options',value:'nosniff'},
-  {key:'X-Frame-Options',value:'DENY'},
   {key:'Referrer-Policy',value:'strict-origin-when-cross-origin'},
   {key:'Permissions-Policy',value:'camera=(self), geolocation=(self), microphone=(self)'},
   {key:'Cross-Origin-Opener-Policy',value:'same-origin'},
@@ -118,6 +118,17 @@ const nextConfig:NextConfig={
   async headers(){
     return [
       {source:'/:path*',headers:securityHeaders},
+      {source:'/:path((?!tools/widget/).*)',headers:[{key:'X-Frame-Options',value:'DENY'}]},
+      ...widgets.map(({slug})=>({
+        source:'/tools/widget/'+slug,
+        headers:[{
+          key:'Content-Security-Policy',
+          value:csp.replace("frame-ancestors 'none'","frame-ancestors https: http:")
+            .replace("form-action 'self'","form-action 'none'")
+            .replace(/connect-src [^;]+/,"connect-src 'self'")
+            .replace(/script-src [^;]+/,"script-src 'self' 'unsafe-inline'"),
+        },{key:'Referrer-Policy',value:'no-referrer'}],
+      })),
       {source:'/boost/yape',headers:yapeSecurityHeaders},
       {source:'/shop/:path*',headers:yapeSecurityHeaders},
       ...Array.from(localConversionPaths, source=>({source,headers:localConversionHeaders})),

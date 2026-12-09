@@ -7,6 +7,9 @@ import { createServiceClient } from '@/lib/supabase/service';
 import { findPurchasedEditionRecord } from '@/lib/shop/ownership';
 import { SHOP_BUYER_COOKIE } from '@/lib/shop/product-delivery';
 import { editionFilename } from '@/lib/shop/edition-number';
+import { SHOP_PRODUCTS } from '@/lib/shop/catalog';
+import { shopPaymentOptions } from '@/lib/shop/payment-options';
+import { getDigitalPrices } from '@/lib/shop/prices-server';
 
 export const dynamic = 'force-dynamic';
 const headers = { 'Cache-Control':'private, no-store', 'X-Content-Type-Options':'nosniff' };
@@ -39,7 +42,11 @@ export async function POST(request: Request, {params}: {params:Promise<{sku:stri
     if(download||existing) return error('payment_required',403);
     try {
       const {report,fields}=build();
-      return Response.json({report:previewPaidReport(report),...(draw ? {fields} : {})},{headers});
+      const price = (await getDigitalPrices())[sku];
+      const amount = price?.amountMinor ?? SHOP_PRODUCTS.find(product => product.sku === sku)?.priceMinor ?? 0;
+      const payment = price?.active !== false ? await shopPaymentOptions([sku], amount) : null;
+      const canBuy = Boolean(payment && (payment.mercadoPago || payment.paypal || payment.yape));
+      return Response.json({report:previewPaidReport(report),canBuy,...(draw ? {fields} : {})},{headers});
     } catch(cause) {
       return error('invalid_report_inputs',422,cause instanceof Error?cause.message:undefined);
     }

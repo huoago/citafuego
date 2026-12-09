@@ -1,27 +1,31 @@
 'use client';
 import { useState } from 'react';
+import { widgets } from '@/lib/local-tools/widgets';
 
-const EMBEDS = [
-  ['Generador de QR', '/tools/generador-qr'],
-  ['Generador de equipos', '/tools/generador-de-equipos'],
-  ['Moneda y dados', '/tools/aleatorio'],
-  ['¿Qué comemos?', '/tools/que-comer-hoy'],
-  ['Pósters', '/tools/poster'],
-  ['Horóscopo de hoy', '/astro/horoscopo-hoy'],
-  ['Tarot del amor', '/astro/tarot-del-amor'],
-] as const;
-
-export function EmbedPage(){
-  const [copied,setCopied]=useState('');
-  function code(path:string){return `<iframe src="https://citafuego.com${path}" width="100%" height="600" style="border:0;border-radius:12px" loading="lazy" title="CitaFuego"></iframe>`;}
-  async function copy(path:string){try{await navigator.clipboard.writeText(code(path));setCopied(path);}catch{setCopied('');}}
+export function EmbedPage() {
+  const [copied, setCopied] = useState('');
+  const [error, setError] = useState('');
   return <div className="giftPanel">
-    <p>Incrusta estas herramientas gratis en tu web. Se cargan en el navegador del visitante y muestran el enlace de CitaFuego.</p>
-    {EMBEDS.map(([name,path])=><div key={path} className="giftPanel">
-      <strong>{name}</strong>
-      <pre className="adminCode">{code(path)}</pre>
-      <button className="ghostButton" onClick={()=>copy(path)}>{copied===path?'¡Copiado!':'Copiar código'}</button>
-    </div>)}
-    <p className="giftHint">Las herramientas embebidas son gratuitas y no requieren registro. Conserva el enlace visible a CitaFuego.</p>
+    <p>Elige una herramienta e incrústala en tu sitio. Los visitantes pueden usarla sin iniciar sesión.</p>
+    {widgets.map(({ title, slug }) => {
+      const url = 'https://citafuego.com/tools/widget/' + slug;
+      const code = `<iframe src="${url}" width="100%" height="680" style="border:0" loading="lazy" title="${title}" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe>`;
+      return <section className="giftPanel" key={slug}>
+        <h2>{title}</h2>
+        <textarea readOnly rows={3} value={code} aria-label={'Código para ' + title}
+          onFocus={event => event.currentTarget.select()}/>
+        <div className="marketingActions">
+          <button type="button" className="ghostButton" onClick={async () => {
+            setError('');
+            setCopied('');
+            try { await navigator.clipboard.writeText(code); setCopied(slug); }
+            catch { setError(slug); }
+          }}>Copiar código</button>
+          <a href={'/tools/widget/' + slug} target="_blank" rel="noopener noreferrer">Ver herramienta</a>
+        </div>
+        {copied === slug && <p role="status">Código copiado.</p>}
+        {error === slug && <p role="status">Selecciona el código y cópialo manualmente.</p>}
+      </section>;
+    })}
   </div>;
 }
