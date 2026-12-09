@@ -9,3 +9,6 @@ Validation: synthetic reference fixtures measure MAE against known clean pixels,
 Limitations: no face detector, neural identity recovery, hallucinated detail, broad missing-area completion, or learned super-resolution. Fine real features may be misclassified; severe damage needs manual retouching or a separately trained model. Synthetic fixture results do not establish real-world portrait quality. A future neural face-reconstruction engine needs consented or appropriately licensed training data, reproducible training, held-out identity and fidelity evaluation, model weights and deployment benchmarks.
 
 The older CodeFormer server adapter remains disabled unless separately licensed and provisioned; it is not used by this public tool.
+
+## Mild deblur and mask repair
+The independent 24-input / 16-hidden-unit model was trained on 120,000 synthetic patches with Gaussian blur and clean examples. A separately seeded set of 10,000 blurred patches gave RMSE 12.2634 before and 10.5049 after; clean-patch MAE was 2.9604 across 2,000 examples. An earlier candidate was rejected for clean MAE exceeding 5. The model is opt-in and does not reconstruct missing facial identity. Manual repair diffuses colors from the boundary into explicitly marked regions (maximum 18%); it is not generative inpainting. Both run locally.
