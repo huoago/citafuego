@@ -111,3 +111,5 @@
 @media(prefers-reduced-motion:reduce){.universe * {transition-duration:0s!important;}}
 
 .astroPair {scroll-margin-top:96px;}
+
+.universe{content-visibility:auto;contain-intrinsic-size:auto 2700px}
