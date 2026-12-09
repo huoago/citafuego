@@ -96,7 +96,7 @@ function Robot({position,appearance,light,phase,pose,scale=1}:RobotProps){
       </group>
       <group ref={head} position={[0,1.35,0]}>
         <mesh geometry={flameGeometry} scale={[1.04,1,.86]}>{shell()}</mesh>
-        <group ref={eyes} position={[0,-.07,.493]}>
+        <group ref={eyes} position={[0,-.07,.525]}>
           {[-1,1].map(side=>{
             const arch=appearance.eyes==='wink'&&side===1;
             return <group key={side} position={[side*.23,0,-.008]} rotation={[0,side*.17,0]}>
@@ -115,7 +115,7 @@ function Robot({position,appearance,light,phase,pose,scale=1}:RobotProps){
         <group position={[0,0,-.105]}>
           <mesh><tubeGeometry args={[smile,21,.035,7,false]}/><meshStandardMaterial color="#2b1421" roughness={.31}/></mesh>
         </group>
-        {[-1,1].map(side=><mesh key={side} position={[side*.35,-.192,.398]} scale={[.088,.041,.019]} rotation={[0,side*.35,0]}>
+        {[-1,1].map(side=><mesh key={side} position={[side*.35,-.192,.448]} scale={[.088,.041,.019]} rotation={[0,side*.35,0]}>
           <sphereGeometry args={[1,20,12]}/><meshPhysicalMaterial color="#ff83a4" emissive="#581927" emissiveIntensity={.45} roughness={.44}/>
         </mesh>)}
       </group>

@@ -549,6 +549,7 @@ try{
   await mobilePage.goto(base+'/experiencias',{waitUntil:'domcontentloaded'});
   await mobilePage.getByRole('heading', { name: 'Digital products and astrology', exact: true }).waitFor();
   await mobilePage.locator('#astro-destacados a[href="/astro/horoscopo-2027"]').waitFor();
+  await mobilePage.goto(base+'/',{waitUntil:'domcontentloaded'});
   const dimensions=await mobilePage.evaluate(()=>({width:window.innerWidth,scroll:document.documentElement.scrollWidth}));
   expect(dimensions.scroll<=dimensions.width+2,`mobile home horizontally overflows: ${JSON.stringify(dimensions)}`);
   const mobileRail = mobilePage.locator('[data-service-rail]');
