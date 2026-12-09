@@ -28,6 +28,18 @@ try{
  await page.getByRole('slider',{name:'Comparar antes y después'}).fill('35');
  await page.screenshot({path:out+'/local-before-after.png',fullPage:true});
  const download=page.waitForEvent('download');await page.getByRole('link',{name:'Descargar resultado'}).click();assert((await download).suggestedFilename()==='citafuego-foto-restaurada.jpg','Missing restored image download');
+ await page.getByRole('radio',{name:/Red neuronal local/}).check();
+ await page.getByRole('button',{name:'Restaurar en un clic'}).click();
+ await page.getByAltText('Fotografía mejorada',{exact:true}).waitFor({timeout:20000});
+ await page.getByRole('link',{name:'Descargar resultado'}).waitFor();
+ await page.screenshot({path:out+'/neural.png',fullPage:true});
+ await page.locator('input[type=file]').setInputFiles({name:'synthetic-photo.png',mimeType:'image/png',buffer:Buffer.from(fixture,'base64')});
+ await page.getByRole('radio',{name:/Reparación localizada/}).check();
+ const brush=page.locator('svg[aria-label="Marcar zona dañada"]');await brush.scrollIntoViewIfNeeded();const b=await brush.boundingBox();
+ assert(b,'Missing brush stage');await page.mouse.move(b.x+b.width*40/300,b.y+b.height*40/220);await page.mouse.down();await page.mouse.move(b.x+b.width*40/300,b.y+b.height*180/220,{steps:20});await page.mouse.up();
+ await page.getByRole('button',{name:'Restaurar en un clic'}).click();await page.getByAltText('Fotografía mejorada',{exact:true}).waitFor({timeout:20000});
+ assert(uploads===0,'Neural or masked workflow uploaded image');
+ await page.screenshot({path:out+'/manual.png',fullPage:true});
  const r=await context.request.post(base+'/api/tools/photo-restoration',{data:Buffer.from(fixture,'base64'),headers:{'Content-Type':'image/png'}});
  assert(r.status()===503,'Unconfigured inference endpoint did not fail closed');
  await context.close();console.log('Local photo enhancement, pixel comparison, download and disabled AI endpoint verified.');
