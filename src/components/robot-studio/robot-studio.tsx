@@ -16,12 +16,12 @@ const steps:{mode:StudioMode;kicker:string;title:string;copy:string;href:string;
   {mode:'desk',kicker:'05 / PRODUCTOS',title:'Diseña algo que sea tuyo.',copy:'Agendas, calendarios e informes digitales. Explora los productos y sus opciones de personalización.',href:'/shop',cta:'Ver tienda'},
 ];
 const initial:StudioSettings={mode:'hero',color:colors[0],eyes:'calm',finish:'gloss',approved:false,room:0};
-function Stage({settings,label}:{settings:StudioSettings;label:string}){
+function Stage({settings,label,enabled}:{settings:StudioSettings;label:string;enabled:boolean}){
   const host=useRef<HTMLDivElement>(null);const config=useRef(settings);
   const [ready,setReady]=useState(false);
   useEffect(()=>{config.current=settings;},[settings]);
   useEffect(()=>{
-    const node=host.current;if(!node)return;
+    const node=host.current;if(!node||!enabled)return;
     let disposed=false,started=false,cleanup:(()=>void)|undefined;
     const observer=new IntersectionObserver(([entry])=>{
       if(!entry.isIntersecting||started)return;started=true;observer.disconnect();
@@ -32,9 +32,9 @@ function Stage({settings,label}:{settings:StudioSettings;label:string}){
     },{rootMargin:'160px'});
     observer.observe(node);
     return()=>{disposed=true;observer.disconnect();cleanup?.();};
-  },[]);
+  },[enabled]);
   const list=settings.mode==='hero'||settings.mode==='team'||settings.mode==='rooms'?colors:settings.mode==='review'||settings.mode==='cta'?[colors[1],colors[3]]:[settings.mode==='custom'?settings.color:settings.mode==='creative'||settings.mode==='desk'?colors[4]:colors[0]];
-  return <div className={styles.stage} data-mode={settings.mode} data-finish={settings.finish} data-ready={ready} role="img" aria-label={label}>
+  return <div className={styles.stage} data-mode={settings.mode} data-finish={settings.finish} data-ready={ready&&enabled} role="img" aria-label={label}>
     <div className={styles.fallback} aria-hidden="true">{list.map((color,i)=><div className={styles.mascot} key={i} style={{'--robot-color':color,'--eye-size':settings.eyes==='happy'?'6px':settings.eyes==='focus'?'10px':'16px'} as CSSProperties}><div className={styles.head}><span><i/><i/></span></div><div className={styles.body}/><div className={styles.feet}/></div>)}</div>
     <div className={styles.canvas} ref={host} aria-hidden="true"/>
   </div>;
@@ -42,6 +42,7 @@ function Stage({settings,label}:{settings:StudioSettings;label:string}){
 
 export function RobotStudio(){
   const [active,setActive]=useState(0);
+  const [enabled,setEnabled]=useState(false);
   const [color,setColor]=useState(colors[0]);const [eyes,setEyes]=useState<StudioSettings['eyes']>('calm');
   const [finish,setFinish]=useState<StudioSettings['finish']>('gloss');
   const [approved,setApproved]=useState(false);const [room,setRoom]=useState(0);
@@ -70,8 +71,8 @@ export function RobotStudio(){
       <h1 id="studio-title">Crea algo<br/>que sea <em>tuyo.</em></h1>
       <p>Regalos digitales, astrología, cultura oriental y herramientas para dar forma a tus ideas.</p>
       <div className={styles.actions}><Link href="/gifts/crear" className={styles.button}>Crear una sorpresa ↗</Link><a href="#studio-tools" className={styles.secondary}>Descubrir el estudio ↓</a></div>
-      <Stage settings={settings('hero')} label="Seis personajes CitaFuego en un estudio blanco con estrellas en movimiento"/>
-      <div className={styles.stageCaption}><span>01 — El estudio</span><span>Regalos · Cultura · Creación</span></div>
+      <Stage enabled={enabled} settings={settings('hero')} label="Seis personajes CitaFuego en un estudio blanco con estrellas en movimiento"/>
+      <div className={styles.stageCaption}><button type="button" className={styles.textLink} aria-pressed={enabled} onClick={()=>setEnabled(v=>!v)}>{enabled?"Desactivar 3D":"Activar estudio 3D"}</button><span>01 — El estudio</span><span>Regalos · Cultura · Creación</span></div>
     </section>
     <section id="studio-tools" className={styles.section}>
       <p className={styles.eyebrow}>06 / MÓDULOS CONECTADOS</p><h2>Todo un universo.<br/>Una sola entrada.</h2>
@@ -81,7 +82,7 @@ export function RobotStudio(){
     </section>
     <section className={styles.story} aria-label="Recorrido por el estudio">
       <div className={styles.sticky}>
-        <Stage settings={settings(steps[active].mode)} label={steps[active].title}/>
+        <Stage enabled={enabled} settings={settings(steps[active].mode)} label={steps[active].title}/>
         <div className={styles.glass}><span>{steps[active].kicker}</span><strong>{steps[active].title}</strong><span>{String(active+1).padStart(2,'0')} / 05</span></div>
         <div className={styles.dots} aria-label="Escenas del recorrido">{steps.map((s,i)=><button key={s.mode} type="button" aria-label={s.title} aria-pressed={active===i} onClick={()=>{setActive(i);stepsRef.current?.querySelectorAll('[data-studio-step]')[i]?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}}/>)}</div>
       </div>
@@ -97,7 +98,7 @@ export function RobotStudio(){
     </section>
     <section id="studio-team" className={styles.section}>
       <p className={styles.eyebrow}>THE CITAFUEGO CREW</p><h2>Seis personalidades.<br/>Infinitas posibilidades.</h2>
-      <Stage settings={settings('team')} label="Los seis personajes del estudio"/>
+      <Stage enabled={enabled} settings={settings('team')} label="Los seis personajes del estudio"/>
       <div className={styles.teamLabels}>{names.map((n,i)=><Link key={n} href={links[i]}><span style={{background:colors[i]}}/>{n}</Link>)}</div>
     </section>
     <section className={styles.custom} aria-labelledby="custom-title">
@@ -107,16 +108,16 @@ export function RobotStudio(){
         <fieldset><legend>Acabado</legend><div className={styles.options}>{([['gloss','Brillante'],['matte','Mate'],['jelly','Gel translúcido']] as const).map(([v,n])=><button type="button" key={v} aria-pressed={finish===v} onClick={()=>setFinish(v)}>{n}</button>)}</div></fieldset>
         <button className={styles.textLink} type="button" onClick={()=>{setColor(colors[0]);setEyes('calm');setFinish('gloss');}}>Restablecer ↺</button>
       </div>
-      <Stage settings={settings('custom')} label="Vista previa del personaje personalizado"/>
+      <Stage enabled={enabled} settings={settings('custom')} label="Vista previa del personaje personalizado"/>
     </section>
     <section className={styles.section} id="studio-rooms">
       <p className={styles.eyebrow}>VIRTUAL STUDIO / 06 ROOMS</p><h2>El estudio, desde arriba.</h2><p>Explora los espacios y entra directamente a cada herramienta.</p>
-      <div className={styles.rooms}><Stage settings={settings('rooms')} label="Vista isométrica de los seis espacios"/>
+      <div className={styles.rooms}><Stage enabled={enabled} settings={settings('rooms')} label="Vista isométrica de los seis espacios"/>
         <div className={styles.roomList}>{names.map((n,i)=><button key={n} type="button" aria-pressed={room===i} onFocus={()=>setRoom(i)} onPointerEnter={()=>setRoom(i)} onClick={()=>setRoom(i)}><span style={{background:colors[i]}}/>{n}<span>↗</span></button>)}
           <div className={styles.roomDetail} aria-live="polite"><strong>{names[room]}</strong><p>{descriptions[room]}</p><Link href={links[room]} className={styles.button}>Entrar ↗</Link></div>
         </div>
       </div>
     </section>
-    <section className={styles.cta}><Stage settings={settings('cta')} label="Dos personajes del estudio"/><div><p className={styles.eyebrow}>MAKE IT YOURS</p><h2>¿Qué vas a crear hoy?</h2><p>Entra al universo CitaFuego y encuentra tu próximo proyecto.</p><div className={styles.actions}><Link href="/shop" className={styles.button}>Explorar productos ↗</Link><Link href="/gifts/navidad" className={styles.secondary}>Regalos de Navidad</Link></div></div></section>
+    <section className={styles.cta}><Stage enabled={enabled} settings={settings('cta')} label="Dos personajes del estudio"/><div><p className={styles.eyebrow}>MAKE IT YOURS</p><h2>¿Qué vas a crear hoy?</h2><p>Entra al universo CitaFuego y encuentra tu próximo proyecto.</p><div className={styles.actions}><Link href="/shop" className={styles.button}>Explorar productos ↗</Link><Link href="/gifts/navidad" className={styles.secondary}>Regalos de Navidad</Link></div></div></section>
   </div>;
 }
