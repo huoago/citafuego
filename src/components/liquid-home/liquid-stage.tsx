@@ -173,7 +173,7 @@ export function LiquidStage({media}:{media?:DirectedMedia}){
       <div className={styles.surface} aria-hidden="true"/>
       <div className={styles.fallback} aria-hidden="true">
         <div className={styles.mercury}/><div className={styles.flame}/><div className={styles.orbit}/>
-        <div className={styles.poster}><Image src="/images/liquid-profile.webp" alt="" fill loading="eager" fetchPriority="high" unoptimized/></div>
+        <div className={styles.poster}><Image src="/images/liquid-profile.webp" alt="" fill loading="lazy" fetchPriority="low" unoptimized/></div>
         <div className={styles.fragments}><i/><i/><i/><i/></div>
       </div>
       <div ref={graphics} className={styles.graphics} aria-hidden="true"/>
