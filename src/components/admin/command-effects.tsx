@@ -19,7 +19,7 @@ export function CommandEffects({data,selected,onSelect}:{data:ObservatoryData;se
   const [zoom,setZoom]=useState(false);
   const [focus,setFocus]=useState(false);
   const daily=data.timeline.find(d=>d.day===date)??data.timeline.at(-1);
-  const metrics=[{name:'Ingresos PEN',value:money(data.timeline.reduce((s,d)=>s+d.pen,0),'PEN')},{name:'Usuarios activos',value:fmt.format(data.active)},{name:'Unidades pagadas',value:fmt.format(data.timeline.reduce((s,d)=>s+d.units,0))},{name:'Horóscopo',value:fmt.format(data.timeline.reduce((s,d)=>s+d.horoscope,0))},{name:'Vistas de producto',value:fmt.format(data.funnels.productViews)},{name:'Compras pagadas',value:fmt.format(data.funnels.paid)}];
+  const metrics=[{name:'Ingresos PEN',value:money(data.timeline.reduce((s,d)=>s+d.pen,0),'PEN')},{name:'Usuarios activos',value:fmt.format(data.active)},{name:'Unidades pagadas',value:fmt.format(data.timeline.reduce((s,d)=>s+d.units,0))},{name:'Horóscopo',value:fmt.format(data.timeline.reduce((s,d)=>s+d.horoscope,0))},{name:'Conversión de tienda',value:data.timeline.reduce((s,d)=>s+d.views,0)?new Intl.NumberFormat('es-PE',{style:'percent',maximumFractionDigits:2}).format(data.funnels.paid/data.timeline.reduce((s,d)=>s+d.views,0)):'—'},{name:'Pedido medio',value:data.paidPen?money(data.timeline.reduce((s,d)=>s+d.pen,0)/data.paidPen,'PEN'):'—'}];
   const flow=[['Entradas',data.funnels.entries],['Producto',data.funnels.productViews],['Carrito',data.funnels.cart],['Pago',data.funnels.paid]] as const;
   const sources=Object.entries(data.sources).sort((a,b)=>b[1]-a[1]).slice(0,6);
   const sections=Object.entries(data.sections).sort((a,b)=>b[1]-a[1]).slice(0,6);
