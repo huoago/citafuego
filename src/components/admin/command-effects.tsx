@@ -67,7 +67,7 @@ export function CommandEffects({data,selected,onSelect}:{data:ObservatoryData;se
             {Array.from({length:26},(_,i)=>{
               const y=(i-12.5)/13;
               const width=Math.sqrt(Math.max(0,1-y*y));
-              return <span key={i} style={{'--band':(width*96)+'%',color:i%4===0?'#d8e8df':palette[i%6]}}>{codeLines[i%6].repeat(3)}</span>;
+              return <span key={i} style={{'--band':(width*96)+'%',color:i%4===0?'#d8e8df':palette[i%6]} as CSSProperties}>{codeLines[i%6].repeat(3)}</span>;
             })}
           </div>
           <div className={styles.codeCore}><small>AGGREGATE / READ ONLY</small><strong>{current?.value??fmt.format(data.active)}</strong><span>{current?.name??'Usuarios activos'}</span></div>
