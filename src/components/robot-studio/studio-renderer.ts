@@ -86,7 +86,8 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
   const pointer=new THREE.Vector2(),target=new THREE.Vector3(),look=new THREE.Vector3(0,1,0);
   const raycaster=new THREE.Raycaster(),hitPoint=new THREE.Vector2(),robotTarget=new THREE.Vector3(),scaleTarget=new THREE.Vector3(),lookTarget=new THREE.Vector3();
   let frame=0,last=0,t=0,visible=false,dead=false,firstFrame=true;const motion=matchMedia('(prefers-reduced-motion: reduce)');
-  function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+  let resizeRevision=0,drawnRevision=-1,previousSettings:StudioSettings|undefined;
+  function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();resizeRevision++;}
   const ro=new ResizeObserver(resize);ro.observe(host);resize();
   function selectRoom(e:PointerEvent){if(read().mode!=='rooms'||!onRoom)return;const b=host.getBoundingClientRect();if(!b.width||!b.height)return;hitPoint.set((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2);raycaster.setFromCamera(hitPoint,camera);const hit=raycaster.intersectObjects(roomTargets,false)[0];if(hit){const i=roomTargets.indexOf(hit.object as THREE.Mesh);if(i>=0&&read().room!==i)onRoom(i);}}
   function move(e:PointerEvent){if(e.pointerType!=='mouse')return;const b=host.getBoundingClientRect();if(!b.width||!b.height)return;pointer.set((e.clientX-b.left)/b.width-.5,(e.clientY-b.top)/b.height-.5);selectRoom(e);}
@@ -96,7 +97,9 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
   const palette=new THREE.Color(),bg=new THREE.Color();
   function draw(now:number){
     if(dead||!visible)return;frame=requestAnimationFrame(draw);const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(!motion.matches)t+=dt;
-    const s=read(),m=s.mode,wide=m==='hero'||m==='team',iso=m==='rooms',hero=m==='hero',custom=m==='custom',pair=m==='review'||m==='cta',boardMode=m==='whiteboard';
+    const s=read();
+    if(motion.matches&&!firstFrame&&s===previousSettings&&drawnRevision===resizeRevision)return;
+    const m=s.mode,wide=m==='hero'||m==='team',iso=m==='rooms',hero=m==='hero',custom=m==='custom',pair=m==='review'||m==='cta',boardMode=m==='whiteboard';
     const selected=s.customIndex??0,customGroup=custom&&camera.aspect>=1.18;
     const active=wide||iso||customGroup?[0,1,2,3,4,5]:pair?[1,3]:custom?[selected]:m==='creative'?[4,2]:m==='automation'?[0,1]:m==='desk'?[4]:[0];
     const fit=Math.max(1,1.26/camera.aspect);
@@ -105,7 +108,7 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
     const groupDepth=(width:number,min:number)=>Math.max(min,width/(2*halfFov*camera.aspect));
     const tx=iso?5.9:m==='automation'?1.05:0,ty=iso?8.3:hero?2.95:customGroup?2.35:wide?2.6:m==='automation'?2.65:2.1;
     const tz=iso?8.1*fit:customGroup?groupDepth(8.05,7.4)+1.0:hero?groupDepth(8.5,6.9):wide?groupDepth(9.2,7.4):m==='automation'?groupDepth(4.7,6.4):5.8*fit;
-    target.set(tx+pointer.x*.42,ty+pointer.y*.24,tz);camera.position.lerp(target,motion.matches||firstFrame?1:.075);
+    target.set(tx+(motion.matches?0:pointer.x*.42),ty+(motion.matches?0:pointer.y*.24),tz);camera.position.lerp(target,motion.matches||firstFrame?1:.075);
     look.lerp(lookTarget.set(0,iso?0:.92,0),motion.matches||firstFrame?1:.1);camera.lookAt(look);
     (scene.background as THREE.Color).lerp(bg.set(hero?0x101528:0xf6f6f5),firstFrame||motion.matches?1:.09);
     stars.visible=hero;floor.visible=true;rooms.visible=iso;board.visible=boardMode;
@@ -158,12 +161,13 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
       robot.shade.emissive.set(iso&&s.room===i?studioColors[i]:0x000000);robot.shade.emissiveIntensity=.28;
     });
     renderer.render(scene,camera);
+    previousSettings=s;drawnRevision=resizeRevision;
     if(host.dataset.renderedMode!==m)host.dataset.renderedMode=m;
     if(firstFrame){firstFrame=false;onReady?.();}
   }
   camera.position.set(0,2.7,10.9);
-  const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;cancelAnimationFrame(frame);if(visible){last=performance.now();frame=requestAnimationFrame(draw);}});observer.observe(host);
-  return ()=>{dead=true;cancelAnimationFrame(frame);observer.disconnect();ro.disconnect();host.removeEventListener('pointermove',move);host.removeEventListener('pointerleave',leave);host.removeEventListener('pointerup',tap);
+  const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;cancelAnimationFrame(frame);if(visible){drawnRevision=-1;last=performance.now();frame=requestAnimationFrame(draw);}});observer.observe(host);
+  return ()=>{dead=true;cancelAnimationFrame(frame);observer.disconnect();ro.disconnect();host.removeEventListener('pointermove',move);host.removeEventListener('pointerleave',leave);host.removeEventListener('pointerup',tap);delete host.dataset.renderedMode;
     const materials=new Set<THREE.Material>(),geometries=new Set<THREE.BufferGeometry>();
     scene.traverse(o=>{if(o instanceof THREE.Mesh||o instanceof THREE.Points){geometries.add(o.geometry);const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>materials.add(m));}});
     geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());shadowTex.dispose();env.dispose();renderer.domElement.remove();renderer.dispose();renderer.forceContextLoss();};
