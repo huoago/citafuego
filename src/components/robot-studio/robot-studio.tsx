@@ -15,6 +15,13 @@ const steps:{mode:StudioMode;kicker:string;title:string;copy:string;href:string;
   {mode:'whiteboard',kicker:'04 / ORGANIZA',title:'De una idea a un recuerdo.',copy:'Elige un diseño, añade fotos y mensajes autorizados, revisa y guarda tu álbum.',href:'/gifts/album',cta:'Crear álbum'},
   {mode:'desk',kicker:'05 / PRODUCTOS',title:'Diseña algo que sea tuyo.',copy:'Agendas, calendarios e informes digitales. Explora los productos y sus opciones de personalización.',href:'/shop',cta:'Ver tienda'},
 ];
+const sceneNotes=[
+  {title:'Preparar regalo',items:['Elegir calendario','Añadir mensajes','Programar apertura']},
+  {title:'Explorar y crear',items:['Consultar carta natal','Explorar I Ching','Diseñar tarjeta']},
+  {title:'Revisar diseño',items:['Comprobar mensaje','Ver vista previa','Elegir si compartir']},
+  {title:'Organizar recuerdos',items:['Seleccionar fotos','Añadir dedicatoria','Revisar álbum']},
+  {title:'Preparar producto',items:['Elegir formato','Personalizar contenido','Consultar descarga']},
+];
 const initial:StudioSettings={mode:'hero',color:colors[0],eyes:'calm',finish:'gloss',approved:false,room:0};
 function Stage({settings,label,enabled,onRoom}:{settings:StudioSettings;label:string;enabled:boolean;onRoom?:(i:number)=>void}){
   const host=useRef<HTMLDivElement>(null);const config=useRef(settings);
@@ -109,6 +116,10 @@ export function RobotStudio(){
     <section className={styles.story} data-scene-side={active===1||active===2||active===4?"right":"left"} aria-label="Recorrido por el estudio">
       <div className={styles.sticky}>
         <Stage enabled={enabled} settings={settings(steps[active].mode)} label={steps[active].title}/>
+        <div className={styles.sceneNote} aria-hidden="true" data-note={steps[active].mode}>
+          <small>VISTA ILUSTRATIVA</small><strong>{sceneNotes[active].title}</strong>
+          {sceneNotes[active].items.map((item,i)=><span key={item}><i>{String(i+1).padStart(2,'0')}</i>{item}</span>)}
+        </div>
         <div className={styles.glass}><span>{steps[active].kicker}</span><strong>{steps[active].title}</strong><span>{String(active+1).padStart(2,'0')} / 05</span></div>
         <div className={styles.dots} aria-label="Escenas del recorrido">{steps.map((s,i)=><button key={s.mode} type="button" aria-label={s.title} aria-pressed={active===i} onClick={()=>{setActive(i);stepsRef.current?.querySelectorAll('[data-studio-step]')[i]?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}}/>)}</div>
       </div>
