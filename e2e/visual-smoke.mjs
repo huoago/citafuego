@@ -13,16 +13,26 @@ try{
   if(await consent.isVisible())await consent.click();
   await page.locator('[data-robot-studio] [data-mode="hero"]').screenshot({path:out+'/studio-hero.png'});
   const studio=page.locator('[data-robot-studio]');
+  await studio.getByRole('button',{name:'Activar estudio 3D',exact:true}).click();
+  await studio.locator('[data-mode="hero"][data-ready="true"]').waitFor({timeout:20000});
+  await studio.locator('[data-mode="hero"]').screenshot({path:out+'/studio-hero-webgl.png'});
   await studio.getByRole('button',{name:'Azul',exact:true}).click();
   await studio.getByRole('button',{name:'Gel translúcido',exact:true}).click();
+  await studio.locator('[data-mode="custom"][data-ready="true"]').waitFor({timeout:20000});
   await studio.locator('[data-mode="custom"]').screenshot({path:out+'/studio-custom.png'});
+  await studio.locator('[data-mode="rooms"]').scrollIntoViewIfNeeded();
+  await studio.locator('[data-mode="rooms"][data-ready="true"]').waitFor({timeout:20000});
   await studio.locator('[data-mode="rooms"]').screenshot({path:out+'/studio-rooms.png'});
+  await page.emulateMedia({reducedMotion:'no-preference'});
   await page.goto(base+'/marca',{waitUntil:'domcontentloaded'});
   const liquid=page.locator('[data-liquid-stage]');
+  await liquid.getByRole('button',{name:'Activar vista 3D'}).click();
+  await page.locator('[data-liquid-stage][data-3d="true"]').waitFor({timeout:20000});
   for(const value of [0,35,64,100]){
     await liquid.getByRole('slider').fill(String(value));
     await liquid.screenshot({path:out+'/brand-'+value+'.png'});
   }
+  await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto(base+'/gifts/navidad',{waitUntil:'domcontentloaded'});
   const holiday=page.locator('[data-holiday-stage]');
   for(const [phase,time] of [[0,1.9],[1,6.8],[2,10.5],[3,15.8],[4,21.5]]){
