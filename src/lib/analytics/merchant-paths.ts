@@ -10,6 +10,7 @@ const knownPaths=new Set([
   '/astro/horoscopo-2027','/astro/horoscopo-chino','/astro/horoscopo-hoy','/astro/iching','/astro/liu-yao',
   '/astro/mei-hua','/astro/metodos','/astro/numerologia','/astro/quiromancia-china','/astro/sinastria',
   '/astro/tarot-del-amor','/astro/tradicion-fuentes','/astro/zi-wei',
+  '/tools','/tools/imagenes','/tools/pdf','/tools/texto','/ai','/github-projects',
   '/explorar','/events','/como-funciona','/help','/safety','/contacto','/registro','/iniciar-sesion','/privacidad','/terminos',
 ]);
 const products=new Map(SHOP_PRODUCTS.map(p=>['/shop/'+p.slug,p.sku]));

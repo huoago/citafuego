@@ -1,4 +1,7 @@
 import Link from 'next/link';
+import { SceneView } from '@/components/immersive/scene-view';
+import immersive from '@/components/immersive/immersive.module.css';
+import '../immersive-fonts.css';
 import { InterfaceTile } from '@/components/interface/tile';
 import { InterfaceIcon, type InterfaceIconName } from '@/components/interface/icon';
 import { publicMetadata } from '@/lib/seo';
@@ -9,7 +12,7 @@ import { chineseSourcesTitle, chineseToolCategory, chineseTools } from '@/lib/as
 
 export const metadata = publicMetadata({
   title: 'Astrología y cultura oriental: carta BaZi, Zi Wei y carta natal | CitaFuego Astro',
-  description: 'Calcula tu BaZi, carta natal y Zi Wei Dou Shu. Consulta el calendario lunar, el tarot y el I Ching. Explora una vista previa gratuita y descarga el informe cultural completo tras la compra.',
+  description: 'Calcula tu BaZi, carta natal y Zi Wei Dou Shu. Consulta el calendario lunar, el tarot y el I Ching. Genera y descarga informes culturales gratuitos.',
   path: '/astro',
 });
 
@@ -54,6 +57,12 @@ export default function AstroHome() {
   return <main className="legalPage astroPage publicShowcase editorialDirectory">
     <InteriorIntro title={astroBack} description={{es:'Calendario astronómico y herramientas culturales. Consulta avances gratis y compra informes PDF completos.',en:'Astronomy and cultural tools. Preview reports for free and purchase complete PDFs.',pt:'Calendário astronômico e ferramentas culturais. Veja a prévia gratuita e compre relatórios PDF completos.',zh:'天象与传统文化工具免费体验。个性化报告可先看部分内容，付款后下载完整 PDF。'}}/>
 
+    <div className={immersive.universe}>
+      <section className={immersive.module} data-tone="astral" aria-labelledby="astro-wheel-title">
+        <div className={immersive.moduleCopy}><h2 id="astro-wheel-title">Rueda zodiacal</h2><p>Arrastra la rueda o elige un signo para consultar sus fechas y su tradición.</p></div>
+        <div className={immersive.moduleVisual}><SceneView kind="zodiac"/></div>
+      </section>
+    </div>
     <nav className="editorialCategoryNav" aria-label="Categorías de astrología">
       <Link href="#lecturas"><InterfaceIcon name="cards"/><SiteText copy={groupCopy.lecturas}/></Link>
       <Link href="#informes"><InterfaceIcon name="file"/><SiteText copy={groupCopy.informes}/></Link>

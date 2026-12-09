@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-html-link-for-pages */
-import {HomePriorities} from '@/components/public/home-priorities';
+import {ImmersiveHome} from '@/components/immersive/immersive-home';
 import {HomeDirectoryEnhancements} from '@/components/public/HomeDirectoryEnhancements';
 import {GoogleContinueLink} from '@/components/auth/google-continue-link';
 import {PublicDirectoryPreview} from '@/components/showcase/public-directory-preview';
@@ -7,6 +7,7 @@ import {GiftsToolMatrix} from '@/components/gifts/gifts-tool-matrix';
 import {CreativeLinks} from '@/components/gifts/creative-links';
 import {publicMetadata} from '@/lib/seo';
 import type {Metadata} from 'next';
+import './immersive-fonts.css';
 import styles from './home.module.css';
 
 export const metadata:Metadata=publicMetadata({
@@ -22,7 +23,7 @@ const districtLinks=[
 
 export default function LandingPage(){
   return <main className={`${styles.page} publicShowcase`} data-home-page>
-    <HomePriorities/>
+    <ImmersiveHome/>
     <div className={`${styles.shell} homeShowcaseContent`}>
       <GiftsToolMatrix/>
       <CreativeLinks/>
@@ -62,7 +63,7 @@ export default function LandingPage(){
           <a href="/arequipa">Perfiles en Arequipa</a>
           <a href="/cusco">Perfiles en Cusco</a>
           <a href="/trujillo">Perfiles en Trujillo</a>
-          <a href="/boost">Impulso de perfil · S/6.99</a>
+          <a href="/boost">Impulso de perfil gratis</a>
           <a href="/invite">Invita y gana 3 días</a>
           <a href="/registro">Crear mi perfil gratis</a>
         </div>
