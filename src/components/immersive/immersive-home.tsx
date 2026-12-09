@@ -20,7 +20,7 @@ const quickLinks: {href:string;title:string;icon:InterfaceIconName}[]=[
 
 function FeatureLinks({ links }: {links:{href:string;label:string;icon:InterfaceIconName}[]}) {
   return <div className={styles.featureLinks}>
-    {links.map(link=><Link href={link.href} key={link.href}><InterfaceIcon name={link.icon}/><span>{link.label}</span><InterfaceIcon name="right"/></Link>)}
+    {links.map(link=><Link href={link.href} key={link.href} prefetch={false}><InterfaceIcon name={link.icon}/><span>{link.label}</span><InterfaceIcon name="right"/></Link>)}
   </div>;
 }
 
@@ -39,7 +39,7 @@ export function ImmersiveHome() {
       <div className={styles.heroVisual}>
         <SceneView kind="wheel"/>
         <div className={styles.heroFloat} data-home-destinations>
-          {destinations.map(link=><Link key={link.href} href={link.href}><InterfaceIcon name={link.icon}/><SiteText copy={link.label}/><InterfaceIcon name="external"/></Link>)}
+          {destinations.map(link=><Link key={link.href} href={link.href} prefetch={false}><InterfaceIcon name={link.icon}/><SiteText copy={link.label}/><InterfaceIcon name="external"/></Link>)}
         </div>
       </div>
     </section>
@@ -55,7 +55,7 @@ export function ImmersiveHome() {
         <Link className={styles.textLink} href="/astro">Explorar astrología <InterfaceIcon name="right"/></Link>
         <div className={styles.featureLinks}>
           {astroLinks.filter(link=>['/astro/horoscopo-hoy','/astro/horoscopo-2027','/astro/carta-natal'].includes(link.href)).map(link=>
-            <Link key={link.href} href={link.href}><InterfaceIcon name={link.icon}/><span><SiteText copy={link.name}/></span><InterfaceIcon name="right"/></Link>)}
+            <Link key={link.href} href={link.href} prefetch={false}><InterfaceIcon name={link.icon}/><span><SiteText copy={link.name}/></span><InterfaceIcon name="right"/></Link>)}
         </div>
       </div>
       <div className={styles.moduleVisual}><SceneView kind="zodiac"/></div>

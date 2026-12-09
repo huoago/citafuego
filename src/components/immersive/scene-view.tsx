@@ -19,6 +19,21 @@ const actionUrls = {
 };
 const actionText = {book:'Abrir producto',converter:'Usar herramienta',studio:'Abrir editor'};
 
+let graphics: 'gpu' | 'software' | 'unavailable' | undefined;
+function graphicsMode() {
+  if (graphics) return graphics;
+  try {
+    const gl=document.createElement('canvas').getContext('webgl2');
+    if (!gl) return graphics='unavailable';
+    const info=gl.getExtension('WEBGL_debug_renderer_info');
+    const renderer=info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return graphics=/swiftshader|llvmpipe|softpipe|software rasterizer/i.test(renderer) ? 'software' : 'gpu';
+  } catch {
+    return graphics='unavailable';
+  }
+}
+
 function Fallback({ kind }: { kind: InteractiveScene }) {
   if (kind === 'wheel' || kind === 'zodiac') {
     return <div className={styles.fallbackWheel}>
@@ -44,14 +59,17 @@ export function SceneView({ kind, className }: { kind: InteractiveScene; classNa
   },[router,selection]);
 
   useEffect(()=>{
-    const stage=container.current;
-    if(!stage)return;
-    let live=true, initialized=false, visible=false;
+    const host=container.current;
+    if(!host)return;
+    const stage=host;
+    const interactionZone=stage.parentElement ?? stage;
+    let live=true, initialized=false, visible=false, requested=false;
+    let stopSchedule=()=>{};
     let scene:ReturnType<typeof createScene>|undefined;
-    const observer=new IntersectionObserver(([entry])=>{
-      visible=entry.isIntersecting;
-      scene?.setVisible(visible);
-      if(!visible||initialized)return;
+    function initialize(){
+      if(!live||!visible||initialized)return;
+      const mode=graphicsMode();
+      if(mode==='unavailable'||(mode==='software'&&!requested))return;
       initialized=true;
       void import('./scene-renderer').then(({createScene})=>{
         if(!live)return;
@@ -59,9 +77,34 @@ export function SceneView({ kind, className }: { kind: InteractiveScene; classNa
         scene.setVisible(visible);
         setReady(true);
       }).catch(()=>{});
+    }
+    function demand(){
+      requested=true;
+      initialize();
+    }
+    const observer=new IntersectionObserver(([entry])=>{
+      visible=entry.isIntersecting;
+      scene?.setVisible(visible);
+      stopSchedule();
+      if(!visible||initialized)return;
+      if(typeof window.requestIdleCallback==='function'){
+        const idle=window.requestIdleCallback(initialize);
+        stopSchedule=()=>window.cancelIdleCallback(idle);
+      }else{
+        const timeout=window.setTimeout(initialize,150);
+        stopSchedule=()=>window.clearTimeout(timeout);
+      }
     },{threshold:.08});
     observer.observe(stage);
-    return()=>{live=false;observer.disconnect();scene?.dispose();};
+    interactionZone.addEventListener('pointerenter',demand);
+    interactionZone.addEventListener('pointerdown',demand);
+    interactionZone.addEventListener('focusin',demand);
+    return()=>{
+      live=false;stopSchedule();observer.disconnect();scene?.dispose();
+      interactionZone.removeEventListener('pointerenter',demand);
+      interactionZone.removeEventListener('pointerdown',demand);
+      interactionZone.removeEventListener('focusin',demand);
+    };
   },[kind]);
 
   const mode=kind==='book'||kind==='converter'||kind==='studio'?kind:null;
@@ -77,14 +120,14 @@ export function SceneView({ kind, className }: { kind: InteractiveScene; classNa
       </div>
       <div className={styles.signInfo} aria-live="polite">
         <span><strong>{shown[1]}</strong><small>{shown[3]} · {shown[4]}</small></span>
-        <Link href={'/astro/signos/'+shown[0]}>Ver signo <InterfaceIcon name="external"/></Link>
+        <Link href={'/astro/signos/'+shown[0]} prefetch={false}>Ver signo <InterfaceIcon name="external"/></Link>
       </div>
     </div>}
     {mode&&<div className={styles.modeControls}>
       <div className={styles.modeButtons} role="group" aria-label={mode==='book'?'Navegar la agenda':'Seleccionar modo'}>
         {controls[mode].map((label,i)=><button key={label} type="button" aria-pressed={i===selection} onClick={()=>setSelection(i)}>{label}</button>)}
       </div>
-      <Link href={actionUrls[mode][selection]}>{actionText[mode]} <InterfaceIcon name="external"/></Link>
+      <Link href={actionUrls[mode][selection]} prefetch={false}>{actionText[mode]} <InterfaceIcon name="external"/></Link>
     </div>}
   </div>;
 }
