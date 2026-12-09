@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import {useEffect,useRef,useState,type CSSProperties} from 'react';
-import type {StudioMode,StudioSettings} from './studio-renderer';
+import type {StudioMode,StudioSettings,StudioAppearance} from './studio-renderer';
 import styles from './studio.module.css';
 
 const colors=['#ff8c20','#e4e8ef','#25272e','#2d8dff','#f04449','#9757f6'];
@@ -25,7 +25,7 @@ function Stage({settings,label,enabled,onRoom}:{settings:StudioSettings;label:st
     const frame=node.parentElement;
     let disposed=false,starting=false,near=false,failed=false,releaseTimer=0,generation=0;
     let cleanup:(()=>void)|undefined;
-    const release=()=>{generation++;starting=false;cleanup?.();cleanup=undefined;if(!disposed)setReady(false);};
+    const release=()=>{generation++;starting=false;const dispose=cleanup;cleanup=undefined;dispose?.();if(!disposed)setReady(false);};
     const onLost=(event:Event)=>{event.preventDefault();failed=true;release();};
     node.addEventListener('webglcontextlost',onLost,true);
     const visibility=new IntersectionObserver(([entry])=>{if(frame)frame.dataset.inView=String(entry.isIntersecting);});
@@ -34,19 +34,19 @@ function Stage({settings,label,enabled,onRoom}:{settings:StudioSettings;label:st
       near=entry.isIntersecting;window.clearTimeout(releaseTimer);
       if(!near){releaseTimer=window.setTimeout(release,1200);return;}
       if(!enabled||starting||cleanup||failed)return;
-      starting=true;const ticket=++generation;
+      starting=true;setReady(false);const ticket=++generation;
       void import('./studio-renderer').then(({mountStudio})=>{
         if(disposed||ticket!==generation||!near)return;
-        cleanup=mountStudio(node,()=>config.current,onRoom);setReady(true);
+        cleanup=mountStudio(node,()=>config.current,onRoom,()=>{if(!disposed&&ticket===generation)setReady(true);});
       }).catch(()=>{if(!disposed&&ticket===generation){failed=true;setReady(false);}}).finally(()=>{if(ticket===generation)starting=false;});
     },{rootMargin:'200px'});
     observer.observe(node);
     return()=>{disposed=true;window.clearTimeout(releaseTimer);visibility.disconnect();observer.disconnect();node.removeEventListener('webglcontextlost',onLost,true);cleanup?.();};
 
   },[enabled,onRoom]);
-  const list=settings.mode==='hero'||settings.mode==='team'||settings.mode==='rooms'?colors:settings.mode==='review'||settings.mode==='cta'?[colors[1],colors[3]]:[settings.mode==='custom'?settings.color:settings.mode==='creative'||settings.mode==='desk'?colors[4]:colors[0]];
-  return <div className={styles.stage} data-mode={settings.mode} data-finish={settings.finish} data-ready={ready&&enabled} role="img" aria-label={label}>
-    <div className={styles.fallback} aria-hidden="true">{settings.mode==='hero'&&<><div className={styles.starTunnel}/><div className={styles.studioFloor}/></>}{list.map((color,i)=><div className={styles.mascot} key={i} style={{'--robot-color':color,'--eye-size':settings.eyes==='happy'?'6px':settings.eyes==='focus'?'10px':'16px'} as CSSProperties}><div className={styles.head}><span><i/><i/></span></div><div className={styles.body}/><div className={styles.feet}/>{settings.mode==='hero'&&i%2===0&&<div className={styles.miniDesk}><i/><b/></div>}</div>)}</div>
+  const list=settings.mode==='custom'?(settings.appearances??[settings]):(settings.mode==='hero'||settings.mode==='team'||settings.mode==='rooms'?colors:settings.mode==='review'||settings.mode==='cta'?[colors[1],colors[3]]:[settings.mode==='creative'||settings.mode==='desk'?colors[4]:colors[0]]).map(color=>({color,eyes:'calm',finish:'gloss'}));
+  return <div className={styles.stage} data-mode={settings.mode} data-finish={settings.finish} data-character={settings.customIndex??0} data-color={settings.color} data-eyes={settings.eyes} data-ready={ready&&enabled} role="img" aria-label={label}>
+    <div className={styles.fallback} aria-hidden="true">{settings.mode==='hero'&&<><div className={styles.starTunnel}/><div className={styles.studioFloor}/></>}{list.map((appearance,i)=><div className={styles.mascot} key={i} data-selected={settings.mode==='custom'&&i===(settings.customIndex??0)} data-material={appearance.finish} style={{'--robot-color':appearance.color,'--eye-size':appearance.eyes==='happy'?'6px':appearance.eyes==='focus'?'10px':'16px'} as CSSProperties}><div className={styles.head}><span><i/><i/></span></div><div className={styles.body}/><div className={styles.feet}/>{settings.mode==='hero'&&i%2===0&&<div className={styles.miniDesk}><i/><b/></div>}</div>)}</div>
     <div className={styles.canvas} ref={host} aria-hidden="true"/>
   </div>;
 }
@@ -55,8 +55,11 @@ export function RobotStudio(){
   const [active,setActive]=useState(0);
   const [enabled,setEnabled]=useState(false);
   const userChoice=useRef(false);
-  const [color,setColor]=useState(colors[0]);const [eyes,setEyes]=useState<StudioSettings['eyes']>('calm');
-  const [finish,setFinish]=useState<StudioSettings['finish']>('gloss');
+  const [customIndex,setCustomIndex]=useState(0);
+  const [appearances,setAppearances]=useState<StudioAppearance[]>(()=>colors.map(color=>({color,eyes:'calm',finish:'gloss'})));
+  const {color,eyes,finish}=appearances[customIndex];
+  const customize=(patch:Partial<StudioAppearance>)=>setAppearances(previous=>previous.map((item,i)=>i===customIndex?{...item,...patch}:item));
+  const setColor=(color:string)=>customize({color});const setEyes=(eyes:StudioAppearance['eyes'])=>customize({eyes});const setFinish=(finish:StudioAppearance['finish'])=>customize({finish});
   const [approved,setApproved]=useState(false);const [room,setRoom]=useState(0);
   const stepsRef=useRef<HTMLDivElement>(null);
   useEffect(()=>{
@@ -82,7 +85,7 @@ export function RobotStudio(){
     window.addEventListener('scroll',scroll,{passive:true});window.addEventListener('resize',scroll);scroll();
     return()=>{window.removeEventListener('scroll',scroll);window.removeEventListener('resize',scroll);cancelAnimationFrame(frame);};
   },[]);
-  const settings=(mode:StudioMode):StudioSettings=>({...initial,mode,color,eyes,finish,approved,room});
+  const settings=(mode:StudioMode):StudioSettings=>({...initial,mode,color,eyes,finish,approved,room,customIndex,appearances});
   return <div className={styles.studio} data-robot-studio>
     <nav className={styles.nav} data-studio-nav aria-label="Navegación del estudio">
       <Link prefetch={false} href="/" className={styles.wordmark}>citafuego<span>.com</span></Link>
@@ -125,11 +128,12 @@ export function RobotStudio(){
       <div className={styles.teamLabels}>{names.map((n,i)=><Link prefetch={false} key={n} href={links[i]}><span style={{background:colors[i]}}/>{n}</Link>)}</div>
     </section>
     <section className={styles.custom} aria-labelledby="custom-title">
-      <div className={styles.customCopy}><p className={styles.eyebrow}>INTERACTIVE CUSTOMIZER</p><h2 id="custom-title">Tu personaje.<br/>Tu estilo.</h2><p>Experimenta con el color, la expresión y el acabado de la figura en tiempo real.</p>
+      <div className={styles.customCopy}><p className={styles.eyebrow}>INTERACTIVE CUSTOMIZER</p><h2 id="custom-title">Tu personaje.<br/>Tu estilo.</h2><p>Elige cualquiera de los seis personajes y cambia su color, expresión y acabado en tiempo real.</p>
+        <fieldset><legend>Personaje</legend><div className={styles.options}>{names.map((name,i)=><button type="button" key={name} aria-label={"Seleccionar "+name} aria-pressed={customIndex===i} onClick={()=>setCustomIndex(i)}>{name}</button>)}</div></fieldset>
         <fieldset><legend>Color</legend><div className={styles.swatches}>{colors.map((c,i)=><button key={c} type="button" style={{background:c}} aria-label={['Naranja','Plata','Negro','Azul','Rojo','Violeta'][i]} aria-pressed={color===c} onClick={()=>setColor(c)}/>)}</div></fieldset>
         <fieldset><legend>Ojos</legend><div className={styles.options}>{([['calm','Sereno'],['happy','Feliz'],['focus','Concentrado']] as const).map(([v,n])=><button type="button" key={v} aria-pressed={eyes===v} onClick={()=>setEyes(v)}>{n}</button>)}</div></fieldset>
         <fieldset><legend>Acabado</legend><div className={styles.options}>{([['gloss','Brillante'],['matte','Mate'],['jelly','Gel translúcido']] as const).map(([v,n])=><button type="button" key={v} aria-pressed={finish===v} onClick={()=>setFinish(v)}>{n}</button>)}</div></fieldset>
-        <button className={styles.textLink} type="button" onClick={()=>{setColor(colors[0]);setEyes('calm');setFinish('gloss');}}>Restablecer ↺</button>
+        <button className={styles.textLink} type="button" onClick={()=>customize({color:colors[customIndex],eyes:'calm',finish:'gloss'})}>Restablecer ↺</button>
       </div>
       <Stage enabled={enabled} settings={settings('custom')} label="Vista previa del personaje personalizado"/>
     </section>
