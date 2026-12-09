@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { isToolWidget } from '@/lib/local-tools/widgets';
 import { localConversionPaths } from '@/lib/local-tools/paths';
 import { ANALYTICS_CONSENT_EVENT, ANALYTICS_CONSENT_KEY, analyticsConsent } from '@/lib/analytics/client';
@@ -47,23 +47,27 @@ export function GoogleAnalytics() {
   return null;
 }
 
+function subscribeConsent(callback:()=>void){
+  window.addEventListener(ANALYTICS_CONSENT_EVENT,callback);
+  window.addEventListener('storage',callback);
+  return ()=>{window.removeEventListener(ANALYTICS_CONSENT_EVENT,callback);window.removeEventListener('storage',callback);};
+}
+const unknownConsent=()=>null;
+
 export function AnalyticsConsentBanner() {
   const pathname = usePathname();
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setVisible(analyticsConsent() === null));
-    return () => cancelAnimationFrame(frame);
-  }, []);
-  if (!visible || isPrivatePage(pathname)) return null;
+  const consent=useSyncExternalStore(subscribeConsent,analyticsConsent,unknownConsent);
+  const [dismissed,setDismissed]=useState(false);
+  if (dismissed || consent!==null || isPrivatePage(pathname)) return null;
 
   function choose(value: 'granted' | 'denied') {
     try { localStorage.setItem(ANALYTICS_CONSENT_KEY, value); } catch { /* no storage */ }
-    setVisible(false);
+    setDismissed(true);
     window.dispatchEvent(new Event(ANALYTICS_CONSENT_EVENT));
   }
 
   return <aside className="analyticsConsent" role="dialog" aria-label="Preferencias de medición" aria-live="polite">
-    <div><strong>¿Podemos medir el uso de forma agregada?</strong><p>Solo si aceptas, contamos las visitas a páginas públicas y usamos Google Analytics 4 cuando está disponible. La medición usa páginas y categorías de productos. Puedes rechazar y seguir usando CitaFuego.</p></div>
-    <div className="analyticsConsentActions"><button type="button" className="ctaButton" onClick={() => choose('granted')}>Aceptar medición</button><button type="button" className="ghostButton" onClick={() => choose('denied')}>Rechazar</button><Link href="/cookies">Cookies</Link></div>
+    <div><strong>¿Podemos medir el uso de forma agregada?</strong><p>Con tu permiso medimos visitas a páginas públicas y categorías de productos, con Google Analytics 4 si está disponible. Puedes rechazar y seguir usando CitaFuego.</p></div>
+    <div className="analyticsConsentActions"><button type="button" className="ctaButton" onClick={() => choose('granted')}>Aceptar medición</button><button type="button" className="ghostButton" onClick={() => choose('denied')}>Rechazar</button><Link href="/cookies" prefetch={false}>Cookies</Link></div>
   </aside>;
 }
