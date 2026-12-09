@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 export type StudioMode='hero'|'automation'|'creative'|'review'|'team'|'custom'|'rooms'|'whiteboard'|'desk'|'cta';
@@ -43,6 +44,28 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
   function part(parent:THREE.Object3D,geometry:THREE.BufferGeometry,material:THREE.Material,x:number,y:number,z:number,sx:number,sy:number,sz:number){
     const mesh=new THREE.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);parent.add(mesh);return mesh;
   }
+  // Batch static meshes within each independently animated joint. Keep interactive eyes,
+  // room targets and keyboard instances separate. No change to world-space geometry.
+  function batch(parent:THREE.Object3D,excluded=new Set<THREE.Object3D>()){
+    const groups=new Map<THREE.Material,THREE.Mesh[]>();
+    for(const child of parent.children){
+      if(!(child instanceof THREE.Mesh)||child instanceof THREE.InstancedMesh||excluded.has(child)||Array.isArray(child.material))continue;
+      const members=groups.get(child.material)??[];members.push(child);groups.set(child.material,members);
+    }
+    for(const [material,members] of groups){
+      if(members.length<2)continue;
+      const clones=members.map(mesh=>{
+        mesh.updateMatrix();
+        const geometry=mesh.geometry.index?mesh.geometry.toNonIndexed():mesh.geometry.clone();
+        geometry.applyMatrix4(mesh.matrix);
+        return geometry;
+      });
+      const merged=mergeGeometries(clones,false);clones.forEach(g=>g.dispose());
+      if(!merged)continue;
+      members.forEach(mesh=>parent.remove(mesh));
+      parent.add(new THREE.Mesh(merged,material));
+    }
+  }
   const robots=studioColors.map(color=>{
     const root=new THREE.Group();scene.add(root);
     const shade=new THREE.MeshPhysicalMaterial({color,roughness:.13,metalness:.42,clearcoat:1,clearcoatRoughness:.055,transmission:0,thickness:.6,ior:1.35});
@@ -61,11 +84,12 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
     part(head,box,glow,0,-.238,.524,.064,.019,.008);
     const eyes=[-.22,.22].map(x=>part(head,headShape,glow,x,.035,.526,.095,.19,.021));
     const arms=[-1,1].map(side=>{const arm=new THREE.Group();arm.position.set(side*.48,.77,0);body.add(arm);part(arm,sphere,trim,0,0,0,.13,.14,.13);part(arm,capsule,shade,0,-.17,0,.23,.26,.24);part(arm,sphere,trim,0,-.34,0,.105,.105,.105);part(arm,headShape,shade,0,-.42,.03,.18,.18,.20);part(arm,sphere,shade,-side*.07,-.38,.10,.055,.075,.055);return arm;});
+    batch(body);batch(head,new Set<THREE.Object3D>(eyes));arms.forEach(arm=>batch(arm));
     return {root,body,head,eyes,arms,shade,trim};
   });
   const desks=new THREE.Group();scene.add(desks);
   function desk(x:number,z:number){const g=new THREE.Group();g.position.set(x,0,z);desks.add(g);part(g,box,deskMat,0,.7,0,1.35,.12,.76);for(const dx of [-.53,.53])part(g,box,deskMat,dx,.35,0,.09,.7,.56);
-    const monitor=new THREE.Group();monitor.name='workstation-monitor';g.add(monitor);part(monitor,box,black,0,1.11,-.1,.75,.43,.08);part(monitor,box,deskMat,0,.92,-.1,.12,.3,.09);part(monitor,box,glow,0,1.11,-.049,.59,.29,.014);return g;}
+    const monitor=new THREE.Group();monitor.name='workstation-monitor';g.add(monitor);part(monitor,box,black,0,1.11,-.1,.75,.43,.08);part(monitor,box,deskMat,0,.92,-.1,.12,.3,.09);part(monitor,box,glow,0,1.11,-.049,.59,.29,.014);batch(g);return g;}
   const desksList=[desk(-2.2,.2),desk(0,.2),desk(2.2,.2)];
   for(const workstation of desksList){
     const keyboard=new THREE.Group();workstation.add(keyboard);keyboard.position.set(0,.782,.19);
@@ -87,6 +111,8 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
   const roomMaterials=studioColors.map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.55,transparent:true,opacity:.19}));
   for(let i=0;i<6;i++){const x=(i%3-1)*2.65,z=Math.floor(i/3)*2.5-1.25;roomTargets.push(part(rooms,box,roomMaterials[i],x,.035,z,2.35,.08,2.18));const border=new THREE.MeshStandardMaterial({color:studioColors[i],roughness:.52});for(const side of [-1,1]){part(rooms,box,border,x+side*1.14,.08,z,.035,.045,2.10);part(rooms,box,border,x,.08,z+side*1.05,2.30,.045,.035);}part(rooms,box,deskMat,x,.54,z-.69,1.24,.08,.48);for(const dx of [-.49,.49])part(rooms,box,deskMat,x+dx,.29,z-.69,.08,.49,.36);part(rooms,box,black,x,.77,z-.77,.64,.34,.06);part(rooms,box,glow,x,.77,z-.728,.50,.22,.02);part(rooms,box,border,x-.85,.21,z+.78,.29,.35,.29);}
   part(rooms,box,deskMat,0,.05,0,5.6,.07,.12);
+  // Static geometries can be removed from every visible render's draw-call list.
+  batch(rooms,new Set<THREE.Object3D>(roomTargets));batch(board,new Set<THREE.Object3D>(ticks));screenCards.children.forEach(card=>batch(card));
   const count=700,positions=new Float32Array(count*3);
   let seed=1234;const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
   for(let i=0;i<count;i++){const a=random()*Math.PI*2,r=1.5+random()*13;positions[i*3]=Math.cos(a)*r;positions[i*3+1]=1+Math.abs(Math.sin(a)*r);positions[i*3+2]=-random()*58;}
@@ -96,6 +122,7 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
   let frame=0,last=0,t=0,visible=false,dead=false,firstFrame=true;const motion=matchMedia('(prefers-reduced-motion: reduce)');
   let resizeRevision=0,drawnRevision=-1,previousSettings:StudioSettings|undefined;
   let slowFrames=0,fastFrames=0,lastQualityChange=0;
+  const originalGeometries=[box,headShape,capsule,ringGeo,sphere,shadowGeo];
   function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();resizeRevision++;}
   const ro=new ResizeObserver(resize);ro.observe(host);resize();
   function selectRoom(e:PointerEvent){if(read().mode!=='rooms'||!onRoom)return;const b=host.getBoundingClientRect();if(!b.width||!b.height)return;hitPoint.set((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2);raycaster.setFromCamera(hitPoint,camera);const hit=raycaster.intersectObjects(roomTargets,false)[0];if(hit){const i=roomTargets.indexOf(hit.object as THREE.Mesh);if(i>=0&&read().room!==i)onRoom(i);}}
@@ -180,6 +207,7 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
       robot.shade.emissive.set(iso&&s.room===i?studioColors[i]:0x000000);robot.shade.emissiveIntensity=.28;
     });
     renderer.render(scene,camera);
+    host.dataset.drawCalls=String(renderer.info.render.calls);host.dataset.triangles=String(renderer.info.render.triangles);
     previousSettings=s;drawnRevision=resizeRevision;
     if(host.dataset.renderedMode!==m)host.dataset.renderedMode=m;
     if(firstFrame){firstFrame=false;onReady?.();}
@@ -189,5 +217,5 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
   return ()=>{dead=true;cancelAnimationFrame(frame);observer.disconnect();ro.disconnect();host.removeEventListener('pointermove',move);host.removeEventListener('pointerleave',leave);host.removeEventListener('pointerup',tap);delete host.dataset.renderedMode;
     const materials=new Set<THREE.Material>(),geometries=new Set<THREE.BufferGeometry>();
     scene.traverse(o=>{if(o instanceof THREE.Mesh||o instanceof THREE.Points){geometries.add(o.geometry);const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>materials.add(m));}});
-    geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());shadowTex.dispose();env.dispose();renderer.domElement.remove();renderer.dispose();renderer.forceContextLoss();};
+    originalGeometries.forEach(g=>geometries.add(g));geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());shadowTex.dispose();env.dispose();renderer.domElement.remove();renderer.dispose();renderer.forceContextLoss();};
 }
