@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+/* eslint-disable @next/next/no-html-link-for-pages */
 import { usePathname } from 'next/navigation';
 import { InterfaceIcon } from '@/components/interface/icon';
 import { useSiteLanguage } from '@/components/site-language';
@@ -27,9 +27,9 @@ export function SiteServiceRail() {
     <div className="siteServiceInner">
       <strong>{title}</strong>
       <nav aria-label={title}>
-        {destinations.map(({ label, href, icon }) => <Link key={label} href={href} prefetch={false}>
+        {destinations.map(({ label, href, icon }) => <a key={label} href={href}>
           <InterfaceIcon name={icon}/><span>{supportCopy[label][locale]}</span>
-        </Link>)}
+        </a>)}
       </nav>
     </div>
   </aside>;
