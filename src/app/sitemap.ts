@@ -34,6 +34,8 @@ export default function sitemap():MetadataRoute.Sitemap{
     {url:absoluteUrl('/astro/horoscopo-hoy'),changeFrequency:'daily',priority:0.8},
     {url:absoluteUrl('/astro/numerologia'),changeFrequency:'weekly',priority:0.7},
     {url:absoluteUrl('/astro/horoscopo-chino'),changeFrequency:'weekly',priority:0.7},
+    {url:absoluteUrl('/ai'),changeFrequency:'weekly',priority:0.9},
+    {url:absoluteUrl('/github-projects'),changeFrequency:'daily',priority:0.8},
     {url:absoluteUrl('/tools'),changeFrequency:'weekly',priority:0.9},
     {url:absoluteUrl('/tools/imagenes'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/tools/pdf'),changeFrequency:'weekly',priority:0.8},

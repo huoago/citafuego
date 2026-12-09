@@ -1,5 +1,14 @@
+import { z } from 'zod';
 import { createHash, randomBytes } from 'node:crypto';
 import { DESIGN_EDITIONS } from './studio-products.ts';
+
+const clean = (limit: number) => z.string().trim().min(1).max(limit)
+  .refine((value) => Array.from(value).every((character) => {
+    const point = character.codePointAt(0)!;
+    return point === 9 || point === 10 || point === 13 || (point >= 32 && point < 0xfffe) || point >= 0x10000;
+  }));
+export const studioDesignBrief = z.object({ recipient: clean(42), message: clean(180), date: clean(32).optional(),
+  style: z.enum(['calido', 'nocturno', 'botanico']) });
 
 export type DesignBrief = { recipient: string; message: string; date?: string; style: 'calido' | 'nocturno' | 'botanico' };
 

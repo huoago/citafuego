@@ -1,3 +1,5 @@
+import { redirect } from 'next/navigation';
+import { freeAccess } from '@/lib/features/free-access';
 import Link from 'next/link';
 import { getAuthenticatedUserId } from '@/lib/auth/server';
 import { isModuleEnabled } from '@/lib/features/modules';
@@ -10,6 +12,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Pago con Yape', robots: { index: false, follow: false } };
 
 export default async function YapeCheckoutPage() {
+  if (freeAccess) redirect('/boost');
   const config = getYapeConfiguration();
   const available = config && getSupabaseServerSecret() && await isModuleEnabled('PAID_BOOST_ENABLED');
   const user = available ? await getAuthenticatedUserId() : null;

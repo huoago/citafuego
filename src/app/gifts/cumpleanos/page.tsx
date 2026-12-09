@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { publicMetadata, absoluteUrl } from '@/lib/seo';
-import { GiftAdSlot, GIFT_AD_SLOTS } from '@/components/gifts/gift-ad-slot';
 
 export const metadata: Metadata = publicMetadata({
   title: 'Caja sorpresa de cumpleaños online | CitaFuego Gifts',
@@ -17,7 +16,7 @@ export default function CumpleanosPage(){
     <p className="eyebrow">🎂 CitaFuego Gifts · Cumpleaños</p>
     <h1>Caja sorpresa de cumpleaños</h1>
     <p className="giftLead">Disponible todo el año: crea la caja, comparte el enlace y deja que todos escriban mensajes secretos. Se abren el día del cumpleaños (o cuando tú decidas).</p>
-    <GiftAdSlot slotKey={GIFT_AD_SLOTS.cumpleanos} />
+
     <div className="marketingActions"><Link className="ctaButton" href="/gifts/crear?tpl=birthday_surprise_box">Crear caja sorpresa gratis</Link><Link className="ghostButton" href="/gifts/crear?tpl=birthday_countdown_7">Cuenta regresiva (7 días)</Link></div>
     <h2>Cómo funciona</h2>
     <ol><li>Elige el nombre y la fecha de apertura.</li><li>Comparte el enlace.</li><li>Cada persona deja su mensaje (máx. 200 caracteres, anónimo opcional).</li><li>La caja se abre con animación en la fecha elegida.</li></ol>

@@ -1,4 +1,3 @@
-import { GiftAdSlot } from '@/components/gifts/gift-ad-slot';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { publicMetadata, absoluteUrl } from '@/lib/seo';
@@ -24,7 +23,7 @@ const tools=[
 
 export default function NavidadPage(){
   return <main className="legalPage">
-    <GiftAdSlot slotKey="gifts-navidad" showVacancy={false}/>
+
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumb)}} />
     <p className="eyebrow">🎄 CitaFuego Gifts · Navidad 2026</p>
     <h1>Navidad 2026: Calendario de Adviento, Amigo Secreto y Regalos Gratis</h1>

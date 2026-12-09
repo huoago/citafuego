@@ -1,4 +1,5 @@
 import { chromium } from 'playwright';
+import { createServer } from 'node:http';
 
 const appUrl = new URL(process.env.E2E_BASE_URL || 'http://localhost:3000');
 // Next normalizes the loopback IP to localhost in its same-origin guard.
@@ -61,17 +62,21 @@ async function assertPublicQualityFixes(page) {
 
   await page.goto(base + '/tools/embed');
   const code = await page.getByLabel('Código para Horóscopo de hoy').inputValue();
-  const host = 'http://127.0.0.1:3108/horoscope-widget';
-  await page.route(host, route => route.fulfill({
-    contentType: 'text/html',
-    body: code.replace('https://citafuego.com', base),
-  }));
-  await page.goto(host);
-  const horoscope = page.frameLocator('iframe');
-  await horoscope.locator('form.astroForm:not([inert])').waitFor();
-  await horoscope.locator('[name="solar-date"]').fill('1993-05-02');
-  await horoscope.getByRole('button', {name:'Ver mi signo y lectura de hoy'}).click();
-  await horoscope.getByText(/de iluminación al mediodía/).waitFor();
+  const host = createServer((request, response) => {
+    response.setHeader('Content-Type', 'text/html; charset=utf-8');
+    response.end(code.replace('https://citafuego.com', base));
+  });
+  await new Promise(resolve => host.listen(0, 'localhost', resolve));
+  try {
+    await page.goto('http://localhost:' + host.address().port);
+    const horoscope = page.frameLocator('iframe');
+    await horoscope.locator('form.astroForm:not([inert])').waitFor();
+    await horoscope.locator('[name="solar-date"]').fill('1993-05-02');
+    await horoscope.getByRole('button', {name:'Ver mi signo y lectura de hoy'}).click();
+    await horoscope.getByText(/de iluminación al mediodía/).waitFor();
+  } finally {
+    host.close();
+  }
 
   await page.goto(base + '/shop/agenda-digital');
   const [sample] = await Promise.all([
@@ -80,12 +85,11 @@ async function assertPublicQualityFixes(page) {
   expect(/^muestra-agenda-\d{4}\.pdf$/.test(sample.suggestedFilename()), 'the planner sample did not download as PDF');
 }
 
-async function assertReportPreview(page, hiddenHeading) {
-  const preview=page.locator('[data-report-mode="preview"]');
-  await preview.getByRole('link',{name:'Mis pedidos'}).waitFor();
-  expect(await preview.locator('article').count() === 1, 'public response displays more than one section');
-  expect(!(await page.getByRole('button',{name:'Descargar informe PDF'}).isVisible()), 'free PDF download must remain locked');
-  expect(!(await preview.getByRole('heading',{name:hiddenHeading,exact:true}).isVisible()), 'full report content leaked to a preview');
+async function assertFreeReport(page, heading) {
+  const report=page.locator('[data-report-mode="free"]');
+  await report.getByRole('heading', {name:heading, exact:true}).waitFor();
+  expect(await report.locator('article').count() > 1, 'the free report omitted the full reading');
+  await report.getByRole('button',{name:'Descargar informe PDF'}).waitFor();
 }
 
 async function assertAstro(page) {
@@ -101,11 +105,11 @@ async function assertAstro(page) {
   await page.locator('[name="first-date"]').fill('2024-02-04');
   await page.locator('[name="first-time"]').fill('03:28');
   await page.getByRole('button', { name: 'Calcular mi carta BaZi' }).click();
-  await assertReportPreview(page,'Pilares de nacimiento');
+  await assertFreeReport(page,'Pilares de nacimiento');
   await page.getByLabel('Comparar con otra persona').check();
   await page.locator('[name="second-date"]').fill('1998-07-08');
   await page.getByRole('button', { name: 'Comparar cartas BaZi' }).click();
-  await assertReportPreview(page,'Segunda carta y afinidad');
+  await assertFreeReport(page,'Segunda carta y afinidad');
 
   await page.goto(base + '/astro/carta-natal');
   await page.locator('.astroForm:not([inert])').waitFor();
@@ -113,7 +117,7 @@ async function assertAstro(page) {
   await page.locator('[name="natal-time"]').fill('07:00');
   await page.getByRole('button', { name: 'Calcular carta natal' }).click();
   await page.getByText(/Ascendente Capricornio/).waitFor();
-  await assertReportPreview(page,'Aspectos principales');
+  await assertFreeReport(page,'Aspectos principales');
 
   await page.goto(base + '/astro/zi-wei');
   await page.locator('.astroForm:not([inert])').waitFor();
@@ -121,7 +125,7 @@ async function assertAstro(page) {
   await page.locator('[name="time"]').fill('13:00');
   await page.getByLabel('Parámetro tradicional').selectOption('male');
   await page.getByRole('button', { name: 'Calcular carta Zi Wei' }).click();
-  await assertReportPreview(page,'Doce palacios y estrellas mayores');
+  await assertFreeReport(page,'Doce palacios y estrellas mayores');
 
   await page.goto(base + '/astro/calendario-lunar');
   await page.locator('.astroForm:not([inert])').filter({ has:page.getByLabel('Fecha gregoriana', { exact:true }) }).waitFor();
@@ -138,7 +142,7 @@ async function assertAstro(page) {
 
   await page.goto(base + '/astro/horoscopo-2027');
   await page.getByLabel('Elige tu signo').selectOption('0');
-  await assertReportPreview(page,'Diciembre');
+  await assertFreeReport(page,'Diciembre');
   expect(await page.locator('.interiorIntro h1').count() === 1, 'annual guide does not use the shared compact heading');
 
   await page.goto(base + '/astro/cielo');
@@ -156,9 +160,9 @@ async function assertAstro(page) {
 
   await page.goto(base + '/astro/iching');
   const hexagrams = page.getByLabel('Elegir hexagrama');
-  expect(await hexagrams.locator('option').count() === 8, 'the free I Ching index should show a limited excerpt');
+  expect(await hexagrams.locator('option').count() === 64, 'the entire I Ching index should be open');
   await page.getByRole('button',{name:'Lanzar las tres monedas'}).click();
-  await assertReportPreview(page,'Método');
+  await assertFreeReport(page,'Tu tirada');
 }
 
 async function assertTraditionalTools(page) {
@@ -220,8 +224,8 @@ async function assertTraditionalTools(page) {
     await panel.getByRole('combobox').nth(0).selectOption('1');
     await panel.getByRole('combobox').nth(1).selectOption('2');
   }
-  await page.getByRole('button',{name:'Generar vista previa gratuita'}).click();
-  await assertReportPreview(page,'Comparación por zona');
+  await page.getByRole('button',{name:'Generar informe completo gratis'}).click();
+  await assertFreeReport(page,'Comparación por zona');
 
   await page.goto(base + '/astro/fisonomia-china');
   await page.getByLabel('Mapa del rostro').selectOption('palaces');
@@ -253,29 +257,41 @@ async function assertAstroProducts(page) {
     expect(await page.locator('details[open] article').count() === 1, `${slug} has no preview excerpt`);
     expect(!(await page.getByRole('button', { name:'Descargar ejemplo PDF' }).isVisible()), `${slug} exposes a sample download`);
     await page.goto(base + path + '/descarga');
-    await page.getByText(/Consulta la orden en el navegador/).waitFor();
-    expect(!(await page.getByRole('button', { name:'Descargar informe PDF' }).isVisible()), `${slug} did not enforce purchase access`);
+    await page.getByRole('heading', { name:'Personaliza y descarga gratis' }).waitFor();
   }
 }
 
-async function assertShopCart(page) {
+async function assertFreeAccess(page) {
   await page.goto(base+'/shop/cartas-de-amor');
   await page.getByRole('button',{name:'Guardar en favoritos'}).click();
   await page.getByRole('button',{name:'Quitar de favoritos'}).waitFor();
-  await page.getByRole('button',{name:'Añadir al carrito'}).click();
-  await page.getByRole('button',{name:'Quitar del carrito'}).waitFor();
-  await page.goto(base+'/shop/30-dias-vida-verde');
-  await page.getByRole('button',{name:'Añadir al carrito'}).click();
-  await page.getByRole('button',{name:'Quitar del carrito'}).waitFor();
-  await page.goto(base+'/shop/cart');
-  await page.getByText(/Total seleccionado.*10\.00/).waitFor();
-  await page.getByLabel('Carta de amor premium',{exact:true}).uncheck();
-  await page.getByText(/Total seleccionado.*5\.00/).waitFor();
-  await page.getByRole('link',{name:'Confirmar pedido'}).click();
-  await page.getByRole('heading',{name:'Confirmar pedido'}).waitFor();
-  expect(!(await page.getByRole('link',{name:'Carta de amor premium'}).isVisible()),'unchecked item leaked into checkout');
   await page.goto(base+'/shop/favorites');
   await page.getByRole('link',{name:'Carta de amor premium'}).waitFor();
+  await page.goto(base+'/shop/checkout?producto=30-dias-vida-verde');
+  await page.getByRole('link',{name:'Personalizar y descargar gratis'}).click();
+  const [download] = await Promise.all([
+    page.waitForEvent('download'), page.getByRole('button',{name:/Descargar manual PDF/}).click(),
+  ]);
+  expect(download.suggestedFilename() === '30-dias-vida-verde.pdf', 'the free product download is missing');
+  const checkout = await page.request.post(base+'/api/shop/checkout/paypal');
+  expect(checkout.status() === 409 && (await checkout.json()).error === 'free_access_active', 'a new paid checkout can still start');
+
+  await page.goto(base+'/astro/tarot-del-amor');
+  await page.getByRole('button',{name:'Sacar 3 cartas del amor'}).click();
+  await page.locator('[data-report-mode=free]').waitFor();
+  const [pdf] = await Promise.all([
+    page.waitForEvent('download'), page.getByRole('button',{name:'Descargar informe PDF'}).click(),
+  ]);
+  expect(pdf.suggestedFilename().endsWith('.pdf'), 'the complete free PDF did not download');
+
+  await page.goto(base+'/ai');
+  expect(await page.locator('[data-site-ad]').count() === 1, 'the shared ad slot is missing');
+  expect(await page.locator('#guest a[target="_blank"]').count() >= 2, 'guest image and video destinations are missing');
+  await page.goto(base+'/github-projects');
+  for (const period of ['overall','weekly','monthly']) {
+    expect(await page.locator(`[data-github-ranking="${period}"] ol li`).count() === 10, `the ${period} ranking is incomplete`);
+  }
+
   await page.goto(base+'/shop/orders');
   await page.getByRole('heading',{name:'Mis pedidos'}).waitFor();
 }
@@ -458,7 +474,7 @@ try{
   await assertAstro(page);
   await assertTraditionalTools(page);
   await assertAstroProducts(page);
-  await assertShopCart(page);
+  await assertFreeAccess(page);
   await desktop.close();
 
   const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});

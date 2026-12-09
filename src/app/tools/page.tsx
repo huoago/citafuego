@@ -11,6 +11,8 @@ export const metadata: Metadata = publicMetadata({
 });
 
 const utilities = [
+  ['star', 'IA gratis', 'Generadores de video, imágenes y asistentes de trabajo', '/ai'],
+  ['grid', 'Proyectos de GitHub', 'Rankings abiertos de la semana y del mes', '/github-projects'],
   ['qr', 'Generador de QR', 'Crea un QR estático', '/tools/generador-qr'],
   ['cake', 'Calculadora de edad', 'Calcula tu edad exacta', '/tools/calculadora-de-edad'],
   ['heart', 'Calculadora de aniversario', 'Días juntos y próximo aniversario', '/tools/calculadora-de-aniversario'],

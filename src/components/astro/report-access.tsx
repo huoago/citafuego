@@ -1,4 +1,5 @@
 'use client';
+import { freeAccess } from '@/lib/features/free-access';
 
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -73,11 +74,11 @@ export function usePaidReport(sku: AstroProduct, order?: string) {
   }
 
   async function download() {
-    if (!order || !report || busy) return;
+    if ((!order && !freeAccess) || !report || busy) return;
     setBusy(true);setError('');
     try {
       const result=await fetch('/shop/report/'+sku,{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({order,download:true})});
+        body:JSON.stringify({order,fields:order ? undefined : fields,download:true})});
       if (!result.ok) throw Error(result.status===403 ? 'Verifica la compra desde Mis pedidos.' : 'No se pudo descargar el informe.');
       const file=result.headers.get('Content-Disposition')?.match(/filename="([^"]+)"/)?.[1] ?? 'citafuego-informe.pdf';
       downloadArtwork(await result.blob(),file);
@@ -97,14 +98,14 @@ export function ReportResult({sku,order,access,embedded=false}: {sku:AstroProduc
     {order && draft && !report && !busy && <button type="button" className="ghostButton" onClick={()=>void generate(draft)}>
       <SiteText copy={{es:'Usar los datos de mi vista previa',en:'Use my preview inputs',pt:'Usar os dados da prévia',zh:'使用预览时的输入生成收藏版'}}/>
     </button>}
-    {report && <section className="astroResult" data-report-mode={order ? 'purchased' : 'preview'}>
+    {report && <section className="astroResult" data-report-mode={order ? 'purchased' : freeAccess ? 'free' : 'preview'}>
       <h2>{report.title}</h2>
       <p>{report.subtitle}</p>
       {edition && <p><Link href={'/shop/verify?n='+edition}><SiteText copy={{es:'Verificar edición',en:'Verify edition',pt:'Verificar edição',zh:'核验收藏版'}}/> <code>{edition}</code></Link></p>}
       <div className="astroReportSections">{report.sections.map((section,index)=><article className="astroReadingCard" key={index}>
         <h3>{section.title}</h3>{section.lines.map((line,i)=><p key={i}>{line}</p>)}
       </article>)}</div>
-      {order ? <button className="ctaButton" type="button" onClick={()=>void download()} disabled={busy}>
+      {(order || freeAccess) && !embedded ? <button className="ctaButton" type="button" onClick={()=>void download()} disabled={busy}>
         <SiteText copy={{es:'Descargar informe PDF',en:'Download PDF report',pt:'Baixar relatório PDF',zh:'下载完整报告 PDF'}}/>
       </button> : !embedded && <div className="giftPanel">
         <p><SiteText copy={canBuy ? {es:'Vista previa. La compra desbloquea el informe completo y su PDF.',

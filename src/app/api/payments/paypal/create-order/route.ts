@@ -1,3 +1,4 @@
+import { freeAccess, freeAccessResponse } from '@/lib/features/free-access';
 import { requireModuleEnabled } from '@/lib/features/modules';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -19,6 +20,8 @@ function failure(code: string, status: number) {
 }
 
 export async function POST(request: Request) {
+  if (freeAccess) return freeAccessResponse();
+
   const gate = await requireModuleEnabled('PAID_BOOST_ENABLED');
   if (!gate.ok) return gate.response;
   const userId = await getAuthenticatedUserId();

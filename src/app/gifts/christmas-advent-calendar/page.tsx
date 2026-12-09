@@ -1,4 +1,3 @@
-import { GiftAdSlot } from '@/components/gifts/gift-ad-slot';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { publicMetadata, absoluteUrl } from '@/lib/seo';
@@ -30,7 +29,7 @@ const faqJson={'@context':'https://schema.org','@type':'FAQPage','mainEntity':fa
 
 export default function AdventLandingPage(){
   return <main className="legalPage">
-    <GiftAdSlot slotKey="gifts-tool-adviento" showVacancy={false}/>
+
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumb)}} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(faqJson)}} />
     <p className="eyebrow">🎄 CitaFuego Gifts · Navidad</p>

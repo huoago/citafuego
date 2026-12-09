@@ -1,4 +1,5 @@
 'use client';
+import { freeAccess } from '@/lib/features/free-access';
 
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 import { useSiteLanguage } from '@/components/site-language';
@@ -134,7 +135,7 @@ export function PhotoComparison({kind,order}: {kind:PhotoKind;order?:string}) {
       </div>
       <button type="button" className="ctaButton" disabled={!complete||access.busy} onClick={()=>{
         if(first&&second) void access.generate({a:first.join(','),b:second.join(',')});
-      }}>{order?(zh?'生成并保存完整报告':'Crear y guardar informe completo'):(zh?'生成免费报告预览':'Generar vista previa gratuita')}</button>
+      }}>{order?(zh?'生成并保存完整报告':'Crear y guardar informe completo'):freeAccess?(zh?'生成完整免费报告':'Generar informe completo gratis'):(zh?'生成免费报告预览':'Generar vista previa gratuita')}</button>
     </div>}
     <ReportResult sku={product} order={order} access={access}/>
   </section>;

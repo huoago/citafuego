@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-html-link-for-pages */
+import type { directoryLinks as links } from '@/components/global-site-nav';
 import { SiteLanguageMenu, SiteNavLink, SiteText } from '@/components/site-language';
 
 const accountStateScript=String.raw`(()=>{
@@ -33,7 +34,7 @@ const accountStateScript=String.raw`(()=>{
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();`;
 
-export function GlobalAccountActions(){
+export function GlobalAccountActions({directoryLinks}:{directoryLinks:typeof links}){
   return <nav className="globalSiteActions" aria-label="Acciones de cuenta" data-global-account-actions data-account-state="guest">
     <a href="/guardados" className="globalSiteIconButton" aria-label="Guardados" title="Guardados">♡</a>
     <a data-account-guest href="/registro" className="globalSitePrimaryButton"><SiteText copy={{es:'+ Crear perfil',en:'+ Create profile',pt:'+ Criar perfil',zh:'+ 创建资料'}}/></a>
@@ -41,6 +42,7 @@ export function GlobalAccountActions(){
     <details className="globalSiteMenu"><summary aria-label="Abrir menú">☰</summary><div className="globalSiteMenuPanel">
       <SiteNavLink href="/" icon="home" copy={{es:'Inicio',en:'Home',pt:'Início',zh:'首页'}}/>
       <SiteNavLink href="/tools" icon="grid" copy={{es:'Herramientas gratis',en:'Free tools',pt:'Ferramentas grátis',zh:'免费工具'}}/>
+      {directoryLinks.map(item => <SiteNavLink key={item.href} href={item.href} copy={item.label} icon={item.icon} includeSubpaths/>)}
       <SiteNavLink href="/gifts" icon="gift" copy={{es:'Regalos',en:'Gifts',pt:'Presentes',zh:'礼物'}}/>
       <SiteNavLink href="/astro" icon="orbit" copy={{es:'Astrología y cultura oriental',en:'Astrology and East Asian traditions',pt:'Astrologia e cultura oriental',zh:'星座及东方传统文化'}}/>
       <SiteNavLink href="/shop" icon="bag" copy={{es:'Tienda',en:'Shop',pt:'Loja',zh:'商城'}}/>

@@ -1,4 +1,5 @@
 'use client';
+import { freeAccess } from '@/lib/features/free-access';
 import { saveEditionPdf, usePurchasedEdition } from './purchased-edition';
 import { useState } from 'react';
 import { jsPDF } from 'jspdf';
@@ -58,17 +59,17 @@ export function GraduationBook(){
   const edition = usePurchasedEdition();
   const [b,setB]=useState(false); const [n,setN]=useState('');
   function dl(){ setB(true); setN(''); try { const d=new jsPDF({unit:'mm',format:'a4'}); renderList(d,'Álbum de graduación',GRAD,[91,33,182]); saveEditionPdf(d, 'album-graduacion.pdf', edition); setN('Descargado (PDF).'); } catch(e){ setN('Error: '+String((e as Error).message)); } finally{ setB(false); } }
-  return <div className="giftPanel"><p>{GRAD.length} preguntas para registrar tu graduación.</p><button className="ctaButton" disabled={b} onClick={dl}>{b?'Generando…':edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{n?<p className="giftHint">{n}</p>:null}</div>;
+  return <div className="giftPanel"><p>{GRAD.length} preguntas para registrar tu graduación.</p><button className="ctaButton" disabled={b} onClick={dl}>{b?'Generando…':freeAccess || edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{n?<p className="giftHint">{n}</p>:null}</div>;
 }
 export function FarewellBook(){
   const edition = usePurchasedEdition();
   const [b,setB]=useState(false); const [n,setN]=useState('');
   function dl(){ setB(true); setN(''); try { const d=new jsPDF({unit:'mm',format:'a4'}); renderList(d,'Álbum de despedida',FAREWELL,[180,83,9]); saveEditionPdf(d, 'album-despedida.pdf', edition); setN('Descargado (PDF).'); } catch(e){ setN('Error: '+String((e as Error).message)); } finally{ setB(false); } }
-  return <div className="giftPanel"><p>{FAREWELL.length} preguntas para despedir a un compañero.</p><button className="ctaButton" disabled={b} onClick={dl}>{b?'Generando…':edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{n?<p className="giftHint">{n}</p>:null}</div>;
+  return <div className="giftPanel"><p>{FAREWELL.length} preguntas para despedir a un compañero.</p><button className="ctaButton" disabled={b} onClick={dl}>{b?'Generando…':freeAccess || edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{n?<p className="giftHint">{n}</p>:null}</div>;
 }
 export function PetBook(){
   const edition = usePurchasedEdition();
   const [b,setB]=useState(false); const [n,setN]=useState('');
   function dl(){ setB(true); setN(''); try { const d=new jsPDF({unit:'mm',format:'a4'}); renderList(d,'Álbum de recuerdos de mascota',PET,[22,101,52]); saveEditionPdf(d, 'libro-recuerdos-mascota.pdf', edition); setN('Descargado (PDF).'); } catch(e){ setN('Error: '+String((e as Error).message)); } finally{ setB(false); } }
-  return <div className="giftPanel"><p>{PET.length} preguntas para recordar a tu mascota.</p><button className="ctaButton" disabled={b} onClick={dl}>{b?'Generando…':edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{n?<p className="giftHint">{n}</p>:null}</div>;
+  return <div className="giftPanel"><p>{PET.length} preguntas para recordar a tu mascota.</p><button className="ctaButton" disabled={b} onClick={dl}>{b?'Generando…':freeAccess || edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{n?<p className="giftHint">{n}</p>:null}</div>;
 }

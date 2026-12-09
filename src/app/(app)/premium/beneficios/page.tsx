@@ -1,3 +1,5 @@
+import { redirect } from 'next/navigation';
+import { freeAccess } from '@/lib/features/free-access';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { loadPeruCatalog, formatPrice } from '@/lib/billing/catalog';
@@ -14,6 +16,7 @@ const labels: Record<string, string> = {
 };
 
 export default async function BenefitsPage({ searchParams }: { searchParams: Promise<{ plan?: string }> }) {
+  if (freeAccess) redirect('/premium');
   const { plan } = await searchParams;
   const offers = (await loadPeruCatalog()).filter((offer) => offer.kind === 'subscription');
   const offer = offers.find((item) => item.id === plan);

@@ -1,4 +1,5 @@
 'use client';
+import { freeAccess } from '@/lib/features/free-access';
 import Link from 'next/link';
 import { SiteText } from '@/components/site-language';
 import { useShopCartCtx } from '@/lib/shop/cart';
@@ -36,10 +37,11 @@ export default function CartPage() {
           </div>
         </li>)}
       </ul>
+      {freeAccess ? <p>Abre cada producto para personalizar y descargar gratis.</p> : <>
       <p aria-live="polite"><strong><SiteText copy={{es:'Total seleccionado',en:'Selected total',pt:'Total selecionado',zh:'已选商品合计'}}/> {cart.totalLabel}</strong> · {cart.selected.length}</p>
       {cart.selected.length>0 ? <Link className="ctaButton" href={'/shop/checkout?carrito='+encodeURIComponent(cart.selected.map(p=>p.sku).join(','))}>
         <SiteText copy={{es:'Confirmar pedido',en:'Review order',pt:'Revisar pedido',zh:'去结算'}}/>
-      </Link> : <p><SiteText copy={{es:'Elige los productos para continuar.',en:'Select items to continue.',pt:'Selecione os produtos para continuar.',zh:'先选择要结算的商品。'}}/></p>}
+      </Link> : <p><SiteText copy={{es:'Elige los productos para continuar.',en:'Select items to continue.',pt:'Selecione os produtos para continuar.',zh:'先选择要结算的商品。'}}/></p>}</>}
     </section>}
   </main>;
 }

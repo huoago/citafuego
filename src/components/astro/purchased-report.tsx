@@ -7,7 +7,7 @@ import { ZiWeiReport } from './zi-wei-report';
 import { PhotoComparison } from './photo-comparison';
 import { LoveTarot } from './tarot-tool';
 
-export function PurchasedAstroReport({ product, order }: { product: AstroProduct; order: string }) {
+export function PurchasedAstroReport({ product, order }: { product: AstroProduct; order?: string }) {
   switch (product) {
     case 'ASTRO_PALM_COMPARISON': return <PhotoComparison kind="palm" order={order}/>;
     case 'ASTRO_FACE_COMPARISON': return <PhotoComparison kind="face" order={order}/>;

@@ -14,7 +14,7 @@ export function useGiftPoster(){
   const [busy,setBusy]=useState(false);
   const [notice,setNotice]=useState('');
 
-  async function downloadPoster(opts:{slug:string;title:string;ratio:'9:16'|'1:1';edition?:string}){
+  async function downloadPoster(opts:{slug:string;title:string;ratio:'9:16'|'1:1';edition?:string;gold?:boolean}){
     setBusy(true);setNotice('');
     try{
       const url=`https://citafuego.com/gifts/s/${opts.slug}`;
@@ -22,6 +22,7 @@ export function useGiftPoster(){
       const img=new Image();
       await new Promise<void>((resolve,reject)=>{img.onload=()=>resolve();img.onerror=()=>reject(new Error('qr_failed'));img.src=qrData;});
       const ratio=opts.ratio;
+      const gold=opts.gold || Boolean(opts.edition);
       const W=1080;
       const H=ratio==='9:16'?1920:1080;
       const canvas=document.createElement('canvas');
@@ -30,9 +31,9 @@ export function useGiftPoster(){
       if(!ctx)throw new Error('canvas_unsupported');
       // background gradient
       const grad=ctx.createLinearGradient(0,0,W,H);
-      grad.addColorStop(0,opts.edition?'#35210d':'#7f1d1d');
-      grad.addColorStop(0.55,opts.edition?'#805019':'#b91c1c');
-      grad.addColorStop(1,opts.edition?'#bb812a':'#f59e0b');
+      grad.addColorStop(0,gold?'#35210d':'#7f1d1d');
+      grad.addColorStop(0.55,gold?'#805019':'#b91c1c');
+      grad.addColorStop(1,gold?'#bb812a':'#f59e0b');
       ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
       // snow dots (deterministic)
       ctx.fillStyle='rgba(255,255,255,0.85)';
@@ -48,7 +49,7 @@ export function useGiftPoster(){
       const title=opts.title.length>26?opts.title.slice(0,25)+'…':opts.title;
       ctx.fillText(title,W/2,420);
       ctx.font='52px system-ui';ctx.fillStyle='rgba(255,255,255,0.92)';
-      ctx.fillText(opts.edition?'CitaFuego · Edición dorada':'CitaFuego Gifts · Gratis y sin registro',W/2,520);
+      ctx.fillText(gold?'CitaFuego · Edición dorada':'CitaFuego Gifts · Gratis y sin registro',W/2,520);
       // QR card
       const qrSize=ratio==='9:16'?640:520;
       const qx=(W-qrSize)/2;

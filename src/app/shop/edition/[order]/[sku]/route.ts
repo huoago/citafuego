@@ -2,7 +2,7 @@ import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { createServiceClient } from '@/lib/supabase/service';
 import { listShopEditions } from '@/lib/shop/ownership';
-import { generateStudioArtwork } from '@/lib/shop/studio-art';
+import { generateStudioArtwork, studioDesignBrief } from '@/lib/shop/studio-art';
 import { SHOP_BUYER_COOKIE } from '@/lib/shop/product-delivery';
 import { isDesignEdition, isStudioMedia, STUDIO_MUSIC, STUDIO_VIDEO } from '@/lib/shop/studio-products';
 import { getSeedance, publishStudioMedia, readSeedanceOutput, seedanceSetup, studioBucket, submitSeedance,
@@ -12,13 +12,7 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 55;
 const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
 const uuid = z.string().uuid();
-const clean = (limit: number) => z.string().trim().min(1).max(limit)
-  .refine((value) => Array.from(value).every((character) => {
-    const point = character.codePointAt(0)!;
-    return point === 9 || point === 10 || point === 13 || (point >= 32 && point < 0xfffe) || point >= 0x10000;
-  }));
-const design = z.object({ recipient: clean(42), message: clean(180), date: clean(32).optional(),
-  style: z.enum(['calido', 'nocturno', 'botanico']) });
+const clean = (limit: number) => z.string().trim().min(1).max(limit);
 const media = z.object({ prompt: clean(900).refine((value) => value.length >= 15) });
 const columns = 'id,sku,state,updated_at,provider_ref,object_path,artwork';
 type Context = { params: Promise<{ order: string; sku: string }> };
@@ -108,7 +102,7 @@ export async function POST(request: Request, context: Context) {
     if (edition) return sku === STUDIO_VIDEO ? await checkVideo(service, edition) : answer(edition.state);
     const body: unknown = await request.json().catch(() => null);
     const isDesign = isDesignEdition(sku);
-    const designBrief = isDesign ? design.safeParse(body) : null;
+    const designBrief = isDesign ? studioDesignBrief.safeParse(body) : null;
     const mediaBrief = isDesign ? null : media.safeParse(body);
     const brief = designBrief?.success ? designBrief.data : mediaBrief?.success ? mediaBrief.data : null;
     if (!brief) return answer('invalid_brief', 400);

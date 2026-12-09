@@ -1,4 +1,5 @@
 'use client';
+import { freeAccess } from '@/lib/features/free-access';
 import { saveEditionPdf, usePurchasedEdition } from './purchased-edition';
 import { useState } from 'react';
 import { jsPDF } from 'jspdf';
@@ -98,12 +99,12 @@ export function OceanBook(){
   const edition = usePurchasedEdition();
   const [busy, setBusy] = useState(false); const [notice, setNotice] = useState('');
   function download(){ setBusy(true); setNotice(''); try { const doc = new jsPDF({ unit: 'mm', format: 'a4' }); renderBook(doc, 'Enciclopedia de vida marina', OCEAN, [8, 90, 140]); saveEditionPdf(doc, 'enciclopedia-oceanos.pdf', edition); setNotice('Descargado (PDF).'); } catch (e) { setNotice('Error: ' + String((e as Error).message)); } finally { setBusy(false); } }
-  return <div className="giftPanel"><p>{OCEAN.length} especies marinas con datos verificados.</p><button className="ctaButton" disabled={busy} onClick={download}>{busy ? 'Generando…' : edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{notice ? <p className="giftHint">{notice}</p> : null}</div>;
+  return <div className="giftPanel"><p>{OCEAN.length} especies marinas con datos verificados.</p><button className="ctaButton" disabled={busy} onClick={download}>{busy ? 'Generando…' : freeAccess || edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{notice ? <p className="giftHint">{notice}</p> : null}</div>;
 }
 
 export function PlantBook(){
   const edition = usePurchasedEdition();
   const [busy, setBusy] = useState(false); const [notice, setNotice] = useState('');
   function download(){ setBusy(true); setNotice(''); try { const doc = new jsPDF({ unit: 'mm', format: 'a4' }); renderBook(doc, 'Enciclopedia de plantas', PLANTS, [22, 101, 52]); saveEditionPdf(doc, 'enciclopedia-plantas.pdf', edition); setNotice('Descargado (PDF).'); } catch (e) { setNotice('Error: ' + String((e as Error).message)); } finally { setBusy(false); } }
-  return <div className="giftPanel"><p>{PLANTS.length} plantas con datos verificados.</p><button className="ctaButton" disabled={busy} onClick={download}>{busy ? 'Generando…' : edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{notice ? <p className="giftHint">{notice}</p> : null}</div>;
+  return <div className="giftPanel"><p>{PLANTS.length} plantas con datos verificados.</p><button className="ctaButton" disabled={busy} onClick={download}>{busy ? 'Generando…' : freeAccess || edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{notice ? <p className="giftHint">{notice}</p> : null}</div>;
 }

@@ -1,4 +1,5 @@
 'use client';
+import { freeAccess } from '@/lib/features/free-access';
 import { saveEditionPdf, usePurchasedEdition } from './purchased-edition';
 import { useState } from 'react';
 import { jsPDF } from 'jspdf';
@@ -64,12 +65,12 @@ export function TravelEnglish(){
   const edition = usePurchasedEdition();
   const [busy, setBusy] = useState(false); const [notice, setNotice] = useState('');
   function download(){ setBusy(true); setNotice(''); try { const doc = new jsPDF({ unit: 'mm', format: 'a4' }); renderPhrases(doc, 'Inglés para viajar', TRAVEL_ENGLISH, [30, 64, 175]); saveEditionPdf(doc, 'ingles-para-viajar.pdf', edition); setNotice('Descargado (PDF).'); } catch (e) { setNotice('Error: ' + String((e as Error).message)); } finally { setBusy(false); } }
-  return <div className="giftPanel"><p>{TRAVEL_ENGLISH.length} expresiones útiles de viaje.</p><button className="ctaButton" disabled={busy} onClick={download}>{busy ? 'Generando…' : edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{notice ? <p className="giftHint">{notice}</p> : null}</div>;
+  return <div className="giftPanel"><p>{TRAVEL_ENGLISH.length} expresiones útiles de viaje.</p><button className="ctaButton" disabled={busy} onClick={download}>{busy ? 'Generando…' : freeAccess || edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{notice ? <p className="giftHint">{notice}</p> : null}</div>;
 }
 
 export function TravelSpanish(){
   const edition = usePurchasedEdition();
   const [busy, setBusy] = useState(false); const [notice, setNotice] = useState('');
   function download(){ setBusy(true); setNotice(''); try { const doc = new jsPDF({ unit: 'mm', format: 'a4' }); renderPhrases(doc, 'Español para viajar', TRAVEL_SPANISH, [180, 83, 9]); saveEditionPdf(doc, 'espanol-para-viajar.pdf', edition); setNotice('Descargado (PDF).'); } catch (e) { setNotice('Error: ' + String((e as Error).message)); } finally { setBusy(false); } }
-  return <div className="giftPanel"><p>{TRAVEL_SPANISH.length} expresiones útiles de viaje.</p><button className="ctaButton" disabled={busy} onClick={download}>{busy ? 'Generando…' : edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{notice ? <p className="giftHint">{notice}</p> : null}</div>;
+  return <div className="giftPanel"><p>{TRAVEL_SPANISH.length} expresiones útiles de viaje.</p><button className="ctaButton" disabled={busy} onClick={download}>{busy ? 'Generando…' : freeAccess || edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{notice ? <p className="giftHint">{notice}</p> : null}</div>;
 }

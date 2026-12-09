@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin/auth';
 import { privateMetadata } from '@/lib/seo';
@@ -33,7 +33,7 @@ async function save(form:FormData) {
       ||(active&&!title&&!body&&!link&&!image&&!video)) redirect(target+'&result=invalid');
   const result=await access.admin.rpc('admin_save_ad_creative',{p_slot:slot,p_title:title,p_body:body,p_cta:cta,p_link:link,
     p_image:image,p_video:video,p_active:active,p_start:start,p_end:end});
-  if(!result.error) {revalidatePath('/');revalidatePath('/shop','layout');revalidatePath('/gifts','layout');revalidatePath('/astro');}
+  if(!result.error) {revalidateTag('site-ads','max');revalidatePath('/');revalidatePath('/shop','layout');revalidatePath('/gifts','layout');revalidatePath('/astro');}
   redirect(target+'&result='+(result.error?'error':'saved'));
 }
 

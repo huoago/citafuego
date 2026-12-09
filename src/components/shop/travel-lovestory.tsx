@@ -1,4 +1,5 @@
 'use client';
+import { freeAccess } from '@/lib/features/free-access';
 import { saveEditionPdf, usePurchasedEdition } from './purchased-edition';
 import { useState } from 'react';
 import { addAlbumPhoto, selectLocalPhotos, shopPhotoTypes } from '@/lib/shop/personal-photos';
@@ -35,7 +36,7 @@ export function WorldTravelBook(){
       saveEditionPdf(doc, 'guia-viaje-mundo.pdf', edition);setNotice('Guía descargada (PDF).');
     }catch(e){setNotice('Error: '+String((e as Error).message));}finally{setBusy(false);}
   }
-  return <div className="giftPanel"><p>{COUNTRIES.length} países con bandera, capital y continente.</p><button className="ctaButton" disabled={busy} onClick={dl}>{busy?'Generando…':edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
+  return <div className="giftPanel"><p>{COUNTRIES.length} países con bandera, capital y continente.</p><button className="ctaButton" disabled={busy} onClick={dl}>{busy?'Generando…':freeAccess || edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
 }
 
 export function LoveStoryBook(){
@@ -79,7 +80,7 @@ export function LoveStoryBook(){
     <label>Fotos (hasta 20)<input type="file" accept={shopPhotoTypes} multiple onChange={e=>onPhotos(e.target.files)}/></label>
     <label>Su historia<textarea rows={4} value={text} onChange={e=>setText(e.target.value.slice(0,2000))}/></label>
     <p className="giftHint">{photos.length} fotos cargadas.</p>
-    <button className="ctaButton" disabled={busy} onClick={dl}>{busy?'Generando…':edition ? 'Descargar libro PDF' : 'Descargar libro PDF (muestra)'}</button>
+    <button className="ctaButton" disabled={busy} onClick={dl}>{busy?'Generando…':freeAccess || edition ? 'Descargar libro PDF' : 'Descargar libro PDF (muestra)'}</button>
     {notice?<p className="giftHint">{notice}</p>:null}
     <p className="giftHint">Tus fotos se procesan solo en tu navegador; no se suben a ningún servidor.</p>
   </div>;

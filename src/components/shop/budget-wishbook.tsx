@@ -1,4 +1,5 @@
 'use client';
+import { freeAccess } from '@/lib/features/free-access';
 import { saveEditionPdf, usePurchasedEdition } from './purchased-edition';
 import { useState } from 'react';
 import { jsPDF } from 'jspdf';
@@ -40,7 +41,7 @@ export function BudgetTemplate(){
   }
   return <div className="giftPanel">
     <p>Plantilla de presupuesto mensual con categorías y columnas de seguimiento.</p>
-    <button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>
+    <button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':freeAccess || edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>
     {notice?<p className="giftHint">{notice}</p>:null}
   </div>;
 }
@@ -105,7 +106,7 @@ export function WishBook(){
   }
   return <div className="giftPanel">
     <p>{WISH_PROMPTS.length} preguntas de reflexión y metas para parejas.</p>
-    <button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>
+    <button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':freeAccess || edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>
     {notice?<p className="giftHint">{notice}</p>:null}
   </div>;
 }

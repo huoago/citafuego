@@ -1,3 +1,5 @@
+import { freeAccess } from '@/lib/features/free-access';
+import { buildAstroPdf } from '@/lib/astro/report-pdf';
 import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { isAstroProduct } from '@/lib/astro/report-catalog';
@@ -39,9 +41,18 @@ export async function POST(request: Request, {params}: {params:Promise<{sku:stri
     return {fields,report:buildPaidReport(sku,fields)};
   };
   if(!order) {
-    if(download||existing) return error('payment_required',403);
+    if(existing || (download && !freeAccess)) return error('payment_required',403);
     try {
       const {report,fields}=build();
+      if (freeAccess) {
+        if (download) {
+          const { title, subtitle, sections, slug } = report.report;
+          const pdf = await buildAstroPdf(title, subtitle, sections, { wheel: report.wheel });
+          return new Response(pdf, { headers: { ...headers, 'Content-Type': 'application/pdf',
+            'Content-Disposition': `attachment; filename="citafuego-${slug}.pdf"` } });
+        }
+        return Response.json({ report: report.report, fields }, { headers });
+      }
       const price = (await getDigitalPrices())[sku];
       const amount = price?.amountMinor ?? SHOP_PRODUCTS.find(product => product.sku === sku)?.priceMinor ?? 0;
       const payment = price?.active !== false ? await shopPaymentOptions([sku], amount) : null;

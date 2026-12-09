@@ -23,6 +23,7 @@ export const giftsApi={
   getPublic:(slug:string)=>rpc<GiftPublic>('gift_get_public',{p_slug:slug}),
   paidEditions:(project:string, token:string)=>rpc<{sku:string;id:string}[]>('gift_get_paid_editions',{p_project:project,p_token:token}),
   getPaidTheme:(slug:string)=>rpc<string|null>('gift_get_paid_theme',{p_slug:slug}),
+  setFreeTheme:(project:string, token:string, theme:string)=>rpc<boolean>('gift_set_free_theme',{p_project:project,p_token:token,p_theme:theme}),
   setPaidTheme:(project:string, token:string, theme:string)=>rpc<boolean>('gift_set_paid_theme',{p_project:project,p_token:token,p_theme:theme}),
   viewUnlocked:(slug:string)=>rpc<{found:boolean;messages?:GiftMessage[]}>('gift_view_unlocked',{p_slug:slug}),
   submitMessage:(args:{p_slug:string;p_position:number;p_nickname:string;p_body:string;p_anonymous?:boolean;p_sticker?:string;p_session?:string;p_language?:string})=>

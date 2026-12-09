@@ -1,4 +1,3 @@
-import { GiftAdSlot } from '@/components/gifts/gift-ad-slot';
 import Link from 'next/link';
 import { InterfaceTile } from '@/components/interface/tile';
 import { InterfaceIcon, type InterfaceIconName } from '@/components/interface/icon';
@@ -54,7 +53,7 @@ const groups: { id: keyof typeof groupCopy; tools: Tool[] }[] = [
 export default function AstroHome() {
   return <main className="legalPage astroPage publicShowcase editorialDirectory">
     <InteriorIntro title={astroBack} description={{es:'Calendario astronómico y herramientas culturales. Consulta avances gratis y compra informes PDF completos.',en:'Astronomy and cultural tools. Preview reports for free and purchase complete PDFs.',pt:'Calendário astronômico e ferramentas culturais. Veja a prévia gratuita e compre relatórios PDF completos.',zh:'天象与传统文化工具免费体验。个性化报告可先看部分内容，付款后下载完整 PDF。'}}/>
-    <GiftAdSlot slotKey="astro" showVacancy={false}/>
+
     <nav className="editorialCategoryNav" aria-label="Categorías de astrología">
       <Link href="#lecturas"><InterfaceIcon name="cards"/><SiteText copy={groupCopy.lecturas}/></Link>
       <Link href="#informes"><InterfaceIcon name="file"/><SiteText copy={groupCopy.informes}/></Link>

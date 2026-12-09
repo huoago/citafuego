@@ -1,4 +1,4 @@
-import { GiftAdSlot } from '@/components/gifts/gift-ad-slot';
+import { freeAccess } from '@/lib/features/free-access';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { publicMetadata, absoluteUrl } from '@/lib/seo';
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
 type Template={id:string;kind:string;label:Record<string,string>;description:Record<string,string>;defaultSlots:number;isPremium:boolean;themeCss:string};
 
 export default async function GiftsCenterPage(){
-  const [prices, payment]=await Promise.all([giftPriceOffers(),getGiftCheckoutConfiguration().catch(()=>null)]);
+  const [prices, payment]=freeAccess ? [[],null] as const : await Promise.all([giftPriceOffers(),getGiftCheckoutConfiguration().catch(()=>null)]);
   const enabled=payment?.live ? prices.filter(offer=>giftCheckoutEnabled(offer.sku)&&offer.sellable) : [];
   const supabase=await createClient();
   const {data}=await supabase.rpc('gift_list_templates');
@@ -48,7 +48,7 @@ export default async function GiftsCenterPage(){
       <p>Crea un regalo, comparte un enlace y deja que las personas que quieres dejen mensajes secretos. Cada uno se abre en la fecha que tú eliges.</p>
       <div className="marketingActions"><Link className="ctaButton" href="/gifts/crear">Crear mi regalo gratis</Link><Link className="ghostButton" href="/events">Calendario de eventos</Link></div>
     </header>
-    <GiftAdSlot slotKey="gifts-hub" showVacancy={false}/>
+
     <GiftsToolMatrix />
     <CreativeLinks />
     <p><Link href="/gifts/temas">Ver muestras de temas y regalos</Link></p>
@@ -70,7 +70,7 @@ export default async function GiftsCenterPage(){
       <li><strong>Abre los mensajes</strong> al instante, uno por día o todos juntos en la fecha elegida, según la plantilla.</li>
     </ol>
     <h2>Preguntas frecuentes</h2>
-    <p><strong>¿Es gratis?</strong> Sí: crear, compartir, escribir y desbloquear es 100% gratis y sin registro. {enabled.length > 0 && <> Complementos con Yape: {enabled.map(({ name, amountMinor }) =>
+    <p><strong>¿Es gratis?</strong> Sí: crear, compartir, escribir y desbloquear es 100% gratis y sin registro. {freeAccess && 'Los temas, el póster dorado y el álbum HD también son gratis.'} {enabled.length > 0 && <> Complementos con Yape: {enabled.map(({ name, amountMinor }) =>
       `${name} ${formatGiftPrice(amountMinor)}`).join(', ')}.</>}</p>
     <p><strong>¿Mis amigos necesitan cuenta?</strong> No. Solo abren el enlace y escriben su mensaje.</p>
     <p><strong>¿Pueden leer los mensajes antes de tiempo?</strong> El calendario entrega los mensajes cuando llega su fecha de desbloqueo, incluso para quien creó el regalo.</p>
