@@ -108,9 +108,42 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
   for(const x of [-.9,.9])part(board,box,black,x,.43,0,.07,.85,.13);
   const rooms=new THREE.Group();scene.add(rooms);
   const roomTargets:THREE.Mesh[]=[];
-  const roomMaterials=studioColors.map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.55,transparent:true,opacity:.19}));
-  for(let i=0;i<6;i++){const x=(i%3-1)*2.65,z=Math.floor(i/3)*2.5-1.25;roomTargets.push(part(rooms,box,roomMaterials[i],x,.035,z,2.35,.08,2.18));const border=new THREE.MeshStandardMaterial({color:studioColors[i],roughness:.52});for(const side of [-1,1]){part(rooms,box,border,x+side*1.14,.08,z,.035,.045,2.10);part(rooms,box,border,x,.08,z+side*1.05,2.30,.045,.035);}part(rooms,box,deskMat,x,.54,z-.69,1.24,.08,.48);for(const dx of [-.49,.49])part(rooms,box,deskMat,x+dx,.29,z-.69,.08,.49,.36);part(rooms,box,black,x,.77,z-.77,.64,.34,.06);part(rooms,box,glow,x,.77,z-.728,.50,.22,.02);part(rooms,box,border,x-.85,.21,z+.78,.29,.35,.29);}
-  part(rooms,box,deskMat,0,.05,0,5.6,.07,.12);
+  const roomPositions=[{x:0,z:0,w:2.9,h:2.6},{x:-3.6,z:-1.0,w:2.5,h:2.15},{x:0,z:-3.3,w:2.5,h:2.15},{x:3.6,z:-1.0,w:2.5,h:2.15},{x:-2.5,z:3.0,w:2.5,h:2.15},{x:2.5,z:3.0,w:2.5,h:2.15}];
+  const edgeColors=[0xffc66b,0x9ddcc4,0x99c9fa,0xf3d68e,0xe9a78c,0xb9a3fa];
+  const roomEdges:THREE.MeshBasicMaterial[]=[];
+  const roomSurface=new THREE.MeshStandardMaterial({color:0x202733,roughness:.82,metalness:.12,envMapIntensity:.38});
+  const corridorSurface=new THREE.MeshBasicMaterial({color:0x313846});
+  const corridorEdge=new THREE.MeshBasicMaterial({color:0xbfa674});
+  const roomDesk=new THREE.MeshStandardMaterial({color:0x667382,roughness:.55,metalness:.25});
+  const roomGrid=new THREE.GridHelper(24,48,0x35404c,0x26303e);roomGrid.position.y=.012;rooms.add(roomGrid);
+  function rounded(path:THREE.Path,w:number,h:number,r:number){
+    const x=-w/2,y=-h/2;
+    path.moveTo(x+r,y);path.lineTo(x+w-r,y);path.quadraticCurveTo(x+w,y,x+w,y+r);path.lineTo(x+w,y+h-r);path.quadraticCurveTo(x+w,y+h,x+w-r,y+h);path.lineTo(x+r,y+h);path.quadraticCurveTo(x,y+h,x,y+h-r);path.lineTo(x,y+r);path.quadraticCurveTo(x,y,x+r,y);path.closePath();
+  }
+  const rootRoom=roomPositions[0];
+  for(let i=1;i<roomPositions.length;i++){
+    const p=roomPositions[i],dx=p.x-rootRoom.x,dz=p.z-rootRoom.z,len=Math.hypot(dx,dz);
+    const corridor=new THREE.Group();corridor.position.set(dx*.5,.025,dz*.5);corridor.rotation.y=Math.atan2(dx,dz);rooms.add(corridor);
+    part(corridor,box,corridorEdge,0,0,0,.66,.045,len+.08);
+    part(corridor,box,corridorSurface,0,.026,0,.55,.024,len+.08);
+    for(let j=1;j<4;j++)part(corridor,sphere,glow,0,.055,(j/4-.5)*len,.033,.018,.033);
+    batch(corridor);
+  }
+  for(let i=0;i<6;i++){
+    const {x,z,w,h}=roomPositions[i];const shape=new THREE.Shape();rounded(shape,w,h,.29);
+    const geometry=new THREE.ShapeGeometry(shape,software?6:12);geometry.rotateX(-Math.PI/2);
+    const plate=part(rooms,geometry,roomSurface,x,.085,z,1,1,1);roomTargets.push(plate);
+    const outline=new THREE.Shape();rounded(outline,w,h,.29);const hole=new THREE.Path();rounded(hole,w-.085,h-.085,.25);outline.holes.push(hole);
+    const borderGeo=new THREE.ShapeGeometry(outline,software?6:12);borderGeo.rotateX(-Math.PI/2);
+    const edge=new THREE.MeshBasicMaterial({color:edgeColors[i]});roomEdges.push(edge);part(rooms,borderGeo,edge,x,.10,z,1,1,1);
+    const glowOutline=new THREE.Shape();rounded(glowOutline,w+.14,h+.14,.36);const glowHole=new THREE.Path();rounded(glowHole,w-.025,h-.025,.27);glowOutline.holes.push(glowHole);
+    const glowGeo=new THREE.ShapeGeometry(glowOutline,6);glowGeo.rotateX(-Math.PI/2);
+    part(rooms,glowGeo,new THREE.MeshBasicMaterial({color:edgeColors[i],transparent:true,opacity:.12,depthWrite:false}),x,.101,z,1,1,1);
+    part(rooms,box,roomDesk,x,.54,z-.62,1.20,.08,.46);
+    for(const dx of [-.48,.48])part(rooms,box,roomDesk,x+dx,.30,z-.62,.08,.48,.34);
+    part(rooms,box,black,x,.77,z-.71,.64,.34,.06);part(rooms,box,glow,x,.77,z-.668,.50,.22,.02);
+    part(rooms,sphere,edge,x-w*.36,.13,z+h*.33,.085,.045,.085);
+  }
   // Static geometries can be removed from every visible render's draw-call list.
   batch(rooms,new Set<THREE.Object3D>(roomTargets));batch(board,new Set<THREE.Object3D>(ticks));screenCards.children.forEach(card=>batch(card));
   const count=700,positions=new Float32Array(count*3);
@@ -152,12 +185,14 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
     // Frame the actors against the actual available horizontal field of view.
     const halfFov=Math.tan(THREE.MathUtils.degToRad(camera.fov*.5));
     const groupDepth=(width:number,min:number)=>Math.max(min,width/(2*halfFov*camera.aspect));
-    const tx=iso?5.9:m==='automation'?.65:0,ty=iso?8.3:hero?2.95:customGroup?2.35:wide?2.6:m==='automation'?2.45:2.1;
-    const tz=iso?8.1*fit:customGroup?groupDepth(8.05,7.4)+1.0:hero?groupDepth(8.5,6.9):wide?groupDepth(9.2,7.4):m==='automation'?groupDepth(4.0,5.45):5.8*fit;
+    const isoFit=Math.max(1,1.36/camera.aspect);
+    const tx=iso?6.8*isoFit:m==='automation'?.65:0,ty=iso?12.5*isoFit:hero?2.95:customGroup?2.35:wide?2.6:m==='automation'?2.45:2.1;
+    const tz=iso?12.5*isoFit:customGroup?groupDepth(8.05,7.4)+1.0:hero?groupDepth(8.5,6.9):wide?groupDepth(9.2,7.4):m==='automation'?groupDepth(4.0,5.45):5.8*fit;
     target.set(tx+(motion.matches?0:pointer.x*.42),ty+(motion.matches?0:pointer.y*.24),tz);camera.position.lerp(target,motion.matches||firstFrame?1:.075);
     look.lerp(lookTarget.set(m==='automation'?.1:0,iso?0:m==='automation'?1.05:.92,0),motion.matches||firstFrame?1:.1);camera.lookAt(look);
-    (scene.background as THREE.Color).lerp(bg.set(hero?0x101528:0xf6f6f5),firstFrame||motion.matches?1:.09);
-    stars.visible=hero;floor.visible=true;rooms.visible=iso;board.visible=boardMode;
+    (scene.background as THREE.Color).lerp(bg.set(iso?0x121923:hero?0x101528:0xf6f6f5),firstFrame||motion.matches?1:.09);
+    stars.visible=hero;floor.visible=!iso;rooms.visible=iso;board.visible=boardMode;
+    if(iso)roomEdges.forEach((edge,i)=>edge.color.set(i===s.room?0xffe4a6:edgeColors[i]));
     desks.visible=hero||m==='automation'||m==='creative'||m==='desk';desksList.forEach((d,i)=>{d.visible=hero||i===1;d.position.x=hero?(i*2-2.5)*1.30:(i-1)*2.2;d.position.z=hero?1.30:.20;d.scale.setScalar(hero?.66:1);const monitor=d.getObjectByName('workstation-monitor');if(monitor)monitor.visible=!(m==='automation'&&i===1);});
     if(m==='automation'){
       desksList[0].visible=true;desksList[0].position.set(-1.45,0,-1.12);desksList[0].scale.setScalar(.79);desksList[0].rotation.y=.24;
@@ -183,12 +218,12 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
         if(i===selected)z+=.30;
       }
       if(hero){x=(i-2.5)*1.30;z=i%2===0?.38:1.05;}
-      if(iso){x=(index%3-1)*2.65;z=Math.floor(index/3)*2.5-1.25;}
+      if(iso){x=roomPositions[index].x;z=roomPositions[index].z+.27;}
       if(boardMode){x=1.6;z=.3;}
       if(m==='automation'){x=i===0?.75:-1.38;z=i===0?.88:-1.86;}
       if(m==='desk'){x=.85;z=.48;}
       robot.root.position.lerp(robotTarget.set(x,0,z),motion.matches||firstFrame?1:.13);
-      const scale=iso?.76:customGroup?(i===selected?1.10:i%2===0?.92:1.02):custom?1.22:hero?.98:m==='automation'?(i===1?.80:1.35):1;
+      const scale=iso?.67:customGroup?(i===selected?1.10:i%2===0?.92:1.02):custom?1.22:hero?.98:m==='automation'?(i===1?.80:1.35):1;
       robot.root.scale.lerp(scaleTarget.setScalar(scale),motion.matches||firstFrame?1:.12);
       robot.root.rotation.y=(m==='automation'?.24:0)+(customGroup?(i<selected?.11:i>selected?-.11:0):0)+(motion.matches?0:Math.sin(t*.72+i)*.08+pointer.x*.22);
       robot.body.position.y=motion.matches?0:Math.sin(t*1.65+i*.8)*.035+.04;
