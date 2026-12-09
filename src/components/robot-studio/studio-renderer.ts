@@ -62,9 +62,11 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
   function desk(x:number,z:number){const g=new THREE.Group();g.position.set(x,0,z);desks.add(g);part(g,box,deskMat,0,.7,0,1.35,.12,.76);for(const dx of [-.53,.53])part(g,box,deskMat,dx,.35,0,.09,.7,.56);
     part(g,box,black,0,1.11,-.1,.75,.43,.08);part(g,box,deskMat,0,.92,-.1,.12,.3,.09);part(g,box,glow,0,1.11,-.049,.59,.29,.014);return g;}
   const desksList=[desk(-2.2,.2),desk(0,.2),desk(2.2,.2)];
-  const keyboard=new THREE.Group();desksList[1].add(keyboard);keyboard.position.set(0,.782,.2);
-  part(keyboard,box,black,0,0,0,.56,.035,.18);
-  for(let row=0;row<3;row++)for(let col=0;col<10;col++)part(keyboard,box,deskMat,(col-4.5)*.05,.025,(row-1)*.048,.037,.015,.034);
+  for(const workstation of desksList){
+    const keyboard=new THREE.Group();workstation.add(keyboard);keyboard.position.set(0,.782,.19);
+    part(keyboard,box,deskMat,0,0,0,.56,.035,.18);
+    for(let row=0;row<3;row++)for(let col=0;col<10;col++)part(keyboard,box,black,(col-4.5)*.05,.025,(row-1)*.048,.034,.009,.029);
+  }
   const screenCards=new THREE.Group();scene.add(screenCards);
   for(let i=0;i<3;i++){const card=new THREE.Group();screenCards.add(card);card.position.set(-.92+i*.92,1.86+i%2*.25,-.28);part(card,box,new THREE.MeshPhysicalMaterial({color:0xf5f7ff,roughness:.19,transparent:true,opacity:.86,clearcoat:1}),0,0,0,.78,.46,.045);part(card,box,black,-.11,.125,.03,.44,.036,.01);for(let r=0;r<3;r++)part(card,box,i===1?green:glow,-.05,-.025-r*.075,.031,.53-r*.10,.025,.012);}
   const ticks:THREE.Mesh[]=[];
@@ -96,20 +98,27 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
     if(dead||!visible)return;frame=requestAnimationFrame(draw);const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(!motion.matches)t+=dt;
     const s=read(),m=s.mode,wide=m==='hero'||m==='team',iso=m==='rooms',hero=m==='hero',custom=m==='custom',pair=m==='review'||m==='cta',boardMode=m==='whiteboard';
     const selected=s.customIndex??0,customGroup=custom&&camera.aspect>=1.18;
-    const active=wide||iso||customGroup?[0,1,2,3,4,5]:pair?[1,3]:custom?[selected]:m==='creative'?[4,2]:m==='desk'?[4]:[0];
+    const active=wide||iso||customGroup?[0,1,2,3,4,5]:pair?[1,3]:custom?[selected]:m==='creative'?[4,2]:m==='automation'?[0,1]:m==='desk'?[4]:[0];
     const fit=Math.max(1,1.26/camera.aspect);
     // Frame the actors against the actual available horizontal field of view.
     const halfFov=Math.tan(THREE.MathUtils.degToRad(camera.fov*.5));
     const groupDepth=(width:number,min:number)=>Math.max(min,width/(2*halfFov*camera.aspect));
-    const tx=iso?5.9:0,ty=iso?8.3:hero?2.95:customGroup?2.35:wide?2.6:2.1;
-    const tz=iso?8.1*fit:customGroup?groupDepth(8.05,7.4)+1.0:hero?groupDepth(8.5,6.9):wide?groupDepth(9.2,7.4):5.8*fit;
+    const tx=iso?5.9:m==='automation'?1.05:0,ty=iso?8.3:hero?2.95:customGroup?2.35:wide?2.6:m==='automation'?2.65:2.1;
+    const tz=iso?8.1*fit:customGroup?groupDepth(8.05,7.4)+1.0:hero?groupDepth(8.5,6.9):wide?groupDepth(9.2,7.4):m==='automation'?groupDepth(4.7,6.4):5.8*fit;
     target.set(tx+pointer.x*.42,ty+pointer.y*.24,tz);camera.position.lerp(target,motion.matches||firstFrame?1:.075);
     look.lerp(lookTarget.set(0,iso?0:.92,0),motion.matches||firstFrame?1:.1);camera.lookAt(look);
     (scene.background as THREE.Color).lerp(bg.set(hero?0x101528:0xf6f6f5),firstFrame||motion.matches?1:.09);
     stars.visible=hero;floor.visible=true;rooms.visible=iso;board.visible=boardMode;
     desks.visible=hero||m==='automation'||m==='creative'||m==='desk';desksList.forEach((d,i)=>{d.visible=hero||i===1;d.position.x=hero?(i*2-2.5)*1.30:(i-1)*2.2;d.position.z=hero?1.30:.20;d.scale.setScalar(hero?.66:1);});
+    if(m==='automation'){
+      desksList[0].visible=true;desksList[0].position.set(-1.45,0,-1.12);desksList[0].scale.setScalar(.79);desksList[0].rotation.y=.24;
+      desksList[1].position.set(.72,0,1.14);desksList[1].rotation.y=.24;
+    }else desksList.forEach(d=>{d.rotation.y=0;});
     screenCards.visible=m==='automation'||m==='creative'||m==='desk';
-    screenCards.children.forEach((card,i)=>{card.position.y=1.86+i%2*.25+(motion.matches?0:Math.sin(t*1.3+i)*.06);card.rotation.y=motion.matches?0:Math.sin(t*.8+i)*.08;});
+    screenCards.children.forEach((card,i)=>{
+      card.position.set(m==='automation'?-1.55+i*.66:-.92+i*.92,1.86+i%2*.25+(motion.matches?0:Math.sin(t*1.3+i)*.06),m==='automation'?-1.05:-.28);
+      card.rotation.y=motion.matches?0:Math.sin(t*.8+i)*.08;
+    });
     ticks.forEach((tick,i)=>{tick.visible=motion.matches||Math.floor(t/1.3)%6>=i;});
     if(hero&&!motion.matches){for(let i=0;i<count;i++){positions[i*3+2]+=dt*6;if(positions[i*3+2]>8)positions[i*3+2]-=66;}starGeo.attributes.position.needsUpdate=true;}
     robots.forEach((robot,i)=>{
@@ -127,11 +136,12 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
       if(hero){x=(i-2.5)*1.30;z=i%2===0?.38:1.05;}
       if(iso){x=(index%3-1)*2.65;z=Math.floor(index/3)*2.5-1.25;}
       if(boardMode){x=1.6;z=.3;}
-      if(m==='automation'||m==='desk'){x=.85;z=.48;}
+      if(m==='automation'){x=i===0?.80:-1.38;z=i===0?.20:-1.86;}
+      if(m==='desk'){x=.85;z=.48;}
       robot.root.position.lerp(robotTarget.set(x,0,z),motion.matches||firstFrame?1:.13);
-      const scale=iso?.76:customGroup?(i===selected?1.10:i%2===0?.92:1.02):custom?1.22:hero?.98:1;
+      const scale=iso?.76:customGroup?(i===selected?1.10:i%2===0?.92:1.02):custom?1.22:hero?.98:m==='automation'&&i===1?.80:1;
       robot.root.scale.lerp(scaleTarget.setScalar(scale),motion.matches||firstFrame?1:.12);
-      robot.root.rotation.y=(customGroup?(i<selected?.11:i>selected?-.11:0):0)+(motion.matches?0:Math.sin(t*.72+i)*.08+pointer.x*.22);
+      robot.root.rotation.y=(m==='automation'?.24:0)+(customGroup?(i<selected?.11:i>selected?-.11:0):0)+(motion.matches?0:Math.sin(t*.72+i)*.08+pointer.x*.22);
       robot.body.position.y=motion.matches?0:Math.sin(t*1.65+i*.8)*.035+.04;
       robot.head.rotation.x=!motion.matches&&m==='review'&&s.approved?Math.sin(t*5)*.14:0;
       robot.head.rotation.y=motion.matches?0:Math.sin(t*.85+i)*.08;
@@ -148,6 +158,7 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
       robot.shade.emissive.set(iso&&s.room===i?studioColors[i]:0x000000);robot.shade.emissiveIntensity=.28;
     });
     renderer.render(scene,camera);
+    if(host.dataset.renderedMode!==m)host.dataset.renderedMode=m;
     if(firstFrame){firstFrame=false;onReady?.();}
   }
   camera.position.set(0,2.7,10.9);
