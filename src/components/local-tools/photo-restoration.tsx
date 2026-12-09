@@ -4,11 +4,12 @@ import {useEffect,useRef,useState} from 'react';
 import type {RestoreOptions} from '../../../public/restore-engine.mjs';
 import styles from './photo-restoration.module.css';
 
-type Preset='auto'|'portrait'|'damage'|'mono';
+type Preset='auto'|'portrait'|'damage'|'mono'|'neural';
 const presets:Record<Preset,{label:string;description:string;options:RestoreOptions}>={
  auto:{label:'Automática',description:'Contraste, ruido y reparación de marcas estrechas.',options:{damage:.65,detail:.55,tone:.55,denoise:.6}},
  portrait:{label:'Retrato fiel',description:'Mejora suave que conserva los rasgos existentes; no reconstruye caras.',options:{damage:0,detail:.45,tone:.4,denoise:.6}},
  damage:{label:'Polvo y rayas',description:'Detecta marcas aisladas y rayas finas sobre regiones uniformes.',options:{damage:1,detail:.4,tone:.35,denoise:.6}},
+ neural:{label:'Red neuronal local · experimental',description:'Modelo propio entrenado para reducir ruido; no reconstruye rostros.',options:{neural:true,damage:0,detail:.22,tone:.25,denoise:.85}},
  mono:{label:'Blanco y negro',description:'Recupera el contraste y elimina dominantes de color.',options:{damage:.55,detail:.6,tone:.65,denoise:.5,monochrome:true}},
 };
 type Session={active:boolean;ticket:number;worker:Worker|null};
@@ -68,7 +69,7 @@ export function PhotoRestoration(){
  {busy&&<><progress aria-label="Progreso de restauración" value={progress} max={100}/><button type="button" onClick={cancel}>Cancelar</button></>}
  {result&&<a className={styles.primary} href={result} download="citafuego-foto-restaurada.jpg">Descargar resultado</a>}
  <p className={styles.notice} role="status">{notice}</p>
- <p className={styles.help}>Motor de procesamiento de imagen, no IA generativa. No inventa rasgos faciales ni recupera zonas perdidas. Algunas rayas anchas o detalles reales pueden confundirse con daños; usa Retrato fiel para minimizar cambios.</p>
+ <p className={styles.help}>Motor de procesamiento de imagen con modo neuronal experimental. No es IA generativa. No inventa rasgos faciales ni recupera zonas perdidas. Algunas rayas anchas o detalles reales pueden confundirse con daños; usa Retrato fiel para minimizar cambios.</p>
  <a href="/gifts/historia">Usar la foto en Nuestra historia ↗</a></div>
  <div className={styles.stage}>{original?<div className={styles.compare}><img src={original} alt="Fotografía original"/>{result&&<img className={styles.after} src={result} alt="Fotografía mejorada" style={{clipPath:'inset(0 0 0 '+split+'%)'}}/>}{result&&<div className={styles.division} style={{left:split+'%'}}/>}<span>ANTES</span>{result&&<span>DESPUÉS</span>}</div>:<div className={styles.empty}>♡<p>Tu recuerdo empieza aquí</p><small>JPG · PNG · WEBP</small></div>}{result&&<label>Comparar antes y después<input aria-label="Comparar antes y después" type="range" min="0" max="100" value={split} onChange={e=>setSplit(Number(e.target.value))}/><small>CitaFuego Restore · {dimensions}</small></label>}</div></div>
  </section>;
