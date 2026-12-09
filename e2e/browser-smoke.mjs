@@ -383,11 +383,15 @@ try{
   await dial.press('ArrowRight');
   expect(await stagePose.getAttribute('style') !== initialPose, 'keyboard rotation did not move the zodiac scene');
   await dial.getByRole('button',{name:'Seleccionar Leo',exact:true}).click();
+  await dial.locator('button[aria-label="Seleccionar Leo"][aria-pressed="true"]').waitFor();
   expect(await featuredAstro.getByRole('link',{name:/Ver signo/}).getAttribute('href') === '/astro/signos/leo', 'sign selection did not resolve to its own page');
   const planner=page.locator('[data-scene="book"]');
   await planner.getByRole('button',{name:'Pasar la página en escena'}).click();
+  await planner.locator('[data-page="2"]').waitFor();
   expect(await planner.getByRole('link',{name:/Abrir producto/}).getAttribute('href') === '/shop/calendario-personalizado', 'the scene did not turn the planner page');
-  await page.locator('[data-scene="converter"]').getByRole('button',{name:'Seleccionar PDF',exact:true}).click();
+  const converter=page.locator('[data-scene="converter"]');
+  await converter.getByRole('button',{name:'Seleccionar PDF',exact:true}).click();
+  await converter.locator('button[aria-label="Seleccionar PDF"][aria-pressed="true"]').waitFor();
   expect(await page.getByRole('link',{name:/Usar herramienta/}).getAttribute('href') === '/tools/pdf', 'converter selection lost its actual tool');
   const adminMetrics = await page.request.get(base+'/api/admin/observatory');
   expect(adminMetrics.status() === 401, 'unauthenticated admin metrics were exposed');

@@ -115,10 +115,11 @@
 .galleryArt i:nth-child(2){transform:translate(30%,32%);background:#fff3}
 .galleryArt b{z-index:1;text-shadow:0 5px 15px #78336363}
 
-.viewport .orbitPin:active,.viewport .crystalPin:active{transform:translate(-50%,-50%) rotate(var(--orbit-counter)) scale(.97)}
-.viewport .planner:active{transform:rotateX(14deg) rotateZ(-9deg)}
-.viewport .galleryCard:active{transform:translateX(calc(var(--offset) * 54%)) translateZ(-78px) rotateY(calc(var(--offset) * -23deg))}
-.viewport .galleryCard[aria-pressed=true]:active{transform:translateZ(50px)}
+.viewport :is(.orbitPin,.crystalPin):is(:hover,:active){transform:translate(-50%,-50%) rotate(var(--orbit-counter))!important}
+.viewport .planner:is(:hover,:active){transform:rotateX(14deg) rotateZ(-9deg)!important}
+.viewport .galleryCard:is(:hover,:active){transform:translateX(calc(var(--offset) * 54%)) translateZ(-78px) rotateY(calc(var(--offset) * -23deg))!important}
+.viewport .galleryCard[aria-pressed=true]:is(:hover,:active){transform:translateZ(50px)!important}
+.viewport .deviceKeys button:is(:hover,:active){transform:none!important}
 .viewport :is(.orbitPin,.crystalPin,.galleryCard)>span{pointer-events:none}
 
 @media(max-width:675px){
