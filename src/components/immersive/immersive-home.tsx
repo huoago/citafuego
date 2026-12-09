@@ -29,7 +29,7 @@ export function ImmersiveHome() {
     <section className={styles.hero} aria-labelledby="home-priorities">
       <div className={styles.heroCopy}>
         <div className={styles.heroMark}><InterfaceIcon name="sun"/> CitaFuego</div>
-        <h1 id="home-priorities"><SiteText copy={homePrioritiesCopy.titleStart}/>{' '}<em><SiteText copy={homePrioritiesCopy.titleEnd}/></em></h1>
+        <h2 id="home-priorities"><SiteText copy={homePrioritiesCopy.titleStart}/>{' '}<em><SiteText copy={homePrioritiesCopy.titleEnd}/></em></h2>
         <p>Consulta tu carta astral, crea una agenda y usa herramientas gratuitas para el día a día.</p>
         <div className={styles.heroActions}>
           <Link href="#astro-destacados" className={styles.primary}>Explorar el zodiaco <InterfaceIcon name="right"/></Link>

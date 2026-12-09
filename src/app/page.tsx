@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-html-link-for-pages */
+import {LiquidHome} from '@/components/liquid-home/liquid-home';
 import {ImmersiveHome} from '@/components/immersive/immersive-home';
 import {HomeDirectoryEnhancements} from '@/components/public/HomeDirectoryEnhancements';
 import {GoogleContinueLink} from '@/components/auth/google-continue-link';
@@ -8,6 +9,7 @@ import {CreativeLinks} from '@/components/gifts/creative-links';
 import {publicMetadata} from '@/lib/seo';
 import type {Metadata} from 'next';
 import './immersive-fonts.css';
+import './liquid-home-chrome.css';
 import styles from './home.module.css';
 
 export const metadata:Metadata=publicMetadata({
@@ -22,7 +24,8 @@ const districtLinks=[
 ] as const;
 
 export default function LandingPage(){
-  return <main className={`${styles.page} publicShowcase`} data-home-page>
+  return <main className={`${styles.page} publicShowcase`} data-home-page data-liquid-home>
+    <LiquidHome/>
     <ImmersiveHome/>
     <div className={`${styles.shell} homeShowcaseContent`}>
       <GiftsToolMatrix/>
@@ -71,7 +74,7 @@ export default function LandingPage(){
     </div>
 
     <footer className={`${styles.footer} editorialFooter`}>
-      <div><strong>🔥 CitaFuego</strong><span>Contenido y comunidad solo para mayores de 18 años.</span></div>
+      <div><strong>© CitaFuego</strong><span>Contenido y comunidad para mayores de 18 años.</span></div>
       <nav><a href="/terminos">Términos</a><a href="/privacidad">Privacidad</a><a href="/community-guidelines">Comunidad</a><a href="/safety">Seguridad</a><a href="/reembolsos">Reembolsos</a><a href="/cookies">Cookies</a><a href="/libro-de-reclamaciones">Reclamaciones</a></nav>
     </footer>
   </main>;

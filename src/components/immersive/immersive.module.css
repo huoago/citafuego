@@ -42,8 +42,8 @@
 .heroMark {display:inline-flex;gap:.55rem;align-items:center;color:#795136;font-weight:750;letter-spacing:.04em;font-size:.91rem;}
 .heroMark svg {width:1.2rem;height:1.2rem;}
 .universe h1,.universe h2,.signPage h1,.signPage h2 {font-family:var(--serif,'Cormorant Garamond Variable',Georgia,serif);font-weight:590;letter-spacing:-.041em;color:var(--ink,#29211e);margin:0;line-height:.94;}
-.hero h1 {font-size:clamp(3.75rem,6.8vw,7.3rem); margin:.31em 0 .23em;max-width:10ch;text-wrap:balance;}
-.hero h1 em {font-weight:550;font-style:italic;color:#795137;}
+.hero h2 {font-size:clamp(3.75rem,6.8vw,7.3rem); margin:.31em 0 .23em;max-width:10ch;text-wrap:balance;}
+.hero h2 em {font-weight:550;font-style:italic;color:#795137;}
 .universe p {color:var(--body);font-size:clamp(.97rem,1.12vw,1.14rem);line-height:1.62;margin:0;max-width:39ch;}
 .heroActions {display:flex;flex-wrap:wrap;align-items:center;gap:.7rem;margin-top:30px;}
 .primary,.secondary {display:inline-flex;align-items:center;justify-content:center;gap:.65rem;padding:.86rem 1.1rem;border:1px solid #d8c6b2;border-radius:999px;color:#473226;font-weight:710;text-decoration:none;font-size:.9rem;transition:background .2s,transform .2s;}
@@ -91,7 +91,7 @@
   .universe{width:calc(100% - 36px);}
   .hero{min-height:0;}
   .heroCopy{padding:38px 0 38px 28px;}
-  .hero h1{font-size:clamp(3.1rem,8vw,5rem);}
+  .hero h2{font-size:clamp(3.1rem,8vw,5rem);}
   .moduleCopy{padding:24px;}
 }
 @media(max-width:675px){
@@ -100,7 +100,7 @@
   .hero{border-radius:18px;margin-top:12px;gap:12px;padding:0;}
   .heroCopy{padding:25px 20px 6px;}
   .heroVisual{padding:0 8px 10px;}
-  .hero h1{max-width:none;font-size:clamp(2.9rem,11vw,4.7rem);}
+  .hero h2{max-width:none;font-size:clamp(2.9rem,11vw,4.7rem);}
   .departments{gap:10px 16px;margin-bottom:25px;padding:20px 0;}
   .departments a{font-size:.77rem;}
   .module:is([data-tone="crystal"],[data-tone="sage"]) .moduleVisual {grid-column:auto;grid-row:auto;}

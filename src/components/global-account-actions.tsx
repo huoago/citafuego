@@ -38,6 +38,7 @@ export function GlobalAccountActions({directoryLinks}:{directoryLinks:typeof lin
   return <nav className="globalSiteActions" aria-label="Acciones de cuenta" data-global-account-actions data-account-state="guest">
     <a href="/guardados" className="globalSiteIconButton" aria-label="Guardados" title="Guardados">♡</a>
     <a data-account-guest href="/registro" className="globalSitePrimaryButton"><SiteText copy={{es:'+ Crear perfil',en:'+ Create profile',pt:'+ Criar perfil',zh:'+ 创建资料'}}/></a>
+    <a data-account-guest href="/iniciar-sesion" className="globalSitePrimaryButton globalLiquidLogin"><SiteText copy={{es:'Iniciar sesión',en:'Sign in',pt:'Entrar',zh:'登录'}}/></a>
     <a data-account-auth hidden href="/perfil" className="globalSitePrimaryButton globalAccountPrimary"><SiteText copy={{es:'Mi perfil',en:'My profile',pt:'Meu perfil',zh:'我的资料'}}/></a>
     <details className="globalSiteMenu"><summary aria-label="Abrir menú">☰</summary><div className="globalSiteMenuPanel">
       <SiteNavLink href="/" icon="home" copy={{es:'Inicio',en:'Home',pt:'Início',zh:'首页'}}/>
@@ -49,6 +50,7 @@ export function GlobalAccountActions({directoryLinks}:{directoryLinks:typeof lin
       <SiteNavLink href="/events" icon="calendar" copy={{es:'Eventos',en:'Events',pt:'Eventos',zh:'活动'}}/>
       <SiteNavLink href="/explorar" icon="compass" copy={{es:'Explorar',en:'Explore',pt:'Explorar',zh:'探索'}}/>
       <SiteNavLink href="/gifts/crear" icon="write" copy={{es:'Crear sorpresa',en:'Create a gift',pt:'Criar surpresa',zh:'制作惊喜'}}/>
+      <a className="globalLiquidMenuLink" href="/gifts/canvas"><SiteText copy={{es:'Estudio',en:'Studio',pt:'Estúdio',zh:'创作工作室'}}/></a>
       <SiteNavLink href="/como-funciona" icon="book" copy={{es:'Cómo funciona',en:'How it works',pt:'Como funciona',zh:'使用说明'}}/>
       <SiteNavLink href="/safety" icon="shield" copy={{es:'Seguridad',en:'Safety',pt:'Segurança',zh:'安全'}}/>
       <SiteNavLink href="/help" icon="help" copy={{es:'Ayuda',en:'Help',pt:'Ajuda',zh:'帮助'}}/>
