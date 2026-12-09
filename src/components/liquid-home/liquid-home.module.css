@@ -88,3 +88,6 @@
 .holidayLink{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 10px;margin-bottom:20px;border:1px solid #c2bfc0;color:#1c1c1d;font-size:.79rem;font-weight:820;text-decoration:none;}
 .holidayLink svg{width:16px;height:16px;}
 .holidayLink:hover{color:#491934;background:#efedef;}
+
+/* Keep the editorial heading inside its own column; never cover the 3D stage. */
+@media(min-width:800px){.copy{container-type:inline-size;min-width:0}.copy :is(h1,h2){font-size:clamp(2.8rem,15.1cqw,7.4rem);letter-spacing:-.077em;white-space:normal;overflow-wrap:normal}.visual{min-width:0;isolation:isolate}}
