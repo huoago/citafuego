@@ -22,7 +22,7 @@ export function MerchantPageView() {
   const last=useRef<string|null>(null);
   useEffect(()=>{
     function report() {
-      const page=path && !path.startsWith('/gifts/historia') ? merchantPage(path) : null;
+      const page=path && !path.startsWith('/gifts/historia') && path!=='/tools/restaurar-fotos' ? merchantPage(path) : null;
       if(!page) {last.current=null;return;}
       if(last.current===page.dimension || analyticsConsent()!=='granted') return;
       last.current=page.dimension;
