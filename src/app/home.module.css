@@ -4,3 +4,6 @@
 
 /* Keep full SEO markup while skipping offscreen layout/paint until needed. */
 .page .shell,.page .footer{content-visibility:auto;contain-intrinsic-size:auto 1000px}.page .footer{contain-intrinsic-size:auto 140px}
+
+/* Keep mobile anchor destinations stable during touch scrolling. */
+@media(max-width:650px){.page .shell,.page .footer{content-visibility:visible;contain-intrinsic-size:none}}
