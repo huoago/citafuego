@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { homeDirectoryCopy } from '@/lib/home-feature-copy';
 import { SiteText } from '@/components/site-language';
 import { InterfaceIcon } from '@/components/interface/icon';
@@ -22,23 +22,34 @@ type Row = {
 
 export function PublicDirectoryPreview() {
   const [rows, setRows] = useState<Row[] | null>(null);
-  const [needsAge, setNeedsAge] = useState(false);
+  const [needsAge, setNeedsAge] = useState(true);
+  const host=useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let active = true;
-    fetch('/api/profiles/public?limit=8', { cache: 'no-store' })
+    const node=host.current;if(!node)return;
+    const controller=new AbortController();
+    const observer=new IntersectionObserver(([entry])=>{
+      if(!entry.isIntersecting)return;
+      observer.disconnect();
+      void fetch('/api/access/age',{cache:'no-store',signal:controller.signal})
+      .then(r=>r.ok?r.json():null)
+      .then((status:{confirmed?:boolean}|null)=>{
+        if(!active||!status?.confirmed)return null;
+        return fetch('/api/profiles/public?limit=8', { cache: 'no-store',signal:controller.signal })
       .then((response) => (response.ok || response.status === 403 ? response.json() : null))
+      })
       .then((data: { profiles?: Row[]; error?: string } | null) => {
         if (active && data?.error === 'age_confirmation_required') setNeedsAge(true);
-        if (active && data && Array.isArray(data.profiles) ) setRows(data.profiles.slice(0, 8));
+        if (active && data && Array.isArray(data.profiles) ) {setRows(data.profiles.slice(0, 8));setNeedsAge(false);}
       })
       .catch(() => null);
-    return () => {
-      active = false;
-    };
+    },{rootMargin:'200px'});
+    observer.observe(node);
+    return () => {active = false;controller.abort();observer.disconnect();};
   }, []);
 
-  if (needsAge) return <AgeDeclarationCard returnPath="/"/>;
+  if (needsAge) return <div ref={host}><AgeDeclarationCard returnPath="/"/></div>;
   if (!rows) return null;
   if (!rows.length) return <div className="directoryEmpty" data-public-directory-empty>
     <InterfaceIcon name="people"/>
