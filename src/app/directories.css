@@ -1,0 +1,45 @@
+.siteAdPlacement {
+  width: min(100% - 32px, 1120px);
+  margin: 32px auto;
+  padding: 14px 19px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  color: var(--cf-text, inherit);
+  border: 1px solid #b3a6b47a;
+  border-radius: 12px;
+  font-size: .9rem;
+}
+.siteAdPlacement small { font-weight: 700; }
+.siteAdPlacement p { margin: 3px 0 0; }
+.siteAdPlacement a { margin-inline-start: auto; font-weight: 700; }
+@media (min-width:1025px) and (max-width:1190px) {
+  .globalSitePrimary a { padding-inline: 5px; font-size: .74rem; }
+}
+
+.directoryPage { --directory-border: #af98ba66; --directory-tint: #b79ec812; }
+.directorySections { display: flex; flex-wrap: wrap; gap: .55rem; margin: 18px 0 32px; }
+.directorySections a { padding: .52rem .85rem; border-radius: 12px; border: 1px solid var(--directory-border); font-weight: 700; }
+.directorySection { scroll-margin-top: calc(var(--cf-site-nav-height, 70px) + 18px); margin-block: 32px; }
+.directorySection > header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 18px; flex-wrap: wrap; margin-bottom: 14px; }
+.directorySection > header > * { margin: 0; }
+.directorySection > header > span { font-size: .85rem; }
+.aiDirectoryGrid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+.aiDirectoryCard { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--directory-border); border-radius: 16px; background: var(--directory-tint); padding: 17px; }
+.aiDirectoryCard h3 { margin: .35rem 0; overflow-wrap: anywhere; }
+.aiDirectoryCard p { margin: .1rem 0 .8rem; }
+.aiDirectoryCard small, .aiTrafficLabel { font-size: .84rem; }
+.aiDirectoryActions { margin-top: auto; display: flex; align-items: center; flex-wrap: wrap; gap: 9px 12px; }
+.aiDirectoryActions a { font-size: .86rem; margin: 0; }
+.githubRankList { list-style: none; padding: 0; margin: 0; counter-reset: repos; }
+.githubRankList li { counter-increment: repos; display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) auto; gap: 10px 15px; align-items: start; padding: 15px 10px; border-bottom: 1px solid var(--directory-border); }
+.githubRankList li::before { content: counter(repos, decimal-leading-zero); font-variant-numeric: tabular-nums; opacity: .7; }
+.githubRankList h3 { margin: 0 0 4px; font-size: 1.02rem; overflow-wrap: anywhere; }
+.githubRankList p { margin: 0 0 5px; overflow-wrap: anywhere; }
+.directoryMetrics { display: grid; gap: 3px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.directoryMetrics span { font-size: .8rem; }
+@media (max-width: 520px) {
+  .githubRankList li { grid-template-columns: 1.5rem minmax(0, 1fr); gap: 5px 7px; }
+  .directoryMetrics { grid-column: 2; display: flex; gap: .65rem; text-align: left; flex-wrap: wrap; white-space: normal; }
+}

@@ -1,4 +1,5 @@
 'use client';
+import { freeAccess } from '@/lib/features/free-access';
 import { stampEditionCanvas, usePurchasedEdition } from '@/components/shop/purchased-edition';
 import { editionFilename } from '@/lib/shop/edition-number';
 import { useState } from 'react';
@@ -17,11 +18,12 @@ const SIZES = { '9:16': [1080, 1920], '1:1': [1080, 1080], '4:5': [1080, 1350] }
 
 export function PosterGenerator({ wallpaper = false }: { wallpaper?: boolean } = {}){
   const edition = usePurchasedEdition();
+  const fullAccess = freeAccess || Boolean(edition);
   const [bg,setBg]=useState(BG[0]);
   const [title,setTitle]=useState('');
   const [sub,setSub]=useState('');
   const [sticker,setSticker]=useState('⭐');
-  const [qrUrl,setQrUrl]=useState(wallpaper || edition ? '' : 'https://citafuego.com');
+  const [qrUrl,setQrUrl]=useState(wallpaper || fullAccess ? '' : 'https://citafuego.com');
   const [ratio,setRatio]=useState<keyof typeof SIZES>('9:16');
   const [busy,setBusy]=useState(false);
   const [notice,setNotice]=useState('');
@@ -30,7 +32,7 @@ export function PosterGenerator({ wallpaper = false }: { wallpaper?: boolean } =
     setBusy(true);setNotice('');
     try{
       const [W,H]=SIZES[ratio];const c=document.createElement('canvas');
-      const scale = edition ? 2 : 1;
+      const scale = fullAccess ? 2 : 1;
       c.width=W*scale;c.height=H*scale;const ctx=c.getContext('2d');if(!ctx)throw new Error('canvas');
       ctx.scale(scale,scale);
       const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,bg.c1);g.addColorStop(1,bg.c2);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);

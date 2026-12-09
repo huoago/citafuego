@@ -1,3 +1,4 @@
+import { freeAccess } from '@/lib/features/free-access';
 import { NextResponse } from 'next/server';
 import { getGiftCheckoutConfiguration } from '@/lib/gifts/sales';
 import { formatGiftPrice } from '@/lib/gifts/catalog';
@@ -7,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 // Public checkout config for the client: MP public key + open SKUs (no secrets).
 export async function GET() {
-  const config = await getGiftCheckoutConfiguration();
+  const config = freeAccess ? null : await getGiftCheckoutConfiguration();
   const products = (await giftPriceOffers()).map((p) => ({
     sku: p.sku,
     name: p.name,
@@ -16,7 +17,7 @@ export async function GET() {
     enabled: Boolean(config?.live && p.sellable),
   }));
   return NextResponse.json({
-    configured: Boolean(config),
+    free: freeAccess, configured: Boolean(config),
     environment: config?.live ? 'live' : config ? 'test' : null,
     publicKey: config?.publicKey ?? null,
     products,

@@ -1,4 +1,5 @@
 'use client';
+import { freeAccess } from '@/lib/features/free-access';
 import { saveEditionPdf, usePurchasedEdition } from './purchased-edition';
 import { useState } from 'react';
 import { jsPDF } from 'jspdf';
@@ -46,7 +47,7 @@ export function GardenPlanner(){
     }catch(e){setNotice('Error: '+String((e as Error).message));}
     finally{setBusy(false);}
   }
-  return <div className="giftPanel"><p>{CROPS.length} cultivos con temporada, riego y cosecha (datos generales).</p><button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
+  return <div className="giftPanel"><p>{CROPS.length} cultivos con temporada, riego y cosecha (datos generales).</p><button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':freeAccess || edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
 }
 
 export const FRIENDSHIP_PROMPTS: readonly string[] = [
@@ -85,5 +86,5 @@ export function FriendshipBook(){
     }catch(e){setNotice('Error: '+String((e as Error).message));}
     finally{setBusy(false);}
   }
-  return <div className="giftPanel"><p>{FRIENDSHIP_PROMPTS.length} preguntas para escribir recuerdos de amistad.</p><button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
+  return <div className="giftPanel"><p>{FRIENDSHIP_PROMPTS.length} preguntas para escribir recuerdos de amistad.</p><button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':freeAccess || edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
 }

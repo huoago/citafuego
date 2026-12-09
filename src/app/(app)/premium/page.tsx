@@ -1,3 +1,4 @@
+import { freeAccess } from '@/lib/features/free-access';
 import Link from 'next/link';
 import { loadPeruCatalog, formatPrice } from '@/lib/billing/catalog';
 
@@ -18,6 +19,13 @@ function entitlementList(entitlements: Record<string, unknown>) {
 }
 
 export default async function PremiumPage() {
+  if (freeAccess) return <section className="softPanel">
+    <h1>Funciones gratis</h1>
+    <p>Usa los filtros avanzados, consulta tus Likes y solicita un impulso de perfil gratuito.</p>
+    <div className="heroActions"><Link className="ctaButton" href="/premium/filtros">Filtros avanzados</Link>
+      <Link className="ghostButton" href="/likes">Ver Likes</Link><Link className="ghostButton" href="/boost">Impulso de perfil</Link></div>
+  </section>;
+
   const offers = (await loadPeruCatalog()).filter((offer) => offer.kind === 'subscription');
 
   return (

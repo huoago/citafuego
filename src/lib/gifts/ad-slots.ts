@@ -1,5 +1,5 @@
 export const adSlots=[
-  ['home','Inicio'],['shop','Tienda'],['astro','Astrología y cultura'],
+  ['sitewide','Todo el sitio'],['home','Inicio'],['shop','Tienda'],['astro','Astrología y cultura'],
   ['gifts-hub','Centro de regalos'],['gifts-navidad','Navidad'],
   ['gifts-tool-amigo-secreto','Amigo Secreto'],['gifts-tool-sorteador','Sorteador de nombres'],
   ['gifts-tool-adviento','Calendario de Adviento'],['gifts-tool-ruleta','Ruleta'],

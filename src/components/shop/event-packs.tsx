@@ -1,4 +1,5 @@
 'use client';
+import { freeAccess } from '@/lib/features/free-access';
 import { saveEditionPdf, usePurchasedEdition } from './purchased-edition';
 import { useState } from 'react';
 import { jsPDF } from 'jspdf';
@@ -42,7 +43,7 @@ export function BirthdayPrintPack(){
       saveEditionPdf(doc, 'kit-fiesta-cumpleanos.pdf', edition);setNotice('Kit descargado (PDF).');
     }catch(e){setNotice('Error: '+String((e as Error).message));}finally{setBusy(false);}
   }
-  return <div className="giftPanel"><p>Banderines, tarjetas de lugar y topper de pastel imprimibles.</p><button className="ctaButton" disabled={busy} onClick={dl}>{busy?'Generando…':edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
+  return <div className="giftPanel"><p>Banderines, tarjetas de lugar y topper de pastel imprimibles.</p><button className="ctaButton" disabled={busy} onClick={dl}>{busy?'Generando…':freeAccess || edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
 }
 
 const TEAM_GAMES: readonly { title: string; how: string }[] = [
@@ -81,5 +82,5 @@ export function TeamBuildingPack(){
       saveEditionPdf(doc, 'kit-team-building.pdf', edition);setNotice('Kit descargado (PDF).');
     }catch(e){setNotice('Error: '+String((e as Error).message));}finally{setBusy(false);}
   }
-  return <div className="giftPanel"><p>{TEAM_GAMES.length} actividades de integración para equipos.</p><button className="ctaButton" disabled={busy} onClick={dl}>{busy?'Generando…':edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
+  return <div className="giftPanel"><p>{TEAM_GAMES.length} actividades de integración para equipos.</p><button className="ctaButton" disabled={busy} onClick={dl}>{busy?'Generando…':freeAccess || edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
 }

@@ -1,7 +1,8 @@
+import { freeAccess } from '@/lib/features/free-access';
+import { isStudioMedia } from '@/lib/shop/studio-products';
 import Link from 'next/link';
-import { GiftAdSlot } from '@/components/gifts/gift-ad-slot';
 import type { Metadata } from 'next';
-import { giftCheckoutEnabled } from '@/lib/gifts/catalog';
+import { freeGiftUrl, giftCheckoutEnabled } from '@/lib/gifts/catalog';
 import { hasShopGenerator } from '@/lib/shop/product-delivery';
 import { publicMetadata } from '@/lib/seo';
 import { getDigitalPrices } from '@/lib/shop/prices-server';
@@ -36,11 +37,11 @@ const productIcons: Partial<Record<string, InterfaceIconName>> = {
 };
 
 export default async function ShopHome(){
-  const prices=await getDigitalPrices();
+  const prices=freeAccess ? {} : await getDigitalPrices();
   return <main className="legalPage publicShowcase editorialDirectory">
     <InteriorIntro title={SHOP_TITLE}
       description={SHOP_INTRO} theme="shop"/>
-    <GiftAdSlot slotKey="shop" showVacancy={false}/>
+
     <nav className="editorialCategoryNav" aria-label="Categorías de la tienda">
       {featuredCategories.map(category => <Link key={category.id} href={'#' + category.id}>
         <InterfaceIcon name={icons[category.id]}/>
@@ -53,7 +54,7 @@ export default async function ShopHome(){
         <h2><SiteText copy={SHOP_CATEGORY_COPY[c.id]}/></h2>
         <div className="interfaceTiles">{items.map((p) => <InterfaceTile key={p.sku} href={'/shop/' + p.slug}
           name={PRODUCT_I18N[p.sku] ? <SiteText copy={{es:p.name,en:p.en,...PRODUCT_I18N[p.sku]}}/> : p.name} icon={productIcons[p.sku] ?? icons[c.id]}
-          description={p.formats} detail={!hasShopGenerator(p.sku)&&!giftCheckoutEnabled(p.sku)
+          description={p.formats} detail={(freeAccess ? (isStudioMedia(p.sku) || (!hasShopGenerator(p.sku) && !freeGiftUrl(p.sku))) : (!hasShopGenerator(p.sku) && !giftCheckoutEnabled(p.sku)))
             ? <SiteText copy={{es:'En preparación',en:'In preparation',pt:'Em preparação',zh:'准备中'}}/>
             : p.priceMinor>0 ? <PriceLabel offer={prices[p.sku]} base={p.priceMinor}/> : undefined}/>)}</div>
       </section>;

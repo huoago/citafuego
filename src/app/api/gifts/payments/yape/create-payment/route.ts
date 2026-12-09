@@ -1,3 +1,4 @@
+import { freeAccess, freeAccessResponse } from '@/lib/features/free-access';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getGiftCheckoutConfiguration } from '@/lib/gifts/sales';
@@ -20,6 +21,8 @@ const schema = z.object({
 });
 
 export async function POST(request: Request) {
+  if (freeAccess) return freeAccessResponse();
+
   if (request.headers.get('origin') !== new URL(request.url).origin) return NextResponse.json({ error: 'invalid_origin' }, { status: 403 });
   const config = await getGiftCheckoutConfiguration();
   if (!config) return NextResponse.json({ error: 'yape_not_configured' }, { status: 503 });

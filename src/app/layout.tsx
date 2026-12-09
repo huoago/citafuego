@@ -17,6 +17,8 @@ import './gifts.css';
 import './interface.css';
 import './astro.css';
 import './public-showcase.css';
+import './directories.css';
+import { SiteAdPlacement } from '@/components/site-ad-placement';
 import { GlobalSiteNav } from '@/components/global-site-nav';
 import { SiteLanguageProvider } from '@/components/site-language';
 import { SiteServiceRail } from '@/components/site-service-rail';
@@ -85,6 +87,7 @@ export default function RootLayout({children}:Readonly<{children:React.ReactNode
     <SiteLanguageProvider>
       <GlobalSiteNav/>
       {children}
+      <SiteAdPlacement/>
       <SiteServiceRail/>
     </SiteLanguageProvider>
     <GoogleAnalytics/>

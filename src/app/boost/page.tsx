@@ -1,3 +1,5 @@
+import { freeAccess } from '@/lib/features/free-access';
+import { FreeBoost } from '@/components/commercial/free-boost';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { getAuthenticatedUserId } from '@/lib/auth/server';
@@ -15,7 +17,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = publicMetadata({
   title: 'Impulso de perfil – 7 días',
-  description: 'Aumenta tu visibilidad en CitaFuego durante 7 días por S/6.99. Pago único, sin renovación automática y sin garantía de likes o matches.',
+  description: freeAccess ? 'Impulso de perfil gratuito de siete días para perfiles elegibles.' : 'Aumenta tu visibilidad en CitaFuego durante 7 días por S/6.99. Pago único, sin renovación automática y sin garantía de likes o matches.',
   path: '/boost',
 });
 
@@ -47,6 +49,14 @@ const productJsonLd = {
 
 export default async function BoostPage() {
   const userId = await getAuthenticatedUserId();
+  if (freeAccess) return <main className="commercialPage boostPage">
+    <section className="commercialHero">
+      <h1>Impulso de perfil gratis</h1>
+      <p className="commercialLead">Solicita siete días de mayor visibilidad entre perfiles compatibles. Disponible para perfiles elegibles una vez cada 30 días.</p>
+      {userId ? <FreeBoost/> : <Link className="ctaButton" href="/iniciar-sesion?next=%2Fboost">Iniciar sesión para activar</Link>}
+      <Link className="ghostButton" href="/me/boost">Ver mi centro de impulso</Link>
+    </section>
+  </main>;
   const moduleEnabled = await isModuleEnabled('PAID_BOOST_ENABLED');
   const paymentReady = moduleEnabled && Boolean(getSupabaseServerSecret());
   const paypalReady = paymentReady && getPaypalReadiness().checkoutAllowed;

@@ -1,3 +1,5 @@
+import { freeAccess } from '@/lib/features/free-access';
+import { FreeStudioDesign } from '@/components/shop/free-studio-design';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
@@ -18,7 +20,7 @@ import { InteriorIntro } from '@/components/public/interior-intro';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
-  title:'Descarga de tu compra | CitaFuego Shop',
+  title:'Descarga tu producto | CitaFuego Shop',
   robots:{index:false, follow:false},
 };
 
@@ -57,6 +59,13 @@ export default async function ShopDownloadPage({ params, searchParams }: {
             ? <PurchasedAstroReport product={product.sku} order={credentials.data.order}/>
             : <ShopProductGenerator sku={product.sku}/>}
         </PurchasedEdition>
+      </section>
+    ) : freeAccess && !isStudioMedia(product.sku) ? (
+      <section className="giftPanel">
+        <h2>Personaliza y descarga gratis</h2>
+        {isDesignEdition(product.sku) ? <FreeStudioDesign sku={product.sku}/>
+          : isAstroProduct(product.sku) ? <PurchasedAstroReport product={product.sku}/>
+          : <ShopProductGenerator sku={product.sku}/>}
       </section>
     ) : (
       <section className="giftPanel">

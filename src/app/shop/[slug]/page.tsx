@@ -1,3 +1,4 @@
+import { freeAccess } from '@/lib/features/free-access';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -6,7 +7,7 @@ import { DigitalPlanner } from '@/components/shop/planner-tools';
 import { PriceLabel } from '@/components/shop/price-label';
 import { getDigitalPrices } from '@/lib/shop/prices-server';
 import { shopProductBySlug, SHOP_CATEGORIES } from '@/lib/shop/catalog';
-import { giftCheckoutEnabled } from '@/lib/gifts/catalog';
+import { freeGiftUrl, giftCheckoutEnabled } from '@/lib/gifts/catalog';
 import { getGiftCheckoutConfiguration } from '@/lib/gifts/sales';
 import { giftPriceOffers } from '@/lib/gifts/price-offers';
 import { noShopPaymentsCopy, shopPaymentOptions } from '@/lib/shop/payment-options';
@@ -36,14 +37,16 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
   const cat = SHOP_CATEGORIES.find((c) => c.id === p.category);
   const ready = hasShopGenerator(p.sku);
   const media = isStudioMedia(p.sku);
-  const quote=(await getDigitalPrices())[p.sku];
-  const price = media ? await studioMediaOffer(p.sku) : quote?.amountMinor ?? p.priceMinor;
+  const freeGift = freeGiftUrl(p.sku);
+  const freeDownload = ready && !media;
+  const quote=freeAccess ? undefined : (await getDigitalPrices())[p.sku];
+  const price = media ? (freeAccess ? null : await studioMediaOffer(p.sku)) : quote?.amountMinor ?? p.priceMinor;
   const edition = media || isDesignEdition(p.sku);
-  const listable = ready && price !== null && price > 0 && quote?.active !== false;
+  const listable = !freeAccess && ready && price !== null && price > 0 && quote?.active !== false;
   const payment = listable ? await shopPaymentOptions([p.sku], price) : null;
   const purchasable = !!(payment?.mercadoPago || payment?.paypal || payment?.yape);
   const gift = giftCheckoutEnabled(p.sku);
-  const giftAvailable = gift && await Promise.all([getGiftCheckoutConfiguration(), giftPriceOffers()])
+  const giftAvailable = !freeAccess && gift && await Promise.all([getGiftCheckoutConfiguration(), giftPriceOffers()])
     .then(([config, offers]) => !!config?.live && offers.some(offer => offer.sku === p.sku && offer.sellable))
     .catch(() => false);
   const astro = isAstroProduct(p.sku) ? p.sku : undefined;
@@ -53,7 +56,7 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
     <InteriorIntro title={translation ? { es:p.name, en:p.en, ...translation } : p.name} description={astro ? astroProducts[astro].summary : p.desc}
       theme={astro ? 'astro' : 'shop'} back={{href:'/shop',label:cat?.label ?? 'Tienda'}}/>
     <div className="adminMetricGrid">
-      <div className="adminMetric"><small>Precio</small>{price === null ? <strong>Pendiente</strong> : <PriceLabel offer={quote} base={price}/>}</div>
+      <div className="adminMetric"><small>Precio</small>{(freeAccess && !freeDownload && !freeGift) || price === null ? <strong>En preparación</strong> : <PriceLabel offer={quote} base={price}/>}</div>
       <div className="adminMetric"><small>Formato</small><strong>{p.formats}</strong></div>
       <div className="adminMetric"><small>Tipo de entrega</small><strong>{p.delivery === 'instant' ? 'Descarga inmediata' : p.delivery === 'personalized' ? 'Generación personalizada' : p.delivery === 'interactive' ? 'Enlace interactivo' : 'IA'}</strong></div>
     </div>
@@ -66,7 +69,15 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
       <DigitalPlanner calendar={p.sku === 'DESIGN_CUSTOM_CALENDAR'} sample/>
     </section>}
     <ShopProductActions sku={p.sku} slug={p.slug} canBuy={purchasable} canCart={listable && !media}/>
-    {gift ? (
+    {freeAccess ? (
+      <section className="giftPanel">
+        {freeGift ? <Link className="ctaButton" href={freeGift}>Usar regalo gratis</Link>
+          : astro ? <Link className="ctaButton" href={astroProducts[astro].tool}>Generar informe completo gratis</Link>
+          : freeDownload ? <Link className="ctaButton" href={`/shop/${p.slug}/descarga`}>Personalizar y descargar gratis</Link>
+          : media ? <><p>Este encargo de CitaFuego está en preparación.</p><Link className="ctaButton" href="/ai">Explorar generadores de IA gratis</Link></>
+          : <p>Este producto está en preparación.</p>}
+      </section>
+    ) : gift ? (
       <div className="giftPanel">
         <h2>Compra y entrega</h2>
         <p>Este complemento se aplica a un regalo desde su panel de administración. Entra en «Administrar» con tu clave para ver las opciones de ese regalo.</p>

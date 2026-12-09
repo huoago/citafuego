@@ -1,3 +1,5 @@
+import { freeAccess } from '@/lib/features/free-access';
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SiteText } from '@/components/site-language';
@@ -17,6 +19,10 @@ export const metadata={ title:'Confirmar pedido | CitaFuego', robots:{index:fals
 
 export default async function CheckoutPage({searchParams}: {searchParams:Promise<{producto?:string|string[];carrito?:string|string[]}>}) {
   const {producto,carrito}=await searchParams;
+  if (freeAccess) {
+    const product = typeof producto === 'string' ? shopProductBySlug(producto) : undefined;
+    redirect(product ? '/shop/' + product.slug : '/shop');
+  }
   const fromCart=typeof carrito==='string';
   const requested=fromCart ? carrito.split(',') : typeof producto==='string' ? [shopProductBySlug(producto)?.sku ?? ''] : [];
   if (!requested.length || requested.length>50 || new Set(requested).size!==requested.length) notFound();

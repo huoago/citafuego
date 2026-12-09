@@ -1,4 +1,3 @@
-import { GiftAdSlot } from '@/components/gifts/gift-ad-slot';
 /* eslint-disable @next/next/no-html-link-for-pages */
 import {HomePriorities} from '@/components/public/home-priorities';
 import {HomeDirectoryEnhancements} from '@/components/public/HomeDirectoryEnhancements';
@@ -27,7 +26,7 @@ export default function LandingPage(){
     <div className={`${styles.shell} homeShowcaseContent`}>
       <GiftsToolMatrix/>
       <CreativeLinks/>
-      <GiftAdSlot slotKey="home" showVacancy={false}/>
+
       <div className={styles.trustStrip}>Directorio CitaFuego · Solo adultos 18+ · perfiles sujetos a controles de seguridad y moderación</div>
       <HomeDirectoryEnhancements/>
 

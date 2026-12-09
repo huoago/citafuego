@@ -13,3 +13,19 @@ export function formatGiftPrice(amountMinor: number) {
 export function giftCheckoutEnabled(sku: string): boolean {
   return sku === 'GIFT_THEME_PREMIUM' || sku === 'GIFT_CALENDAR_GOLD' || sku === 'GIFT_MEMORY_BOOK_HD';
 }
+
+
+export function freeGiftUrl(sku: string) {
+  const urls: Record<string, string> = {
+    GIFT_THEME_PREMIUM: '/gifts/temas',
+    GIFT_CALENDAR_GOLD: '/gifts/temas',
+    GIFT_MEMORY_BOOK_HD: '/gifts/album',
+    GIFT_BIRTHDAY_PREMIUM: '/gifts/birthday-surprise',
+    GIFT_NEW_YEAR_CAPSULE: '/gifts/time-capsule',
+    GIFT_VALENTINE_PREMIUM: '/gifts/valentines-day',
+    GIFT_MOTHERS_DAY: '/gifts/crear?tpl=event_wish_wall',
+    GIFT_FATHERS_DAY: '/gifts/crear?tpl=event_wish_wall',
+    GIFT_GROUP_WALL_PREMIUM: '/tools/muro-de-felicitaciones',
+  };
+  return urls[sku];
+}

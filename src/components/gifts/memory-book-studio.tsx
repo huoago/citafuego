@@ -1,4 +1,5 @@
 'use client';
+import { freeAccess } from '@/lib/features/free-access';
 
 import { useRef, useState } from 'react';
 import { artworkPdf, canvasBlob, downloadArtwork, GIFT_THEMES } from '@/lib/gifts/artwork';
@@ -18,6 +19,7 @@ async function loadLocalPhoto(file: File, hd: boolean) {
 }
 
 export function MemoryBookStudio({ edition, initialMessages = '' }: { edition?: string; initialMessages?: string } = {}) {
+  const highResolution = freeAccess || Boolean(edition);
   const [title, setTitle] = useState('Nuestro recuerdo');
   const [occasion, setOccasion] = useState(occasionNames[0]);
   const [date, setDate] = useState('');
@@ -46,10 +48,10 @@ export function MemoryBookStudio({ edition, initialMessages = '' }: { edition?: 
       if (!title.trim() || !body.trim()) throw new Error('Escribe un título y al menos un mensaje.');
       if (!consent) throw new Error('Confirma que puedes usar el texto y las fotos y que los mensajes ya se pueden compartir.');
       if (files.length > 4) throw new Error('Elige hasta 4 fotos.');
-      for (const file of files) photos.push(await loadLocalPhoto(file, Boolean(edition)));
+      for (const file of files) photos.push(await loadLocalPhoto(file, highResolution));
       await document.fonts.ready;
       const [width, height] = formats[format];
-      const resolution = edition ? 2 : 1;
+      const resolution = highResolution ? 2 : 1;
       pages.current = renderMemoryBook({
         title: title.trim(),
         date,
@@ -88,7 +90,7 @@ export function MemoryBookStudio({ edition, initialMessages = '' }: { edition?: 
       <label>Ocasión<select value={occasion} onChange={(event) => setOccasion(event.target.value)}>{occasionNames.map((name) => <option key={name}>{name}</option>)}</select></label>
       <label>Fecha<input type="date" value={date} onChange={(event) => setDate(event.target.value)} /></label>
     </div>
-    <label>Mensajes que puedes compartir<textarea rows={8} maxLength={edition ? 14000 : 3400} value={body} onChange={(event) => setBody(event.target.value)} placeholder="Deja una línea en blanco entre mensajes." /></label>
+    <label>Mensajes que puedes compartir<textarea rows={8} maxLength={highResolution ? 14000 : 3400} value={body} onChange={(event) => setBody(event.target.value)} placeholder="Deja una línea en blanco entre mensajes." /></label>
     <label>Fotos autorizadas (hasta 4)<input type="file" accept="image/png,image/jpeg,image/webp" multiple onChange={(event) => setFiles(Array.from(event.target.files ?? []))} /></label>
     <div className="giftRow2">
       <label>Estilo<select value={theme} onChange={(event) => setTheme(Number(event.target.value))}>{GIFT_THEMES.map((item, index) => <option value={index} key={item.id}>{item.label}</option>)}</select></label>

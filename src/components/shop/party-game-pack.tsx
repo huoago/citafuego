@@ -1,4 +1,5 @@
 'use client';
+import { freeAccess } from '@/lib/features/free-access';
 import { saveEditionPdf, usePurchasedEdition } from './purchased-edition';
 import { useState } from 'react';
 import { jsPDF } from 'jspdf';
@@ -82,7 +83,7 @@ export function PartyGamePack(){
   }
   return <div className="giftPanel">
     <p>{PARTY_GAMES.length} juegos imprimibles reales. Descarga el pack completo en PDF.</p>
-    <button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':edition ? 'Descargar pack PDF' : 'Descargar pack PDF (muestra)'}</button>
+    <button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':freeAccess || edition ? 'Descargar pack PDF' : 'Descargar pack PDF (muestra)'}</button>
     {notice?<p className="giftHint">{notice}</p>:null}
   </div>;
 }

@@ -1,4 +1,5 @@
 'use client';
+import { freeAccess } from '@/lib/features/free-access';
 import { saveEditionPdf, usePurchasedEdition } from './purchased-edition';
 import { useState } from 'react';
 import { jsPDF } from 'jspdf';
@@ -52,7 +53,7 @@ export function CertificatePack(){
     <div className="giftTemplateGrid">{STYLES.map(s=><button key={s.id} type="button" className={`giftTemplateCard ${style.id===s.id?'selected':''}`} onClick={()=>setStyle(s)} style={{background:`linear-gradient(135deg,${s.c1},${s.c2})`,color:s.accent}}><span>{s.name}</span></button>)}</div>
     <label>Nombre<input value={name} onChange={e=>setName(e.target.value)} placeholder="Ana"/></label>
     <label>Motivo<input value={reason} onChange={e=>setReason(e.target.value)} placeholder="por su dedicación"/></label>
-    <button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':edition ? 'Descargar certificado PDF' : 'Descargar certificado PDF (muestra)'}</button>
+    <button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':freeAccess || edition ? 'Descargar certificado PDF' : 'Descargar certificado PDF (muestra)'}</button>
     {notice?<p className="giftHint">{notice}</p>:null}
     <p className="giftHint">10 estilos de certificado editables. Uso personal, no es un título oficial.</p>
   </div>;

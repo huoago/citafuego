@@ -1,4 +1,5 @@
 'use client';
+import { freeAccess } from '@/lib/features/free-access';
 import { saveEditionPdf, usePurchasedEdition } from './purchased-edition';
 import { useState } from 'react';
 import { jsPDF } from 'jspdf';
@@ -75,5 +76,5 @@ export function CoupleChallenge(){
     } catch (e) { setNotice('Error: ' + String((e as Error).message)); }
     finally { setBusy(false); }
   }
-  return <div className="giftPanel"><p>{COUPLE_CHALLENGE.length} tareas de conexión para parejas.</p><button className="ctaButton" disabled={busy} onClick={download}>{busy ? 'Generando…' : edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{notice ? <p className="giftHint">{notice}</p> : null}</div>;
+  return <div className="giftPanel"><p>{COUPLE_CHALLENGE.length} tareas de conexión para parejas.</p><button className="ctaButton" disabled={busy} onClick={download}>{busy ? 'Generando…' : freeAccess || edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{notice ? <p className="giftHint">{notice}</p> : null}</div>;
 }

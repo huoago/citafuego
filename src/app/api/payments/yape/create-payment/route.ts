@@ -1,3 +1,4 @@
+import { freeAccess, freeAccessResponse } from '@/lib/features/free-access';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getAuthenticatedUserId } from '@/lib/auth/server';
@@ -23,6 +24,8 @@ function reply(body: object, status = 200) {
 }
 
 export async function POST(request: Request) {
+  if (freeAccess) return freeAccessResponse();
+
   if (request.headers.get('origin') !== new URL(request.url).origin) return reply({ error: 'invalid_origin' }, 403);
   const gate = await requireModuleEnabled('PAID_BOOST_ENABLED');
   if (!gate.ok) return gate.response;

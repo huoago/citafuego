@@ -1,3 +1,4 @@
+import { freeAccess, freeAccessResponse } from '@/lib/features/free-access';
 import { z } from 'zod';
 import { createShopYapePayment, reconcileShopYapePayment } from '@/lib/mercado-pago/yape-shop';
 import { createServiceClient } from '@/lib/supabase/service';
@@ -16,6 +17,8 @@ const orderSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  if (freeAccess) return freeAccessResponse();
+
   if (request.headers.get('origin') !== new URL(request.url).origin) return Response.json({ error: 'invalid_origin' }, { status: 403 });
   const config = await getShopCheckoutConfiguration();
   if (!config) return Response.json({ error: 'shop_checkout_unavailable' }, { status: 503 });

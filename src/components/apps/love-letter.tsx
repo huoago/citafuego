@@ -1,4 +1,5 @@
 'use client';
+import { freeAccess } from '@/lib/features/free-access';
 import { stampEditionCanvas, usePurchasedEdition } from '@/components/shop/purchased-edition';
 import { editionFilename } from '@/lib/shop/edition-number';
 import { useState } from 'react';
@@ -17,6 +18,7 @@ const TPL: { id: string; name: string; bg1: string; bg2: string; ink: string; em
 
 export function LoveLetter(){
   const edition = usePurchasedEdition();
+  const fullAccess = freeAccess || Boolean(edition);
   const [tpl,setTpl]=useState(TPL[0]);
   const [to,setTo]=useState('');
   const [from,setFrom]=useState('');
@@ -27,8 +29,8 @@ export function LoveLetter(){
   async function render(which:'png'|'pdf'){
     setBusy(true);setNotice('');
     try{
-      const W=1080,H=1350;const c=document.createElement('canvas');c.width=W*(edition?2:1);c.height=H*(edition?2:1);const ctx=c.getContext('2d');if(!ctx)throw new Error('canvas');
-      if (edition) ctx.scale(2,2);
+      const W=1080,H=1350;const c=document.createElement('canvas');c.width=W*(fullAccess?2:1);c.height=H*(fullAccess?2:1);const ctx=c.getContext('2d');if(!ctx)throw new Error('canvas');
+      if (fullAccess) ctx.scale(2,2);
       const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,tpl.bg1);g.addColorStop(1,tpl.bg2);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
       ctx.textAlign='center';ctx.font='130px system-ui';ctx.fillText(tpl.emoji,W/2,240);
       ctx.fillStyle=tpl.ink;ctx.font='bold 76px system-ui';ctx.fillText('Para '+ (to||'ti'),W/2,420,W-180);
@@ -45,7 +47,7 @@ export function LoveLetter(){
       lines.forEach((line,index)=>ctx.fillText(line,mx+40,my+68+index*font*1.36));
       ctx.textAlign='right';ctx.font='38px system-ui';
       ctx.fillText('— '+(from||'con amor'), W-150, my+583, mw-80);
-      if (!edition) {
+      if (!fullAccess) {
         const image = new Image();
         image.src = await QRCode.toDataURL('https://citafuego.com/gifts',{margin:1,width:140});
         await image.decode();

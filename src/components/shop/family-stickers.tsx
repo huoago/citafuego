@@ -1,4 +1,5 @@
 'use client';
+import { freeAccess } from '@/lib/features/free-access';
 import { editionFilename } from '@/lib/shop/edition-number';
 import { stampEditionCanvas, saveEditionPdf, usePurchasedEdition } from './purchased-edition';
 import { useState } from 'react';
@@ -45,7 +46,7 @@ export function FamilyYearBook({ wedding = false }: { wedding?: boolean } = {}){
     {wedding && <label>Dedicatoria<textarea rows={3} maxLength={280} value={dedication} onChange={(event)=>setDedication(event.target.value)}/></label>}
     <label>Fotos (hasta 30)<input type="file" accept={shopPhotoTypes} multiple onChange={e=>onPhotos(e.target.files)}/></label>
     <p className="giftHint">{photos.length} fotos.</p>
-    <button className="ctaButton" disabled={busy || (wedding && photos.length === 0)} onClick={dl}>{busy?'Generando…':edition ? 'Descargar libro PDF' : 'Descargar libro PDF (muestra)'}</button>
+    <button className="ctaButton" disabled={busy || (wedding && photos.length === 0)} onClick={dl}>{busy?'Generando…':freeAccess || edition ? 'Descargar libro PDF' : 'Descargar libro PDF (muestra)'}</button>
     {notice?<p className="giftHint">{notice}</p>:null}
     <p className="giftHint">Tus fotos se procesan solo en tu navegador.</p>
   </div>;

@@ -1,4 +1,5 @@
 'use client';
+import { freeAccess } from '@/lib/features/free-access';
 import {useState} from 'react';
 import Link from 'next/link';
 import {giftsApi} from '@/lib/gifts/client';
@@ -20,7 +21,7 @@ export function GiftAdminView({slug}:{slug:string}){
 
   async function refreshPurchases(project: string, key: string){
     try {
-      const [lines,currentTheme]=await Promise.all([giftsApi.paidEditions(project,key),giftsApi.getPaidTheme(slug)]);
+      const [lines,currentTheme]=await Promise.all([giftsApi.paidEditions(project,key).catch(()=>[]),giftsApi.getPaidTheme(slug)]);
       setEditions(lines);
       if (currentTheme && GIFT_THEMES.some((theme)=> theme.id===currentTheme)) setSelectedTheme(currentTheme);
     } catch {
@@ -84,18 +85,18 @@ export function GiftAdminView({slug}:{slug:string}){
     <p className="adminHint">Tú también ves los mensajes solo cuando llega su fecha de desbloqueo. El servidor nunca entrega el contenido antes de tiempo.</p>
     {projectId && <>
       <h2>Mejoras y descargas de este regalo</h2>
-      <button type="button" className="ghostButton" onClick={()=>refreshPurchases(projectId,token)}>Consultar compras</button>
+      <button type="button" className="ghostButton" onClick={()=>refreshPurchases(projectId,token)}>Actualizar ediciones</button>
       <section className="giftPanel">
         <h3>Tema premium de Navidad</h3>
         <p>Elige entre cinco paletas y aplica la que prefieras al enlace del regalo.</p>
-        {themePack ? <>
-          <p>Número de edición <Link href={'/shop/verify?n='+editionNumber('G', themePack.id)}><code>{editionNumber('G', themePack.id)}</code></Link></p>
+        {freeAccess || themePack ? <>
+          {themePack && <p>Número de edición <Link href={'/shop/verify?n='+editionNumber('G', themePack.id)}><code>{editionNumber('G', themePack.id)}</code></Link></p>}
           <label>Paleta del calendario<select value={selectedTheme} onChange={(event)=>setSelectedTheme(event.target.value)}>
             {GIFT_THEMES.map((theme)=><option value={theme.id} key={theme.id}>{theme.label}</option>)}
           </select></label>
           <button type="button" className="ctaButton" onClick={async ()=>{
             try {
-              const saved=await giftsApi.setPaidTheme(projectId,token,selectedTheme);
+              const saved=await (freeAccess ? giftsApi.setFreeTheme : giftsApi.setPaidTheme)(projectId,token,selectedTheme);
               setNotice(saved ? 'El tema ya está visible en el enlace del regalo.' : 'No se pudo aplicar el tema.');
             } catch { setNotice('No se pudo aplicar el tema.'); }
           }}>Aplicar paleta</button>
@@ -105,10 +106,10 @@ export function GiftAdminView({slug}:{slug:string}){
       <section className="giftPanel">
         <h3>Calendario dorado</h3>
         <p>Descarga un póster dorado PNG numerado con el código QR que abre tu regalo.</p>
-        {gold ? <>
-          <p>Número de edición <Link href={'/shop/verify?n='+editionNumber('G', gold.id)}><code>{editionNumber('G', gold.id)}</code></Link></p>
+        {freeAccess || gold ? <>
+          {gold && <p>Número de edición <Link href={'/shop/verify?n='+editionNumber('G', gold.id)}><code>{editionNumber('G', gold.id)}</code></Link></p>}
           <button type="button" className="ctaButton" disabled={poster.busy} onClick={()=>poster.downloadPoster({
-            slug, title:`Calendario de ${String(p.creatorNickname)}`, ratio:'9:16', edition:editionNumber('G', gold.id),
+            slug, title:`Calendario de ${String(p.creatorNickname)}`, ratio:'9:16', gold:true, edition:gold ? editionNumber('G', gold.id) : undefined,
           })}>Descargar póster dorado</button>
           {poster.notice && <p role="status">{poster.notice}</p>}
         </> : editions && <GiftCheckoutButton sku="GIFT_CALENDAR_GOLD" projectId={projectId}
@@ -117,9 +118,9 @@ export function GiftAdminView({slug}:{slug:string}){
       <section className="giftPanel">
         <h3>Álbum conmemorativo HD</h3>
         <p>Personaliza tus páginas a partir de mensajes desbloqueados y fotos autorizadas. Descarga páginas PNG de alta resolución y el PDF completo.</p>
-        {book ? <>
-          <p>Número de edición <Link href={'/shop/verify?n='+editionNumber('G', book.id)}><code>{editionNumber('G', book.id)}</code></Link></p>
-          <MemoryBookStudio edition={editionNumber('G', book.id)} initialMessages={unlocked.join('\n\n').slice(0,14000)}/>
+        {freeAccess || book ? <>
+          {book && <p>Número de edición <Link href={'/shop/verify?n='+editionNumber('G', book.id)}><code>{editionNumber('G', book.id)}</code></Link></p>}
+          <MemoryBookStudio edition={book ? editionNumber('G', book.id) : undefined} initialMessages={unlocked.join('\n\n').slice(0,14000)}/>
         </> : editions && <GiftCheckoutButton sku="GIFT_MEMORY_BOOK_HD" projectId={projectId}
           creatorToken={token} session={slug} onCaptured={()=>refreshPurchases(projectId,token)}/>}
       </section>

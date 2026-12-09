@@ -1,0 +1,309 @@
+{
+  "updated": "2026-12-09T15:28:49.105Z",
+  "overall": [
+    {
+      "name": "morluto/rea",
+      "description": "Reverse engineer anything, Reimagine everything. RE anything from app behavior down to native binaries.   Discord:                  https://discord.gg/reatools",
+      "stars": 494406,
+      "forks": 119086,
+      "license": "MIT",
+      "language": "TypeScript",
+      "pushed": "2026-12-09T15:20:03Z",
+      "score": 92.9
+    },
+    {
+      "name": "public-apis/public-apis",
+      "description": "A collective list of free APIs",
+      "stars": 503924,
+      "forks": 57065,
+      "license": "MIT",
+      "language": "Python",
+      "pushed": "2026-12-05T18:29:59Z",
+      "score": 83.5
+    },
+    {
+      "name": "sindresorhus/awesome",
+      "description": "😎 Awesome lists about all kinds of interesting topics [NOTE: Pull requests are temporarily disabled until I have a chance to catch up with the existing ones]",
+      "stars": 549961,
+      "forks": 38967,
+      "license": "CC0-1.0",
+      "language": null,
+      "pushed": "2026-09-02T02:10:47Z",
+      "score": 81.1
+    },
+    {
+      "name": "freeCodeCamp/freeCodeCamp",
+      "description": "freeCodeCamp.org's open-source codebase and curriculum. Learn math, programming, and computer science for free.",
+      "stars": 460119,
+      "forks": 47394,
+      "license": "BSD-3-Clause",
+      "language": "TypeScript",
+      "pushed": "2026-12-09T15:13:44Z",
+      "score": 76.5
+    },
+    {
+      "name": "openclaw/openclaw",
+      "description": "The AI that really does things. Any OS. Any Platform. The lobster way. 🦞 ",
+      "stars": 395913,
+      "forks": 83128,
+      "license": "MIT",
+      "language": "TypeScript",
+      "pushed": "2026-12-09T15:22:02Z",
+      "score": 74.4
+    },
+    {
+      "name": "EbookFoundation/free-programming-books",
+      "description": ":books: Freely available programming books",
+      "stars": 403542,
+      "forks": 67403,
+      "license": "CC-BY-4.0",
+      "language": "Python",
+      "pushed": "2026-12-08T15:37:09Z",
+      "score": 72.6
+    },
+    {
+      "name": "jwasham/coding-interview-university",
+      "description": "A complete computer science study plan to become a software engineer.",
+      "stars": 365590,
+      "forks": 85263,
+      "license": "CC-BY-SA-4.0",
+      "language": null,
+      "pushed": "2026-11-07T16:03:02Z",
+      "score": 69.1
+    },
+    {
+      "name": "mattpocock/skills",
+      "description": "Skills for Real Engineers. Straight from my .agents directory.",
+      "stars": 343450,
+      "forks": 29148,
+      "license": "MIT",
+      "language": "Shell",
+      "pushed": "2026-12-09T11:24:15Z",
+      "score": 58.6
+    },
+    {
+      "name": "affaan-m/ECC",
+      "description": "The agent harness performance optimization system. Skills, instincts, memory, security, and research-first development for Claude Code, Codex, Opencode, Cursor and beyond.",
+      "stars": 319973,
+      "forks": 46858,
+      "license": "MIT",
+      "language": "JavaScript",
+      "pushed": "2026-12-07T20:54:38Z",
+      "score": 58.5
+    },
+    {
+      "name": "obra/superpowers",
+      "description": "An agentic skills framework & software development methodology that works.",
+      "stars": 335321,
+      "forks": 29937,
+      "license": "MIT",
+      "language": "Shell",
+      "pushed": "2026-12-08T22:02:13Z",
+      "score": 57.7
+    }
+  ],
+  "weekly": [
+    {
+      "name": "thesysdev/openui",
+      "description": "The Open Standard for Generative UI",
+      "stars": 21960,
+      "forks": 1719,
+      "license": "MIT",
+      "language": "TypeScript",
+      "pushed": null,
+      "gains": 5688
+    },
+    {
+      "name": "VoltAgent/awesome-design-md",
+      "description": "A collection of DESIGN.md files analysis by popular brand design systems. Drop one into your project and let coding agents generate a matching UI.",
+      "stars": 137977,
+      "forks": 15065,
+      "license": "MIT",
+      "language": null,
+      "pushed": null,
+      "gains": 7273
+    },
+    {
+      "name": "magnitudedev/magnitude",
+      "description": "Open source inference engine that spreads models across your GPU, RAM, and SSD so they run on everyday Macs and PCs. Works on Apple Silicon, NVIDIA, AMD, Intel, or just a CPU.",
+      "stars": 14278,
+      "forks": 1205,
+      "license": "Apache-2.0",
+      "language": "Rust",
+      "pushed": null,
+      "gains": 3172
+    },
+    {
+      "name": "jesdga95/basalt",
+      "description": "Local inference engine optimized for NVIDIA Blackwell",
+      "stars": 4970,
+      "forks": 967,
+      "license": "MIT",
+      "language": "C++",
+      "pushed": null,
+      "gains": 1879
+    },
+    {
+      "name": "andrewyng/openworker",
+      "description": "",
+      "stars": 22454,
+      "forks": 3310,
+      "license": "MIT",
+      "language": "Python",
+      "pushed": null,
+      "gains": 2300
+    },
+    {
+      "name": "Niko1221/Strata",
+      "description": "Big AI models on any consumer hardware: one-click install for Windows / Linux / Mac. Strata inference engine supports all Intel, AMD, Nvidia and Apple hardware.",
+      "stars": 58566,
+      "forks": 6772,
+      "license": "MIT",
+      "language": "C++",
+      "pushed": null,
+      "gains": 8036
+    },
+    {
+      "name": "stablyai/orca",
+      "description": "Orca lets you run a fleet of bots with your own subscription (e.g. Claude Code, Grok, Agy, Codex). Available on desktop, mobile and remote runtime.",
+      "stars": 168798,
+      "forks": 10831,
+      "license": "MIT",
+      "language": "TypeScript",
+      "pushed": null,
+      "gains": 17137
+    },
+    {
+      "name": "jundot/omlx",
+      "description": "LLM inference server with continuous batching & SSD caching for Apple Silicon — managed from the macOS menu bar",
+      "stars": 25245,
+      "forks": 2608,
+      "license": "Apache-2.0",
+      "language": "Python",
+      "pushed": null,
+      "gains": 1007
+    },
+    {
+      "name": "bitcoin/bitcoin",
+      "description": "Bitcoin Core integration/staging tree",
+      "stars": 92254,
+      "forks": 39863,
+      "license": "MIT",
+      "language": "C++",
+      "pushed": null,
+      "gains": 1486
+    },
+    {
+      "name": "anthropics/formal-math",
+      "description": "",
+      "stars": 2357,
+      "forks": 291,
+      "license": "Apache-2.0",
+      "language": "Lean",
+      "pushed": null,
+      "gains": 804
+    }
+  ],
+  "monthly": [
+    {
+      "name": "elementalsouls/Claude-BugHunter",
+      "description": "A Claude Code skill bundle for bug hunting and external red-team work - 85 skills, 16 slash commands, 681 disclosed-report patterns curated across 24 core vulnerability classes, plus enterprise identity + infrastructure attack matrices.",
+      "stars": 36918,
+      "forks": 3457,
+      "license": "MIT",
+      "language": "Python",
+      "pushed": null,
+      "gains": 31462
+    },
+    {
+      "name": "google-labs-code/stitch-skills",
+      "description": "A library of Agent Skills designed to work with the Stitch MCP server. Each skill follows the Agent Skills open standard, for compatibility with coding agents such as Antigravity, Gemini CLI, Claude Code, Cursor.",
+      "stars": 17522,
+      "forks": 1812,
+      "license": "Apache-2.0",
+      "language": "TypeScript",
+      "pushed": null,
+      "gains": 8707
+    },
+    {
+      "name": "backnotprop/plannotator",
+      "description": "The workspace to stay in the loop and on top of agents - shape, decide, plan, annotate, review code, share with team, and send all feedback to agents with one click. ",
+      "stars": 17023,
+      "forks": 1391,
+      "license": "Apache-2.0",
+      "language": "TypeScript",
+      "pushed": null,
+      "gains": 7132
+    },
+    {
+      "name": "mvanhorn/last30days-skill",
+      "description": "The #1 agentic social search engine. AI agent skill that researches any topic across Reddit, X, YouTube, TikTok, HN, Polymarket & 15+ sources.",
+      "stars": 82679,
+      "forks": 7507,
+      "license": "MIT",
+      "language": "Python",
+      "pushed": null,
+      "gains": 15596
+    },
+    {
+      "name": "HKUDS/CLI-Anything",
+      "description": "\"CLI-Anything: Making ALL Software Agent-Native\" -- CLI-Hub: https://clianything.cc/",
+      "stars": 72161,
+      "forks": 6655,
+      "license": "Apache-2.0",
+      "language": "Python",
+      "pushed": null,
+      "gains": 13760
+    },
+    {
+      "name": "kajisho5/ffmpeg-skill",
+      "description": "Local video editor for coding agents: 41 FFmpeg tools with a machine-readable contract and an MCP server, for Claude Code, Cursor and Codex. Cut, captions, reframe, loudness, platform exports. No cloud, no API keys.",
+      "stars": 15371,
+      "forks": 1169,
+      "license": "MIT",
+      "language": "Python",
+      "pushed": null,
+      "gains": 10400
+    },
+    {
+      "name": "pingdotgg/t3code",
+      "description": "The best way to control Claude Code, Codex and more from any computer or phone",
+      "stars": 94326,
+      "forks": 16109,
+      "license": "MIT",
+      "language": "TypeScript",
+      "pushed": null,
+      "gains": 41921
+    },
+    {
+      "name": "tradermonty/claude-trading-skills",
+      "description": "Claude Code skills for equity investors and traders — market analysis, technical charting, economic calendars, screeners, and trading strategy development.",
+      "stars": 10369,
+      "forks": 1542,
+      "license": "MIT",
+      "language": "Python",
+      "pushed": null,
+      "gains": 6588
+    },
+    {
+      "name": "meta/astryx",
+      "description": "An open source design system that's fully customizable and agent ready",
+      "stars": 35697,
+      "forks": 2790,
+      "license": "MIT",
+      "language": "TypeScript",
+      "pushed": null,
+      "gains": 20739
+    },
+    {
+      "name": "obra/superpowers",
+      "description": "An agentic skills framework & software development methodology that works.",
+      "stars": 335321,
+      "forks": 29938,
+      "license": "MIT",
+      "language": "Shell",
+      "pushed": null,
+      "gains": 24572
+    }
+  ]
+}
