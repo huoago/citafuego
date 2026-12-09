@@ -51,7 +51,7 @@ export function RobotStudio(){
     const node=stepsRef.current;if(!node)return;
     const sections=Array.from(node.querySelectorAll<HTMLElement>('[data-studio-step]'));
     let frame=0;
-    const update=()=>{frame=0;const target=window.innerHeight*.48;let best=0,distance=Infinity;
+    const update=()=>{frame=0;const bounds=node.getBoundingClientRect();if(bounds.bottom<0||bounds.top>window.innerHeight*1.5)return;const target=window.innerHeight*.48;let best=0,distance=Infinity;
       sections.forEach((el,i)=>{const rect=el.getBoundingClientRect();const d=Math.abs((rect.top+rect.bottom)/2-target);if(d<distance){distance=d;best=i;}});
       setActive(best);
     };
@@ -62,21 +62,21 @@ export function RobotStudio(){
   const settings=(mode:StudioMode):StudioSettings=>({...initial,mode,color,eyes,finish,approved,room});
   return <div className={styles.studio} data-robot-studio>
     <nav className={styles.nav} aria-label="Navegación del estudio">
-      <Link href="/" className={styles.wordmark}>citafuego<span>.com</span></Link>
-      <div className={styles.navLinks}><a href="#studio-tools">Herramientas</a><a href="#studio-team">Equipo</a><a href="#studio-rooms">Estudio</a><Link href="/marca">Marca</Link><Link href="/gifts/navidad">Navidad</Link></div>
-      <Link href="/shop" className={styles.button}>Explorar productos ↗</Link>
+      <Link prefetch={false} href="/" className={styles.wordmark}>citafuego<span>.com</span></Link>
+      <div className={styles.navLinks}><a href="#studio-tools">Herramientas</a><a href="#studio-team">Equipo</a><a href="#studio-rooms">Estudio</a><Link prefetch={false} href="/marca">Marca</Link><Link prefetch={false} href="/gifts/navidad">Navidad</Link></div>
+      <Link prefetch={false} href="/shop" className={styles.button}>Explorar productos ↗</Link>
     </nav>
     <section className={styles.hero} aria-labelledby="studio-title">
       <p className={styles.eyebrow}>CITAFUEGO / ESTUDIO DIGITAL</p>
       <h1 id="studio-title">Crea algo<br/>que sea <em>tuyo.</em></h1>
       <p>Regalos digitales, astrología, cultura oriental y herramientas para dar forma a tus ideas.</p>
-      <div className={styles.actions}><Link href="/gifts/crear" className={styles.button}>Crear una sorpresa ↗</Link><a href="#studio-tools" className={styles.secondary}>Descubrir el estudio ↓</a></div>
+      <div className={styles.actions}><Link prefetch={false} href="/gifts/crear" className={styles.button}>Crear una sorpresa ↗</Link><a href="#studio-tools" className={styles.secondary}>Descubrir el estudio ↓</a></div>
       <Stage enabled={enabled} settings={settings('hero')} label="Seis personajes CitaFuego en un estudio blanco con estrellas en movimiento"/>
       <div className={styles.stageCaption}><button type="button" className={styles.textLink} aria-pressed={enabled} onClick={()=>setEnabled(v=>!v)}>{enabled?"Desactivar 3D":"Activar estudio 3D"}</button><span>01 — El estudio</span><span>Regalos · Cultura · Creación</span></div>
     </section>
     <section id="studio-tools" className={styles.section}>
       <p className={styles.eyebrow}>06 / MÓDULOS CONECTADOS</p><h2>Todo un universo.<br/>Una sola entrada.</h2>
-      <div className={styles.tools}>{names.map((name,i)=><Link href={links[i]} key={name} className={styles.tool}>
+      <div className={styles.tools}>{names.map((name,i)=><Link prefetch={false} href={links[i]} key={name} className={styles.tool}>
         <span className={styles.toolIcon} style={{'--robot-color':colors[i]} as CSSProperties}>{['✦','▤','☷','◉','✧','⌘'][i]}</span><strong>{name}</strong><small>{descriptions[i]}</small><span className={styles.arrow}>↗</span>
       </Link>)}</div>
     </section>
@@ -93,13 +93,13 @@ export function RobotStudio(){
           <div className={styles.actions}><button className={styles.button} type="button" onClick={()=>setApproved(true)} aria-pressed={approved}>Confirmar</button><button className={styles.secondary} type="button" onClick={()=>setApproved(false)}>Ajustar</button></div>
         </div>}
         {s.mode==='whiteboard'&&<div className={styles.checklist}><span>✓ Elegir formato</span><span>✓ Añadir recuerdos</span><span>✓ Revisar y guardar</span><small>Ejemplo de flujo de trabajo</small></div>}
-        <Link className={styles.textLink} href={s.href}>{s.cta} ↗</Link>
+        <Link prefetch={false} className={styles.textLink} href={s.href}>{s.cta} ↗</Link>
       </article>)}</div>
     </section>
     <section id="studio-team" className={styles.section}>
       <p className={styles.eyebrow}>THE CITAFUEGO CREW</p><h2>Seis personalidades.<br/>Infinitas posibilidades.</h2>
       <Stage enabled={enabled} settings={settings('team')} label="Los seis personajes del estudio"/>
-      <div className={styles.teamLabels}>{names.map((n,i)=><Link key={n} href={links[i]}><span style={{background:colors[i]}}/>{n}</Link>)}</div>
+      <div className={styles.teamLabels}>{names.map((n,i)=><Link prefetch={false} key={n} href={links[i]}><span style={{background:colors[i]}}/>{n}</Link>)}</div>
     </section>
     <section className={styles.custom} aria-labelledby="custom-title">
       <div className={styles.customCopy}><p className={styles.eyebrow}>INTERACTIVE CUSTOMIZER</p><h2 id="custom-title">Tu personaje.<br/>Tu estilo.</h2><p>Experimenta con el color, la expresión y el acabado de la figura en tiempo real.</p>
@@ -114,10 +114,10 @@ export function RobotStudio(){
       <p className={styles.eyebrow}>VIRTUAL STUDIO / 06 ROOMS</p><h2>El estudio, desde arriba.</h2><p>Explora los espacios y entra directamente a cada herramienta.</p>
       <div className={styles.rooms}><Stage enabled={enabled} settings={settings('rooms')} label="Vista isométrica de los seis espacios"/>
         <div className={styles.roomList}>{names.map((n,i)=><button key={n} type="button" aria-pressed={room===i} onFocus={()=>setRoom(i)} onPointerEnter={()=>setRoom(i)} onClick={()=>setRoom(i)}><span style={{background:colors[i]}}/>{n}<span>↗</span></button>)}
-          <div className={styles.roomDetail} aria-live="polite"><strong>{names[room]}</strong><p>{descriptions[room]}</p><Link href={links[room]} className={styles.button}>Entrar ↗</Link></div>
+          <div className={styles.roomDetail} aria-live="polite"><strong>{names[room]}</strong><p>{descriptions[room]}</p><Link prefetch={false} href={links[room]} className={styles.button}>Entrar ↗</Link></div>
         </div>
       </div>
     </section>
-    <section className={styles.cta}><Stage enabled={enabled} settings={settings('cta')} label="Dos personajes del estudio"/><div><p className={styles.eyebrow}>MAKE IT YOURS</p><h2>¿Qué vas a crear hoy?</h2><p>Entra al universo CitaFuego y encuentra tu próximo proyecto.</p><div className={styles.actions}><Link href="/shop" className={styles.button}>Explorar productos ↗</Link><Link href="/gifts/navidad" className={styles.secondary}>Regalos de Navidad</Link></div></div></section>
+    <section className={styles.cta}><Stage enabled={enabled} settings={settings('cta')} label="Dos personajes del estudio"/><div><p className={styles.eyebrow}>MAKE IT YOURS</p><h2>¿Qué vas a crear hoy?</h2><p>Entra al universo CitaFuego y encuentra tu próximo proyecto.</p><div className={styles.actions}><Link prefetch={false} href="/shop" className={styles.button}>Explorar productos ↗</Link><Link prefetch={false} href="/gifts/navidad" className={styles.secondary}>Regalos de Navidad</Link></div></div></section>
   </div>;
 }
