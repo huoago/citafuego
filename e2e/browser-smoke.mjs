@@ -368,6 +368,15 @@ try{
   expect(await page.locator('[data-home-directory] a[href="/explorar"]').count()===1,'public directory link missing');
   await assertGlobalNavigation(page,'/');
   await assertGiftTiles(page, 4);
+  const liquidHero=page.locator('[data-liquid-hero]');
+  await liquidHero.getByRole('heading',{level:1,name:/TU VIDA,\s*TUS REGLAS/}).waitFor();
+  expect(await liquidHero.getByRole('link',{name:'EXPLORA AHORA'}).getAttribute('href')==='/explorar','liquid homepage missed the public directory');
+  const liquidStage=liquidHero.locator('[data-liquid-stage]');
+  await liquidStage.getByRole('slider').fill('100');
+  await liquidHero.locator('[data-liquid-stage][data-phase="4"]').waitFor();
+  for (const path of ['/gifts/amigo-secreto','/shop/calendario-personalizado','/gifts/canvas','/astro/carta-natal']) {
+    expect(await page.locator(`#herramientas-destacadas a[href="${path}"]`).count()===1,`missing liquid showcase destination ${path}`);
+  }
   const featuredAstro = page.locator('#astro-destacados');
   for (const path of ['/astro/carta-natal','/astro/horoscopo-2027','/astro/liu-yao','/astro/mei-hua','/astro/quiromancia-china','/astro/fisonomia-china']) {
     expect(await featuredAstro.locator(`a[href="${path}"]`).count() === 1, `missing featured link ${path}`);

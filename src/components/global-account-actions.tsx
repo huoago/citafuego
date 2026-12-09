@@ -38,6 +38,7 @@ export function GlobalAccountActions({directoryLinks}:{directoryLinks:typeof lin
   return <nav className="globalSiteActions" aria-label="Acciones de cuenta" data-global-account-actions data-account-state="guest">
     <a href="/guardados" className="globalSiteIconButton" aria-label="Guardados" title="Guardados">♡</a>
     <a data-account-guest href="/registro" className="globalSitePrimaryButton"><SiteText copy={{es:'+ Crear perfil',en:'+ Create profile',pt:'+ Criar perfil',zh:'+ 创建资料'}}/></a>
+    <a data-account-guest href="/iniciar-sesion" className="globalSitePrimaryButton globalLiquidLogin"><SiteText copy={{es:'Iniciar sesión',en:'Sign in',pt:'Entrar',zh:'登录'}}/></a>
     <a data-account-auth hidden href="/perfil" className="globalSitePrimaryButton globalAccountPrimary"><SiteText copy={{es:'Mi perfil',en:'My profile',pt:'Meu perfil',zh:'我的资料'}}/></a>
     <details className="globalSiteMenu"><summary aria-label="Abrir menú">☰</summary><div className="globalSiteMenuPanel">
       <SiteNavLink href="/" icon="home" copy={{es:'Inicio',en:'Home',pt:'Início',zh:'首页'}}/>

@@ -1,0 +1,17 @@
+body:has([data-liquid-home]),[data-liquid-home]{background:#faf9f6!important;}
+body:has([data-liquid-home]) .globalSiteNav{background:#faf9f6eb;border-bottom:1px solid #dddad5;box-shadow:none}
+body:has([data-liquid-home]) .globalSiteNavInner{width:min(100% - 7vw,1500px);padding-inline:0}
+body:has([data-liquid-home]) .globalSiteBrand strong{font-family:'DM Sans Variable',Arial,sans-serif;text-transform:uppercase;letter-spacing:-.08em;font-size:clamp(1.15rem,2.4vw,1.65rem)}
+body:has([data-liquid-home]) .globalSiteBrandMark{display:none}
+body:has([data-liquid-home]) .globalSitePrimary a{color:#1a1918;background:none;font-size:.78rem;letter-spacing:.035em;text-transform:uppercase;white-space:nowrap}
+body:has([data-liquid-home]) .globalSitePrimary :is(a[href="/shop"],a[href="/gifts"],a[href="/ai"],a[href="/github-projects"]),
+body:has([data-liquid-home]) .globalSiteActions > :is(a[href="/guardados"],a[href="/registro"]){display:none!important}
+body:has([data-liquid-home]) .globalSitePrimary .globalLiquidLink,
+body:has([data-liquid-home]) .globalSiteActions .globalLiquidLogin:not([hidden]){display:inline-flex!important}
+body:has([data-liquid-home]) .globalSiteActions .globalLiquidLogin{background:#141414;color:#fff;text-transform:uppercase;font-size:.73rem;border-radius:4px;white-space:nowrap;padding-inline:13px}
+[data-liquid-home] footer.editorialFooter{width:min(100% - 7vw,1500px);margin:auto;padding:22px 0;border-top:1px solid #292927;background:transparent!important;color:#42413e}
+[data-liquid-home] footer.editorialFooter :is(strong,a){color:#272624}
+[data-liquid-home] footer.editorialFooter a:hover{text-decoration:underline}
+@media(max-width:900px){body:has([data-liquid-home]) .globalSitePrimary .globalLiquidLink{display:none!important}}
+@media(max-width:450px){body:has([data-liquid-home]) .globalSiteActions .globalLiquidLogin{font-size:.61rem;padding-inline:6px;min-height:36px}}
+@media(max-width:360px){body:has([data-liquid-home]) .globalMobileTools{display:none!important}}

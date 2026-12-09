@@ -73,3 +73,5 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 @media (max-width: 360px) {
   .globalMobileTools a { padding-inline: 3px; font-size: .67rem; }
 }
+
+.globalLiquidLink,.globalLiquidLogin {display:none!important;}
