@@ -58,7 +58,7 @@
 .heroFloat a:nth-child(2) {inset:32% 6% auto auto;}
 .heroFloat a:nth-child(3) {inset:auto 13% 15% auto;}
 .heroFloat svg {width:1rem;height:1rem;color:#936141;}
-.heroFloat a span:last-child {margin-inline-start:.25rem;}
+.heroFloat a svg:last-child {width:.8rem;height:.8rem;margin-inline-start:.25rem;}
 .departments{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 32px;margin:0 0 60px;padding:24px 12px;border-bottom:1px solid var(--line);}
 .departments a {display:inline-flex;align-items:center;gap:.43rem;text-decoration:none;color:#51453c;font-size:.89rem;font-weight:680;}
 .departments svg{width:1.04rem;height:1.04rem;color:var(--accent);}
@@ -99,7 +99,8 @@
 .signButtons button[aria-pressed=true],.signButtons a[aria-current],.modeButtons button[aria-pressed=true] {background:#684837;color:#fff;border-color:#684837;}
 .signInfo,.modeControls {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-radius:10px;border:1px solid #fefcf1c2;background:#fffaf1aa;margin:10px auto 0;padding:9px 13px;width:min(100%,560px);color:#513728;}
 .signInfo strong {font-family:var(--serif);font-size:1.4rem;margin-right:.55rem;}
-.signInfo a,.modeControls a {color:#674634;font-size:.82rem;font-weight:750;}
+.signInfo a,.modeControls a {display:inline-flex;align-items:center;gap:.25rem;color:#674634;font-size:.82rem;font-weight:750;}
+.signInfo a svg,.modeControls a svg {width:.9rem;height:.9rem;}
 .signInfo small {font-size:.75rem;}
 .signPage {background:#fcf6ea;color:#2f231c;padding:clamp(25px,5vw,80px);border-radius:20px;margin-block:22px;}
 .signPage > div {display:grid;justify-items:center;text-align:center;padding:22px 0 36px;gap:12px;}

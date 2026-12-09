@@ -134,16 +134,16 @@ function studio(root:T.Group){
 
 export function createScene(container: HTMLElement, kind: InteractiveScene, values: SceneValues) {
   const scene=new T.Scene(), renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
+  const wheeled=kind==='wheel'||kind==='zodiac';
   renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.55));
-  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
+  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=wheeled?.87:1.15;
   const camera=new T.PerspectiveCamera(36,1,.1,55);camera.position.set(0,0,9.3);
   const envGenerator=new T.PMREMGenerator(renderer), room=new RoomEnvironment();
   const environment=envGenerator.fromScene(room,.04,.1,60,{size:64});scene.environment=environment.texture;room.dispose();envGenerator.dispose();
-  scene.add(new T.HemisphereLight('#fff6eb','#aa7470',2.3));
-  const light = new T.DirectionalLight('#fff8ef',3);light.position.set(-3,5,6);scene.add(light);
-  const fill = new T.DirectionalLight('#ffe2a5',1.4);fill.position.set(5,-3,4);scene.add(fill);
+  scene.add(new T.HemisphereLight('#fff6eb','#aa7470',1.7));
+  const light = new T.DirectionalLight('#fff8ef',2.4);light.position.set(-3,5,6);scene.add(light);
+  const fill = new T.DirectionalLight('#ffe2a5',.9);fill.position.set(5,-3,4);scene.add(fill);
   const pivot=new T.Group(), root=new T.Group();scene.add(pivot);pivot.add(root);
-  const wheeled=kind==='wheel'||kind==='zodiac';
   const markers=wheeled?wheel(root):[];
   const evolve=kind==='crystal'?crystal(root):kind==='book'?book(root):kind==='converter'?converter(root):kind==='studio'?studio(root):undefined;
   if(!wheeled) camera.position.z=8;
@@ -211,7 +211,8 @@ export function createScene(container: HTMLElement, kind: InteractiveScene, valu
     root.rotation.z=wheeled?angle+(kind==='wheel'?t*.088:0):Math.sin(t*.75)*.05;
     pivot.position.y=Math.sin(t*.97)*.07;
     dots.rotation.z=t*.035;
-    markers.forEach((marker,i)=>{marker.material.color.set(i===selected?'#ffffff':'#fae4b2');marker.scale.setScalar(i===selected?1.23:1);});
+    const highlight=kind==='zodiac'?(selected>=0?selected:values.selection):-1;
+    markers.forEach((marker,i)=>{marker.material.color.set(i===highlight?'#ffffff':'#fae4b2');marker.scale.setScalar(i===highlight?1.23:1);});
     evolve?.(t,x,values.selection);
     renderer.render(scene,camera);
   }

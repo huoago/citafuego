@@ -39,7 +39,7 @@ export function ImmersiveHome() {
       <div className={styles.heroVisual}>
         <SceneView kind="wheel"/>
         <div className={styles.heroFloat} data-home-destinations>
-          {destinations.map(link=><Link key={link.href} href={link.href}><InterfaceIcon name={link.icon}/><SiteText copy={link.label}/><span aria-hidden="true">↗</span></Link>)}
+          {destinations.map(link=><Link key={link.href} href={link.href}><InterfaceIcon name={link.icon}/><SiteText copy={link.label}/><InterfaceIcon name="external"/></Link>)}
         </div>
       </div>
     </section>

@@ -11,6 +11,7 @@ const icons = {
   help: <><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.7 2.5c-1 .6-1.7 1-1.7 2.5m0 3h.01"/></>,
   left: <path d="m15 6-6 6 6 6"/>,
   right: <path d="m9 6 6 6-6 6"/>,
+  external: <><path d="M7 17 17 7M8 7h9v9"/></>,
   grid: <path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/>,
   list: <path d="M8 5h13M8 12h13M8 19h13M3 5h.01M3 12h.01M3 19h.01"/>,
   search: <><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></>,

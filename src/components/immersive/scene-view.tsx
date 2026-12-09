@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { InterfaceIcon } from '@/components/interface/icon';
 import { signs } from '@/lib/immersive/zodiac';
 import type { InteractiveScene, SceneValues, createScene } from './scene-renderer';
 import styles from './immersive.module.css';
@@ -76,14 +77,14 @@ export function SceneView({ kind, className }: { kind: InteractiveScene; classNa
       </div>
       <div className={styles.signInfo} aria-live="polite">
         <span><strong>{shown[1]}</strong><small>{shown[3]} · {shown[4]}</small></span>
-        <Link href={'/astro/signos/'+shown[0]}>Ver signo <span aria-hidden="true">↗</span></Link>
+        <Link href={'/astro/signos/'+shown[0]}>Ver signo <InterfaceIcon name="external"/></Link>
       </div>
     </div>}
     {mode&&<div className={styles.modeControls}>
       <div className={styles.modeButtons} role="group" aria-label={mode==='book'?'Navegar la agenda':'Seleccionar modo'}>
         {controls[mode].map((label,i)=><button key={label} type="button" aria-pressed={i===selection} onClick={()=>setSelection(i)}>{label}</button>)}
       </div>
-      <Link href={actionUrls[mode][selection]}>{actionText[mode]} <span aria-hidden="true">↗</span></Link>
+      <Link href={actionUrls[mode][selection]}>{actionText[mode]} <InterfaceIcon name="external"/></Link>
     </div>}
   </div>;
 }
