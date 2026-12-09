@@ -93,7 +93,7 @@ async function assertFreeReport(page, heading) {
 }
 
 async function assertAstro(page) {
-  await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
+  await page.goto(base + '/experiencias', { waitUntil: 'domcontentloaded' });
   const planner = page.locator('[data-home-products] a[href="/shop/agenda-digital"]');
   await planner.waitFor();
   expect(await page.locator('[data-home-carousel]').count() === 0, 'the homepage still rotates content');
@@ -368,6 +368,17 @@ try{
   expect(await page.locator('[data-home-directory] a[href="/explorar"]').count()===1,'public directory link missing');
   await assertGlobalNavigation(page,'/');
   await assertGiftTiles(page, 4);
+  const flameStudio=page.locator('[data-flame-studio]');
+  await flameStudio.getByRole('heading',{level:1,name:'Explora. Calcula. Estudia. Crece.'}).waitFor();
+  await flameStudio.getByLabel('Texto de entrada').fill('Hola');
+  await flameStudio.getByRole('button',{name:'Convertir',exact:true}).click();
+  await flameStudio.locator('[data-base64-result]').getByText('SG9sYQ==').waitFor();
+  const custom=flameStudio.locator('[data-flame-customizer]');
+  await custom.getByRole('button',{name:'Cereza',exact:true}).click();
+  await custom.getByRole('button',{name:'Guiño',exact:true}).click();
+  await custom.getByRole('button',{name:'Gel translúcido',exact:true}).click();
+  await flameStudio.locator('[data-flame-customizer][data-color="#f13743"][data-eyes="wink"][data-finish="jelly"]').waitFor();
+  await page.goto(base+'/marca',{waitUntil:'domcontentloaded'});
   const liquidHero=page.locator('[data-liquid-hero]');
   await liquidHero.getByRole('heading',{level:1,name:/TU VIDA,\s*TUS REGLAS/}).waitFor();
   expect(await liquidHero.getByRole('link',{name:'EXPLORA AHORA'}).getAttribute('href')==='/explorar','liquid homepage missed the public directory');
@@ -377,6 +388,7 @@ try{
   for (const path of ['/gifts/amigo-secreto','/shop/calendario-personalizado','/gifts/canvas','/astro/carta-natal']) {
     expect(await page.locator(`#herramientas-destacadas a[href="${path}"]`).count()===1,`missing liquid showcase destination ${path}`);
   }
+  await page.goto(base+'/experiencias',{waitUntil:'domcontentloaded'});
   const featuredAstro = page.locator('#astro-destacados');
   for (const path of ['/astro/carta-natal','/astro/horoscopo-2027','/astro/liu-yao','/astro/mei-hua','/astro/quiromancia-china','/astro/fisonomia-china']) {
     expect(await featuredAstro.locator(`a[href="${path}"]`).count() === 1, `missing featured link ${path}`);
@@ -534,6 +546,7 @@ try{
   await mobileLanguage.locator('summary').tap();
   await mobileLanguage.getByRole('button', { name: 'English' }).tap();
   await mobilePage.getByRole('link', { name: 'Calendar', exact: true }).waitFor();
+  await mobilePage.goto(base+'/experiencias',{waitUntil:'domcontentloaded'});
   await mobilePage.getByRole('heading', { name: 'Digital products and astrology', exact: true }).waitFor();
   await mobilePage.locator('#astro-destacados a[href="/astro/horoscopo-2027"]').waitFor();
   const dimensions=await mobilePage.evaluate(()=>({width:window.innerWidth,scroll:document.documentElement.scrollWidth}));

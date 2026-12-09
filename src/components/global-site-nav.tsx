@@ -26,7 +26,7 @@ export function GlobalSiteNav(){
       <nav className="globalSitePrimary" aria-label="Navegación principal">
         <a className="globalLiquidLink" href="/explorar">Explorar</a>
         {primary.map(item=><SiteNavLink key={item.href} href={item.href} copy={item.label} icon={item.icon} includeSubpaths/>)}
-        <a className="globalLiquidLink" href="/gifts/canvas">Estudio</a>
+        <a className="globalLiquidLink" href="/#recorrido">Estudio</a>
       </nav>
       <div className="globalMobileTools"><SiteNavLink href={freeTools.href} copy={freeTools.label} icon={freeTools.icon} includeSubpaths/></div>
       <GlobalAccountActions directoryLinks={directoryLinks}/>

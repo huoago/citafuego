@@ -1,6 +1,5 @@
 /* eslint-disable @next/next/no-html-link-for-pages */
-import {LiquidHome} from '@/components/liquid-home/liquid-home';
-import {ImmersiveHome} from '@/components/immersive/immersive-home';
+import {StudioCallToAction,StudioHome} from '@/components/robot-studio/studio-home';
 import {HomeDirectoryEnhancements} from '@/components/public/HomeDirectoryEnhancements';
 import {GoogleContinueLink} from '@/components/auth/google-continue-link';
 import {PublicDirectoryPreview} from '@/components/showcase/public-directory-preview';
@@ -25,9 +24,8 @@ const districtLinks=[
 ] as const;
 
 export default function LandingPage(){
-  return <main className={`${styles.page} publicShowcase`} data-home-page data-liquid-home>
-    <LiquidHome/>
-    <ImmersiveHome/>
+  return <main className={`${styles.page} publicShowcase`} data-home-page data-liquid-home data-studio-home>
+    <StudioHome/>
     <div className={`${styles.shell} homeShowcaseContent`}>
       <GiftsToolMatrix/>
       <CreativeLinks/>
@@ -60,6 +58,8 @@ export default function LandingPage(){
           <a href="/explorar">Explorar perfiles</a>
           <a href="/perfiles-destacados">Perfiles destacados</a>
           <a href="/ciudades">Ciudades de Perú</a>
+          <a href="/marca">Presentación de la marca</a>
+          <a href="/experiencias">Exposiciones interactivas</a>
           <a href="/verificacion">Perfiles verificados</a>
           <a href="/ayuda">Ayuda y guías</a>
           <a href="/safety">Consejos de seguridad</a>
@@ -74,6 +74,7 @@ export default function LandingPage(){
       </section>
     </div>
 
+    <StudioCallToAction/>
     <footer className={`${styles.footer} editorialFooter`}>
       <div><strong>© CitaFuego</strong><span>Contenido y comunidad para mayores de 18 años.</span></div>
       <nav><a href="/terminos">Términos</a><a href="/privacidad">Privacidad</a><a href="/community-guidelines">Comunidad</a><a href="/safety">Seguridad</a><a href="/reembolsos">Reembolsos</a><a href="/cookies">Cookies</a><a href="/libro-de-reclamaciones">Reclamaciones</a></nav>
