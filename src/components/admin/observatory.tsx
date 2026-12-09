@@ -177,6 +177,11 @@ export function Observatory({ initial, initialRange, roles, reviewTasks=[] }: { 
             <div className={styles.core}>
               <div className={styles.coreTitle}><i/><span aria-live="polite">{focused?focused.title+' · '+focused.value:'Actividad de plataforma'}</span></div>
               <ObservatorySphere activity={sum('views')+data.active} selected={focusMetric} onSelect={setFocusMetric}/>
+              <div className={styles.coreSignals} aria-label="Entradas y salidas agregadas">
+                <svg viewBox="0 0 480 240" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#718a9c" strokeWidth=".8" opacity=".55"><path d="M0 55 C120 55 102 117 174 117"/><path d="M0 150 C120 150 102 125 174 125"/><path d="M306 110 C378 110 360 55 480 55"/><path d="M306 128 C378 128 360 150 480 150"/></g></svg>
+                <div><span>Entradas <b>{number.format(data.funnels.entries)}</b></span><span>Vistas <b>{number.format(data.funnels.productViews)}</b></span></div>
+                <div><span>Carrito <b>{number.format(data.funnels.cart)}</b></span><span>Pago <b>{number.format(data.funnels.paid)}</b></span></div>
+              </div>
               <div className={styles.coreBalance}>
                 {(['today','week','month'] as const).map((period,i)=>
                   <span key={period}><small>{['Hoy','7 días','30 días'][i]}</small><b>{money(data.balances[period].PEN)}</b>
