@@ -20,6 +20,12 @@ try{
   await studio.getByRole('button',{name:'Gel translúcido',exact:true}).click();
   await studio.locator('[data-mode="custom"][data-ready="true"]').waitFor({timeout:20000});
   await studio.locator('[data-mode="custom"]').screenshot({path:out+'/studio-custom.png'});
+  await studio.getByRole('button',{name:'Seleccionar Astrología',exact:true}).click();
+  await studio.getByRole('button',{name:'Mate',exact:true}).click();
+  assert(await studio.locator('[data-mode="custom"]').getAttribute('data-character')==='3','Wrong character selected');
+  await studio.getByRole('button',{name:'Seleccionar Regalos',exact:true}).click();
+  assert(await studio.locator('[data-mode="custom"]').getAttribute('data-finish')==='jelly','Customizer lost independent character material');
+  assert(await studio.locator('[data-mode="custom"]').getAttribute('data-color')==='#2d8dff','Customizer lost independent character color');
   await studio.locator('[data-mode="rooms"]').scrollIntoViewIfNeeded();
   await studio.locator('[data-mode="rooms"][data-ready="true"]').waitFor({timeout:20000});
   await studio.locator('[data-mode="rooms"]').screenshot({path:out+'/studio-rooms.png'});
@@ -30,7 +36,7 @@ try{
   await page.locator('[data-liquid-stage][data-3d="true"]').waitFor({timeout:20000});
   for(const value of [0,35,64,100]){
     await liquid.getByRole('slider').fill(String(value));
-    await liquid.screenshot({path:out+'/brand-'+value+'.png'});
+    await page.locator('[data-liquid-hero]').screenshot({path:out+'/brand-'+value+'.png'});
   }
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto(base+'/gifts/navidad',{waitUntil:'domcontentloaded'});
@@ -38,13 +44,16 @@ try{
   for(const [phase,time] of [[0,1.9],[1,6.8],[2,10.5],[3,15.8],[4,21.5]]){
     await holiday.getByRole('slider').fill(String(time));
     await page.locator('[data-holiday-stage="'+phase+'"]').waitFor();
-    await holiday.screenshot({path:out+'/christmas-'+phase+'.png'});
+    await page.locator('[data-holiday] section').first().screenshot({path:out+'/christmas-'+phase+'.png'});
   }
   // This route exists only in this local CI build. It uses explicitly marked fixture data.
   await page.goto(base+'/visual-admin-fixture',{waitUntil:'domcontentloaded'});
   await page.getByText('CI · DATOS SINTÉTICOS / TEST ONLY',{exact:true}).waitFor();
   const admin=page.locator('[data-observatory]');
-  await admin.locator('canvas').waitFor();
+  await admin.locator('canvas[data-rendered=true]').waitFor({timeout:20000});
+  assert(!(await admin.locator('[data-observatory-nav]').isVisible()),'Duplicate observatory sidebar is visible');
+  const width=await page.locator('.adminLayout').evaluate(el=>({page:window.innerWidth,actual:el.getBoundingClientRect().width}));
+  assert(width.actual>=width.page-2,'Admin is not full width: '+JSON.stringify(width));
   await page.screenshot({path:out+'/admin-overview.png'});
   await admin.locator('details').filter({hasText:'Laboratorio de efectos'}).locator('summary').click();
   const effects=admin.locator('[data-command-effects]');
