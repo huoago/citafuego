@@ -21,7 +21,7 @@ try{
   const chapters=['automation','creative','review','whiteboard','desk'];
   for(const [index,mode] of chapters.entries()){
     await story.locator('[aria-label="Escenas del recorrido"] button').nth(index).click();
-    await story.locator('[data-mode="'+mode+'"][data-ready="true"]').waitFor({timeout:20000});
+    await story.locator('[data-mode="'+mode+'"][data-ready="true"] [data-rendered-mode="'+mode+'"]').waitFor({timeout:20000});
     assert(await story.getAttribute('data-scene-side')===([1,2,4].includes(index)?'right':'left'),'Wrong editorial scene side for '+mode);
     await page.screenshot({path:out+'/studio-chapter-'+mode+'.png'});
   }
