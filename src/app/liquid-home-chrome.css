@@ -30,3 +30,6 @@ body:has([data-liquid-home]) .siteAdPlacement{background:#fff!important;color:#3
 body:has([data-liquid-home]) .siteAdPlacement :is(small,strong,p,span,a){color:#30343a!important}
 [data-home-page] .directoryEmpty{background:#fff!important;color:#20242a!important;border-color:#d8dade!important}
 [data-home-page] .directoryEmpty :is(h2,p,p span){color:#343840!important}
+
+/* The global shell remains available; the studio wordmark is not a second mobile header. */
+@media(max-width:650px){body:has([data-home-page]) .analyticsConsent{padding:10px 12px;gap:7px;border-radius:12px;background:#111827;color:#fff}body:has([data-home-page]) .analyticsConsent p{font-size:.75rem;line-height:1.35}body:has([data-home-page]) .analyticsConsent strong{font-size:.84rem}body:has([data-home-page]) .analyticsConsentActions{width:100%;gap:5px}body:has([data-home-page]) .analyticsConsentActions button{flex:1 1 auto;min-height:40px!important;width:auto!important;padding-inline:10px;font-size:.77rem}body:has([data-home-page]) .analyticsConsentActions a{font-size:.75rem}}
