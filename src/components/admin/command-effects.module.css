@@ -5,3 +5,17 @@
 @media(prefers-reduced-motion:reduce){.root *{animation:none!important;transition:none!important;}}
 
 .fracture{position:relative;display:grid;align-content:center;gap:7px;min-height:280px;overflow:hidden}.fracture svg{display:block;width:100%;max-height:300px}.fracture label{display:grid;gap:5px;color:#a9b9c1;font-size:11px}.fracture input{accent-color:#8ec9b7;width:100%}.fractureActions{display:flex;gap:6px;justify-content:center}.fractureActions button{background:#17252e;border:1px solid #3c4c55;color:#e5efed;border-radius:5px;padding:5px 12px}.root[data-paused=true] .fracture svg g{transition:none!important}@media(prefers-reduced-motion:reduce){.fracture svg g{transition:none!important}}
+
+.codeCloud{width:min(80%,290px);height:85%;inset:50% auto auto 50%;translate:-50% -50%;mask-image:radial-gradient(ellipse at center,#000 40%,#000d 65%,transparent 75%);animation:none;filter:drop-shadow(0 0 6px #8bbbab44)}
+.codeCloud span{width:var(--band);overflow:hidden;white-space:nowrap;text-align:center;font-size:9px;line-height:1.12;opacity:.78;translate:0!important;animation:code-band 11s ease-in-out infinite;animation-delay:calc(var(--band) * 0s)}
+@keyframes code-band{50%{opacity:.42}}
+.layerWorkspace{display:grid;gap:6px;min-width:0}
+.layerWorkspace .layers{position:relative;display:block;height:290px;min-height:290px;perspective:760px;transform-style:preserve-3d;overflow:visible}
+.layerWorkspace .layers button{position:absolute;top:50%;left:50%;width:70%;min-height:38px;margin:0;transform:translate(-50%,-50%) translateY(calc((var(--layer) - 2.5)*40px*var(--spread))) translateX(calc((var(--layer) - 2.5)*11px*var(--spread))) translateZ(calc((2.5 - var(--layer))*9px*var(--spread))) rotateY(calc(-17deg*var(--spread)));background:linear-gradient(120deg,#14262deb,#0b1b23ef);box-shadow:5px 6px 0 #0713199c;transition:transform .55s cubic-bezier(.2,.75,.2,1),background .2s;z-index:calc(6 - var(--layer))}
+.layerWorkspace .layers button[aria-pressed=true]{z-index:8;border-color:var(--signal);background:#253c42}
+.layerWorkspace .layers[data-spread=closed] button:not(:first-child):not([aria-pressed=true]){visibility:hidden}
+.layerControl{display:grid;gap:5px;color:#bccbd1;font-size:11px}.layerControl input{width:100%;accent-color:#83ded3}
+.network[data-zoom=true] .layerWorkspace .layers{transform:scale(1.05)}
+.root[data-paused=true] .layerWorkspace .layers button{transition:none}
+@media(max-width:620px){.layerWorkspace .layers button{width:86%;transform:translate(-50%,-50%) translateY(calc((var(--layer) - 2.5)*40px*var(--spread))) rotateY(calc(-10deg*var(--spread)))}}
+@media(prefers-reduced-motion:reduce){.codeCloud span{animation:none}.layerWorkspace .layers button{transition:none}}
