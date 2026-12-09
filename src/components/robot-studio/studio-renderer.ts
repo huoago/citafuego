@@ -9,7 +9,12 @@ export const studioColors=['#ff8c20','#e4e8ef','#25272e','#2d8dff','#f04449','#9
 
 export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(index:number)=>void,onReady?:()=>void){
   const renderer=new THREE.WebGLRenderer({alpha:false,antialias:true,powerPreference:'low-power'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.outputColorSpace=THREE.SRGBColorSpace;
+  const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
+  const adapter=debug?String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)):'';
+  const software=/swiftshader|llvmpipe|softpipe|software rasterizer/i.test(adapter);
+  const maxRatio=software?.65:Math.min(devicePixelRatio,1.5);
+  let renderRatio=maxRatio;
+  renderer.setPixelRatio(renderRatio);renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.01;
   host.appendChild(renderer.domElement);
   const scene=new THREE.Scene();scene.background=new THREE.Color('#f6f6f5');
@@ -20,11 +25,11 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
   const key=new THREE.DirectionalLight(0xfff3e3,2.6);key.position.set(-4,7,5);scene.add(key);
   const fill=new THREE.DirectionalLight(0xffffff,.95);fill.position.set(2,4,6);scene.add(fill);
   const rim=new THREE.DirectionalLight(0xc2ddff,2.1);rim.position.set(6,3,-5);scene.add(rim);
-  const box=new RoundedBoxGeometry(1,1,1,5,.20);
-  const headShape=new RoundedBoxGeometry(1,1,1,7,.31);
-  const capsule=new THREE.CapsuleGeometry(.5,.38,6,16);
-  const ringGeo=new THREE.TorusGeometry(.38,.05,8,32);
-  const sphere=new THREE.SphereGeometry(1,24,16);
+  const box=new RoundedBoxGeometry(1,1,1,software?2:5,.20);
+  const headShape=new RoundedBoxGeometry(1,1,1,software?3:7,.31);
+  const capsule=new THREE.CapsuleGeometry(.5,.38,software?3:6,software?8:16);
+  const ringGeo=new THREE.TorusGeometry(.38,.05,software?5:8,software?16:32);
+  const sphere=new THREE.SphereGeometry(1,software?12:24,software?8:16);
   const baseMat=new THREE.MeshStandardMaterial({color:0xf9f9f8,roughness:.68});
   const faceMat=new THREE.MeshPhysicalMaterial({color:0x080b13,metalness:.35,roughness:.13,clearcoat:1});
   const deskMat=new THREE.MeshStandardMaterial({color:0xf4f3f0,roughness:.43});
@@ -65,7 +70,10 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
   for(const workstation of desksList){
     const keyboard=new THREE.Group();workstation.add(keyboard);keyboard.position.set(0,.782,.19);
     part(keyboard,box,deskMat,0,0,0,.56,.035,.18);
-    for(let row=0;row<3;row++)for(let col=0;col<10;col++)part(keyboard,box,black,(col-4.5)*.05,.025,(row-1)*.048,.034,.009,.029);
+    const keys=new THREE.InstancedMesh(box,black,30);
+    const transform=new THREE.Object3D();transform.scale.set(.034,.009,.029);
+    for(let row=0;row<3;row++)for(let col=0;col<10;col++){transform.position.set((col-4.5)*.05,.025,(row-1)*.048);transform.updateMatrix();keys.setMatrixAt(row*10+col,transform.matrix);}
+    keys.instanceMatrix.needsUpdate=true;keyboard.add(keys);
   }
   const screenCards=new THREE.Group();scene.add(screenCards);
   for(let i=0;i<3;i++){const card=new THREE.Group();screenCards.add(card);card.position.set(-.92+i*.92,1.86+i%2*.25,-.28);part(card,box,new THREE.MeshPhysicalMaterial({color:0xf5f7ff,roughness:.19,transparent:true,opacity:.86,clearcoat:1}),0,0,0,.78,.46,.045);part(card,box,black,-.11,.125,.03,.44,.036,.01);for(let r=0;r<3;r++)part(card,box,i===1?green:glow,-.05,-.025-r*.075,.031,.53-r*.10,.025,.012);}
@@ -87,6 +95,7 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
   const raycaster=new THREE.Raycaster(),hitPoint=new THREE.Vector2(),robotTarget=new THREE.Vector3(),scaleTarget=new THREE.Vector3(),lookTarget=new THREE.Vector3();
   let frame=0,last=0,t=0,visible=false,dead=false,firstFrame=true;const motion=matchMedia('(prefers-reduced-motion: reduce)');
   let resizeRevision=0,drawnRevision=-1,previousSettings:StudioSettings|undefined;
+  let slowFrames=0,fastFrames=0,lastQualityChange=0;
   function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();resizeRevision++;}
   const ro=new ResizeObserver(resize);ro.observe(host);resize();
   function selectRoom(e:PointerEvent){if(read().mode!=='rooms'||!onRoom)return;const b=host.getBoundingClientRect();if(!b.width||!b.height)return;hitPoint.set((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2);raycaster.setFromCamera(hitPoint,camera);const hit=raycaster.intersectObjects(roomTargets,false)[0];if(hit){const i=roomTargets.indexOf(hit.object as THREE.Mesh);if(i>=0&&read().room!==i)onRoom(i);}}
@@ -96,7 +105,17 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
   host.addEventListener('pointermove',move);host.addEventListener('pointerleave',leave);host.addEventListener('pointerup',tap);
   const palette=new THREE.Color(),bg=new THREE.Color();
   function draw(now:number){
-    if(dead||!visible)return;frame=requestAnimationFrame(draw);const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(!motion.matches)t+=dt;
+    if(dead||!visible)return;frame=requestAnimationFrame(draw);
+    const elapsed=Math.max(0,now-last),dt=Math.min(.10,elapsed/1000);last=now;if(!motion.matches)t+=dt;
+    if(!motion.matches&&!firstFrame){
+      slowFrames=elapsed>34?slowFrames+1:Math.max(0,slowFrames-1);
+      fastFrames=elapsed<19?fastFrames+1:0;
+      if(now-lastQualityChange>1800&&slowFrames>=8&&renderRatio>(software?.45:.65)){
+        renderRatio=Math.max(software?.45:.65,renderRatio*.82);renderer.setPixelRatio(renderRatio);resize();slowFrames=0;fastFrames=0;lastQualityChange=now;
+      }else if(now-lastQualityChange>5000&&fastFrames>=160&&renderRatio<maxRatio){
+        renderRatio=Math.min(maxRatio,renderRatio*1.1);renderer.setPixelRatio(renderRatio);resize();fastFrames=0;lastQualityChange=now;
+      }
+    }
     const s=read();
     if(motion.matches&&!firstFrame&&s===previousSettings&&drawnRevision===resizeRevision)return;
     const m=s.mode,wide=m==='hero'||m==='team',iso=m==='rooms',hero=m==='hero',custom=m==='custom',pair=m==='review'||m==='cta',boardMode=m==='whiteboard';
