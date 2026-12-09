@@ -10,15 +10,15 @@ export const studioColors=['#ff8c20','#e4e8ef','#25272e','#2d8dff','#f04449','#9
 export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(index:number)=>void,onReady?:()=>void){
   const renderer=new THREE.WebGLRenderer({alpha:false,antialias:true,powerPreference:'low-power'});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.outputColorSpace=THREE.SRGBColorSpace;
-  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.01;
   host.appendChild(renderer.domElement);
   const scene=new THREE.Scene();scene.background=new THREE.Color('#f6f6f5');
   const camera=new THREE.PerspectiveCamera(37,1,.1,100);
   const pmrem=new THREE.PMREMGenerator(renderer), environment=new RoomEnvironment();
   const env=pmrem.fromScene(environment,.035,.1,30,{size:128});scene.environment=env.texture;environment.dispose();pmrem.dispose();
-  scene.add(new THREE.HemisphereLight(0xffffff,0xaab1bd,1.7));
-  const key=new THREE.DirectionalLight(0xfff3e3,3.4);key.position.set(-4,7,5);scene.add(key);
-  const fill=new THREE.DirectionalLight(0xffffff,1.35);fill.position.set(2,4,6);scene.add(fill);
+  scene.add(new THREE.HemisphereLight(0xffffff,0xaab1bd,1.2));
+  const key=new THREE.DirectionalLight(0xfff3e3,2.6);key.position.set(-4,7,5);scene.add(key);
+  const fill=new THREE.DirectionalLight(0xffffff,.95);fill.position.set(2,4,6);scene.add(fill);
   const rim=new THREE.DirectionalLight(0xc2ddff,2.1);rim.position.set(6,3,-5);scene.add(rim);
   const box=new RoundedBoxGeometry(1,1,1,5,.20);
   const headShape=new RoundedBoxGeometry(1,1,1,7,.31);
@@ -28,7 +28,7 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
   const baseMat=new THREE.MeshStandardMaterial({color:0xf9f9f8,roughness:.68});
   const faceMat=new THREE.MeshPhysicalMaterial({color:0x080b13,metalness:.35,roughness:.13,clearcoat:1});
   const deskMat=new THREE.MeshStandardMaterial({color:0xf4f3f0,roughness:.43});
-  const glow=new THREE.MeshBasicMaterial({color:0x9cf0ff});
+  const glow=new THREE.MeshBasicMaterial({color:0x75eaff});
   const green=new THREE.MeshBasicMaterial({color:0x36aa77});
   const black=new THREE.MeshStandardMaterial({color:0x22262e,roughness:.45});
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(80,24),baseMat);floor.rotation.x=-Math.PI/2;floor.position.z=7;scene.add(floor);
@@ -60,7 +60,7 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
   });
   const desks=new THREE.Group();scene.add(desks);
   function desk(x:number,z:number){const g=new THREE.Group();g.position.set(x,0,z);desks.add(g);part(g,box,deskMat,0,.7,0,1.35,.12,.76);for(const dx of [-.53,.53])part(g,box,deskMat,dx,.35,0,.09,.7,.56);
-    part(g,box,black,0,1.11,-.1,.75,.43,.08);part(g,box,deskMat,0,.92,-.1,.12,.3,.09);part(g,box,glow,0,1.11,-.049,.59,.29,.014);return g;}
+    const monitor=new THREE.Group();monitor.name='workstation-monitor';g.add(monitor);part(monitor,box,black,0,1.11,-.1,.75,.43,.08);part(monitor,box,deskMat,0,.92,-.1,.12,.3,.09);part(monitor,box,glow,0,1.11,-.049,.59,.29,.014);return g;}
   const desksList=[desk(-2.2,.2),desk(0,.2),desk(2.2,.2)];
   for(const workstation of desksList){
     const keyboard=new THREE.Group();workstation.add(keyboard);keyboard.position.set(0,.782,.19);
@@ -106,16 +106,16 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
     // Frame the actors against the actual available horizontal field of view.
     const halfFov=Math.tan(THREE.MathUtils.degToRad(camera.fov*.5));
     const groupDepth=(width:number,min:number)=>Math.max(min,width/(2*halfFov*camera.aspect));
-    const tx=iso?5.9:m==='automation'?1.05:0,ty=iso?8.3:hero?2.95:customGroup?2.35:wide?2.6:m==='automation'?2.65:2.1;
-    const tz=iso?8.1*fit:customGroup?groupDepth(8.05,7.4)+1.0:hero?groupDepth(8.5,6.9):wide?groupDepth(9.2,7.4):m==='automation'?groupDepth(4.7,6.4):5.8*fit;
+    const tx=iso?5.9:m==='automation'?.65:0,ty=iso?8.3:hero?2.95:customGroup?2.35:wide?2.6:m==='automation'?2.45:2.1;
+    const tz=iso?8.1*fit:customGroup?groupDepth(8.05,7.4)+1.0:hero?groupDepth(8.5,6.9):wide?groupDepth(9.2,7.4):m==='automation'?groupDepth(4.0,5.45):5.8*fit;
     target.set(tx+(motion.matches?0:pointer.x*.42),ty+(motion.matches?0:pointer.y*.24),tz);camera.position.lerp(target,motion.matches||firstFrame?1:.075);
-    look.lerp(lookTarget.set(0,iso?0:.92,0),motion.matches||firstFrame?1:.1);camera.lookAt(look);
+    look.lerp(lookTarget.set(m==='automation'?.1:0,iso?0:m==='automation'?1.05:.92,0),motion.matches||firstFrame?1:.1);camera.lookAt(look);
     (scene.background as THREE.Color).lerp(bg.set(hero?0x101528:0xf6f6f5),firstFrame||motion.matches?1:.09);
     stars.visible=hero;floor.visible=true;rooms.visible=iso;board.visible=boardMode;
-    desks.visible=hero||m==='automation'||m==='creative'||m==='desk';desksList.forEach((d,i)=>{d.visible=hero||i===1;d.position.x=hero?(i*2-2.5)*1.30:(i-1)*2.2;d.position.z=hero?1.30:.20;d.scale.setScalar(hero?.66:1);});
+    desks.visible=hero||m==='automation'||m==='creative'||m==='desk';desksList.forEach((d,i)=>{d.visible=hero||i===1;d.position.x=hero?(i*2-2.5)*1.30:(i-1)*2.2;d.position.z=hero?1.30:.20;d.scale.setScalar(hero?.66:1);const monitor=d.getObjectByName('workstation-monitor');if(monitor)monitor.visible=!(m==='automation'&&i===1);});
     if(m==='automation'){
       desksList[0].visible=true;desksList[0].position.set(-1.45,0,-1.12);desksList[0].scale.setScalar(.79);desksList[0].rotation.y=.24;
-      desksList[1].position.set(.72,0,1.14);desksList[1].rotation.y=.24;
+      desksList[1].position.set(.69,0,1.75);desksList[1].scale.setScalar(1.26);desksList[1].rotation.y=.24;
     }else desksList.forEach(d=>{d.rotation.y=0;});
     screenCards.visible=m==='automation'||m==='creative'||m==='desk';
     screenCards.children.forEach((card,i)=>{
@@ -139,25 +139,25 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
       if(hero){x=(i-2.5)*1.30;z=i%2===0?.38:1.05;}
       if(iso){x=(index%3-1)*2.65;z=Math.floor(index/3)*2.5-1.25;}
       if(boardMode){x=1.6;z=.3;}
-      if(m==='automation'){x=i===0?.80:-1.38;z=i===0?.20:-1.86;}
+      if(m==='automation'){x=i===0?.75:-1.38;z=i===0?.88:-1.86;}
       if(m==='desk'){x=.85;z=.48;}
       robot.root.position.lerp(robotTarget.set(x,0,z),motion.matches||firstFrame?1:.13);
-      const scale=iso?.76:customGroup?(i===selected?1.10:i%2===0?.92:1.02):custom?1.22:hero?.98:m==='automation'&&i===1?.80:1;
+      const scale=iso?.76:customGroup?(i===selected?1.10:i%2===0?.92:1.02):custom?1.22:hero?.98:m==='automation'?(i===1?.80:1.35):1;
       robot.root.scale.lerp(scaleTarget.setScalar(scale),motion.matches||firstFrame?1:.12);
       robot.root.rotation.y=(m==='automation'?.24:0)+(customGroup?(i<selected?.11:i>selected?-.11:0):0)+(motion.matches?0:Math.sin(t*.72+i)*.08+pointer.x*.22);
       robot.body.position.y=motion.matches?0:Math.sin(t*1.65+i*.8)*.035+.04;
       robot.head.rotation.x=!motion.matches&&m==='review'&&s.approved?Math.sin(t*5)*.14:0;
       robot.head.rotation.y=motion.matches?0:Math.sin(t*.85+i)*.08;
       robot.arms[0].rotation.z=-.17;
-      robot.arms[0].rotation.x=!motion.matches&&(m==='automation'||m==='desk')?-.5+Math.sin(t*8+i)*.17:0;
-      robot.arms[1].rotation.x=!motion.matches&&(m==='automation'||m==='desk')?-.7+Math.cos(t*8+i)*.17:0;
+      robot.arms[0].rotation.x=m==='automation'||m==='desk'?-1.03+(motion.matches?0:Math.sin(t*8+i)*.13):0;
+      robot.arms[1].rotation.x=m==='automation'||m==='desk'?-1.16+(motion.matches?0:Math.cos(t*8+i)*.13):0;
       robot.arms[1].rotation.z=motion.matches?.17:(m==='automation'||m==='desk'?.52+Math.sin(t*7)*.12:m==='review'&&s.approved?1.5+Math.sin(t*5)*.23:boardMode?1.2+Math.sin(t*1.5)*.28:hero&&i%2===1?1.6+Math.sin(t*3+i)*.25:.23+Math.sin(t*2+i)*.19);
       const blink=!motion.matches&&Math.sin(t*.82+i*1.3)>.992;
       robot.eyes.forEach((eye,j)=>{eye.scale.y=blink?.025:appearance?.eyes==='happy'?.085:appearance?.eyes==='focus'?.12:.19;eye.scale.x=appearance?.eyes==='happy'?.15:.095;eye.rotation.z=appearance?.eyes==='happy'?(j===0?-.25:.25):0;});
-      const color=appearance?.color??studioColors[i];robot.shade.color.lerp(palette.set(color),firstFrame||motion.matches?1:.18);robot.trim.color.copy(robot.shade.color);
-      const finish=appearance?.finish??'gloss';robot.shade.roughness=finish==='matte'?.7:finish==='jelly'?.09:.13;robot.trim.roughness=finish==='matte'?.65:.12;robot.trim.metalness=finish==='matte'?.05:.74;
-      robot.shade.clearcoat=finish==='matte'?0:1;robot.shade.transmission=finish==='jelly'?.55:0;
-      robot.shade.metalness=finish==='jelly'||finish==='matte'?0:color==='#e4e8ef'?.83:.42;
+      const color=appearance?.color??studioColors[i];const finishColor=palette.set(color);if(color!=='#e4e8ef'&&color!=='#25272e'&&(appearance?.finish??'gloss')==='gloss')finishColor.multiplyScalar(.71);robot.shade.color.lerp(finishColor,firstFrame||motion.matches?1:.18);robot.trim.color.copy(robot.shade.color);
+      const finish=appearance?.finish??'gloss';robot.shade.roughness=finish==='matte'?.7:finish==='jelly'?.09:.10;robot.trim.roughness=finish==='matte'?.65:.12;robot.trim.metalness=finish==='matte'?.05:.74;
+      robot.shade.clearcoat=finish==='matte'?0:1;robot.shade.clearcoatRoughness=.045;robot.shade.transmission=finish==='jelly'?.55:0;
+      robot.shade.metalness=finish==='jelly'||finish==='matte'?0:color==='#e4e8ef'?.90:.77;robot.shade.envMapIntensity=finish==='matte'?.55:1.35;
       robot.shade.emissive.set(iso&&s.room===i?studioColors[i]:0x000000);robot.shade.emissiveIntensity=.28;
     });
     renderer.render(scene,camera);
