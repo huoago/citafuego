@@ -55,7 +55,7 @@ export function RobotStudio(){
     if(matchMedia('(prefers-reduced-motion: reduce)').matches||connection?.saveData||!matchMedia('(min-width: 900px) and (pointer: fine)').matches||(navigator.hardwareConcurrency||2)<4)return;
     let idle=0,timeout=0;
     const start=()=>{if(!userChoice.current&&!document.hidden)setEnabled(true);};
-    const schedule=()=>{if('requestIdleCallback' in window)idle=window.requestIdleCallback(start,{timeout:2500});else timeout=globalThis.setTimeout(start,1200);};
+    const schedule=()=>{if(typeof window.requestIdleCallback==='function')idle=window.requestIdleCallback(start,{timeout:2500});else timeout=window.setTimeout(start,1200);};
     if(document.readyState==='complete')schedule();else window.addEventListener('load',schedule,{once:true});
     return()=>{window.removeEventListener('load',schedule);if(idle)window.cancelIdleCallback(idle);clearTimeout(timeout);};
   },[]);
