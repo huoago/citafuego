@@ -18,6 +18,7 @@ export default function sitemap():MetadataRoute.Sitemap{
     ...CALLAO_DISTRICTS.map((district)=>({url:absoluteUrl(`/callao/${district.slug}`),changeFrequency:'weekly' as const,priority:0.8})),
   ];
   const giftsRoutes:MetadataRoute.Sitemap=[
+    {url:absoluteUrl('/marca'),changeFrequency:'monthly',priority:0.7},
     {url:absoluteUrl('/gifts'),changeFrequency:'weekly',priority:0.9},
     {url:absoluteUrl('/zh/gifts'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/gifts/canvas'),changeFrequency:'monthly',priority:0.8},
