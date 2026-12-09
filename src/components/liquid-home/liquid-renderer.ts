@@ -77,7 +77,9 @@ export function createLiquidScene(host:HTMLElement) {
   };
   const fluidGeo=new T.SphereGeometry(1,64,46);
   const baseline=new Float32Array(fluidGeo.attributes.position.array);
+  const spatial=new Float32Array(fluidGeo.attributes.position.count*2);
   const rays=outlineRadii();
+  for(let i=0;i<fluidGeo.attributes.position.count;i++){const a=Math.atan2(baseline[i*3+1],baseline[i*3]);const l=((a+2*Math.PI)%(2*Math.PI))/(2*Math.PI)*512;const n=Math.floor(l);spatial[i*2]=T.MathUtils.lerp(rays[n],rays[(n+1)%512],l-n);spatial[i*2+1]=a; }
   const fluid=add(group,fluidGeo,chrome);
   fluidGeo.boundingSphere=new T.Sphere(new T.Vector3(),3);
 
@@ -158,7 +160,7 @@ export function createLiquidScene(host:HTMLElement) {
     if(width<1||height<1)return;
     renderer.setSize(width,height,false);
     camera.aspect=width/height;
-    camera.position.z=camera.aspect<1.23?8.75:7.07;
+    camera.position.z=camera.aspect<1.10?8.5:camera.aspect<1.40?7.15:6.5;
     camera.updateProjectionMatrix();
   });
   resize.observe(host);
@@ -170,10 +172,10 @@ export function createLiquidScene(host:HTMLElement) {
     const verts=fluidGeo.attributes.position;
     for(let i=0;i<verts.count;i++){
       const bx=baseline[i*3],by=baseline[i*3+1],bz=baseline[i*3+2];
-      const theta=Math.atan2(by,bx), lookup=((theta+2*Math.PI)%(2*Math.PI))/(2*Math.PI)*512;
-      const lower=Math.floor(lookup), radial=T.MathUtils.lerp(rays[lower],rays[(lower+1)%512],lookup-lower);
+      const radial=spatial[i*2],theta=spatial[i*2+1];
       const ripples=(Math.sin(bx*5.7+by*4.4+time*1.85)*.12+Math.cos(bz*7-by*6-time*1.25)*.055)*(1-assembly*.87);
-      const edge=T.MathUtils.lerp(1,radial,spikes);
+      const surfaceWave=Math.sin(theta*3.0+time*1.25)*.06+Math.sin(theta*7.0-time*1.1)*.025;
+      const edge=T.MathUtils.lerp(1,radial,spikes)+surfaceWave*(1-assembly);
       verts.setXYZ(i,bx*edge*(1+ripples),by*edge*(1+ripples),bz*(.52-spikes*.19)*(1+ripples));
     }
     verts.needsUpdate=true;fluidGeo.computeVertexNormals();
@@ -231,6 +233,7 @@ export function createLiquidScene(host:HTMLElement) {
     });
     group.rotation.set(-.14+Math.cos(time*.58)*.035+y*.24,-.26+Math.sin(time*.54)*.105+x*.38,-.05);
     group.position.y=Math.sin(time*.87)*.045;
+    group.scale.setScalar(1+.12*(1-assembly)-.10*eject);
     renderer.render(scene,camera);
   }
   return {
