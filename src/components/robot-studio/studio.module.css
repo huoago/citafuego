@@ -16,3 +16,8 @@
 @media(prefers-reduced-motion:reduce){.studio *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 .stage[data-mode=custom][data-finish=matte] :is(.head,.body){background:var(--robot-color);box-shadow:none}.stage[data-mode=custom][data-finish=jelly] .mascot{opacity:.75;filter:drop-shadow(0 12px 10px #6663)}
+
+/* Skip painting long offscreen exhibits without removing their semantic content. */
+@media(min-width:641px){.section,.custom,.cta{content-visibility:auto;contain-intrinsic-size:auto 650px}}
+@media(max-width:640px){.section,.custom,.cta{content-visibility:auto;contain-intrinsic-size:auto 540px}}
+.stageCaption .textLink{min-height:32px}.stageCaption{align-items:center;flex-wrap:wrap}
