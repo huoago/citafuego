@@ -126,8 +126,8 @@
   .hero h1{max-width:none;font-size:clamp(2.9rem,11vw,4.7rem);}
   .heroVisual .stage{height:clamp(285px,85vw,420px);}
   .heroFloat a {font-size:.68rem;padding:.48rem;}
-  .heroFloat a:first-child {top:28%;left:4%;}
-  .heroFloat a:nth-child(2){top:32%;right:4%;}
+  .heroFloat a:first-child {top:19%;left:4%;}
+  .heroFloat a:nth-child(2){top:39%;right:4%;}
   .heroFloat a:nth-child(3){bottom:10%;}
   .departments{gap:10px 16px;margin-bottom:25px;padding:20px 0;}
   .departments a{font-size:.77rem;}
