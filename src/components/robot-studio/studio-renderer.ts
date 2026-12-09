@@ -102,7 +102,7 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
     const halfFov=Math.tan(THREE.MathUtils.degToRad(camera.fov*.5));
     const groupDepth=(width:number,min:number)=>Math.max(min,width/(2*halfFov*camera.aspect));
     const tx=iso?5.9:0,ty=iso?8.3:hero?2.95:customGroup?2.35:wide?2.6:2.1;
-    const tz=iso?8.1*fit:customGroup?groupDepth(6.5,6.9):hero?groupDepth(8.5,6.9):wide?groupDepth(9.2,7.4):5.8*fit;
+    const tz=iso?8.1*fit:customGroup?groupDepth(8.05,7.4)+1.0:hero?groupDepth(8.5,6.9):wide?groupDepth(9.2,7.4):5.8*fit;
     target.set(tx+pointer.x*.42,ty+pointer.y*.24,tz);camera.position.lerp(target,motion.matches||firstFrame?1:.075);
     look.lerp(lookTarget.set(0,iso?0:.92,0),motion.matches||firstFrame?1:.1);camera.lookAt(look);
     (scene.background as THREE.Color).lerp(bg.set(hero?0x101528:0xf6f6f5),firstFrame||motion.matches?1:.09);
@@ -119,17 +119,17 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
       let x=(index-(active.length-1)/2)*(wide||customGroup?1.43:pair?1.9:1.65),z=hero?1.18:0;
       if(customGroup){
         // Three forward actors and three offset actors: preserve every face.
-        const order=[-2.25,-1.14,-.12,.91,1.96,2.89];
-        x=order[i]-.24;
-        z=i%2===0?.18:-.94;
-        if(i===selected)z+=.55;
+        const order=[-2.72,-1.62,-.53,.53,1.62,2.72];
+        x=order[i];
+        z=i%2===0?.12:-.95;
+        if(i===selected)z+=.30;
       }
       if(hero){x=(i-2.5)*1.30;z=i%2===0?.38:1.05;}
       if(iso){x=(index%3-1)*2.65;z=Math.floor(index/3)*2.5-1.25;}
       if(boardMode){x=1.6;z=.3;}
       if(m==='automation'||m==='desk'){x=.85;z=.48;}
       robot.root.position.lerp(robotTarget.set(x,0,z),motion.matches||firstFrame?1:.13);
-      const scale=iso?.76:customGroup?(i===selected?1.19:i%2===0?.98:1.04):custom?1.22:hero?.98:1;
+      const scale=iso?.76:customGroup?(i===selected?1.10:i%2===0?.92:1.02):custom?1.22:hero?.98:1;
       robot.root.scale.lerp(scaleTarget.setScalar(scale),motion.matches||firstFrame?1:.12);
       robot.root.rotation.y=(customGroup?(i<selected?.11:i>selected?-.11:0):0)+(motion.matches?0:Math.sin(t*.72+i)*.08+pointer.x*.22);
       robot.body.position.y=motion.matches?0:Math.sin(t*1.65+i*.8)*.035+.04;
