@@ -6,3 +6,9 @@
 @media(prefers-reduced-motion:reduce){.thread{animation:none}}
 
 .knowledgeSearch{display:grid;gap:5px;font-size:11px;color:#b9c7cf;margin-bottom:10px}.knowledgeSearch input{width:100%;background:#121b23!important;color:#e6eef1!important;-webkit-text-fill-color:#e6eef1!important;border:1px solid #35434d!important;border-radius:6px;padding:8px;font:inherit}
+
+:global(.adminLayout) .queue article strong,:global(.adminLayout) .stageStats strong{color:#edf5f8!important}
+:global(.adminLayout) .queue article a{color:#18262b!important;background:#e5eeeb!important}
+:global(.adminLayout) .whiteChart strong,:global(.adminLayout) .whiteChart label{color:#273b34!important}
+:global(.adminLayout) .panel header select{background:#18222a!important;color:#e0e9ee!important;-webkit-text-fill-color:#e0e9ee!important}
+:global(.adminLayout) .whiteChart select{background:#e7eeea!important;color:#20372f!important;-webkit-text-fill-color:#20372f!important}
