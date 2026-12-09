@@ -61,7 +61,7 @@ export function RobotStudio(){
   },[]);
   const settings=(mode:StudioMode):StudioSettings=>({...initial,mode,color,eyes,finish,approved,room});
   return <div className={styles.studio} data-robot-studio>
-    <nav className={styles.nav} aria-label="Navegación del estudio">
+    <nav className={styles.nav} data-studio-nav aria-label="Navegación del estudio">
       <Link prefetch={false} href="/" className={styles.wordmark}>citafuego<span>.com</span></Link>
       <div className={styles.navLinks}><a href="#studio-tools">Herramientas</a><a href="#studio-team">Equipo</a><a href="#studio-rooms">Estudio</a><Link prefetch={false} href="/marca">Marca</Link><Link prefetch={false} href="/gifts/navidad">Navidad</Link></div>
       <Link prefetch={false} href="/shop" className={styles.button}>Explorar productos ↗</Link>
