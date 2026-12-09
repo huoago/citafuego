@@ -4,7 +4,7 @@ const TAU=Math.PI*2;
 type Point=[number,number];
 type Vector=[number,number,number];
 type Frame={seconds:number;ambient:number;pointerX:number;pointerY:number};
-const palette=['#ff7ccf','#ffb5e2','#fff1e6','#ee4fa9','#bd87ff','#ffd0e4'];
+const palette=['#ff99d5','#ffc6e6','#fff1e6','#ee72b9','#d49aff','#ffe0ed'];
 
 function randomSource(seed:number) {
   return ()=>{
@@ -171,7 +171,7 @@ export function createHolidayScene(canvas:HTMLCanvasElement) {
         const [screenX,screenY]=project(point);
         const twist=Math.sin(particle.angle+arriving*TAU)*unit*.10*(1-arriving);
         const px=blend(gx,screenX,arriving)+twist,py=blend(gy,screenY,arriving)-Math.sin(arriving*Math.PI)*unit*.17;
-        const opacity=(.30+particle.size*.63)*arriving*(.83+.17*Math.sin(ambient*2.4+particle.angle));
+        const opacity=(.37+particle.size*.59)*arriving*(.80+.20*Math.sin(ambient*2.4+particle.angle));
         const radius=(1.7+particle.size*6.2)*(1+point[2]*.15)*(compact?1.08:1);
         shine(px,py,radius,particle.color,opacity);
         if(i%17===0&&particle.size>.68&&burst<.25){shine(px,py,radius*2.1,2,opacity*.30*(1-burst));}
@@ -199,10 +199,15 @@ export function createHolidayScene(canvas:HTMLCanvasElement) {
         return points;
       };
       ctx.globalAlpha=.82;ctx.lineCap='round';ctx.lineJoin='round';
-      ctx.strokeStyle='#ff56c08a';ctx.lineWidth=7;ctx.shadowColor='#ff62cb';ctx.shadowBlur=14;
-      path(ctx,ribbon(1.07));ctx.stroke();
-      ctx.shadowBlur=3;ctx.strokeStyle='#ffe6f6';ctx.lineWidth=1.35;
-      path(ctx,ribbon(1.07));ctx.stroke();ctx.shadowBlur=0;
+      const ribbonPoints=ribbon(1.07);
+      ctx.strokeStyle='#ff62c43a';ctx.lineWidth=15;ctx.shadowColor='#ff83d3';ctx.shadowBlur=20;
+      path(ctx,ribbonPoints);ctx.stroke();
+      ctx.strokeStyle='#ff9ed69c';ctx.lineWidth=6;ctx.shadowBlur=12;
+      path(ctx,ribbonPoints);ctx.stroke();
+      ctx.shadowBlur=3;ctx.strokeStyle='#fff4e9';ctx.lineWidth=1.9;
+      path(ctx,ribbonPoints);ctx.stroke();ctx.shadowBlur=0;
+      for(let k=0;k<ribbonPoints.length;k+=3){const [rx,ry]=ribbonPoints[k];const pulse=.55+.45*Math.sin(k*.29-ambient*3.5)**2;shine(rx,ry,3.5+pulse*5,2,pulse*.68);}
+      const tip=ribbonPoints.at(-1);if(tip)shine(tip[0],tip[1],unit*.045,2,.93);
       ctx.strokeStyle='#e194ee7e';ctx.lineWidth=.8;
       path(ctx,ribbon(1.24));ctx.stroke();
     }
@@ -217,6 +222,16 @@ export function createHolidayScene(canvas:HTMLCanvasElement) {
         points.push([hx+16*Math.sin(a)**3*scale,hy-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*scale]);
       }
       shine(hx,hy,unit*.18,0,heart*.54);
+      // Fine suspended stardust follows the heart outline as the pen draws it.
+      const dustCount=compact?90:180;
+      for(let i=0;i<dustCount;i++){
+        const a=(i/dustCount)*TAU;
+        if(a>heart*TAU)break;
+        const drift=1+Math.sin(i*12.99+ambient*1.8)*.16;
+        const x=hx+16*Math.sin(a)**3*scale*drift+Math.cos(i*7.3)*scale*1.2;
+        const y=hy-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*scale*drift+Math.sin(i*5.1)*scale*1.2;
+        shine(x,y,1.4+(i%7)*.32,i%4===0?2:1,(.48+(i%5)*.10)*heart);
+      }
       ctx.globalAlpha=heart;ctx.strokeStyle='#ff80d3';ctx.lineWidth=4;
       ctx.shadowColor='#ff43be';ctx.shadowBlur=14;
       path(ctx,points);ctx.stroke();ctx.shadowBlur=0;
