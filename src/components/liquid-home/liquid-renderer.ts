@@ -66,7 +66,7 @@ export function createLiquidScene(host:HTMLElement) {
 
   const group=new T.Group();
   scene.add(group);
-  const chrome=new T.MeshStandardMaterial({color:0x686c77,metalness:1,roughness:.1,envMapIntensity:1.32});
+  const chrome=new T.MeshStandardMaterial({color:0x424753,metalness:1,roughness:.095,envMapIntensity:1.42});
   const bright=new T.MeshStandardMaterial({color:0xc8cad0,metalness:1,roughness:.19,envMapIntensity:1.22});
   const almostWhite=new T.MeshStandardMaterial({color:0xeae8e3,metalness:.38,roughness:.25});
   const dark=new T.MeshStandardMaterial({color:0x1b2028,metalness:.63,roughness:.25});
@@ -134,6 +134,11 @@ export function createLiquidScene(host:HTMLElement) {
     const drop=add(group,new T.SphereGeometry(.035+(i%5)*.014,12,9),i%6===0?ember:chrome);
     return {drop,i};
   });
+  const shards=Array.from({length:16},(_,index)=>{
+    const shard=add(group,new T.IcosahedronGeometry(.10+(index%4)*.027,0),index%6===0?bright:chrome);
+    shard.scale.set(1.16,.52,.63);
+    return shard;
+  });
 
   const canvas=renderer.domElement;
   canvas.setAttribute('aria-hidden','true');
@@ -196,6 +201,15 @@ export function createLiquidScene(host:HTMLElement) {
       drop.position.set(Math.cos(a)*amount*(1+i%3*.28),Math.sin(a)*amount*.62-.43,Math.sin(i*4.1)*.45);
       drop.scale.setScalar(.33+gather*.77+eject*.30);
     }
+    const breakApart=span(progress,.34,.54)*(1-span(progress,.57,.94));
+    shards.forEach((shard,index)=>{
+      const a=index*Math.PI/8+time*.22;
+      const spread=breakApart+eject*.70;
+      shard.visible=spread>.015;
+      shard.position.set(Math.cos(a)*spread*(1.15+(index%5)*.30),Math.sin(a)*spread*(.66+(index%3)*.22),Math.sin(index*7.4)*spread*.90);
+      shard.rotation.set(time*.67+index,Math.sin(a)*1.4,a);
+      shard.scale.setScalar(.58+.66*spread);
+    });
     group.rotation.set(-.14+Math.cos(time*.58)*.035+y*.24,-.26+Math.sin(time*.54)*.105+x*.38,-.05);
     group.position.y=Math.sin(time*.87)*.045;
     renderer.render(scene,camera);

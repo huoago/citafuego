@@ -511,6 +511,16 @@ try{
   await assertTraditionalTools(page);
   await assertAstroProducts(page);
   await assertFreeAccess(page);
+  await page.goto(base+'/gifts/navidad',{waitUntil:'domcontentloaded'});
+  const holiday=page.locator('[data-holiday]');
+  await holiday.getByRole('heading',{level:1,name:/Que la luz te encuentre/}).waitFor();
+  const stage=holiday.locator('[data-holiday-stage]');
+  await stage.getByRole('button',{name:'La cinta',exact:true}).click();
+  await holiday.locator('[data-holiday-stage="3"]').waitFor();
+  await stage.getByRole('slider').fill('17.8');
+  await holiday.locator('[data-holiday-stage="4"]').waitFor();
+  expect(await stage.locator('li[data-current=true]').innerText()==='heart.sendWish()','holiday HUD lost its timeline state');
+  expect(await holiday.getByRole('link',{name:/Agenda digital/}).getAttribute('href')==='/shop/agenda-digital/descarga','holiday agenda offer lost its download');
   await desktop.close();
 
   const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});

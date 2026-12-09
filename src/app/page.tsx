@@ -10,6 +10,7 @@ import {publicMetadata} from '@/lib/seo';
 import type {Metadata} from 'next';
 import './immersive-fonts.css';
 import './liquid-home-chrome.css';
+import './brand-utilities.css';
 import styles from './home.module.css';
 
 export const metadata:Metadata=publicMetadata({
