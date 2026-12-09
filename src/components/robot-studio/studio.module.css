@@ -21,3 +21,5 @@
 @media(min-width:641px){.section,.custom,.cta{content-visibility:auto;contain-intrinsic-size:auto 650px}}
 @media(max-width:640px){.section,.custom,.cta{content-visibility:auto;contain-intrinsic-size:auto 540px}}
 .stageCaption .textLink{min-height:32px}.stageCaption{align-items:center;flex-wrap:wrap}
+
+.dots{gap:2px;bottom:5px}.dots button,.dots button[aria-pressed=true]{min-width:28px;min-height:28px;width:28px;height:28px;background:transparent;position:relative;border-radius:4px}.dots button:after{content:'';position:absolute;left:9px;right:9px;top:11px;height:6px;border-radius:999px;background:#b2b2b2}.dots button[aria-pressed=true]:after{left:3px;right:3px;background:#111}.dots button:focus-visible{outline-offset:0}
