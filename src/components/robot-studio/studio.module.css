@@ -36,3 +36,14 @@
 .stage{contain:layout paint}.stage[data-in-view=false] .starTunnel,.stage[data-in-view=false] .mascot{animation-play-state:paused!important}.stage[data-ready=true] .mascot{animation:none}.stage[data-mode=rooms][data-ready=true] .canvas{cursor:crosshair}
 
 .stage[data-mode=custom] .fallback{gap:clamp(2px,.7vw,12px);padding:12px}.stage[data-mode=custom] .mascot{width:min(12%,92px);height:clamp(55px,10vw,145px);transform:scale(.92);transition:transform .28s}.stage[data-mode=custom] .mascot[data-selected=true]{transform:scale(1.12) translateY(-8px);z-index:2}.stage[data-mode=custom] .mascot[data-selected=true]:after{content:'';position:absolute;left:10%;right:10%;bottom:-14px;height:3px;border-radius:9px;background:var(--robot-color)}@media(max-width:640px){.stage[data-mode=custom] .mascot:not([data-selected=true]){display:none}.stage[data-mode=custom] .mascot[data-selected=true]{width:108px;height:152px;transform:scale(1.15)}}
+
+/* Equal track widths keep text reflow from shifting scroll progress when scenes alternate. */
+@media(min-width:901px){
+  .story{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .story>.sticky{grid-row:1;grid-column:1}
+  .story>.steps{grid-row:1;grid-column:2;min-width:0}
+  .story[data-scene-side=right]>.sticky{grid-column:2}
+  .story[data-scene-side=right]>.steps{grid-column:1}
+  .custom{grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:28px}
+}
+.custom .stage{scroll-margin-top:100px}
