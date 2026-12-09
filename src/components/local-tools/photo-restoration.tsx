@@ -9,7 +9,7 @@ const presets:Record<Preset,{label:string;description:string;options:RestoreOpti
  auto:{label:'Automática',description:'Contraste, ruido y reparación de marcas estrechas.',options:{damage:.65,detail:.55,tone:.55,denoise:.6}},
  portrait:{label:'Retrato fiel',description:'Mejora suave que conserva los rasgos existentes; no reconstruye caras.',options:{damage:0,detail:.45,tone:.4,denoise:.6}},
  damage:{label:'Polvo y rayas',description:'Detecta marcas aisladas y rayas finas sobre regiones uniformes.',options:{damage:1,detail:.4,tone:.35,denoise:.6}},
- neural:{label:'Red neuronal local · experimental',description:'Modelo propio entrenado para reducir ruido; no reconstruye rostros.',options:{neural:true,damage:0,detail:.22,tone:.25,denoise:.85}},
+ neural:{label:'Red neuronal local · experimental',description:'Modelo propio entrenado para reducir ruido; hasta 1200 px de entrada. No reconstruye rostros.',options:{neural:true,damage:0,detail:.22,tone:.25,denoise:.85}},
  mono:{label:'Blanco y negro',description:'Recupera el contraste y elimina dominantes de color.',options:{damage:.55,detail:.6,tone:.65,denoise:.5,monochrome:true}},
 };
 type Session={active:boolean;ticket:number;worker:Worker|null};
@@ -34,7 +34,8 @@ export function PhotoRestoration(){
   try{
    bitmap=await createImageBitmap(file);
    if(!valid())return;
-   const scale=Math.min(1,2000/Math.max(bitmap.width,bitmap.height),Math.sqrt(4_000_000/(bitmap.width*bitmap.height)));
+   const maxSide=preset==='neural'?1200:2000;
+   const scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height),Math.sqrt(4_000_000/(bitmap.width*bitmap.height)));
    const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.floor(bitmap.width*scale));canvas.height=Math.max(1,Math.floor(bitmap.height*scale));
    const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)throw Error('No se pudo abrir la foto.');
    ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();bitmap=undefined;
