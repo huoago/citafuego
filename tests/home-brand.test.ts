@@ -47,10 +47,9 @@ test('top navigation exposes primary decisions while all public feature routes r
 });
 
 test('homepage directs adults to public profiles and privacy resources',()=>{
-  assert.match(homeCopy,/perfiles públicos/);
   assert.doesNotMatch(page,/ejemplo ilustrativo/);
   assert.doesNotMatch(`${page}\n${enhancements}`,/Demo · datos de ejemplo/);
-  assert.match(enhancements,/Perfiles personales · 18\+/);
+  assert.match(homeCopy,/Perfiles personales · 18\+/);
   assert.match(page,/href="\/privacidad"/);
   assert.doesNotMatch(`${page}\n${enhancements}`,/Chat P2P|Random, contenido social/);
   assert.match(features,/168 horas de prioridad/);

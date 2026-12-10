@@ -519,13 +519,13 @@ try{
   expect(await page.getByRole('heading', { name: '和朋友一起制作数字礼物' }).isVisible(), 'Chinese gifts page did not render');
   await page.goto(base + '/');
   await language.locator('summary[aria-label="语言 · 简体中文"]').waitFor();
-  expect(await page.getByRole('link', { name: '惊喜日历', exact: true }).isVisible(), 'Chinese preference did not persist');
+  expect(await page.locator('#herramientas-estudio').getByRole('link', { name: '数字礼物', exact: true }).isVisible(), 'Chinese preference did not persist');
   await language.locator('summary').click();
   await page.keyboard.press('Escape');
   expect(!(await language.getByRole('button', { name: 'Español' }).isVisible()), 'Escape did not close the language menu');
   await language.locator('summary').click();
   await language.getByRole('button', { name: 'Español' }).click();
-  await page.getByRole('link', { name: 'Calendario', exact: true }).waitFor();
+  await page.locator('#herramientas-estudio').getByRole('link', { name: 'Regalos digitales', exact: true }).waitFor();
   await assertServiceRail(page);
   await assertAstro(page);
   await assertTraditionalTools(page);
