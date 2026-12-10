@@ -143,12 +143,26 @@
 .footer strong { flex: none; }
 .footer a { text-decoration: none; }
 
+.page ~ :global(.siteAdPlacement) {
+  width: min(1180px, calc(100% - 36px));
+  margin-block: 6px 16px;
+  padding: 8px 12px;
+  gap: 4px 12px;
+  background: #fff;
+  border-color: #dddfe7;
+  color: #414450;
+  font-size: .8rem;
+}
+
+.page ~ :global(.siteAdPlacement) a { color: #473580; }
+.page ~ :global(.siteServiceRail .siteServiceInner) { padding-block: 10px; }
+
 @media (max-width: 760px) {
   .hero { min-height: clamp(360px, 67vw, 460px); }
   .heroArtwork { object-fit: contain; object-position: center bottom; }
   .hero { background: radial-gradient(ellipse at 50% 70%, #152c50, #071125 61%); }
   .heroCopy h1 { max-width: 15ch; margin: auto; }
-  .hero::after { background: linear-gradient(#070d2060, transparent 46%); }
+  .hero::after { background: linear-gradient(#071125 35%, transparent 55%); }
   .shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer { flex-direction: column; }
 }
@@ -158,4 +172,6 @@
   .shortcuts a { padding-inline: 7px; gap: 6px; }
   .shortcuts i { width: 24px; height: 28px; }
   .shortcuts a > svg { width: 11px; }
+  .heroActions a { padding-inline: 9px; }
+  .heroActions svg { width: 13px; height: 13px; }
 }
