@@ -5,14 +5,13 @@ import {StudioSceneView} from './studio-scene';
 import {robots,services} from './studio-content';
 import styles from './studio.module.css';
 
-export function StudioHome(){
+export function FlameStudio(){
   return <div className={styles.studio} data-flame-studio>
     <section className={styles.hero} aria-labelledby="studio-title">
       <StudioSceneView scene="hero" pose="wave"/>
       <div className={styles.starCanopy} aria-hidden="true"/>
       <div className={styles.heroCopy}>
-        <p>EL ESTUDIO DE CITAFUEGO</p>
-        <h1 id="studio-title">Explora. Calcula. Estudia. Crece.</h1>
+        <h1 id="studio-title">Estudio de CitaFuego</h1>
         <p>Astrología, herramientas gratuitas y un espacio para crear y compartir tus ideas.</p>
         <div className={styles.heroActions}>
           <a className={styles.heroPrimary} href="#herramientas-estudio">Explorar ahora <InterfaceIcon name="right"/></a>

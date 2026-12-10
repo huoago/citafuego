@@ -35,9 +35,8 @@ input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="tr
 .adminContent h1,.adminContent h2,.adminContent h3,.adminContent label,.adminContent legend,.adminContent strong{color:#1e2631}
 
 .globalSiteBrandMark{padding:0!important;background:transparent!important;border-radius:50%!important;overflow:visible!important;box-shadow:none!important}
-.globalSiteBrandMascot{display:block;width:38px;height:38px;border-radius:50%;background:url('/mascot-logo.svg') center/cover no-repeat;transform-origin:50% 70%;animation:cfMascotFloat 3.2s ease-in-out infinite;filter:drop-shadow(0 7px 12px rgba(255,88,26,.25));will-change:transform}
-.globalSiteBrand:hover .globalSiteBrandMascot{animation:cfMascotWave .55s ease-in-out 1}
-@keyframes cfMascotFloat{0%,100%{transform:translate3d(0,0,0) rotate(-1deg)}50%{transform:translate3d(0,-3px,0) rotate(1deg)}}
-@keyframes cfMascotWave{0%,100%{transform:translate3d(0,0,0) rotate(0)}25%{transform:translate3d(0,-2px,0) rotate(-7deg)}60%{transform:translate3d(0,-2px,0) rotate(6deg)}}
-@media(max-width:620px){.globalSiteBrandMascot{width:34px;height:34px}}
-@media(prefers-reduced-motion:reduce){.globalSiteBrandMascot,.globalSiteBrand:hover .globalSiteBrandMascot{animation:none!important;transform:none!important;will-change:auto}}
+.globalSiteBrandMascot{display:block;width:100%;height:100%;background:url('/images/flame-mascot.webp') center/contain no-repeat;filter:drop-shadow(0 2px 2px #96330d38);transform-origin:50% 70%}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .globalSiteBrandMascot{transition:transform .24s ease}
+  .globalSiteBrand:is(:hover,:focus-visible) .globalSiteBrandMascot{transform:perspective(90px) translateY(-1px) rotateY(-12deg) rotateZ(-6deg) scale(1.08)}
+}

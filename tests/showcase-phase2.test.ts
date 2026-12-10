@@ -86,11 +86,11 @@ test('homepage uses the showcase brand and keeps the preview honest',()=>{
   const home=read('src/components/public/HomeDirectoryEnhancements.tsx');
   assert.match(home,/homeDirectoryCopy/);
   const copy=read('src/lib/home-feature-copy.ts');
-  assert.match(copy,/Descubre personas, historias y estilos de vida/);
-  assert.match(copy,/Encuentra perfiles públicos/);
+  assert.match(copy,/Perfiles personales · 18\+/);
+  assert.match(copy,/Explorar perfiles/);
   assert.doesNotMatch(home,/ejemplos ilustrativos/);
   const page=read('src/app/page.tsx');
-  assert.match(page,/Tu página personal, visible cuando tú lo decides/);
+  assert.match(page,/HomeDirectoryEnhancements/);
 });
 
 test('directory database errors surface as service errors, never as zero users',()=>{

@@ -24,6 +24,7 @@ export default function sitemap():MetadataRoute.Sitemap{
     {url:absoluteUrl('/gifts/album'),changeFrequency:'monthly',priority:0.8},
     {url:absoluteUrl('/gifts/crear'),changeFrequency:'monthly',priority:0.8},
     {url:absoluteUrl('/marca'),changeFrequency:'monthly',priority:0.7},
+    {url:absoluteUrl('/estudio'),changeFrequency:'monthly',priority:0.8},
     {url:absoluteUrl('/experiencias'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/gifts/navidad'),changeFrequency:'weekly',priority:0.9},
     {url:absoluteUrl('/gifts/amigo-secreto'),changeFrequency:'weekly',priority:0.9},

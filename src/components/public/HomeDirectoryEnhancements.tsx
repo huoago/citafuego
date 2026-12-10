@@ -5,12 +5,8 @@ import { SiteText } from '@/components/site-language';
 import styles from '@/app/home.module.css';
 
 export function HomeDirectoryEnhancements() {
-  return <section className={styles.directoryHeader} aria-labelledby="home-directory-title" data-home-directory>
-    <div>
-      <p className={styles.eyebrow}><SiteText copy={homeDirectoryCopy.eyebrow}/></p>
-      <h2 id="home-directory-title"><SiteText copy={homeDirectoryCopy.title}/></h2>
-      <p><SiteText copy={homeDirectoryCopy.description}/></p>
-    </div>
-    <Link className={styles.secondaryCta} href="/explorar"><InterfaceIcon name="compass"/> <SiteText copy={homeDirectoryCopy.explore}/></Link>
+  return <section className={styles.directory} aria-labelledby="home-directory-title" data-home-directory>
+    <h2 id="home-directory-title"><SiteText copy={homeDirectoryCopy.title}/></h2>
+    <Link className={styles.directoryLink} href="/explorar" prefetch={false}><SiteText copy={homeDirectoryCopy.explore}/><InterfaceIcon name="right"/></Link>
   </section>;
 }

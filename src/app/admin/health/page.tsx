@@ -13,7 +13,7 @@ export default async function Health(){
   probe('Auth readiness','/api/auth/readiness',(s,t)=>s===200&&t.includes('"checked":true')),
   probe('Acceso Admin','/admin',(s,_t,l)=>[302,303,307,308].includes(s)&&l.includes('/iniciar-sesion')&&l.includes('next=/admin')),
   probe('Registro','/registro',(s,t)=>s===200&&t.includes('CitaFuego')),
-  probe('Logo mascota','/mascot-logo.svg',(s,t)=>s===200&&t.includes('<svg')),
+  probe('Logo mascota','/images/flame-mascot.webp',(s,t)=>s===200&&t.startsWith('RIFF')&&t.slice(8,12)==='WEBP'),
   probe('Sitemap','/sitemap.xml',(s,t)=>s===200&&t.includes('<urlset')),
   probe('robots.txt','/robots.txt',(s,t)=>s===200&&t.includes('Sitemap:')),
  ])]);

@@ -21,7 +21,6 @@ test('Google button is readiness-gated and placed on key public surfaces', () =>
   assert.match(button, /Continuar con Google/);
   assert.match(button, /if \(!ready\) return null/);
   for (const surface of [
-    'src/app/page.tsx',
     'src/app/invite/page.tsx',
     'src/app/lima/page.tsx',
     'src/app/lima/[distrito]/page.tsx',

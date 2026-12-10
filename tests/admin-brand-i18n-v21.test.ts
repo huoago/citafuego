@@ -6,10 +6,11 @@ import path from 'node:path';
 const read=(p:string)=>fs.readFileSync(p,'utf8');
 const productionControlCss='src/app/control-contrast-brand.css';
 
-test('mascot is the production site logo and has reduced-motion-safe animation',()=>{
-  assert.ok(fs.existsSync('public/mascot-logo.svg'));
+test('3D mascot is the production site logo and has a reduced-motion-safe hover',()=>{
+  assert.ok(fs.existsSync('public/images/flame-mascot.webp'));
+  assert.ok(fs.existsSync('public/flame-icon-48.png'));
   const layout=read('src/app/layout.tsx');const nav=read('src/components/global-site-nav.tsx');const css=read(productionControlCss);
-  assert.match(layout,/import '\.\/control-contrast-brand\.css'/);assert.match(layout,/mascot-logo\.svg/);assert.match(nav,/globalSiteBrandMascot/);assert.match(css,/mascot-logo\.svg/);assert.match(css,/@keyframes cfMascotFloat/);assert.match(css,/prefers-reduced-motion:reduce/);
+  assert.match(layout,/import '\.\/control-contrast-brand\.css'/);assert.match(layout,/flame-icon-48\.png/);assert.match(nav,/globalSiteBrandMascot/);assert.match(css,/flame-mascot\.webp/);assert.match(css,/prefers-reduced-motion:no-preference/);
 });
 
 test('global control contrast explicitly prevents light-on-light form states',()=>{
