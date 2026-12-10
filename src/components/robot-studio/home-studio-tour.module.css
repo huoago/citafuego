@@ -129,5 +129,4 @@
 @media(prefers-reduced-motion:reduce) {
   .stars { animation:none; }
   .step { transition:none; }
-  .stage { position:relative; top:auto; }
 }

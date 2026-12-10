@@ -47,14 +47,21 @@ export function HomeStudioAtmosphere({children}:{children:ReactNode}){
   </div>;
 }
 
-const chapterLine=.60;
-
 export function HomeStudioTour(){
   const steps=useRef<HTMLOListElement>(null);
+  const stage=useRef<HTMLDivElement>(null);
   const [active,setActive]=useState(0);
   const reduced=useReducedMotion();
-  const {scrollYProgress}=useScroll({target:steps,offset:['start 0.6','end 0.6']});
+  const {scrollY,scrollYProgress}=useScroll({target:steps,offset:['start 0.6','end 0.6']});
   const chapter=chapters[active];
+
+  function readingLine(){
+    const panel=stage.current;
+    if(!panel)return 0;
+    const mobile=window.matchMedia('(max-width: 760px)').matches;
+    const top=Number.parseFloat(getComputedStyle(panel).top)||0;
+    return top+(mobile?panel.offsetHeight+42:panel.offsetHeight*.5);
+  }
 
   function scrollChapter(index:number){
     const target=steps.current?.children.item(index);
@@ -62,14 +69,14 @@ export function HomeStudioTour(){
     const rect=target.getBoundingClientRect();
     setActive(index);
     window.scrollTo({
-      top:window.scrollY+rect.top+rect.height/2-window.innerHeight*chapterLine,
+      top:window.scrollY+rect.top+rect.height*.38-readingLine(),
       behavior:reduced?'instant':'smooth',
     });
   }
 
-  useMotionValueEvent(scrollYProgress,'change',()=>{
+  useMotionValueEvent(scrollY,'change',()=>{
     if(!steps.current)return;
-    const guide=window.innerHeight*chapterLine;
+    const guide=readingLine();
     const next=Array.from(steps.current.children).findLastIndex(step=>step.getBoundingClientRect().top<=guide);
     setActive(Math.max(0,next));
   });
@@ -83,7 +90,7 @@ export function HomeStudioTour(){
       <Link href="/estudio" prefetch={false}>Ver el estudio completo <InterfaceIcon name="right"/></Link>
     </header>
     <div className={styles.layout}>
-      <div className={styles.stage}>
+      <div className={styles.stage} ref={stage}>
         <div className={styles.spatial} data-tour-stage>
           <StudioSceneView scene={chapter.scene} pose={chapter.pose} tourProgress={scrollYProgress}/>
           <span className={styles.stageLabel} aria-hidden="true"><i/>{chapter.title}</span>
