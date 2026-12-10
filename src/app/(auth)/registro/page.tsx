@@ -32,7 +32,7 @@ export default async function Page({searchParams}:PageProps){
  const rawError=Array.isArray(params.error)?params.error[0]:params.error;
  const error=registrationError(rawError);
  return <main className="authPage authRegistrationPage"><div className="authCard authCardRegistration">
-  <Link href="/" className="brandLockup"><span>🔥</span> CitaFuego</Link>
+  <Link href="/" className="brandLockup"><span className="brandDragon" aria-hidden="true"/> CitaFuego</Link>
   <div className="registrationHeading">
    <p className="eyebrow">Registro · Cuenta privada · 18+</p>
    <h1>Crea tu cuenta</h1>

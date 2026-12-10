@@ -95,6 +95,8 @@ for(const path of publicChecks){
     if(path==='/'){
       requireMarker(body,path,'data-compact-home');
       requireMarker(body,path,'data-home-studio-tour');
+      requireMarker(body,path,'/fuego-icon-32.png');
+      requireMarker(body,path,'/images/fuego/studio.webp');
       requireMarker(body,path,'data-home-directory');
       if(body.includes('data-preview-profile'))throw new Error('home contains illustrative profiles');
     }

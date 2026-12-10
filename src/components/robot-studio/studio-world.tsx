@@ -2,126 +2,12 @@
 
 import {Canvas,useFrame} from '@react-three/fiber';
 import {Environment,Lightformer,RoundedBox} from '@react-three/drei';
-import {useMemo,useRef} from 'react';
-import {BufferAttribute,BufferGeometry,Group,MathUtils,PerspectiveCamera,QuadraticBezierCurve3,Shape,SphereGeometry,Vector3} from 'three';
+import {useMemo} from 'react';
+import {BufferAttribute,BufferGeometry,MathUtils,PerspectiveCamera} from 'three';
 import type {MotionValue} from 'framer-motion';
 import {robots,type RobotAppearance,type RobotPose,type StudioScene} from './studio-content';
+import {DragonModel} from './dragon-model';
 import styles from './studio.module.css';
-
-function makeFlame(){
-  const silhouette=new Shape();
-  silhouette.moveTo(-.02,-.68);
-  silhouette.bezierCurveTo(-.70,-.68,-.83,-.15,-.59,.28);
-  silhouette.bezierCurveTo(-.50,.42,-.31,.50,-.35,.71);
-  silhouette.bezierCurveTo(-.16,.65,-.13,.53,-.13,.38);
-  silhouette.bezierCurveTo(.18,.57,.29,.80,.06,1.02);
-  silhouette.bezierCurveTo(.43,.96,.62,.58,.41,.22);
-  silhouette.bezierCurveTo(.55,.25,.59,.35,.61,.43);
-  silhouette.bezierCurveTo(.85,.18,.80,-.50,.39,-.62);
-  silhouette.bezierCurveTo(.24,-.67,.11,-.68,-.02,-.68);
-  const outline=silhouette.getPoints(40);
-  const model=new SphereGeometry(1,54,40);
-  const positions=model.attributes.position;
-  for(let i=0;i<positions.count;i++){
-    const x=positions.getX(i),y=positions.getY(i),z=positions.getZ(i);
-    const direction=Math.atan2(y,x),dx=Math.cos(direction),dy=Math.sin(direction);
-    let edge=.30;
-    for(let j=1;j<outline.length;j++){
-      const p=outline[j-1],q=outline[j],sx=q.x-p.x,sy=q.y-p.y,d=dx*sy-dy*sx;
-      if(Math.abs(d)<.000001)continue;
-      const ray=(p.x*sy-p.y*sx)/d,at=(p.x*dy-p.y*dx)/d;
-      if(at>=0&&at<=1&&ray>edge)edge=ray;
-    }
-    positions.setXYZ(i,x*edge,y*edge,z*.61);
-  }
-  model.computeVertexNormals();
-  return model;
-}
-const flameGeometry=makeFlame();
-const smile=new QuadraticBezierCurve3(new Vector3(-.125,-.13,.605),new Vector3(0,-.284,.66),new Vector3(.125,-.13,.605));
-const happyEye=new QuadraticBezierCurve3(new Vector3(-.075,0,0),new Vector3(0,.075,.009),new Vector3(.075,0,0));
-
-type RobotProps={
-  position:[number,number,number];appearance:RobotAppearance;light:string;
-  phase:number;pose:RobotPose;scale?:number;
-};
-
-function Robot({position,appearance,light,phase,pose,scale=1}:RobotProps){
-  const animated=useRef<Group>(null), head=useRef<Group>(null), left=useRef<Group>(null),right=useRef<Group>(null);
-  const eyes=useRef<Group>(null);
-  const finish={
-    gloss:{roughness:.22,metalness:.14,clearcoat:.92,transmission:0,thickness:0},
-    matte:{roughness:.75,metalness:.08,clearcoat:.04,transmission:0,thickness:0},
-    jelly:{roughness:.28,metalness:.02,clearcoat:.70,transmission:.30,thickness:.5},
-  }[appearance.finish];
-  useFrame(({clock,pointer},dt)=>{
-    const t=clock.elapsedTime+phase;
-    if(animated.current){
-      animated.current.position.y=.016+Math.sin(t*2.35)*.055;
-      animated.current.rotation.z=Math.sin(t*1.6)*.035;
-    }
-    if(head.current){
-      head.current.rotation.y=MathUtils.damp(head.current.rotation.y,pointer.x*.26+(pose==='point'?.27:Math.sin(t*.89)*.13),5,dt);
-      head.current.rotation.x=pose==='nod'?Math.sin(t*6)*.19:-pointer.y*.11;
-    }
-    if(left.current)left.current.rotation.x=pose==='type'?-.56+Math.sin(t*14)*.23:Math.cos(t*2)*.13;
-    if(right.current){
-      right.current.rotation.z=pose==='wave'?-1.75+Math.sin(t*8)*.35:pose==='point'?-1.02:Math.sin(t*2)*.10;
-      right.current.rotation.x=pose==='type'?-.72+Math.cos(t*15)*.24:0;
-    }
-    if(eyes.current)eyes.current.scale.y=Math.sin(t*1.13)>.995?.16:1;
-  });
-  const shell=(color=appearance.color)=><meshPhysicalMaterial color={color} {...finish}/>;
-  return <group position={position} scale={scale}>
-    <mesh rotation={[-Math.PI/2,0,0]} position={[0,.012,0]}>
-      <circleGeometry args={[.49,40]}/><meshBasicMaterial color="#252a41" transparent opacity={.12} depthWrite={false}/>
-    </mesh>
-    <group ref={animated}>
-      <RoundedBox args={[.91,.83,.69]} radius={.21} smoothness={4} position={[0,.66,0]}>{shell()}</RoundedBox>
-      <RoundedBox args={[.48,.27,.055]} radius={.12} smoothness={4} position={[0,.68,.351]}>
-        <meshStandardMaterial color="#252a37" roughness={.42} metalness={.25}/>
-      </RoundedBox>
-      <mesh position={[0,.68,.389]}>
-        <ringGeometry args={[.058,.078,32]}/>
-        <meshStandardMaterial color={light} emissive={light} emissiveIntensity={1.4} side={2}/>
-      </mesh>
-      {[-1,1].map(side=><RoundedBox key={side} args={[.37,.24,.55]} radius={.10} smoothness={3} position={[side*.28,.14,.08]}>{shell()}</RoundedBox>)}
-      <group ref={left} position={[-.53,.91,0]} rotation={[0,0,-.26]}>
-        <RoundedBox args={[.23,.43,.28]} radius={.10} smoothness={4} position={[0,-.19,.035]}>{shell()}</RoundedBox>
-        <RoundedBox args={[.25,.22,.29]} radius={.10} smoothness={4} position={[0,-.42,.044]}>{shell()}</RoundedBox>
-      </group>
-      <group ref={right} position={[.53,.91,0]} rotation={[0,0,.26]}>
-        <RoundedBox args={[.23,.43,.28]} radius={.10} smoothness={4} position={[0,-.19,.035]}>{shell()}</RoundedBox>
-        <RoundedBox args={[.25,.22,.29]} radius={.10} smoothness={4} position={[0,-.42,.044]}>{shell()}</RoundedBox>
-      </group>
-      <group ref={head} position={[0,1.35,0]}>
-        <mesh geometry={flameGeometry} scale={[1.04,1,.86]}>{shell()}</mesh>
-        <group ref={eyes} position={[0,-.07,.525]}>
-          {[-1,1].map(side=>{
-            const arch=appearance.eyes==='wink'&&side===1;
-            return <group key={side} position={[side*.23,0,-.008]} rotation={[0,side*.17,0]}>
-              {arch?<mesh><tubeGeometry args={[happyEye,14,.023,6,false]}/><meshStandardMaterial color="#241426" roughness={.3}/></mesh>:
-                <>
-                  <mesh scale={[.088,appearance.eyes==='focus'?.095:.126,.027]}>
-                    <sphereGeometry args={[1,20,15]}/><meshPhysicalMaterial color="#191622" roughness={.2} clearcoat={1}/>
-                  </mesh>
-                  <mesh position={[-.031,.041,.025]} scale={[.020,.030,.008]}>
-                    <sphereGeometry args={[1,12,9]}/><meshBasicMaterial color="#fffaff"/>
-                  </mesh>
-                </>}
-            </group>;
-          })}
-        </group>
-        <group position={[0,0,-.105]}>
-          <mesh><tubeGeometry args={[smile,21,.035,7,false]}/><meshStandardMaterial color="#2b1421" roughness={.31}/></mesh>
-        </group>
-        {[-1,1].map(side=><mesh key={side} position={[side*.35,-.192,.448]} scale={[.088,.041,.019]} rotation={[0,side*.35,0]}>
-          <sphereGeometry args={[1,20,12]}/><meshPhysicalMaterial color="#ff83a4" emissive="#581927" emissiveIntensity={.45} roughness={.44}/>
-        </mesh>)}
-      </group>
-    </group>
-  </group>;
-}
 
 function Desk({position=[0,0,0],board=false}:{position?:[number,number,number];board?:boolean}){
   return <group position={position}>
@@ -207,7 +93,7 @@ export function StudioWorld({scene,progress,appearance,pose,selected,tour=false}
         <meshStandardMaterial color={selected===index?'#fcd5ba':'#e5eaf7'} roughness={.63}/>
       </RoundedBox>)}
       {(hero||scene==='tools'||scene==='design'||scene==='board')&&<Desk position={[hero?-1.48:.13,0,.19]} board={scene==='board'}/>}
-      {figures(scene).map(({i,x,z},index)=><Robot key={i} position={[x,room?.034:0,z]} scale={room?.64:scene==='team'||hero?.85:1}
+      {figures(scene).map(({i,x,z},index)=><DragonModel key={i} position={[x,room?.034:0,z]} scale={room?.64:scene==='team'||hero?.85:1}
         appearance={appearance??{color:robots[i].color,eyes:'calm',finish:i===5?'jelly':'gloss'}} light={robots[i].light} phase={index*1.71}
         pose={scene==='hero'?(index===0?'type':index===2?'wave':'idle'):scene==='team'&&index===0?'wave':pose}/>)}
     </Canvas>

@@ -32,7 +32,7 @@ export function FlameStudio(){
     </section>
     <StudioStories/>
     <section className={styles.team} id="equipo" aria-labelledby="studio-team">
-      <div><h2 id="studio-team">Conoce a las seis llamas.</h2><p>Cada una presenta una parte del estudio.</p></div>
+      <div><h2 id="studio-team">Los seis dragones del estudio</h2><p>Cada dragón presenta una parte del estudio.</p></div>
       <StudioSceneView scene="team" pose="wave"/>
       <div className={styles.teamNames}>{robots.map(robot=><div key={robot.name}><i style={{background:robot.color}}/><strong>{robot.name}</strong><small>{robot.role}</small></div>)}</div>
     </section>

@@ -20,7 +20,7 @@ const chapters = [
   },
   {
     id:'vista-general', scene:'rooms', pose:'wave', icon:'orbit', title:'Estudio completo',
-    description:'Explora las mesas del estudio y personaliza tu llama.',
+    description:'Explora las mesas del estudio y personaliza tu dragón.',
     href:'/estudio', label:'Entrar al estudio',
   },
 ] as const;

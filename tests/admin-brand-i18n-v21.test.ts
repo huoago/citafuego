@@ -7,10 +7,10 @@ const read=(p:string)=>fs.readFileSync(p,'utf8');
 const productionControlCss='src/app/control-contrast-brand.css';
 
 test('3D mascot is the production site logo and has a reduced-motion-safe hover',()=>{
-  assert.ok(fs.existsSync('public/images/flame-mascot.webp'));
-  assert.ok(fs.existsSync('public/flame-icon-48.png'));
+  assert.ok(fs.existsSync('public/images/fuego/mascot.webp'));
+  assert.ok(fs.existsSync('public/fuego-icon-48.png'));
   const layout=read('src/app/layout.tsx');const nav=read('src/components/global-site-nav.tsx');const css=read(productionControlCss);
-  assert.match(layout,/import '\.\/control-contrast-brand\.css'/);assert.match(layout,/flame-icon-48\.png/);assert.match(nav,/globalSiteBrandMascot/);assert.match(css,/flame-mascot\.webp/);assert.match(css,/prefers-reduced-motion:no-preference/);
+  assert.match(layout,/import '\.\/control-contrast-brand\.css'/);assert.match(layout,/fuego-icon-48\.png/);assert.match(nav,/globalSiteBrandMascot/);assert.match(css,/fuego\/mascot\.webp/);assert.match(css,/prefers-reduced-motion:no-preference/);
 });
 
 test('global control contrast explicitly prevents light-on-light form states',()=>{
