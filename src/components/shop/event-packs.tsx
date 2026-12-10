@@ -13,32 +13,37 @@ export function BirthdayPrintPack(){
       const doc=new jsPDF({unit:'mm',format:'a4'});
       const W=210,H=297,M=15;
       doc.setFillColor(219,39,119);doc.rect(0,0,W,H,'F');
-      doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(20);
+      doc.setTextColor(255,255,255);doc.setFont('times','bold');doc.setFontSize(22);
       doc.text('Kit de fiesta de cumpleaños',W/2,130,{align:'center'});
       doc.addPage();doc.setTextColor(30,30,30);
-      // banner flags (triangles)
-      doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(219,39,119);
+      // banner flags (triangles) on a string
+      doc.setFont('times','bold');doc.setFontSize(14);doc.setTextColor(219,39,119);
       doc.text('Banderines (recortar)',M,20);
       const letters='FELIZ CUMPLE';
+      doc.setDrawColor(120,53,15);doc.setLineWidth(0.4);
+      doc.line(M,22,W-M-0,22);
       letters.split('').forEach((ch,i)=>{
-        const x=M+i*15,y=28;
-        doc.setFillColor(252,231,243);doc.triangle(x,y,x+14,y,x+7,y+20,'F');
-        doc.setFontSize(12);doc.setTextColor(219,39,119);doc.text(ch,x+7,y+8,{align:'center'});
+        const x=M+i*15,y=24;
+        doc.setFillColor(252,231,243);doc.setDrawColor(219,39,119);doc.setLineWidth(0.3);
+        doc.triangle(x,y,x+14,y,x+7,y+20,'FD');
+        doc.setFontSize(12);doc.setTextColor(219,39,119);doc.text(ch,x+7,y+9,{align:'center'});
       });
       // place cards + cake topper
       let y=60;
-      doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(219,39,119);
+      doc.setFont('times','bold');doc.setFontSize(14);doc.setTextColor(219,39,119);
       doc.text('Tarjetas de lugar',M,y);y+=8;
       for(let i=0;i<6;i++){
         const x=M+(i%3)*60,yy=y+Math.floor(i/3)*24;
-        doc.setDrawColor(200,200,200);doc.roundedRect(x,yy,55,20,3,3);
+        doc.setDrawColor(219,39,119);doc.setLineWidth(0.6);doc.roundedRect(x,yy,55,20,3,3);
+        doc.setLineWidth(0.25);doc.roundedRect(x+1.5,yy+1.5,52,17,2,2);
         doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(60,60,60);
         doc.text('Invitado',x+5,yy+12);
       }
       y+=60;
-      doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(219,39,119);
+      doc.setFont('times','bold');doc.setFontSize(14);doc.setTextColor(219,39,119);
       doc.text('Topper para pastel (recortar)',M,y);y+=8;
-      doc.setFillColor(252,231,243);doc.circle(W/2,y+20,30,'F');
+      doc.setFillColor(252,231,243);doc.setDrawColor(219,39,119);doc.setLineWidth(0.6);
+      doc.circle(W/2,y+20,30,'FD');
       doc.setFontSize(14);doc.setTextColor(219,39,119);doc.text('¡Feliz\nCumpleaños!',W/2,y+20,{align:'center'});
       saveEditionPdf(doc, 'kit-fiesta-cumpleanos.pdf', edition);setNotice('Kit descargado (PDF).');
     }catch(e){setNotice('Error: '+String((e as Error).message));}finally{setBusy(false);}
