@@ -56,3 +56,6 @@
 .sceneNote[data-note=creative],.sceneNote[data-note=desk]{left:auto;right:4%}
 @media(max-width:900px){.sceneNote{padding:8px;gap:4px}.sceneNote span{font-size:10px}}
 @media(max-width:640px){.sceneNote{display:none}}
+
+/* Flame identity is shared by static, low-power and WebGL stages. */
+.flameArt{width:100%;height:100%;display:block;overflow:visible}.hero .mascot{width:clamp(35px,10vw,134px);height:clamp(60px,16vw,190px)}.stage[data-mode=custom] .mascot{height:clamp(65px,12vw,160px)}.miniDesk{bottom:6%;height:25%}.miniDesk i{bottom:101%;height:53%;left:58%}@media(max-width:640px){.stage[data-mode=custom] .mascot[data-selected=true]{height:155px}.hero .mascot{margin-top:12px}}
