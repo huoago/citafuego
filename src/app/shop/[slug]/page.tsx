@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const p = shopProductBySlug(slug);
   if (!p) return {};
-  return publicMetadata({ title: `${p.name} | CitaFuego Shop`, description: p.desc, path: `/shop/${p.slug}` });
+  return publicMetadata({ title: `${p.name} | CitaFuego Shop`, description: p.desc, path: `/shop/${p.slug}`, image: `/og?title=${encodeURIComponent(p.name)}&subtitle=${encodeURIComponent(p.desc)}` });
 }
 
 export default async function ShopProductPage({ params }: { params: Promise<{ slug: string }> }) {
