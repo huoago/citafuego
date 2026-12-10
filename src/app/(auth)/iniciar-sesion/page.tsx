@@ -25,7 +25,7 @@ export default async function Page({searchParams}:PageProps){
  return <main className={styles.page}>
   <section className={styles.card} aria-labelledby="login-title">
    <header className={styles.header}>
-    <Link href="/" className={styles.brand}><span aria-hidden="true">🔥</span><span>CitaFuego</span></Link>
+    <Link href="/" className={styles.brand}><span className="brandDragon" aria-hidden="true"/><span>CitaFuego</span></Link>
     <span className={styles.securityPill}>
       <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M7 10V8a5 5 0 0 1 10 0v2M6 10h12v10H6z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
       Acceso privado

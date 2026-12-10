@@ -8,7 +8,7 @@ import '../brand-utilities.css';
 
 export const metadata:Metadata=publicMetadata({
   title:'Estudio de CitaFuego',
-  description:'Recorre el estudio virtual, personaliza tu llama 3D y prueba las herramientas y editores de CitaFuego.',
+  description:'Recorre el estudio virtual, personaliza tu dragón 3D y prueba las herramientas y editores de CitaFuego.',
   path:'/estudio',
 });
 

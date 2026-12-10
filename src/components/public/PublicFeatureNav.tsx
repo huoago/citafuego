@@ -12,7 +12,7 @@ export function PublicFeatureNav() {
   return (
     <header className={styles.header}>
       <Link href="/" className={styles.brand} aria-label="CitaFuego inicio">
-        <span className={styles.brandMark}>🔥</span><span>CitaFuego</span>
+        <span className={`${styles.brandMark} brandDragon`} aria-hidden="true"/><span>CitaFuego</span>
       </Link>
       <div className={styles.navViewport} aria-label="Información principal de CitaFuego">
         <nav className={styles.nav}>

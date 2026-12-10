@@ -1,12 +1,12 @@
 import type {InterfaceIconName} from '@/components/interface/icon';
 
 export const robots=[
-  {name:'Brasa',role:'Herramientas',color:'#ff801f',light:'#ffdf94'},
-  {name:'Luma',role:'Productos digitales',color:'#e0e5eb',light:'#c8f5ff'},
-  {name:'Nox',role:'Directorio de IA',color:'#242833',light:'#83fcf1'},
-  {name:'Onda',role:'Archivos y PDF',color:'#1475ef',light:'#a3f0ff'},
-  {name:'Cereza',role:'Regalos',color:'#f13743',light:'#ffbcc5'},
-  {name:'Vela',role:'Astrología',color:'#8658f3',light:'#ead1ff'},
+  {name:'Brasa',role:'Herramientas',color:'#ff801f',light:'#ffdf94',portrait:'brasa'},
+  {name:'Luma',role:'Productos digitales',color:'#e0e5eb',light:'#d4c7ff',portrait:'luma'},
+  {name:'Nox',role:'Directorio de IA',color:'#242833',light:'#ffbe58',portrait:'nox'},
+  {name:'Onda',role:'Archivos y PDF',color:'#1475ef',light:'#a3f0ff',portrait:'onda'},
+  {name:'Cereza',role:'Regalos',color:'#f13743',light:'#ffbcc5',portrait:'cereza'},
+  {name:'Vela',role:'Astrología',color:'#8658f3',light:'#ead1ff',portrait:'vela'},
 ] as const;
 
 export type RobotEyes='calm'|'focus'|'wink';

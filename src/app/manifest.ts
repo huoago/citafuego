@@ -12,6 +12,9 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: '#ffffff',
     orientation: 'portrait-primary',
     categories: ['social', 'lifestyle'],
-    icons: [{ src: '/flame-icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' }],
+    icons: [
+      {src:'/fuego-icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},
+      {src:'/fuego-icon-512.png',sizes:'512x512',type:'image/png',purpose:'any'},
+    ],
   };
 }

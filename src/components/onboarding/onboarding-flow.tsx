@@ -128,7 +128,7 @@ export function OnboardingFlow({interests,initial,initialStep}:{interests:Intere
   }
 
   return <main className="onboardingMain">
-    <header className="onboardingHeader"><b>🔥 CitaFuego</b><span>Paso {step} de 4</span></header>
+    <header className="onboardingHeader"><b><span className="brandDragon" aria-hidden="true"/> CitaFuego</b><span>Paso {step} de 4</span></header>
     <nav className="stepRail" aria-label="Configuración del perfil"><button onClick={()=>setStep(1)}>Perfil</button><button onClick={()=>setStep(2)}>Fotos</button><button onClick={()=>setStep(3)}>Verificación</button><button onClick={()=>setStep(4)}>Activar</button></nav>
     {msg?<div className="onboardingNotice" role="status" aria-live="polite">{msg}</div>:null}
 

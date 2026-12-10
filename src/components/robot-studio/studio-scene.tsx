@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import dynamic from 'next/dynamic';
-import {useEffect,useRef,useState,type CSSProperties} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {useReducedMotion,useScroll,type MotionValue} from 'framer-motion';
 import {robots,type RobotAppearance,type RobotPose,type StudioScene} from './studio-content';
 import styles from './studio.module.css';
@@ -23,14 +23,14 @@ function shouldAutoload(){
   }
 }
 
-export function FlamePortrait({color,eyes='calm',finish='gloss',pose='idle'}:{color:string;eyes?:RobotAppearance['eyes'];finish?:RobotAppearance['finish'];pose?:RobotPose}){
-  return <div className={styles.portrait} data-eyes={eyes} data-finish={finish} data-pose={pose} style={{'--flame':color} as CSSProperties} aria-hidden="true">
+function DragonPortrait({color,eyes='calm',finish='gloss',pose='idle'}:{color:string;eyes?:RobotAppearance['eyes'];finish?:RobotAppearance['finish'];pose?:RobotPose}){
+  const dragon=robots.find(robot=>robot.color===color)??robots[0];
+  return <div className={styles.portrait} data-fuego={dragon.portrait} data-eyes={eyes} data-finish={finish} data-pose={pose} aria-hidden="true">
     <div className={styles.portraitGlow}/>
-    <div className={styles.flameBody}><b/></div>
-    <i className={styles.flameHand}/><i className={styles.flameHand}/>
-    <div className={styles.flameHead}/>
-    <div className={styles.face}><i/><i/><b/><span/><span/></div>
-    <div className={styles.flameFeet}><i/><i/></div>
+    <div className={styles.dragonFigure}>
+      <Image src={'/images/fuego/'+dragon.portrait+'.webp'} alt="" fill sizes="(max-width: 800px) 160px, 260px" unoptimized/>
+      <i className={styles.wink}/><i className={styles.focus}/>
+    </div>
   </div>;
 }
 
@@ -69,11 +69,11 @@ export function StudioSceneView({scene,appearance,pose='idle',selected,tourProgr
   const show=onscreen&&requested;
   const repeated=scene==='team'?robots:scene==='cta'?[robots[0],robots[5]]:scene==='together'?[robots[1],robots[3]]:tourProgress&&scene==='rooms'?[robots[0],robots[1],robots[4],robots[5]]:null;
   return <div className={styles.viewport} ref={target} data-studio-scene={scene} data-render={show?'webgl':'preview'}>
-    {scene==='hero'?<Image className={styles.heroArtwork} src="/images/studio-flames.webp" alt=""
+    {scene==='hero'?<Image className={styles.heroArtwork} src="/images/fuego/studio.webp" alt=""
       fill preload unoptimized/>:repeated?<div className={styles.portraitRow}>
-      {repeated.map(robot=><FlamePortrait key={robot.name} color={robot.color} pose={pose}/>)}
+      {repeated.map(robot=><DragonPortrait key={robot.name} color={robot.color} pose={pose}/>)}
     </div>:<div className={styles.fallbackPortrait}>
-      <FlamePortrait color={tone} eyes={appearance?.eyes} finish={appearance?.finish} pose={pose}/>
+      <DragonPortrait color={tone} eyes={appearance?.eyes} finish={appearance?.finish} pose={pose}/>
     </div>}
     {show&&<StudioWorld scene={scene} appearance={appearance} pose={pose} selected={selected} progress={tourProgress??scrollYProgress} tour={!!tourProgress}/>}
     {(scene==='hero'||scene==='customize'||tourProgress)&&!requested&&!reduced&&<button type="button" className={styles.renderButton} onClick={turnOn} disabled={!supported}>

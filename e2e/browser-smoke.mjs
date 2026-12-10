@@ -418,7 +418,9 @@ try{
   await compactHome.getByRole('heading',{level:1,name:'Explora. Calcula. Estudia. Crece.'}).waitFor();
   expect(await compactHome.locator('#herramientas-estudio a').count()===6,'compact home must expose all six business categories');
   expect(await compactHome.locator('[data-flame-studio], [data-flame-customizer]').count()===0,'the full studio is still mounted on the homepage');
-  expect(await page.locator('.globalSiteBrandMascot').evaluate(mark=>getComputedStyle(mark).backgroundImage.includes('/images/flame-mascot.webp')),'the new mascot artwork is missing');
+  expect(await page.locator('.globalSiteBrandMascot').evaluate(mark=>getComputedStyle(mark).backgroundImage.includes('/images/fuego/mascot.webp')),'the fire dragon logo is missing');
+  expect(await page.locator('link[rel="icon"][href="/fuego-icon-32.png"]').count()===1,'the browser tab has the wrong icon');
+  await compactHome.locator('img[src="/images/fuego/studio.webp"]').waitFor();
   await compactHome.getByRole('link',{name:'Ver recorrido 3D'}).click();
   await page.waitForURL('**/#recorrido');
   const tour=compactHome.locator('[data-home-studio-tour]');
@@ -444,6 +446,10 @@ try{
   await custom.getByRole('button',{name:'Guiño',exact:true}).click();
   await custom.getByRole('button',{name:'Gel translúcido',exact:true}).click();
   await flameStudio.locator('[data-flame-customizer][data-color="#f13743"][data-eyes="wink"][data-finish="jelly"]').waitFor();
+  expect(await flameStudio.locator('#equipo [data-fuego]').count()===6,'the six fire dragon portraits are missing');
+  const portrait=custom.locator('[data-fuego="cereza"] img[src="/images/fuego/cereza.webp"]');
+  await portrait.waitFor({state:'visible'});
+  expect(await portrait.evaluate(img=>img.getBoundingClientRect().width>40),'the matching fire dragon portrait is collapsed');
   await page.goto(base+'/gifts',{waitUntil:'domcontentloaded'});
   await assertGiftTiles(page, 4);
   await page.goto(base+'/marca',{waitUntil:'domcontentloaded'});

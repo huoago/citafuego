@@ -103,7 +103,7 @@ export function FlameCustomizer(){
   const actor=robots.find(robot=>robot.color===appearance.color)??robots[0];
   return <section className={styles.customize} id="personaliza" aria-labelledby="custom-title" data-flame-customizer
     data-color={appearance.color} data-eyes={appearance.eyes} data-finish={appearance.finish}>
-    <div><h2 id="custom-title">Tu llama, a tu manera.</h2><p>Elige el color, la expresión y el acabado.</p>
+    <div><h2 id="custom-title">Tu dragón, a tu manera</h2><p>Elige el color, la expresión y el acabado.</p>
       <fieldset><legend>Color</legend><div className={styles.controls}>{robots.map(robot=><button type="button" key={robot.name}
         aria-label={robot.name} aria-pressed={actor===robot} style={{background:robot.color}}
         className={styles.swatch} onClick={()=>setAppearance(value=>({...value,color:robot.color}))}/>)}</div></fieldset>

@@ -29,7 +29,7 @@ const sections = [
 export default function LandingPage(){
   return <main className={styles.page} data-home-page data-liquid-home data-compact-home>
     <section className={styles.hero} aria-labelledby="home-title">
-      <HomeStudioAtmosphere><Image className={styles.heroArtwork} src="/images/studio-flames.webp" alt="" fill preload unoptimized/></HomeStudioAtmosphere>
+      <HomeStudioAtmosphere><Image className={styles.heroArtwork} src="/images/fuego/studio.webp" alt="" fill preload unoptimized/></HomeStudioAtmosphere>
       <div className={styles.heroCopy}>
         <h1 id="home-title">Explora. Calcula. Estudia. Crece.</h1>
         <p><SiteText copy={copy.description}/></p>

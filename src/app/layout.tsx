@@ -54,7 +54,7 @@ export const metadata: Metadata = {
     },
   },
   manifest:'/manifest.webmanifest',
-  icons:{icon:{url:'/flame-icon-48.png',sizes:'48x48',type:'image/png'},apple:'/flame-icon-192.png'},
+  icons:{icon:[{url:'/fuego-icon-32.png',sizes:'32x32',type:'image/png'},{url:'/fuego-icon-48.png',sizes:'48x48',type:'image/png'}],apple:{url:'/fuego-icon-180.png',sizes:'180x180',type:'image/png'}},
   appleWebApp:{capable:true,title:'CitaFuego',statusBarStyle:'default'},
 };
 
@@ -75,7 +75,7 @@ const organizationJsonLd={
   '@id':`${SITE_URL}/#organization`,
   name:SITE_NAME,
   url:SITE_URL,
-  logo:`${SITE_URL}/flame-icon-192.png`,
+  logo:`${SITE_URL}/fuego-icon-192.png`,
 };
 const serviceWorkerRegistration=`(()=>{if(!('serviceWorker'in navigator))return;const register=()=>navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'}).then(registration=>registration.update()).catch(()=>undefined);if(document.readyState==='complete')void register();else window.addEventListener('load',()=>void register(),{once:true});})();`;
 
