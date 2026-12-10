@@ -3,7 +3,7 @@
 import {Canvas,useFrame} from '@react-three/fiber';
 import {Environment,Lightformer,RoundedBox} from '@react-three/drei';
 import {useMemo,useRef} from 'react';
-import {BufferAttribute,BufferGeometry,Group,MathUtils,QuadraticBezierCurve3,Shape,SphereGeometry,Vector3} from 'three';
+import {BufferAttribute,BufferGeometry,Group,MathUtils,PerspectiveCamera,QuadraticBezierCurve3,Shape,SphereGeometry,Vector3} from 'three';
 import type {MotionValue} from 'framer-motion';
 import {robots,type RobotAppearance,type RobotPose,type StudioScene} from './studio-content';
 import styles from './studio.module.css';
@@ -160,16 +160,17 @@ function StarFlight(){
   return <lineSegments geometry={geometry} frustumCulled={false}><lineBasicMaterial color="#a4cfff" transparent opacity={.69}/></lineSegments>;
 }
 
-function Camera({scene,progress}:{scene:StudioScene;progress:MotionValue<number>}){
+function Camera({scene,progress,tour}:{scene:StudioScene;progress:MotionValue<number>;tour:boolean}){
   useFrame(({camera,pointer},dt)=>{
     const p=progress.get();
     const room=scene==='rooms', far=scene==='hero'||scene==='team'||scene==='cta';
-    const x=(room?4.5:far?2:2.5)+pointer.x*.58+p*.65;
+    const x=(room?4.5:far?2:2.5)+pointer.x*.58+(tour?Math.sin((p-.5)*Math.PI)*1.3:p*.65);
     const y=room?6.8:far?3.28:2.7;
     const z=room?7.9:scene==='team'?8.9:scene==='hero'?8.2:6.1;
     camera.position.x=MathUtils.damp(camera.position.x,x,3.8,dt);
     camera.position.y=MathUtils.damp(camera.position.y,y-p*.34+pointer.y*.23,3.8,dt);
-    camera.position.z=MathUtils.damp(camera.position.z,z-p*.42,3.8,dt);
+    const portraitOffset=tour&&camera instanceof PerspectiveCamera ? Math.max(0,1.3-camera.aspect)*(room?5:2.8) : 0;
+    camera.position.z=MathUtils.damp(camera.position.z,z-p*.42+portraitOffset,3.8,dt);
     camera.lookAt(0,room?.19:.79,0);
   });
   return null;
@@ -184,12 +185,12 @@ function figures(scene:StudioScene){
   return [{i:scene==='search'?4:scene==='design'?3:0,x:scene==='customize'?0:-.40,z:-.12}];
 }
 
-export function StudioWorld({scene,progress,appearance,pose,selected}:{scene:StudioScene;progress:MotionValue<number>;appearance?:RobotAppearance;pose:RobotPose;selected?:number}){
+export function StudioWorld({scene,progress,appearance,pose,selected,tour=false}:{scene:StudioScene;progress:MotionValue<number>;appearance?:RobotAppearance;pose:RobotPose;selected?:number;tour?:boolean}){
   const hero=scene==='hero',room=scene==='rooms';
   const wide=hero||room||scene==='team';
   return <div className={styles.world} aria-hidden="true">
     <Canvas dpr={[1,1.55]} camera={{position:[2.2,3.3,8.2],fov:37}} gl={{antialias:true,powerPreference:'low-power'}} performance={{min:.65}}>
-      <color attach="background" args={[hero?'#071323':'#f5f5f6']}/>
+      <color attach="background" args={[tour?'#101932':hero?'#071323':'#f5f5f6']}/>
       <ambientLight intensity={hero?1.20:1.48}/>
       <directionalLight position={[-4,7,5]} intensity={2.0}/>
       <Environment resolution={48} frames={1}>
@@ -197,10 +198,10 @@ export function StudioWorld({scene,progress,appearance,pose,selected}:{scene:Stu
         <Lightformer intensity={2.3} position={[4,1,-3]} scale={[2,8]} color="#b4d6ff"/>
         <Lightformer intensity={2.8} position={[1,7,-3]} scale={[8,5]} color="#ffffff"/>
       </Environment>
-      <Camera scene={scene} progress={progress}/>
-      {hero&&<StarFlight/>}
+      <Camera scene={scene} progress={progress} tour={tour}/>
+      {(hero||tour)&&<StarFlight/>}
       <RoundedBox args={[wide?8.1:4.65,.20,wide?4.6:3.42]} radius={.10} smoothness={4} position={[0,-.112,0]}>
-        <meshStandardMaterial color={hero?'#edecf4':'#f4f4f7'} roughness={.60} metalness={.03}/>
+        <meshStandardMaterial color={tour?'#7d8ab9':hero?'#edecf4':'#f4f4f7'} roughness={tour?.29:.60} metalness={tour?.42:.03}/>
       </RoundedBox>
       {room&&figures(scene).map((figure,index)=><RoundedBox key={figure.i} args={[1.49,.035,1.30]} radius={.017} smoothness={3} position={[figure.x,.016,figure.z]}>
         <meshStandardMaterial color={selected===index?'#fcd5ba':'#e5eaf7'} roughness={.63}/>

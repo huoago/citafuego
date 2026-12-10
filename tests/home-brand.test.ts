@@ -17,7 +17,8 @@ const routes=['explorar','perfiles-destacados','boost','invite','verificacion','
 test('homepage keeps the directory entry and links to the separate studio',()=>{
   assert.match(page,/data-compact-home/);
   assert.match(page,/HomeDirectoryEnhancements/);
-  assert.match(page,/href="\/estudio"/);
+  assert.match(page,/href="#recorrido"/);
+  assert.match(page,/<HomeStudioTour\/>/);
   assert.doesNotMatch(page,/PublicDirectoryPreview|StudioCallToAction|StudioStories|FlameCustomizer/);
   assert.doesNotMatch(page,/data-preview-profile|previewProfiles/);
   assert.doesNotMatch(page,/HomeDirectoryControls|publicFeatures\.map/);

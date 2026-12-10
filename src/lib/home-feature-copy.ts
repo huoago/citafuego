@@ -16,7 +16,7 @@ export const homeDirectoryCopy = {
 export const compactHomeCopy = {
   description: {es:'Astrología, herramientas gratis y productos digitales para tus ideas.',en:'Astrology, free tools and digital products for your ideas.',pt:'Astrologia, ferramentas grátis e produtos digitais para suas ideias.',zh:'探索星座民俗、免费工具与数字产品。'},
   explore: {es:'Explorar ahora',en:'Explore now',pt:'Explorar agora',zh:'立即探索'},
-  studio: {es:'Entrar al estudio',en:'Enter the studio',pt:'Entrar no estúdio',zh:'进入工作室'},
+  studio: {es:'Ver recorrido 3D',en:'View the 3D tour',pt:'Ver percurso em 3D',zh:'体验 3D 导览'},
   tools: {es:'Herramientas gratis',en:'Free tools',pt:'Ferramentas grátis',zh:'免费工具'},
   astro: {es:'Astrología y tradiciones',en:'Astrology and traditions',pt:'Astrologia e tradições',zh:'星座与民俗'},
   products: {es:'Productos digitales',en:'Digital products',pt:'Produtos digitais',zh:'数字产品'},

@@ -417,9 +417,20 @@ try{
   const compactHome=page.locator('[data-compact-home]');
   await compactHome.getByRole('heading',{level:1,name:'Explora. Calcula. Estudia. Crece.'}).waitFor();
   expect(await compactHome.locator('#herramientas-estudio a').count()===6,'compact home must expose all six business categories');
-  expect(await compactHome.locator('[data-flame-studio], [data-flame-customizer], canvas').count()===0,'the full studio is still mounted on the homepage');
+  expect(await compactHome.locator('[data-flame-studio], [data-flame-customizer]').count()===0,'the full studio is still mounted on the homepage');
   expect(await page.locator('.globalSiteBrandMascot').evaluate(mark=>getComputedStyle(mark).backgroundImage.includes('/images/flame-mascot.webp')),'the new mascot artwork is missing');
-  await compactHome.getByRole('link',{name:'Entrar al estudio'}).click();
+  await compactHome.getByRole('link',{name:'Ver recorrido 3D'}).click();
+  await page.waitForURL('**/#recorrido');
+  const tour=compactHome.locator('[data-home-studio-tour]');
+  await tour.locator('[data-tour-stage] [data-studio-scene="tools"]').waitFor();
+  await tour.locator('#estudio-creacion').evaluate(step=>{
+    const rect=step.getBoundingClientRect();
+    window.scrollTo(0, window.scrollY+rect.top+rect.height/2-window.innerHeight*.6);
+  });
+  await tour.locator('[data-tour-stage] [data-studio-scene="design"]').waitFor();
+  await tour.getByRole('button',{name:'Estudio completo',exact:true}).click();
+  await tour.locator('[data-tour-stage] [data-studio-scene="rooms"]').waitFor();
+  await tour.getByRole('link',{name:'Entrar al estudio',exact:true}).click();
   await page.waitForURL('**/estudio');
   const flameStudio=page.locator('[data-flame-studio]');
   await flameStudio.getByRole('heading',{level:1,name:'Estudio de CitaFuego'}).waitFor();

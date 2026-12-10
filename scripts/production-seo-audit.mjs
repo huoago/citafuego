@@ -62,6 +62,7 @@ for(const path of ['/','/lima','/guias','/help','/community-guidelines']){
   expect(lower.includes('name="twitter:card"'),`${path} missing Twitter card`);
   if(path==='/'){
     expect(page.text.includes('data-compact-home'),'production homepage is not the compact release');
+    expect(page.text.includes('data-home-studio-tour'),'production homepage is missing the 3D studio tour');
     expect(page.text.includes('data-home-directory'),'production homepage is missing the public directory entry');
     expect(!page.text.includes('data-preview-profile'),'production homepage contains illustrative profiles');
   }

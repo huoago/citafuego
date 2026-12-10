@@ -94,6 +94,7 @@ for(const path of publicChecks){
     const lower=body.toLowerCase();
     if(path==='/'){
       requireMarker(body,path,'data-compact-home');
+      requireMarker(body,path,'data-home-studio-tour');
       requireMarker(body,path,'data-home-directory');
       if(body.includes('data-preview-profile'))throw new Error('home contains illustrative profiles');
     }
