@@ -551,11 +551,12 @@ try{
   expect(await mobilePage.locator('.globalSiteBrandMascot').isVisible(),'the mascot is hidden on mobile');
   await mobilePage.goto(base+'/gifts',{waitUntil:'domcontentloaded'});
   await assertGiftTiles(mobilePage, 2);
+  await mobilePage.goto(base+'/',{waitUntil:'domcontentloaded'});
   expect(await mobilePage.locator('.globalMobileTools a[href="/tools"]').isVisible(), 'free tools missing from mobile navigation');
   const mobileLanguage = mobilePage.locator('.globalSiteLanguage');
   await mobileLanguage.locator('summary').tap();
   await mobileLanguage.getByRole('button', { name: 'English' }).tap();
-  await mobilePage.getByRole('link', { name: 'Calendar', exact: true }).waitFor();
+  await mobilePage.locator('#herramientas-estudio').getByRole('link', { name: 'Digital gifts', exact: true }).waitFor();
   await mobilePage.goto(base+'/experiencias',{waitUntil:'domcontentloaded'});
   await mobilePage.getByRole('heading', { name: 'Digital products and astrology', exact: true }).waitFor();
   await mobilePage.locator('#astro-destacados a[href="/astro/horoscopo-2027"]').waitFor();
