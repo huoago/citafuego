@@ -425,7 +425,9 @@ try{
   await tour.locator('[data-tour-stage] [data-studio-scene="tools"]').waitFor();
   await tour.locator('#estudio-creacion').evaluate(step=>{
     const rect=step.getBoundingClientRect();
-    window.scrollTo(0, window.scrollY+rect.top+rect.height/2-window.innerHeight*.6);
+    const stage=document.querySelector('[data-tour-stage]').parentElement;
+    const readingLine=parseFloat(getComputedStyle(stage).top)+stage.offsetHeight/2;
+    window.scrollTo(0, window.scrollY+rect.top+rect.height/2-readingLine);
   });
   await tour.locator('[data-tour-stage] [data-studio-scene="design"]').waitFor();
   await tour.getByRole('button',{name:'Estudio completo',exact:true}).click();
