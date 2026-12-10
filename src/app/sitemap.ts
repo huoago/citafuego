@@ -2,6 +2,7 @@ import { signs } from '@/lib/immersive/zodiac';
 import type { MetadataRoute } from 'next';
 import { PUBLIC_INDEXABLE_ROUTES, absoluteUrl } from '@/lib/seo';
 import { LIMA_DISTRICTS, CALLAO_DISTRICTS, SEO_GUIDES } from '@/lib/seo-content';
+import { SHOP_PRODUCTS } from '@/lib/shop/catalog';
 
 export default function sitemap():MetadataRoute.Sitemap{
   const staticRoutes:MetadataRoute.Sitemap=PUBLIC_INDEXABLE_ROUTES.map((path)=>({
@@ -106,5 +107,8 @@ export default function sitemap():MetadataRoute.Sitemap{
     {url:absoluteUrl('/guias'),changeFrequency:'weekly',priority:0.8},
     ...SEO_GUIDES.map((guide)=>({url:absoluteUrl(`/guias/${guide.slug}`),changeFrequency:'monthly' as const,priority:0.7})),
   ];
-  return [...staticRoutes,...limaRoutes,...callaoRoutes,...giftsRoutes,...guideRoutes];
+  const shopProductRoutes:MetadataRoute.Sitemap=SHOP_PRODUCTS.map((p)=>({
+    url:absoluteUrl(`/shop/${p.slug}`),changeFrequency:'monthly' as const,priority:0.6,
+  }));
+  return [...staticRoutes,...limaRoutes,...callaoRoutes,...giftsRoutes,...guideRoutes,...shopProductRoutes];
 }

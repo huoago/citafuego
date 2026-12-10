@@ -32,6 +32,7 @@ export const PUBLIC_INDEXABLE_ROUTES=[
   '/cookies',
   '/libro-de-reclamaciones',
   '/contacto',
+  '/publicidad',
 ];
 
 export const PRIVATE_ROUTE_PREFIXES=[
