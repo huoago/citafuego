@@ -447,7 +447,9 @@ try{
   await custom.getByRole('button',{name:'Gel translúcido',exact:true}).click();
   await flameStudio.locator('[data-flame-customizer][data-color="#f13743"][data-eyes="wink"][data-finish="jelly"]').waitFor();
   expect(await flameStudio.locator('#equipo [data-fuego]').count()===6,'the six fire dragon portraits are missing');
-  expect(await custom.locator('[data-fuego="cereza"] img[src="/images/fuego/cereza.webp"]').count()===1,'customizer did not load the corresponding fire dragon portrait');
+  const portrait=custom.locator('[data-fuego="cereza"] img[src="/images/fuego/cereza.webp"]');
+  await portrait.waitFor({state:'visible'});
+  expect(await portrait.evaluate(img=>img.getBoundingClientRect().width>40),'the matching fire dragon portrait is collapsed');
   await page.goto(base+'/gifts',{waitUntil:'domcontentloaded'});
   await assertGiftTiles(page, 4);
   await page.goto(base+'/marca',{waitUntil:'domcontentloaded'});

@@ -119,6 +119,7 @@
   .layout { grid-template-columns:1fr; gap:13px; }
   .stage { top:calc(var(--cf-site-nav-height) + 5px); }
   .spatial > div { min-height:clamp(178px,30svh,258px); }
+  .spatial [data-fuego] { max-width:132px; }
   .step { min-height:133px; }
   .steps { gap:7px; padding-bottom:max(0px,calc(100svh - 640px)); }
 }

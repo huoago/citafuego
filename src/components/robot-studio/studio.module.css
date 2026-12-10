@@ -91,7 +91,10 @@
 .closeCard h2{font-size:clamp(1.65rem,3.3vw,3.15rem)}
 
 .fallbackPortrait,.portraitRow{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(2px,1.4vw,20px);}
-.fallbackPortrait .portrait{position:relative;aspect-ratio:3/4;isolation:isolate;min-width:0}
+.fallbackPortrait .portrait{width:min(50%,230px)}
+.portraitRow .portrait{width:clamp(36px,13%,144px)}
+.close .portraitRow{justify-content:space-between;padding-inline:12%}
+.portrait{position:relative;flex:none;aspect-ratio:3/4;isolation:isolate;min-width:0}
 .portraitGlow{position:absolute;inset:91% 0 0;background:radial-gradient(ellipse,#171d4970,transparent 70%);filter:blur(5px)}
 .dragonFigure{position:absolute;inset:0;transform-origin:50% 90%;filter:drop-shadow(0 5px 8px #070a2166)}
 .dragonFigure img{object-fit:contain}
