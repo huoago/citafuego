@@ -93,7 +93,7 @@
 .stageLabel i { width:6px; height:6px; border-radius:50%; background:#d3bbff; box-shadow:0 0 10px #ad84ff; }
 .progress { height:3px; background:linear-gradient(90deg,#ff9b52,#aeb9ff); transform-origin:left; }
 
-.steps { display:grid; gap:12px; margin:0; padding:0; list-style:none; }
+.steps { display:grid; gap:12px; margin:0; padding:0 0 max(0px,calc(100svh - 635px)); list-style:none; }
 .steps li { min-width:0; }
 .step {
   display:flex;
@@ -120,7 +120,7 @@
   .stage { top:calc(var(--cf-site-nav-height) + 5px); }
   .spatial > div { min-height:clamp(178px,30svh,258px); }
   .step { min-height:133px; }
-  .steps { gap:7px; }
+  .steps { gap:7px; padding-bottom:max(0px,calc(100svh - 640px)); }
 }
 @media(max-width:380px) {
   .tour { width:calc(100% - 24px); }
