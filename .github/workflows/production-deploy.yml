@@ -107,6 +107,8 @@ jobs:
           const projectId = process.env.VERCEL_PROJECT_ID;
           const name = process.env.VERCEL_PROJECT;
           const sha = process.env.GITHUB_SHA;
+          const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+          const query = new URLSearchParams({ teamId, projectId, target: 'production', limit: '30' });
           const endpoint = `https://api.vercel.com/v13/deployments?teamId=${encodeURIComponent(teamId)}&forceNew=1`;
           const payload = {
             name,
@@ -115,18 +117,45 @@ jobs:
             gitSource: { type: 'github', org: 'huoago', repo: 'citafuego', ref: 'main', sha },
             gitMetadata: { remoteUrl: 'https://github.com/huoago/citafuego', commitRef: 'main', commitSha: sha, ci: true, ciType: 'github-actions' },
           };
-          const res = await fetch(endpoint, {
-            method: 'POST',
-            headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-          });
-          const text = await res.text();
-          let body;
-          try { body = text ? JSON.parse(text) : {}; } catch { body = { raw: text }; }
-          if (!res.ok) { console.error(`Vercel deployment creation failed (${res.status})`, body); process.exit(1); }
-          if (!body.id || !body.url) { console.error('Deployment response missing id/url', body); process.exit(1); }
-          fs.appendFileSync(process.env.GITHUB_OUTPUT, `id=${body.id}\nurl=https://${body.url}\n`);
-          console.log(`Created Vercel production deployment ${body.id}: https://${body.url}`);
+          async function gitDeployment() {
+            const response = await fetch(`https://api.vercel.com/v7/deployments?${query}`, { headers });
+            if (!response.ok) throw new Error(`Unable to list Vercel production deployments (${response.status})`);
+            const { deployments } = await response.json();
+            return deployments.find(item => {
+              const revision = item.gitSource?.sha ?? item.meta?.githubCommitSha;
+              const state = item.readyState ?? item.state;
+              return item.target === 'production' && (!item.projectId || item.projectId === projectId) &&
+                revision === sha && ['QUEUED', 'INITIALIZING', 'BUILDING', 'READY'].includes(state);
+            });
+          }
+
+          let deployment;
+          for (let attempt = 0; attempt < 3; attempt++) {
+            deployment = await gitDeployment();
+            if (deployment) break;
+            if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 4000));
+          }
+          let action = 'Reusing';
+          if (!deployment) {
+            const response = await fetch(endpoint, { method: 'POST', headers, body: JSON.stringify(payload) });
+            const body = await response.json().catch(() => ({}));
+            if (response.ok) {
+              deployment = body;
+              action = 'Created';
+            } else {
+              // Git may have submitted the matching deployment while the API request was in flight.
+              deployment = await gitDeployment();
+              if (!deployment) {
+                console.error(`Vercel deployment creation failed (${response.status})`, body.error ?? {});
+                process.exit(1);
+              }
+            }
+          }
+          const id = deployment.id ?? deployment.uid;
+          const url = deployment.url;
+          if (!id || !url) throw new Error('Deployment response missing id/url');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `id=${id}\nurl=https://${url}\n`);
+          console.log(`${action} Vercel production deployment ${id}: https://${url}`);
           NODE
 
       - name: Wait for Vercel production deployment to be READY
