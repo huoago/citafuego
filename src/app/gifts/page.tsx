@@ -52,6 +52,7 @@ export default async function GiftsCenterPage(){
 
     <GiftsToolMatrix />
     <CreativeLinks />
+    <section aria-labelledby="private-story-title"><h2 id="private-story-title">Nuestra historia</h2><p>Crea un regalo privado para tu pareja con fotos, música, recuerdos y un enlace cifrado.</p><a className="ctaButton" href="/gifts/historia">Crear nuestra historia</a></section>
     <SceneView kind="gifts" compact/>
     <p><Link href="/gifts/navidad">Explorar Navidad</Link> · <Link href="/gifts/temas">Ver muestras de temas y regalos</Link></p>
     <h2>Productos destacados</h2>
