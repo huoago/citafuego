@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import {useEffect,useRef,useState,type CSSProperties} from 'react';
+import {useEffect,useId,useRef,useState,type CSSProperties} from 'react';
 import type {StudioMode,StudioSettings,StudioAppearance} from './studio-renderer';
 import styles from './studio.module.css';
 
@@ -23,6 +23,24 @@ const sceneNotes=[
   {title:'Preparar producto',items:['Elegir formato','Personalizar contenido','Consultar descarga']},
 ];
 const initial:StudioSettings={mode:'hero',color:colors[0],eyes:'calm',finish:'gloss',approved:false,room:0};
+function FlameMascot({appearance,index}:{appearance:StudioAppearance;index:number}){
+  const id=useId(),paint='flame-paint-'+id,shine='flame-shine-'+id;
+  const happy=appearance.eyes==='happy',focus=appearance.eyes==='focus',wink=!happy&&!focus&&index===4;
+  const flame="M60 108 C18 108 -2 85 5 55 C9 36 24 22 42 9 C37 26 34 34 43 31 C68 16 82 -1 70 -25 C105 -10 108 12 97 27 C87 43 100 48 107 34 C124 51 125 73 109 93 C96 105 78 108 60 108 Z";
+  return <svg className={styles.flameArt} viewBox="-9 -29 138 184" aria-hidden="true">
+    <defs><linearGradient id={paint} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff" stopOpacity={appearance.finish==='matte'?.08:.64}/><stop offset=".35" stopColor={appearance.color}/><stop offset="1" stopColor={appearance.color}/></linearGradient><radialGradient id={shine} cx=".26" cy=".21" r=".82"><stop stopColor="#fff" stopOpacity=".45"/><stop offset=".64" stopColor="#fff" stopOpacity="0"/><stop offset="1" stopColor="#000" stopOpacity=".19"/></radialGradient></defs>
+    <g fill={'url(#'+paint+')'} stroke={appearance.color} strokeWidth=".9" opacity={appearance.finish==='jelly'?.82:1}>
+      <ellipse cx="60" cy="121" rx="27" ry="29"/>
+      <ellipse cx="39" cy="144" rx="17" ry="9"/><ellipse cx="81" cy="144" rx="17" ry="9"/>
+      <path d="M37 111 Q17 100 14 119 Q13 130 24 131 Q30 129 38 120"/><path d="M83 111 Q104 99 107 116 Q109 130 98 130 Q90 129 82 120"/>
+      <path d={flame}/>
+      {appearance.finish!=='matte'&&<path d={flame} fill={'url(#'+shine+')'} stroke="none"/>}
+    </g>
+    {happy?<g fill="none" stroke="#16121c" strokeWidth="5" strokeLinecap="round"><path d="M32 68 Q40 56 48 68"/><path d="M72 68 Q80 56 88 68"/></g>:<g fill="#110f18"><ellipse cx="40" cy="65" rx="8" ry={focus?7:11}/>{wink?<path d="M72 69 Q80 62 88 68" stroke="#110f18" strokeWidth="4" strokeLinecap="round" fill="none"/>:<ellipse cx="80" cy="65" rx="8" ry={focus?7:11}/>}<g fill="white"><circle cx="37" cy="61" r="2.7"/>{!wink&&<circle cx="77" cy="61" r="2.7"/>}</g></g>}
+    <g fill="#f789a6" opacity=".85"><ellipse cx="28" cy="80" rx="7" ry="4"/><ellipse cx="92" cy="80" rx="7" ry="4"/></g>
+    <path d="M49 78 Q60 84 71 78 Q69 94 60 94 Q51 94 49 78" fill="#1a111c"/><path d="M53 90 Q60 84 67 90 Q60 96 53 90" fill="#ef6f83"/>
+  </svg>;
+}
 function Stage({settings,label,enabled,onRoom}:{settings:StudioSettings;label:string;enabled:boolean;onRoom?:(i:number)=>void}){
   const host=useRef<HTMLDivElement>(null);const config=useRef(settings);
   const [ready,setReady]=useState(false);
@@ -52,8 +70,8 @@ function Stage({settings,label,enabled,onRoom}:{settings:StudioSettings;label:st
 
   },[enabled,onRoom]);
   const list=settings.mode==='custom'?(settings.appearances??[settings]):(settings.mode==='hero'||settings.mode==='team'||settings.mode==='rooms'?colors:settings.mode==='review'||settings.mode==='cta'?[colors[1],colors[3]]:[settings.mode==='creative'||settings.mode==='desk'?colors[4]:colors[0]]).map(color=>({color,eyes:'calm',finish:'gloss'}));
-  return <div className={styles.stage} data-mode={settings.mode} data-finish={settings.finish} data-character={settings.customIndex??0} data-color={settings.color} data-eyes={settings.eyes} data-ready={ready&&enabled} role="img" aria-label={label}>
-    <div className={styles.fallback} aria-hidden="true">{settings.mode==='hero'&&<><div className={styles.starTunnel}/><div className={styles.studioFloor}/></>}{list.map((appearance,i)=><div className={styles.mascot} key={i} data-selected={settings.mode==='custom'&&i===(settings.customIndex??0)} data-material={appearance.finish} style={{'--robot-color':appearance.color,'--eye-size':appearance.eyes==='happy'?'6px':appearance.eyes==='focus'?'10px':'16px'} as CSSProperties}><div className={styles.head}><span><i/><i/></span></div><div className={styles.body}/><div className={styles.feet}/>{settings.mode==='hero'&&i%2===0&&<div className={styles.miniDesk}><i/><b/></div>}</div>)}</div>
+  return <div className={styles.stage} data-mode={settings.mode} data-mascot="flame" data-finish={settings.finish} data-character={settings.customIndex??0} data-color={settings.color} data-eyes={settings.eyes} data-ready={ready&&enabled} role="img" aria-label={label}>
+    <div className={styles.fallback} aria-hidden="true">{settings.mode==='hero'&&<><div className={styles.starTunnel}/><div className={styles.studioFloor}/></>}{list.map((appearance,i)=><div className={styles.mascot} key={i} data-selected={settings.mode==='custom'&&i===(settings.customIndex??0)} data-material={appearance.finish} style={{'--robot-color':appearance.color,'--eye-size':appearance.eyes==='happy'?'6px':appearance.eyes==='focus'?'10px':'16px'} as CSSProperties}><FlameMascot appearance={appearance as StudioAppearance} index={i}/>{settings.mode==='hero'&&i%2===0&&<div className={styles.miniDesk}><i/><b/></div>}</div>)}</div>
     <div className={styles.canvas} ref={host} aria-hidden="true"/>
   </div>;
 }
@@ -106,7 +124,7 @@ export function RobotStudio(){
       <h1 id="studio-title">Crea algo<br/>que sea <em>tuyo.</em></h1>
       <p>Regalos digitales, astrología, cultura oriental y herramientas para dar forma a tus ideas.</p>
       <div className={styles.actions}><Link prefetch={false} href="/gifts/crear" className={styles.button}>Crear una sorpresa ↗</Link><a href="#studio-tools" className={styles.secondary}>Descubrir el estudio ↓</a></div>
-      <Stage enabled={enabled} settings={settings('hero')} label="Seis personajes CitaFuego en un estudio blanco con estrellas en movimiento"/>
+      <Stage enabled={enabled} settings={settings('hero')} label="Seis mascotas de fuego CitaFuego en un estudio con estrellas en movimiento"/>
       <div className={styles.stageCaption}><button type="button" className={styles.textLink} aria-pressed={enabled} onClick={()=>{userChoice.current=true;setEnabled(v=>!v);}}>{enabled?"Desactivar 3D":"Activar estudio 3D"}</button><span>01 — El estudio</span><span>Regalos · Cultura · Creación</span></div>
     </section>
     <section id="studio-tools" className={styles.section}>
@@ -137,18 +155,18 @@ export function RobotStudio(){
     </section>
     <section id="studio-team" className={styles.section}>
       <p className={styles.eyebrow}>THE CITAFUEGO CREW</p><h2>Seis personalidades.<br/>Infinitas posibilidades.</h2>
-      <Stage enabled={enabled} settings={settings('team')} label="Los seis personajes del estudio"/>
+      <Stage enabled={enabled} settings={settings('team')} label="Las seis llamas del estudio"/>
       <div className={styles.teamLabels}>{names.map((n,i)=><Link prefetch={false} key={n} href={links[i]}><span style={{background:colors[i]}}/>{n}</Link>)}</div>
     </section>
     <section className={styles.custom} aria-labelledby="custom-title">
-      <div className={styles.customCopy}><p className={styles.eyebrow}>INTERACTIVE CUSTOMIZER</p><h2 id="custom-title">Tu personaje.<br/>Tu estilo.</h2><p>Elige cualquiera de los seis personajes y cambia su color, expresión y acabado en tiempo real.</p>
+      <div className={styles.customCopy}><p className={styles.eyebrow}>INTERACTIVE CUSTOMIZER</p><h2 id="custom-title">Tu personaje.<br/>Tu estilo.</h2><p>Elige cualquiera de las seis llamas de CitaFuego y cambia su color, expresión y acabado en tiempo real.</p>
         <fieldset><legend>Personaje</legend><div className={styles.options}>{names.map((name,i)=><button type="button" key={name} aria-label={"Seleccionar "+name} aria-pressed={customIndex===i} onClick={()=>setCustomIndex(i)}>{name}</button>)}</div></fieldset>
         <fieldset><legend>Color</legend><div className={styles.swatches}>{colors.map((c,i)=><button key={c} type="button" style={{background:c}} aria-label={['Naranja','Plata','Negro','Azul','Rojo','Violeta'][i]} aria-pressed={color===c} onClick={()=>setColor(c)}/>)}</div></fieldset>
         <fieldset><legend>Ojos</legend><div className={styles.options}>{([['calm','Sereno'],['happy','Feliz'],['focus','Concentrado']] as const).map(([v,n])=><button type="button" key={v} aria-pressed={eyes===v} onClick={()=>setEyes(v)}>{n}</button>)}</div></fieldset>
         <fieldset><legend>Acabado</legend><div className={styles.options}>{([['gloss','Brillante'],['matte','Mate'],['jelly','Gel translúcido']] as const).map(([v,n])=><button type="button" key={v} aria-pressed={finish===v} onClick={()=>setFinish(v)}>{n}</button>)}</div></fieldset>
         <button className={styles.textLink} type="button" onClick={()=>customize({color:colors[customIndex],eyes:'calm',finish:'gloss'})}>Restablecer ↺</button>
       </div>
-      <Stage enabled={enabled} settings={settings('custom')} label="Vista previa del personaje personalizado"/>
+      <Stage enabled={enabled} settings={settings('custom')} label="Vista previa de la mascota de fuego personalizada"/>
     </section>
     <section className={styles.section} id="studio-rooms">
       <p className={styles.eyebrow}>VIRTUAL STUDIO / 06 ROOMS</p><h2>El estudio, desde arriba.</h2><p>Explora los espacios y entra directamente a cada herramienta.</p>
@@ -158,6 +176,6 @@ export function RobotStudio(){
         </div>
       </div>
     </section>
-    <section className={styles.cta}><Stage enabled={enabled} settings={settings('cta')} label="Dos personajes del estudio"/><div><p className={styles.eyebrow}>MAKE IT YOURS</p><h2>¿Qué vas a crear hoy?</h2><p>Entra al universo CitaFuego y encuentra tu próximo proyecto.</p><div className={styles.actions}><Link prefetch={false} href="/shop" className={styles.button}>Explorar productos ↗</Link><Link prefetch={false} href="/gifts/navidad" className={styles.secondary}>Regalos de Navidad</Link></div></div></section>
+    <section className={styles.cta}><Stage enabled={enabled} settings={settings('cta')} label="Dos mascotas de fuego del estudio"/><div><p className={styles.eyebrow}>MAKE IT YOURS</p><h2>¿Qué vas a crear hoy?</h2><p>Entra al universo CitaFuego y encuentra tu próximo proyecto.</p><div className={styles.actions}><Link prefetch={false} href="/shop" className={styles.button}>Explorar productos ↗</Link><Link prefetch={false} href="/gifts/navidad" className={styles.secondary}>Regalos de Navidad</Link></div></div></section>
   </div>;
 }
