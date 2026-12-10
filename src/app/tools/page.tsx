@@ -6,8 +6,8 @@ import styles from '@/components/local-tools/tools.module.css';
 import { publicMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = publicMetadata({
-  title: 'Herramientas gratis para convertir imágenes, PDF y texto',
-  description: 'Convierte archivos gratis y sin registro. Comprime imágenes, une PDF y convierte JSON, YAML, XML o CSV en tu navegador sin subir tus archivos.',
+  title: 'Herramientas gratis para convertir imágenes, PDF, texto y multimedia',
+  description: 'Comprime imágenes, une PDF, convierte datos, extrae audio y crea GIF en tu navegador sin subir archivos.',
   path: '/tools',
 });
 

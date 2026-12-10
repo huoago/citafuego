@@ -4,7 +4,7 @@ import { publicMetadata } from '@/lib/seo';
 
 export const metadata = publicMetadata({
   title: 'Convertir, unir, dividir y comprimir PDF gratis',
-  description: 'Convierte PDF a Word o imágenes, crea PDF desde fotos y une, divide o comprime documentos en tu navegador.',
+  description: 'Convierte PDF a Word con OCR local en español o inglés. Crea, une, divide y comprime documentos en tu navegador.',
   path: '/tools/pdf',
 });
 

@@ -44,6 +44,7 @@ export default function sitemap():MetadataRoute.Sitemap{
     {url:absoluteUrl('/tools/imagenes'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/tools/pdf'),changeFrequency:'weekly',priority:0.8},
     {url:absoluteUrl('/tools/texto'),changeFrequency:'weekly',priority:0.8},
+    {url:absoluteUrl('/tools/multimedia'),changeFrequency:'weekly',priority:0.8},
     ...signs.map(([key])=>({url:absoluteUrl('/astro/signos/'+key),changeFrequency:'monthly' as const,priority:0.65})),
     {url:absoluteUrl('/astro'),changeFrequency:'daily',priority:0.9},
     {url:absoluteUrl('/astro/bazi'),changeFrequency:'monthly',priority:0.8},

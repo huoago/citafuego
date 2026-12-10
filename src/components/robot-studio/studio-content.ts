@@ -19,6 +19,7 @@ export const services:{name:string;detail:string;href:string;icon:InterfaceIconN
   {name:'Imágenes',detail:'Convierte y ajusta archivos en tu navegador',href:'/tools/imagenes',icon:'canvas',key:'imagen png jpg webp foto'},
   {name:'PDF',detail:'Une, separa o convierte documentos',href:'/tools/pdf',icon:'file',key:'pdf documento archivo unir'},
   {name:'Texto y datos',detail:'JSON, CSV, YAML, XML y Base64',href:'/tools/texto',icon:'numbers',key:'texto datos json csv base64'},
+  {name:'Audio y video',detail:'GIF, MP3, OGG y WAV',href:'/tools/multimedia',icon:'video',key:'multimedia audio video mp3 mp4 wav ogg gif'},
   {name:'IA gratis',detail:'Encuentra herramientas de terceros',href:'/ai',icon:'star',key:'ia ai video fotos buscar'},
   {name:'Carta astral',detail:'Calcula y explora tu carta natal',href:'/astro/carta-natal',icon:'orbit',key:'astrologia astrología carta horoscopo'},
   {name:'Estudio Canvas',detail:'Diseña y descarga una tarjeta',href:'/gifts/canvas',icon:'write',key:'diseño tarjeta canvas poster'},
