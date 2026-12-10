@@ -10,21 +10,20 @@ const homeCopy=readFileSync(join(root,'src/lib/home-feature-copy.ts'),'utf8');
 const css=readFileSync(join(root,'src/app/home.module.css'),'utf8');
 const features=readFileSync(join(root,'src/lib/public-features.ts'),'utf8');
 const nav=readFileSync(join(root,'src/components/public/PublicFeatureNav.tsx'),'utf8');
+const accountActions=readFileSync(join(root,'src/components/global-account-actions.tsx'),'utf8');
 
 const routes=['explorar','perfiles-destacados','boost','invite','verificacion','stories-info','blog-info','seguridad-privacidad'];
 
-test('homepage keeps the directory preview available below its product and astrology links',()=>{
-  assert.match(page,/CitaFuego en Perú/);
-  assert.match(page,/Tu página personal, visible cuando tú lo decides/);
-  assert.match(page,/contactos transaccionales ni anuncios de servicios/);
+test('homepage keeps the directory entry and links to the separate studio',()=>{
+  assert.match(page,/data-compact-home/);
   assert.match(page,/HomeDirectoryEnhancements/);
-  assert.match(page,/PublicDirectoryPreview/);
+  assert.match(page,/href="\/estudio"/);
+  assert.doesNotMatch(page,/PublicDirectoryPreview|StudioCallToAction|StudioStories|FlameCustomizer/);
   assert.doesNotMatch(page,/data-preview-profile|previewProfiles/);
   assert.doesNotMatch(page,/HomeDirectoryControls|publicFeatures\.map/);
   assert.equal(existsSync(join(root,'src/components/public/HomeDirectoryControls.tsx')),false,'legacy hydrated home directory must be removed');
   for(const oldSection of ['chatSection','randomSection','socialSection','albumSection','algorithmSection','premiumSection','privacyBanner','v15HomeHero']) assert.doesNotMatch(page,new RegExp(oldSection));
-  assert.match(css,/\.profileGrid\{display:grid/);
-  assert.match(css,/\.cityScroller\{[^}]*overflow:auto/);
+  assert.match(css,/\.shortcuts\s*\{[^}]*display: grid/);
 });
 
 test('homepage directory interactions stay small and server rendered',()=>{
@@ -38,8 +37,8 @@ test('top navigation exposes primary decisions while all public feature routes r
   assert.match(nav,/Explorar/);
   assert.match(nav,/Seguridad/);
   assert.match(nav,/Comunidad/);
-  assert.match(page,/\/iniciar-sesion/);
-  assert.match(page,/\/registro/);
+  assert.match(accountActions,/\/iniciar-sesion/);
+  assert.match(accountActions,/\/registro/);
   for(const route of routes) {
     assert.match(features,new RegExp(`slug: '/${route}'`));
     assert.equal(existsSync(join(root,`src/app/${route}/page.tsx`)),true,`missing /${route}`);
@@ -47,12 +46,12 @@ test('top navigation exposes primary decisions while all public feature routes r
   assert.doesNotMatch(features,/slug: '\/premium-info'/);
 });
 
-test('homepage directs people to public profiles and explains privacy',()=>{
+test('homepage directs adults to public profiles and privacy resources',()=>{
   assert.match(homeCopy,/perfiles públicos/);
   assert.doesNotMatch(page,/ejemplo ilustrativo/);
   assert.doesNotMatch(`${page}\n${enhancements}`,/Demo · datos de ejemplo/);
-  assert.match(page,/Solo adultos 18\+/);
-  assert.match(page,/Bloqueo, denuncia, verificación y privacidad/);
+  assert.match(enhancements,/Perfiles personales · 18\+/);
+  assert.match(page,/href="\/privacidad"/);
   assert.doesNotMatch(`${page}\n${enhancements}`,/Chat P2P|Random, contenido social/);
   assert.match(features,/168 horas de prioridad/);
   assert.match(features,/72 horas por invitación válida/);
@@ -60,10 +59,9 @@ test('homepage directs people to public profiles and explains privacy',()=>{
 });
 
 test('directory navigation remains responsive without hiding primary information',()=>{
-  assert.match(css,/@media\(max-width:1000px\)/);
-  assert.match(css,/@media\(max-width:760px\)/);
-  assert.match(css,/@media\(max-width:430px\)/);
-  assert.match(css,/grid-template-columns:1fr/);
+  assert.match(css,/@media \(max-width: 760px\)/);
+  assert.match(css,/@media \(max-width: 380px\)/);
+  assert.match(css,/grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
   const navCss=readFileSync(join(root,'src/components/public/public-feature.module.css'),'utf8');
   assert.match(navCss,/overflow-x:auto/);
 });

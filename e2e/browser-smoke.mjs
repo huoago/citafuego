@@ -367,9 +367,15 @@ try{
   expect(await page.locator('[data-preview-profile]').count()===0,'fictional directory cards are visible');
   expect(await page.locator('[data-home-directory] a[href="/explorar"]').count()===1,'public directory link missing');
   await assertGlobalNavigation(page,'/');
-  await assertGiftTiles(page, 4);
+  const compactHome=page.locator('[data-compact-home]');
+  await compactHome.getByRole('heading',{level:1,name:'Explora. Calcula. Estudia. Crece.'}).waitFor();
+  expect(await compactHome.locator('#herramientas-estudio a').count()===6,'compact home must expose all six business categories');
+  expect(await compactHome.locator('[data-flame-studio], [data-flame-customizer], canvas').count()===0,'the full studio is still mounted on the homepage');
+  expect(await page.locator('.globalSiteBrandMascot').evaluate(mark=>getComputedStyle(mark).backgroundImage.includes('/images/flame-mascot.webp')),'the new mascot artwork is missing');
+  await compactHome.getByRole('link',{name:'Entrar al estudio'}).click();
+  await page.waitForURL('**/estudio');
   const flameStudio=page.locator('[data-flame-studio]');
-  await flameStudio.getByRole('heading',{level:1,name:'Explora. Calcula. Estudia. Crece.'}).waitFor();
+  await flameStudio.getByRole('heading',{level:1,name:'Estudio de CitaFuego'}).waitFor();
   await flameStudio.getByLabel('Texto de entrada').fill('Hola');
   await flameStudio.getByRole('button',{name:'Convertir',exact:true}).click();
   await flameStudio.locator('[data-base64-result]').getByText('SG9sYQ==').waitFor();
@@ -378,6 +384,8 @@ try{
   await custom.getByRole('button',{name:'Guiño',exact:true}).click();
   await custom.getByRole('button',{name:'Gel translúcido',exact:true}).click();
   await flameStudio.locator('[data-flame-customizer][data-color="#f13743"][data-eyes="wink"][data-finish="jelly"]').waitFor();
+  await page.goto(base+'/gifts',{waitUntil:'domcontentloaded'});
+  await assertGiftTiles(page, 4);
   await page.goto(base+'/marca',{waitUntil:'domcontentloaded'});
   const liquidHero=page.locator('[data-liquid-hero]');
   await liquidHero.getByRole('heading',{level:1,name:/TU VIDA,\s*TUS REGLAS/}).waitFor();
@@ -540,6 +548,8 @@ try{
   await mobilePage.goto(`${base}/`,{waitUntil:'networkidle'});
   await declineAnalytics(mobilePage);
   await assertGlobalNavigation(mobilePage,'mobile /');
+  expect(await mobilePage.locator('.globalSiteBrandMascot').isVisible(),'the mascot is hidden on mobile');
+  await mobilePage.goto(base+'/gifts',{waitUntil:'domcontentloaded'});
   await assertGiftTiles(mobilePage, 2);
   expect(await mobilePage.locator('.globalMobileTools a[href="/tools"]').isVisible(), 'free tools missing from mobile navigation');
   const mobileLanguage = mobilePage.locator('.globalSiteLanguage');

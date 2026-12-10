@@ -74,4 +74,4 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
   .globalMobileTools a { padding-inline: 3px; font-size: .67rem; }
 }
 
-.globalLiquidLink,.globalLiquidLogin,.globalLiquidMenuLink {display:none!important;}
+.globalLiquidLink,.globalLiquidLogin {display:none!important;}

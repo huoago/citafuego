@@ -20,7 +20,7 @@ test('public navigation highlights the catalog, astrology, gifts and tools with 
   assert.match(nav,/href="\/"/);
   assert.match(home,/HomeDirectoryEnhancements/);
   assert.doesNotMatch(home,/HomeDirectoryControls/);
-  assert.match(home,/Crear mi perfil/);
+  assert.match(home,/Entrar al estudio/);
   assert.match(home,/Explorar/);
   assert.match(home,/Seguridad/);
   assert.match(controls,/href="\/explorar"/);

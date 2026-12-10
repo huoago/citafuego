@@ -93,7 +93,7 @@ for(const path of publicChecks){
     const body=await r.text();
     const lower=body.toLowerCase();
     if(path==='/'){
-      requireText(body,path,'Descubre personas, historias y estilos de vida');
+      requireMarker(body,path,'data-compact-home');
       requireMarker(body,path,'data-home-directory');
       if(body.includes('data-preview-profile'))throw new Error('home contains illustrative profiles');
     }
