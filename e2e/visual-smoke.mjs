@@ -13,8 +13,9 @@ try{
   if(await consent.isVisible())await consent.click();
   await page.locator('[data-robot-studio] [data-mode="hero"]').screenshot({path:out+'/studio-hero.png'});
   const studio=page.locator('[data-robot-studio]');
+  assert(await studio.locator('[data-mode="hero"][data-mascot="flame"] svg').count()===6,'Fallback must show all six branded flame characters');
   await studio.getByRole('button',{name:'Activar estudio 3D',exact:true}).click();
-  await studio.locator('[data-mode="hero"][data-ready="true"]').waitFor({timeout:20000});
+  await studio.locator('[data-mode="hero"][data-ready="true"] [data-mascot-geometry="flame-v1"]').waitFor({timeout:20000});
   await studio.locator('[data-mode="hero"]').screenshot({path:out+'/studio-hero-webgl.png'});
   // Capture all five editorial chapters without scrolling the canvas again during capture.
   const story=studio.locator('[data-scene-side]');
