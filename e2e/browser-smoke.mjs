@@ -1,5 +1,7 @@
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import JSZip from 'jszip';
 
 const appUrl = new URL(process.env.E2E_BASE_URL || 'http://localhost:3000');
 // Next normalizes the loopback IP to localhost in its same-origin guard.
@@ -9,6 +11,25 @@ function expect(value,message){if(!value)throw new Error(message);}
 
 const publicRoutes=['/','/iniciar-sesion','/registro','/community-guidelines','/help','/como-funciona','/explorar','/lima','/lima/miraflores','/guias','/guias/seguridad-en-citas-online','/safety','/seguridad-privacidad','/privacidad','/terminos','/verificacion','/blog-info','/stories-info','/premium-info','/para-ti-info','/random-connect','/match-intelligence'];
 const giftTiles = ['Amigo Secreto', 'Calendario', 'Tarjetas', 'Cumpleaños'];
+
+function wavFixture() {
+  const count = 4000;
+  const wav = Buffer.alloc(44 + count * 2);
+  wav.write('RIFF');
+  wav.writeUInt32LE(wav.length - 8, 4);
+  wav.write('WAVEfmt ', 8);
+  wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20);
+  wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(8000, 24);
+  wav.writeUInt32LE(16000, 28);
+  wav.writeUInt16LE(2, 32);
+  wav.writeUInt16LE(16, 34);
+  wav.write('data', 36);
+  wav.writeUInt32LE(count * 2, 40);
+  for (let i = 0; i < count; i++) wav.writeInt16LE(Math.round(Math.sin(i * Math.PI * .15) * 8000), 44 + i * 2);
+  return wav;
+}
 
 async function assertLocalTools(page) {
   await page.goto(base + '/tools/imagenes');
@@ -45,6 +66,32 @@ async function assertLocalTools(page) {
       page.waitForEvent('download'), page.getByRole('button', {name:'Descargar', exact:true}).click(),
     ]);
     expect(xml.suggestedFilename() === 'texto.xml', 'XML conversion did not generate its output file');
+
+    const mediaPage = await page.goto(base + '/tools/multimedia');
+    expect(mediaPage.headers()['content-security-policy']?.includes("connect-src 'self';"), 'media conversion cannot use the network outside CitaFuego');
+    await page.locator('input[type="file"]').setInputFiles({ name: 'sample.wav', mimeType: 'audio/wav', buffer: wavFixture() });
+    await page.getByRole('button', { name: 'Procesar en mi dispositivo' }).click();
+    await page.getByText('Archivos listos (1)', { exact: true }).waitFor();
+    const [mp3] = await Promise.all([
+      page.waitForEvent('download'), page.getByRole('button', { name: 'Descargar', exact: true }).click(),
+    ]);
+    const encoded = await readFile(await mp3.path());
+    expect(mp3.suggestedFilename() === 'sample.mp3' && encoded.length > 100 &&
+      (encoded.subarray(0, 3).toString() === 'ID3' || (encoded[0] === 255 && (encoded[1] & 224) === 224)), 'MP3 conversion must return encoded audio bytes');
+
+    await page.goto(base + '/tools/pdf');
+    await page.getByLabel('Operación').selectOption('to-word');
+    await page.getByLabel('Reconocimiento de escaneos (OCR)').selectOption('spa');
+    const scan = await readFile(new URL('./fixtures/spanish-scan.pdf', import.meta.url));
+    await page.locator('input[type="file"]').setInputFiles({ name: 'scan.pdf', mimeType: 'application/pdf', buffer: scan });
+    await page.getByRole('button', { name: 'Procesar en mi dispositivo' }).click();
+    await page.getByText('Archivos listos (1)', { exact: true }).waitFor({ timeout: 60000 });
+    const [docx] = await Promise.all([
+      page.waitForEvent('download'), page.getByRole('button', { name: 'Descargar', exact: true }).click(),
+    ]);
+    const word = await JSZip.loadAsync(await readFile(await docx.path()));
+    const editable = await word.file('word/document.xml')?.async('string');
+    expect(editable?.includes('Factura de prueba') && editable.includes('Total de servicio: 45'), 'PDF OCR failed to generate editable Spanish text');
     expect(requests.length === 0, 'local conversion sent a non-GET request');
   } finally {
     page.off('request', record);

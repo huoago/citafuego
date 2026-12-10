@@ -132,6 +132,9 @@ const nextConfig:NextConfig={
       {source:'/boost/yape',headers:yapeSecurityHeaders},
       {source:'/shop/:path*',headers:yapeSecurityHeaders},
       ...Array.from(localConversionPaths, source=>({source,headers:localConversionHeaders})),
+      ...['/media-runtime/mediabunny-mp3-encoder.worker.js', '/ocr-runtime/worker.min.js'].map(source => ({ source, headers: [{
+        key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'",
+      }] })),
       ...privateRoutePatterns.map((source)=>({source,headers:privateRouteHeaders})),
       ...['/gifts/s/:path*', '/gifts/amigo-secreto/e/:path*'].map((source)=>({
         source,headers:[{key:'Referrer-Policy',value:'no-referrer'}],

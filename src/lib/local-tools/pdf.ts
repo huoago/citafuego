@@ -1,8 +1,22 @@
 import { canvas2d, canvasBlob, stem, type LocalOutput, type LocalProgress } from './shared';
 import { drawImage } from './images';
+import type { OcrLanguage, createPdfOcr } from './ocr';
 
 export type PdfOperation = 'merge' | 'split' | 'to-images' | 'to-word' | 'compress' | 'from-images';
-type PdfOptions = { ranges: string; imageFormat: 'jpg' | 'png'; quality: number };
+type PdfOptions = { ranges: string; imageFormat: 'jpg' | 'png'; quality: number; compression?: 'structure' | 'raster'; ocr?: OcrLanguage };
+
+async function compactPdf(file: File, report: LocalProgress): Promise<LocalOutput[]> {
+  const { PDFDocument, PDFName, PDFSignature } = await import('pdf-lib');
+  report(.15, 'Leyendo la estructura del PDF');
+  const source = await PDFDocument.load(await file.arrayBuffer(), { updateMetadata: false });
+  if (source.catalog.get(PDFName.of('AcroForm')) && source.getForm().getFields().some(field => field instanceof PDFSignature)) {
+    return [{ name: file.name, blob: file, note: 'Se conservó el original para proteger la firma digital.' }];
+  }
+  report(.6, 'Optimizando objetos del documento');
+  const data = await source.save({ useObjectStreams: true, updateFieldAppearances: false });
+  if (data.byteLength >= file.size) return [{ name: file.name, blob: file, note: 'Se conservó el original porque ya ocupa menos o lo mismo.' }];
+  return [{ name: stem(file.name) + '-optimizado.pdf', blob: new Blob([new Uint8Array(data)], { type: 'application/pdf' }), note: 'Optimización de estructura sin rasterizar el contenido.' }];
+}
 
 export function pageGroups(value: string, count: number) {
   if (!value.trim()) return Array.from({ length: count }, (_, index) => [index]);
@@ -48,7 +62,8 @@ export async function combinePdf(files: File[], operation: 'merge' | 'from-image
   return [{ name: operation === 'merge' ? 'pdf-combinado.pdf' : 'imagenes.pdf', blob: new Blob([new Uint8Array(await document.save())], { type: 'application/pdf' }) }];
 }
 
-export async function processPdf(file: File, operation: Exclude<PdfOperation, 'merge' | 'from-images'>, options: PdfOptions, report: LocalProgress): Promise<LocalOutput[]> {
+export async function processPdf(file: File, operation: Exclude<PdfOperation, 'merge' | 'from-images'>, options: PdfOptions, report: LocalProgress, signal = new AbortController().signal): Promise<LocalOutput[]> {
+  if (operation === 'compress' && options.compression !== 'raster') return compactPdf(file, report);
   if (operation === 'split') {
     const { PDFDocument } = await import('pdf-lib');
     const source = await PDFDocument.load(await file.arrayBuffer());
@@ -78,6 +93,8 @@ export async function processPdf(file: File, operation: Exclude<PdfOperation, 'm
     useWasm: false,
     stopAtErrors: true,
   });
+  let ocr: Awaited<ReturnType<typeof createPdfOcr>> | undefined;
+  let ocrProgress: LocalProgress | undefined;
   try {
     const source = await loading.promise;
     const { PDFDocument } = operation === 'compress' ? await import('pdf-lib') : { PDFDocument: undefined };
@@ -85,7 +102,10 @@ export async function processPdf(file: File, operation: Exclude<PdfOperation, 'm
     const results: LocalOutput[] = [];
     const textPages: string[][] = [];
     let hasText = false;
+    let scannedPages = 0;
+    let recognizedPages = 0;
     for (let number = 1; number <= source.numPages; number++) {
+      signal.throwIfAborted();
       const page = await source.getPage(number);
       if (operation === 'to-word') {
         const { items } = await page.getTextContent();
@@ -107,6 +127,28 @@ export async function processPdf(file: File, operation: Exclude<PdfOperation, 'm
           }
         }
         if (line.trim()) lines.push(line.trim());
+        if (!lines.some(Boolean) && options.ocr) {
+          scannedPages++;
+          ocrProgress = (fraction, stage) => report((number - 1 + fraction) / source.numPages, stage);
+          ocrProgress(0, `Preparando OCR para la página ${number}`);
+          if (!ocr) {
+            const { createPdfOcr } = await import('./ocr');
+            ocr = await createPdfOcr(options.ocr, signal, fraction => ocrProgress?.(fraction, 'Reconociendo texto'));
+          }
+          const original = page.getViewport({ scale: 1 });
+          const scale = Math.min(3, 4096 / Math.max(original.width, original.height), Math.sqrt(8_000_000 / (original.width * original.height)));
+          const viewport = page.getViewport({ scale });
+          const { canvas, context } = canvas2d(Math.ceil(viewport.width), Math.ceil(viewport.height));
+          try {
+            await page.render({ canvas, canvasContext: context, viewport, background: '#ffffff' }).promise;
+            const recognized = await ocr.read(canvas);
+            if (recognized.length) recognizedPages++;
+            lines.push(...recognized);
+          } finally {
+            canvas.width = 0;
+            canvas.height = 0;
+          }
+        }
         hasText ||= lines.some(Boolean);
         textPages.push(lines);
       } else {
@@ -141,16 +183,18 @@ export async function processPdf(file: File, operation: Exclude<PdfOperation, 'm
         : [{ name: file.name, blob: file, note: 'Se conservó el original porque ocupa menos.' }];
     }
     if (operation === 'to-word') {
-      if (!hasText) throw new Error('No se encontró texto seleccionable. Para un PDF escaneado usa PDF a imágenes.');
+      signal.throwIfAborted();
+      if (!hasText) throw new Error(options.ocr ? 'El OCR no detectó texto legible. Comprueba el idioma y la calidad del escaneo.' : 'No se encontró texto seleccionable. Activa el reconocimiento de escaneos (OCR) y vuelve a intentarlo.');
       const { Document, Packer, Paragraph } = await import('docx');
       const sections = textPages.map((lines, index) => ({
         children: lines.length ? lines.map((line, row) => new Paragraph({ text: line, pageBreakBefore: index > 0 && row === 0 })) : [new Paragraph({ pageBreakBefore: index > 0 })],
       }));
       const document = new Document({ sections: [{ children: sections.flatMap(section => section.children) }] });
-      return [{ name: `${stem(file.name)}.docx`, blob: await Packer.toBlob(document) }];
+      return [{ name: `${stem(file.name)}.docx`, blob: await Packer.toBlob(document),
+        note: scannedPages ? `OCR detectó texto en ${recognizedPages} de ${scannedPages} páginas escaneadas. Revisa el texto antes de usarlo.` : undefined }];
     }
     return results;
   } finally {
-    await loading.destroy();
+    await Promise.all([loading.destroy(), ocr?.close()]);
   }
 }

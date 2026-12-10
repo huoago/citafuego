@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { FileWorkspace } from './file-workspace';
 import { imageFormats, type ImageFormat } from '@/lib/local-tools/images';
 import type { PdfOperation } from '@/lib/local-tools/pdf';
+import type { OcrLanguage } from '@/lib/local-tools/ocr';
 import { dataFormats, type DataFormat, type TextOperation } from '@/lib/local-tools/text';
 import styles from './tools.module.css';
 
@@ -75,16 +76,19 @@ export function PdfConverter() {
   const [ranges, setRanges] = useState('');
   const [imageFormat, setImageFormat] = useState<'jpg' | 'png'>('png');
   const [quality, setQuality] = useState(70);
+  const [compression, setCompression] = useState<'structure' | 'raster'>('structure');
+  const [ocr, setOcr] = useState<OcrLanguage | ''>('');
   const fromImages = operation === 'from-images';
 
   return <FileWorkspace key={fromImages ? 'images' : 'pdf'} accept={fromImages ? imageAccept : '.pdf,application/pdf'}
     fileHint={fromImages ? imageHint : 'Archivos PDF'} job={{
       minimum: operation === 'merge' ? 2 : 1,
       together: operation === 'merge' || fromImages,
-      run: async (files, report) => {
+      cancelable: operation === 'to-word',
+      run: async (files, report, signal) => {
         const { combinePdf, processPdf } = await import('@/lib/local-tools/pdf');
         if (operation === 'merge' || operation === 'from-images') return combinePdf(files, operation, report);
-        return processPdf(files[0], operation, { ranges, imageFormat, quality: quality / 100 }, report);
+        return processPdf(files[0], operation, { ranges, imageFormat, quality: quality / 100, compression, ocr: ocr || undefined }, report, signal);
       },
     }}>
     <label>Operación<select value={operation} onChange={event => change(event.target.value as PdfOperation)}>
@@ -95,11 +99,21 @@ export function PdfConverter() {
     {operation === 'to-images' && <label>Formato de salida<select value={imageFormat} onChange={event => setImageFormat(event.target.value as typeof imageFormat)}>
       <option value="png">PNG</option><option value="jpg">JPG</option>
     </select></label>}
-    {(operation === 'compress' || (operation === 'to-images' && imageFormat === 'jpg')) && <label>Calidad ({quality} %)
+    {operation === 'compress' && <label>Método de compresión<select value={compression} onChange={event => setCompression(event.target.value as typeof compression)}>
+      <option value="structure">Conservar texto y enlaces</option><option value="raster">Reducir más · convertir páginas en imágenes</option>
+    </select></label>}
+    {((operation === 'compress' && compression === 'raster') || (operation === 'to-images' && imageFormat === 'jpg')) && <label>Calidad ({quality} %)
       <input type="range" min="15" max="95" value={quality} onChange={event => setQuality(Number(event.target.value))}/>
     </label>}
-    {operation === 'to-word' && <p className={styles.optionHint}>Extrae texto seleccionable a un documento editable. El diseño original, las imágenes y el OCR quedan fuera de esta conversión.</p>}
-    {operation === 'compress' && <p className={styles.optionHint}>Convierte las páginas en imágenes. Se pierde la selección de texto, los enlaces y los formularios interactivos.</p>}
+    {operation === 'to-word' && <>
+      <label>Reconocimiento de escaneos (OCR)<select value={ocr} onChange={event => setOcr(event.target.value as typeof ocr)}>
+        <option value="">Desactivado</option><option value="spa">Español</option><option value="eng">Inglés</option><option value="spa+eng">Español e inglés</option>
+      </select></label>
+      <p className={styles.optionHint}>Genera un Word con texto editable. El OCR lee páginas sin texto seleccionable. La maquetación, las imágenes y las tablas complejas pueden requerir edición manual.</p>
+    </>}
+    {operation === 'compress' && <p className={styles.optionHint}>{compression === 'structure'
+      ? 'Optimiza la estructura del archivo sin convertir páginas en imágenes. Conserva el original si ya es igual de pequeño o si contiene un campo de firma digital.'
+      : 'Convierte las páginas en imágenes. Se pierde la selección de texto, los enlaces y los formularios interactivos.'}</p>}
     {(operation === 'merge' || fromImages) && <p className={styles.optionHint}>Usa las flechas de la lista para cambiar el orden del PDF final.</p>}
   </FileWorkspace>;
 }

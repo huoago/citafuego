@@ -66,7 +66,7 @@
 .privacy strong, .privacy small { display: block; }
 .privacy strong { color: #fffdf6; font-size: .95rem; }
 .privacy small { font-size: .8rem; }
-.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 232px), 1fr)); gap: 13px; }
 .card {
   position: relative;
   display: flex;

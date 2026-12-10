@@ -11,7 +11,8 @@ const mib = 1024 ** 2;
 export type FileJob = {
   minimum?: number;
   together?: boolean;
-  run: (files: File[], report: LocalProgress) => Promise<LocalOutput[]>;
+  cancelable?: boolean;
+  run: (files: File[], report: LocalProgress, signal: AbortSignal) => Promise<LocalOutput[]>;
 };
 
 function errorMessage(error: unknown) {
@@ -28,6 +29,7 @@ export function FileWorkspace({ accept, fileHint, job, children, text, maxSize =
 }) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
+  const active = useRef<AbortController | null>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [results, setResults] = useState<LocalOutput[]>([]);
   const [errors, setErrors] = useState<string[]>([]);
@@ -40,6 +42,8 @@ export function FileWorkspace({ accept, fileHint, job, children, text, maxSize =
   const busy = !!progress || packing;
   const minimum = job.minimum ?? 1;
   const hasInput = files.length >= minimum || (!!text?.value.trim() && files.length === 0);
+
+  useEffect(() => () => active.current?.abort(), []);
 
   function addFiles(incoming: File[]) {
     if (!incoming.length || busy) return;
@@ -100,7 +104,7 @@ export function FileWorkspace({ accept, fileHint, job, children, text, maxSize =
   }
 
   async function run() {
-    if (!hasInput || busy) return;
+    if (!hasInput || busy || active.current) return;
     setResults([]);
     setErrors([]);
     setZipError('');
@@ -115,10 +119,13 @@ export function FileWorkspace({ accept, fileHint, job, children, text, maxSize =
     }
     const groups = job.together ? [selected] : selected.map(file => [file]);
     const total = groups.reduce((sum, group) => sum + group.reduce((weight, file) => weight + Math.max(1, file.size), 0), 0);
+    const controller = new AbortController();
+    active.current = controller;
     let completed = 0;
     setProgress({ fraction: 0, stage: 'Preparando los archivos' });
     try {
       for (const group of groups) {
+        if (controller.signal.aborted) break;
         const weight = group.reduce((sum, file) => sum + Math.max(1, file.size), 0);
         function report(relative: number, stage: string) {
           const fraction = Math.min((completed + relative * weight) / total, 1);
@@ -129,8 +136,9 @@ export function FileWorkspace({ accept, fileHint, job, children, text, maxSize =
         report(0, group.length === 1 ? group[0].name : 'Procesando el lote');
         await nextFrame();
         try {
-          outputs.push(...await job.run(group, report));
+          outputs.push(...await job.run(group, report, controller.signal));
         } catch (error) {
+          if (controller.signal.aborted) break;
           const prefix = group.length === 1 ? `${group[0].name}: ` : '';
           failures.push(prefix + errorMessage(error));
         }
@@ -138,7 +146,9 @@ export function FileWorkspace({ accept, fileHint, job, children, text, maxSize =
       }
       setResults(outputs);
       setErrors(failures);
+      if (controller.signal.aborted && !outputs.length && !failures.length) setStarted(false);
     } finally {
+      active.current = null;
       setProgress(undefined);
     }
   }
@@ -219,6 +229,7 @@ export function FileWorkspace({ accept, fileHint, job, children, text, maxSize =
     </ul>}
     <div className={styles.controls}>
       <button type="button" className={styles.action} disabled={!hasInput || busy} onClick={run}>Procesar en mi dispositivo</button>
+      {job.cancelable && progress && !packing && <button type="button" className={styles.secondary} onClick={() => active.current?.abort()}>Cancelar conversión</button>}
       {files.length > 0 && <button type="button" className={styles.secondary} disabled={busy} onClick={() => { updateQueue([]); setUploadErrors([]); }}>Vaciar lista</button>}
       {minimum > 1 && !hasInput && <small>Selecciona al menos {minimum} archivos.</small>}
     </div>

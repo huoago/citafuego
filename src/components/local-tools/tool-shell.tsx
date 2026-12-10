@@ -7,6 +7,7 @@ export const toolCategories = [
   { slug: 'imagenes', name: 'Imágenes', icon: 'canvas', summary: 'JPG, PNG, WebP, SVG e ICO', description: 'Convierte, comprime, cambia el tamaño y quita fondos de color uniforme.' },
   { slug: 'pdf', name: 'PDF', icon: 'file', summary: 'PDF, Word, JPG y PNG', description: 'Convierte páginas, crea documentos desde imágenes, une, divide y comprime PDF.' },
   { slug: 'texto', name: 'Texto y datos', icon: 'write', summary: 'JSON, YAML, XML, CSV y más', description: 'Convierte datos, pasa Markdown a HTML o PDF y codifica texto en Base64.' },
+  { slug: 'multimedia', name: 'Audio y video', icon: 'video', summary: 'MP4, GIF, MP3, OGG y WAV', description: 'Recorta un video para crear un GIF, extrae su audio o cambia de formato.' },
 ] as const;
 
 export function ToolShell({ current, children }: { current?: typeof toolCategories[number]['slug']; children: ReactNode }) {
@@ -16,7 +17,7 @@ export function ToolShell({ current, children }: { current?: typeof toolCategori
       <header className={styles.hero} data-detail={!!category}>
         <div>
           <h1>{category ? (category.slug === 'texto' ? 'Conversor de texto y datos' : `Herramientas de ${category.name}`) : 'Herramientas gratis'}</h1>
-          <p>{category?.description ?? 'Convierte imágenes, PDF y formatos de texto directamente en tu navegador. Gratis y sin cuenta.'}</p>
+          <p>{category?.description ?? 'Convierte imágenes, PDF, texto, audio y video en tu navegador. Gratis y sin cuenta.'}</p>
         </div>
         <p className={styles.privacy}><InterfaceIcon name="shield"/><span><strong>Tus archivos no se suben</strong><small>La conversión se realiza en tu dispositivo.</small></span></p>
       </header>
