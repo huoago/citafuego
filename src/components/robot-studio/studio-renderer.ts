@@ -29,10 +29,40 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
   const box=new RoundedBoxGeometry(1,1,1,software?1:5,.20);
   const headShape=new RoundedBoxGeometry(1,1,1,software?2:7,.31);
   const capsule=new THREE.CapsuleGeometry(.5,.38,software?3:6,software?8:16);
-  const ringGeo=new THREE.TorusGeometry(.38,.05,software?5:8,software?16:32);
+  // Brand flame: a closed, inflated Bézier silhouette, not a robot helmet.
+  // The same outline is used in the lightweight SVG fallback.
+  function flameGeometry(){
+    const outline=new THREE.Shape();
+    outline.moveTo(0,-.47);
+    outline.bezierCurveTo(-.42,-.47,-.62,-.24,-.55,.06);
+    outline.bezierCurveTo(-.51,.25,-.36,.39,-.18,.52);
+    outline.bezierCurveTo(-.23,.35,-.26,.27,-.17,.30);
+    outline.bezierCurveTo(.08,.45,.22,.62,.10,.86);
+    outline.bezierCurveTo(.45,.71,.48,.49,.37,.34);
+    outline.bezierCurveTo(.27,.18,.40,.13,.47,.27);
+    outline.bezierCurveTo(.64,.10,.65,-.12,.49,-.32);
+    outline.bezierCurveTo(.36,-.44,.18,-.47,0,-.47);
+    const steps=software?36:80, rings=software?14:30;
+    let contour=outline.getSpacedPoints(steps).slice(0,-1);
+    if(THREE.ShapeUtils.isClockWise(contour))contour=contour.reverse();
+    const pos:number[]=[],idx:number[]=[];
+    for(let j=0;j<=rings;j++){
+      const angle=j/rings*Math.PI,r=Math.max(.001,Math.sin(angle)),z=.45*Math.cos(angle);
+      for(const p of contour)pos.push(p.x*r,-.08+(p.y+.08)*r,z);
+    }
+    for(let j=0;j<rings;j++)for(let i=0;i<steps;i++){
+      const a=j*steps+i,b=j*steps+(i+1)%steps,c=a+steps,d=b+steps;
+      idx.push(a,c,d,a,d,b);
+    }
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();geo.computeBoundingSphere();return geo;
+  }
+  const flameHead=flameGeometry();
   const sphere=new THREE.SphereGeometry(1,software?12:24,software?8:16);
   const baseMat=new THREE.MeshStandardMaterial({color:0xf9f9f8,roughness:.68});
-  const faceMat=new THREE.MeshPhysicalMaterial({color:0x080b13,metalness:.35,roughness:.13,clearcoat:1});
+  const faceMat=new THREE.MeshPhysicalMaterial({color:0x08070b,metalness:.03,roughness:.22,clearcoat:1});
+  const eyeWhite=new THREE.MeshBasicMaterial({color:0xffffff});
+  const blush=new THREE.MeshStandardMaterial({color:0xff86a4,roughness:.65});
+  const tongue=new THREE.MeshStandardMaterial({color:0xf16d83,roughness:.48});
   const deskMat=new THREE.MeshStandardMaterial({color:0xf4f3f0,roughness:.43});
   const glow=new THREE.MeshBasicMaterial({color:0x75eaff});
   const green=new THREE.MeshBasicMaterial({color:0x36aa77});
@@ -72,18 +102,32 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
     const trim=new THREE.MeshPhysicalMaterial({color,roughness:.12,metalness:.74,clearcoat:1});
     const body=new THREE.Group();root.add(body);
     part(root,shadowGeo,shadowMat,0,.012,0,1,1,1).rotation.x=-Math.PI/2;
-    part(body,sphere,shade,0,.60,0,.395,.455,.325);
-    part(body,box,trim,0,.75,0,.33,.13,.43);
-    part(body,box,faceMat,0,.61,.315,.145,.055,.018);
-    for(const side of [-1,1]){part(body,capsule,shade,side*.22,.27,0,.24,.24,.26);part(body,headShape,shade,side*.22,.13,.065,.32,.24,.44);part(body,headShape,trim,side*.22,.068,.08,.31,.078,.43);}
-    const head=new THREE.Group();head.position.y=1.18;body.add(head);
-    part(head,headShape,shade,0,0,0,1.13,.87,.84);
-    part(head,headShape,trim,0,0,.405,.99,.73,.115);
-    part(head,headShape,faceMat,0,0,.473,.86,.61,.095);
-    for(const side of [-1,1]){const seam=part(head,ringGeo,trim,side*.548,0,-.025,.42,.42,.42);seam.rotation.y=Math.PI/2;}
-    part(head,box,glow,0,-.238,.524,.064,.019,.008);
-    const eyes=[-.22,.22].map(x=>part(head,headShape,glow,x,.035,.526,.095,.19,.021));
-    const arms=[-1,1].map(side=>{const arm=new THREE.Group();arm.position.set(side*.48,.77,0);body.add(arm);part(arm,sphere,trim,0,0,0,.13,.14,.13);part(arm,capsule,shade,0,-.17,0,.23,.26,.24);part(arm,sphere,trim,0,-.34,0,.105,.105,.105);part(arm,headShape,shade,0,-.42,.03,.18,.18,.20);part(arm,sphere,shade,-side*.07,-.38,.10,.055,.075,.055);return arm;});
+    part(body,sphere,shade,0,.56,0,.35,.39,.30);
+    for(const side of [-1,1]){
+      part(body,capsule,shade,side*.19,.24,0,.20,.23,.24);
+      part(body,sphere,shade,side*.20,.115,.09,.25,.135,.31);
+    }
+    const head=new THREE.Group();head.position.y=1.13;body.add(head);
+    part(head,flameHead,shade,0,0,0,1,1,1);
+    const eyes=[-.215,.215].map(x=>{
+      const eye=new THREE.Group();eye.position.set(x,-.065,.402);eye.scale.set(.17,.21,1);head.add(eye);
+      part(eye,sphere,faceMat,0,0,0,.52,.54,.054);
+      part(eye,sphere,eyeWhite,-.15,.18,.049,.15,.13,.014);
+      part(eye,sphere,eyeWhite,.18,-.20,.048,.065,.07,.009);
+      return eye;
+    });
+    for(const side of [-1,1])part(head,sphere,blush,side*.305,-.205,.342,.085,.038,.022).rotation.y=side*.37;
+    // A rounded open smile, with a small tongue, mounted outside the cheek surface.
+    part(head,sphere,faceMat,0,-.235,.414,.126,.087,.034);
+    part(head,sphere,tongue,0,-.264,.446,.075,.038,.012);
+    const arms=[-1,1].map(side=>{
+      const arm=new THREE.Group();arm.position.set(side*.31,.67,0);body.add(arm);
+      part(arm,sphere,shade,0,-.065,0,.12,.15,.12);
+      part(arm,capsule,shade,0,-.19,.015,.19,.24,.20);
+      part(arm,sphere,shade,0,-.34,.04,.135,.135,.13);
+      part(arm,sphere,shade,-side*.075,-.29,.11,.062,.073,.06);
+      return arm;
+    });
     batch(body);batch(head,new Set<THREE.Object3D>(eyes));arms.forEach(arm=>batch(arm));
     return {root,body,head,eyes,arms,shade,trim};
   });
@@ -156,7 +200,7 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
   let resizeRevision=0,drawnRevision=-1,previousSettings:StudioSettings|undefined;
   let slowFrames=0,fastFrames=0,lastQualityChange=0;
   const materialKeys=Array<string>(robots.length).fill('');
-  const originalGeometries=[box,headShape,capsule,ringGeo,sphere,shadowGeo];
+  const originalGeometries=[box,headShape,capsule,flameHead,sphere,shadowGeo];
   function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();resizeRevision++;}
   const ro=new ResizeObserver(resize);ro.observe(host);resize();
   function selectRoom(e:PointerEvent){if(read().mode!=='rooms'||!onRoom)return;const b=host.getBoundingClientRect();if(!b.width||!b.height)return;hitPoint.set((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2);raycaster.setFromCamera(hitPoint,camera);const hit=raycaster.intersectObjects(roomTargets,false)[0];if(hit){const i=roomTargets.indexOf(hit.object as THREE.Mesh);if(i>=0&&read().room!==i)onRoom(i);}}
@@ -189,10 +233,10 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
     const halfFov=Math.tan(THREE.MathUtils.degToRad(camera.fov*.5));
     const groupDepth=(width:number,min:number)=>Math.max(min,width/(2*halfFov*camera.aspect));
     const isoFit=Math.max(1,1.36/camera.aspect);
-    const tx=iso?6.8*isoFit:m==='automation'?.65:0,ty=iso?12.5*isoFit:hero?2.95:customGroup?2.35:wide?2.6:m==='automation'?2.45:2.1;
+    const tx=iso?6.8*isoFit:m==='automation'?.65:0,ty=iso?12.5*isoFit:hero?3.10:customGroup?2.52:wide?2.75:m==='automation'?2.45:2.1;
     const tz=iso?12.5*isoFit:customGroup?groupDepth(8.05,7.4)+1.0:hero?groupDepth(8.5,6.9):wide?groupDepth(9.2,7.4):m==='automation'?groupDepth(4.0,5.45):5.8*fit;
     target.set(tx+(motion.matches?0:pointer.x*.42),ty+(motion.matches?0:pointer.y*.24),tz);camera.position.lerp(target,damping(4.68));
-    look.lerp(lookTarget.set(m==='automation'?.1:0,iso?0:m==='automation'?1.05:.92,0),damping(6.32));camera.lookAt(look);
+    look.lerp(lookTarget.set(m==='automation'?.1:0,iso?0:m==='automation'?1.15:1.08,0),damping(6.32));camera.lookAt(look);
     (scene.background as THREE.Color).lerp(bg.set(iso?0x121923:hero?0x101528:0xf6f6f5),damping(5.66));
     stars.visible=hero;floor.visible=!iso;rooms.visible=iso;board.visible=boardMode;
     if(iso)roomEdges.forEach((edge,i)=>edge.color.set(i===s.room?0xffe4a6:edgeColors[i]));
@@ -237,17 +281,18 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
       robot.arms[1].rotation.x=m==='automation'||m==='desk'?-1.16+(motion.matches?0:Math.cos(t*8+i)*.13):0;
       robot.arms[1].rotation.z=motion.matches?.17:(m==='automation'||m==='desk'?.52+Math.sin(t*7)*.12:m==='review'&&s.approved?1.5+Math.sin(t*5)*.23:boardMode?1.2+Math.sin(t*1.5)*.28:hero&&i%2===1?1.6+Math.sin(t*3+i)*.25:.23+Math.sin(t*2+i)*.19);
       const blink=!motion.matches&&Math.sin(t*.82+i*1.3)>.992;
-      robot.eyes.forEach((eye,j)=>{eye.scale.y=blink?.025:appearance?.eyes==='happy'?.085:appearance?.eyes==='focus'?.12:.19;eye.scale.x=appearance?.eyes==='happy'?.15:.095;eye.rotation.z=appearance?.eyes==='happy'?(j===0?-.25:.25):0;});
+      const expression=appearance?.eyes??(i===1||i===5?'happy':'calm');
+      robot.eyes.forEach((eye,j)=>{const wink=!appearance&&i===4&&j===1;eye.scale.y=blink||wink?.025:expression==='happy'?.075:expression==='focus'?.14:.21;eye.scale.x=expression==='happy'?.21:.17;eye.rotation.z=expression==='happy'?(j===0?-.18:.18):0;});
       const color=appearance?.color??studioColors[i],finish=appearance?.finish??'gloss';
       const highlighted=iso&&s.room===i,materialKey=color+'|'+finish+'|'+highlighted;
       if(materialKeys[i]!==materialKey){
         materialKeys[i]=materialKey;
         robot.shade.roughness=finish==='matte'?.7:finish==='jelly'?.09:.10;robot.trim.roughness=finish==='matte'?.65:.12;robot.trim.metalness=finish==='matte'?.05:.74;
-        robot.shade.clearcoat=finish==='matte'?0:1;robot.shade.clearcoatRoughness=.045;robot.shade.transmission=finish==='jelly'?.55:0;
-        robot.shade.metalness=finish==='jelly'||finish==='matte'?0:color==='#e4e8ef'?.90:.77;robot.shade.envMapIntensity=finish==='matte'?.55:1.35;
+        robot.shade.clearcoat=finish==='matte'?0:1;robot.shade.clearcoatRoughness=.045;robot.shade.transmission=finish==='jelly'?(software?.15:.48):0;
+        robot.shade.metalness=finish==='jelly'||finish==='matte'?0:color==='#e4e8ef'?.55:color==='#25272e'?.55:.22;robot.shade.envMapIntensity=finish==='matte'?.55:1.15;
         robot.shade.emissive.set(highlighted?studioColors[i]:0x000000);robot.shade.emissiveIntensity=.28;
       }
-      const finishColor=palette.set(color);if(color!=='#e4e8ef'&&color!=='#25272e'&&finish==='gloss')finishColor.multiplyScalar(.71);
+      const finishColor=palette.set(color);if(color!=='#e4e8ef'&&color!=='#25272e'&&finish==='gloss')finishColor.multiplyScalar(.91);
       if(!robot.shade.color.equals(finishColor)){
         robot.shade.color.lerp(finishColor,damping(11.9));
         if(Math.abs(robot.shade.color.r-finishColor.r)+Math.abs(robot.shade.color.g-finishColor.g)+Math.abs(robot.shade.color.b-finishColor.b)<.001)robot.shade.color.copy(finishColor);
@@ -258,6 +303,7 @@ export function mountStudio(host:HTMLElement,read:()=>StudioSettings,onRoom?:(in
     host.dataset.drawCalls=String(renderer.info.render.calls);host.dataset.triangles=String(renderer.info.render.triangles);host.dataset.pixelRatio=String(renderRatio);host.dataset.renderAdapter=software?'software':'hardware-or-unknown';
     previousSettings=s;drawnRevision=resizeRevision;
     if(host.dataset.renderedMode!==m)host.dataset.renderedMode=m;
+    host.dataset.mascotGeometry='flame-v1';
     if(firstFrame){firstFrame=false;onReady?.();}
   }
   camera.position.set(0,2.7,10.9);
