@@ -17,16 +17,19 @@ type Ad = { title?: string; body?: string; label?: string; url?: string; image?:
 
 export function SiteAdPlacement() {
   const path = usePathname().replace(/^\/(en|pt|zh)(?=\/|$)/, '') || '/';
+  const privateWorkspace = path==='/tools/restaurar-fotos' || path==='/gifts/historia' || path.startsWith('/gifts/historia/');
   const slot = slots[path] ?? 'sitewide';
   const [current, setCurrent] = useState<{ slot: string; ad: Ad | null }>();
   useEffect(() => {
+    if(privateWorkspace)return;
     const cancel = new AbortController();
     fetch('/api/ads/site?slot=' + slot, { signal: cancel.signal })
       .then(response => response.ok ? response.json() : null)
       .then(data => { if (!cancel.signal.aborted) setCurrent({ slot, ad: data?.ad ?? null }); })
       .catch(() => {});
     return () => cancel.abort();
-  }, [slot]);
+  }, [slot,privateWorkspace]);
+  if(privateWorkspace)return null;
 
   const ad = current?.slot === slot ? current.ad : null;
   return <aside className="siteAdPlacement" data-site-ad aria-label="Publicidad · Advertising">
