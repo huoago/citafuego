@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import {useEffect,useRef,useState,type CSSProperties} from 'react';
-import {useReducedMotion,useScroll} from 'framer-motion';
+import {useReducedMotion,useScroll,type MotionValue} from 'framer-motion';
 import {robots,type RobotAppearance,type RobotPose,type StudioScene} from './studio-content';
 import styles from './studio.module.css';
 
@@ -34,7 +34,7 @@ export function FlamePortrait({color,eyes='calm',finish='gloss',pose='idle'}:{co
   </div>;
 }
 
-export function StudioSceneView({scene,appearance,pose='idle',selected}:{scene:StudioScene;appearance?:RobotAppearance;pose?:RobotPose;selected?:number}){
+export function StudioSceneView({scene,appearance,pose='idle',selected,tourProgress}:{scene:StudioScene;appearance?:RobotAppearance;pose?:RobotPose;selected?:number;tourProgress?:MotionValue<number>}){
   const target=useRef<HTMLDivElement>(null);
   const [onscreen,setOnscreen]=useState(false);
   const [requested,setRequested]=useState(false);
@@ -67,7 +67,7 @@ export function StudioSceneView({scene,appearance,pose='idle',selected}:{scene:S
   }
   const tone=appearance?.color??robots[scene==='search'?4:scene==='design'?3:0].color;
   const show=onscreen&&requested;
-  const repeated=scene==='team'?robots:scene==='cta'?[robots[0],robots[5]]:scene==='together'?[robots[1],robots[3]]:null;
+  const repeated=scene==='team'?robots:scene==='cta'?[robots[0],robots[5]]:scene==='together'?[robots[1],robots[3]]:tourProgress&&scene==='rooms'?[robots[0],robots[1],robots[4],robots[5]]:null;
   return <div className={styles.viewport} ref={target} data-studio-scene={scene} data-render={show?'webgl':'preview'}>
     {scene==='hero'?<Image className={styles.heroArtwork} src="/images/studio-flames.webp" alt=""
       fill preload unoptimized/>:repeated?<div className={styles.portraitRow}>
@@ -75,8 +75,8 @@ export function StudioSceneView({scene,appearance,pose='idle',selected}:{scene:S
     </div>:<div className={styles.fallbackPortrait}>
       <FlamePortrait color={tone} eyes={appearance?.eyes} finish={appearance?.finish} pose={pose}/>
     </div>}
-    {show&&<StudioWorld scene={scene} appearance={appearance} pose={pose} selected={selected} progress={scrollYProgress}/>}
-    {(scene==='hero'||scene==='customize')&&!requested&&!reduced&&<button type="button" className={styles.renderButton} onClick={turnOn} disabled={!supported}>
+    {show&&<StudioWorld scene={scene} appearance={appearance} pose={pose} selected={selected} progress={tourProgress??scrollYProgress} tour={!!tourProgress}/>}
+    {(scene==='hero'||scene==='customize'||tourProgress)&&!requested&&!reduced&&<button type="button" className={styles.renderButton} onClick={turnOn} disabled={!supported}>
       {supported?'Activar 3D':'Vista 2D'}
     </button>}
   </div>;

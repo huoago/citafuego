@@ -33,7 +33,10 @@
   margin: 0 auto;
   padding-top: clamp(25px, 3.4vw, 54px);
   text-align: center;
+  pointer-events: none;
 }
+
+.heroCopy a { pointer-events: auto; }
 
 .heroCopy h1 {
   margin: 0;

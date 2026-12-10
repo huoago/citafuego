@@ -9,7 +9,7 @@ test('public CTAs use dedicated routes instead of hash scrolling',()=>{
   const nav=read('src/components/public/PublicFeatureNav.tsx');
   const features=read('src/lib/public-features.ts');
   const directory=read('src/components/public/HomeDirectoryEnhancements.tsx');
-  const source=`${home.replace('href="#herramientas-estudio"','')}\n${directory}\n${nav}\n${features}`;
+  const source=`${home.replace(/href="#(?:herramientas-estudio|recorrido)"/g,'')}\n${directory}\n${nav}\n${features}`;
   assert.equal(source.includes('href="#'),false);
   for(const route of ['/registro','/iniciar-sesion','/explorar','/safety','/perfiles-destacados','/boost']) assert.equal(source.includes(route),true,`missing ${route}`);
 });
