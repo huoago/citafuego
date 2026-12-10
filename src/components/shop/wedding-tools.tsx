@@ -65,11 +65,14 @@ export function TableCards(){
       for(let i=0;i<12;i++){
         const col=i%2,row=Math.floor(i/2);
         const x=M+col*(cw+gx),y=15+row*(ch+gy);
-        doc.setDrawColor(180,180,180);doc.setLineWidth(0.3);
-        doc.roundedRect(x,y,cw,ch,3,3);
-        doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(30,64,175);
-        doc.text(`Mesa ${i+1}`,x+cw/2,y+12,{align:'center'});
-        doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90,90,90);
+        // double frame
+        doc.setDrawColor(30,64,175);doc.setLineWidth(0.7);doc.roundedRect(x,y,cw,ch,3,3);
+        doc.setLineWidth(0.25);doc.roundedRect(x+2,y+2,cw-4,ch-4,2,2);
+        doc.setFont('times','bold');doc.setFontSize(13);doc.setTextColor(30,64,175);
+        doc.text(`Mesa ${i+1}`,x+cw/2,y+11,{align:'center'});
+        doc.setDrawColor(30,64,175);doc.setLineWidth(0.3);
+        doc.line(x+10,y+14,x+cw-10,y+14);
+        doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(60,60,60);
         doc.text(names[i] || 'Nombre del invitado',x+cw/2,y+22,{align:'center',maxWidth:cw-10});
       }
       saveEditionPdf(doc, 'tarjetas-mesa-boda.pdf', edition);
