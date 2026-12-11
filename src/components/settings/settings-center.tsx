@@ -192,11 +192,42 @@ function PrivacyCard() {
   return (
     <section className={styles.card}>
       <div className={styles.cardHeader}><h2>Privacidad y descubrimiento</h2><small>Controla quién te ve e interactúa</small></div>
+      <DiscoveryVisibility />
       <div className="settingsList routedSettings">
-        <Link className="settingsRoute" href="/seguridad/preferencias"><span><strong>Visibilidad en Descubrir</strong><small>Apaga tu aparición sin perder la cuenta</small></span><b aria-hidden="true">›</b></Link>
-        <Link className="settingsRoute" href="/seguridad"><span><strong>Online, distancia y bloqueos</strong><small>Oculta estado, difumina distancia y gestiona bloqueados</small></span><b aria-hidden="true">›</b></Link>
+        <Link className="settingsRoute" href="/seguridad/preferencias"><span><strong>Quién puede contactarme</strong><small>Prefiere solo perfiles verificados</small></span><b aria-hidden="true">›</b></Link>
+        <Link className="settingsRoute" href="/seguridad"><span><strong>Bloqueos</strong><small>Gestiona personas bloqueadas y reportes</small></span><b aria-hidden="true">›</b></Link>
       </div>
     </section>
+  );
+}
+
+function DiscoveryVisibility() {
+  const [hidden, setHidden] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [msg, setMsg] = useState('');
+
+  useEffect(() => {
+    let live = true;
+    fetch('/api/profile/visibility').then((r) => (r.ok ? r.json() : null)).then((j) => { if (live && j) setHidden(Boolean(j.hidden)); }).catch(() => {}).finally(() => { if (live) setLoaded(true); });
+    return () => { live = false; };
+  }, []);
+
+  async function toggle(value: boolean) {
+    setHidden(value); setMsg('');
+    const r = await fetch('/api/profile/visibility', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ hidden: value }) }).catch(() => null);
+    setMsg(r?.ok ? (value ? 'Tu perfil ya no aparece en Descubrir.' : 'Tu perfil vuelve a ser visible en Descubrir.') : 'No pudimos guardar el cambio.');
+  }
+
+  return (
+    <div className={styles.card} style={{ borderColor: 'var(--line, #e3e7ec)' }}>
+      <h3>Visibilidad en Descubrir</h3>
+      <label className="checkboxRow" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <input type="checkbox" checked={hidden} disabled={!loaded} onChange={(e) => void toggle(e.target.checked)} />
+        <span>Ocultar mi perfil del directorio público (puedes seguir usando herramientas y productos)</span>
+      </label>
+      <p className={styles.hint}>Cuando está oculto, tu perfil no aparece en Explorar ni en las búsquedas por ciudad, pero tu cuenta y tus datos se conservan.</p>
+      {msg && <p className={styles.hint} role="status">{msg}</p>}
+    </div>
   );
 }
 
