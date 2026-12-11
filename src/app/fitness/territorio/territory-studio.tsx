@@ -56,6 +56,7 @@ export function TerritoryStudio() {
   const [areas,setAreas] = useState<Territory[]>([]);
   const [selected,setSelected] = useState<string|null>(null);
   const [authenticated,setAuthenticated] = useState<boolean|null>(null);
+  const [clock,setClock] = useState(0);
   const [mapNotice,setMapNotice] = useState('');
   const [notice,setNotice] = useState('');
   const [pending,setPending] = useState(false);
@@ -69,7 +70,7 @@ export function TerritoryStudio() {
   const gate = useRef(false);
   const metrics = useMemo(() => evaluateActivity(samples),[samples]);
   const zone = areas.find(item=>item.id===selected);
-  const protectedNow = Boolean(zone && Date.parse(zone.protectedUntil)>Date.now());
+  const protectedNow = Boolean(zone && Date.parse(zone.protectedUntil)>clock);
 
   useEffect(() => () => {
     if (watch.current !== null) navigator.geolocation.clearWatch(watch.current);
@@ -86,10 +87,11 @@ export function TerritoryStudio() {
       try {
         const response = await fetch(endpoint + '?' + params.toString(),{signal:run.signal,cache:'no-store'});
         if (!response.ok) throw new Error();
-        const result = await response.json() as {authenticated:boolean;territories:Territory[]};
+        const result = await response.json() as {authenticated:boolean;territories:Territory[];serverTime?:number};
         if (!run.signal.aborted) {
           setAuthenticated(result.authenticated);
           setAreas(result.territories);
+          setClock(result.serverTime ?? Date.now());
           setMapNotice('');
         }
       } catch {

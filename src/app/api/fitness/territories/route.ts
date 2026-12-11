@@ -65,7 +65,7 @@ export async function GET(request: Request) {
     p_owner:id.success ? id.data : null, p_west:west,p_south:south,p_east:east,p_north:north,
   });
   if (error) return unavailable();
-  return NextResponse.json({territories:data,authenticated:id.success},{headers:cachedNever});
+  return NextResponse.json({territories:data,authenticated:id.success,serverTime:Date.now()},{headers:cachedNever});
 }
 
 export async function POST(request: Request) {
