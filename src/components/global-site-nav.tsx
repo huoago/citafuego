@@ -1,10 +1,12 @@
 /* eslint-disable @next/next/no-html-link-for-pages */
 import {GlobalAccountActions} from '@/components/global-account-actions';
+import {compactHomeCopy} from '@/lib/home-feature-copy';
 import {SiteNavLink} from '@/components/site-language';
 
 const freeTools={href:'/tools',icon:'grid',label:{es:'Herramientas gratis',en:'Free tools',pt:'Ferramentas grátis',zh:'免费工具'}} as const;
 
 export const directoryLinks = [
+  {href:'/fitness',icon:'compass',label:compactHomeCopy.fitness},
   {href:'/ai',icon:'star',label:{es:'IA gratis',en:'Free AI',pt:'IA grátis',zh:'免费 AI'}},
   {href:'/github-projects',icon:'grid',label:{es:'GitHub',en:'GitHub projects',pt:'GitHub',zh:'GitHub 项目'}},
 ] as const;

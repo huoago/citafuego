@@ -24,6 +24,7 @@ const sections = [
   {href:'/gifts',icon:'gift',label:copy.gifts},
   {href:'/ai',icon:'star',label:copy.ai},
   {href:'/github-projects',icon:'numbers',label:copy.github},
+  {href:'/fitness',icon:'compass',label:copy.fitness},
 ] satisfies {href:string;icon:InterfaceIconName;label:typeof copy.tools}[];
 
 export default function LandingPage(){

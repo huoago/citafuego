@@ -114,6 +114,8 @@
   text-decoration: none;
 }
 
+.shortcuts a[href='/fitness'] { grid-column: 1 / -1; background: #eef5e8; border-color: #d4e1ce; }
+.shortcuts a[href='/fitness'] i { background: #dcecd1; color: #345939; }
 .shortcuts a:hover,.shortcuts a:focus-visible { border-color: #d39779; background: #fff8f4; color: #58321e; }
 .shortcuts a > svg { width: 13px; height: 13px; margin-left: auto; color: #626675; }
 .shortcuts i { display: grid; flex: none; width: 30px; height: 30px; place-items: center; border-radius: 7px; background: #efedf8; color: #51418b; }
