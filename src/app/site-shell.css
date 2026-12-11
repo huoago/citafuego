@@ -37,6 +37,13 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 .globalSiteNav + .appCanvas .onboardingHeader{top:calc(var(--cf-site-nav-height) + 68px + env(safe-area-inset-top))!important}
 .globalSiteNav + .appCanvas .stepRail{top:calc(var(--cf-site-nav-height) + 134px + env(safe-area-inset-top))!important}
 
+@media(min-width:1025px){
+  .globalSiteNavInner{gap:clamp(8px,1.35vw,24px)}
+  .globalSitePrimary{gap:clamp(3px,.45vw,7px)}
+  .globalSitePrimary a{padding-inline:clamp(5px,.6vw,9px);font-size:clamp(.76rem,.95vw,.92rem)}
+}
+@media(min-width:1025px) and (max-width:1260px){.globalSitePrimary a[href='/github-projects']{display:none}}
+@media(min-width:1025px) and (max-width:1150px){.globalSitePrimary a[href='/ai']{display:none}}
 @media(max-width:1024px){.globalSitePrimary{display:none}.globalSiteNavInner{justify-content:space-between}}
 @media(max-width:620px){:root{--cf-site-nav-height:58px}.globalSiteNavInner{width:calc(100% - 20px);gap:8px}.globalSiteBrand{font-size:17px}.globalSiteBrandMark{width:32px;height:32px}.globalSitePrimaryButton{display:none}.globalSiteIconButton{width:38px;min-height:38px}.globalSiteMenu summary{width:38px;min-height:38px}}
 @media(prefers-reduced-motion:reduce){button,a[role="button"]{transition:none!important}}

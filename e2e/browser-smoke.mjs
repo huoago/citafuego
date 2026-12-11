@@ -9,8 +9,39 @@ if (appUrl.hostname === '127.0.0.1') appUrl.hostname = 'localhost';
 const base = appUrl.href.replace(/\/$/, '');
 function expect(value,message){if(!value)throw new Error(message);}
 
-const publicRoutes=['/','/iniciar-sesion','/registro','/community-guidelines','/help','/como-funciona','/explorar','/lima','/lima/miraflores','/guias','/guias/seguridad-en-citas-online','/safety','/seguridad-privacidad','/privacidad','/terminos','/verificacion','/blog-info','/stories-info','/premium-info','/para-ti-info','/random-connect','/match-intelligence'];
+const publicRoutes=['/','/fitness','/iniciar-sesion','/registro','/community-guidelines','/help','/como-funciona','/explorar','/lima','/lima/miraflores','/guias','/guias/seguridad-en-citas-online','/safety','/seguridad-privacidad','/privacidad','/terminos','/verificacion','/blog-info','/stories-info','/premium-info','/para-ti-info','/random-connect','/match-intelligence'];
 const giftTiles = ['Amigo Secreto', 'Calendario', 'Tarjetas', 'Cumpleaños'];
+
+async function assertFitness(page) {
+  await page.goto(base + '/fitness');
+  await page.getByText('Circuito de ejemplo').waitFor();
+  expect(await page.locator('.globalSitePrimary a[href="/fitness"]').isVisible(), 'fitness missing from desktop navigation');
+  const file = page.getByLabel('Importar GPX');
+  await file.setInputFiles({name:'bad.gpx', mimeType:'application/gpx+xml', buffer:Buffer.from('<xml/>')});
+  await page.locator('#territorio [role="status"]').filter({hasText:'El archivo debe ser un GPX válido.'}).waitFor();
+  const track = [[0,0],[0,.002],[.002,.002],[.002,0],[0,0]]
+    .map(([lat,lon]) => `<trkpt lat="${lat}" lon="${lon}"/>`).join('');
+  await file.setInputFiles({name:'loop.gpx', mimeType:'application/gpx+xml', buffer:Buffer.from(`<gpx xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>${track}</trkseg></trk></gpx>`)});
+  await page.getByText('¡Territorio conquistado!').waitFor();
+  await page.getByRole('button',{name:'Guardar carrera'}).click();
+  await page.getByRole('button',{name:/Eliminar carrera/}).waitFor();
+  const training = page.locator('#entrenamiento');
+  await training.getByRole('button',{name:'Semana 2',exact:true}).click();
+  await training.getByRole('checkbox',{name:/Sesión 1/}).check();
+  await page.reload();
+  await training.getByRole('button',{name:'Semana 2',exact:true}).click();
+  expect(await training.getByRole('checkbox',{name:/Sesión 1/}).isChecked(),'fitness plan lost its saved progress');
+  await page.getByRole('button',{name:/Eliminar carrera/}).click();
+  await page.getByText('Cuando guardes tu primera carrera, podrás comparar tus resultados aquí.').waitFor();
+  await page.evaluate(() => {
+    navigator.geolocation.watchPosition = (_success, error) => {
+      setTimeout(() => error({code:1}), 0);
+      return -1;
+    };
+  });
+  await page.getByRole('button',{name:'Iniciar carrera GPS'}).click();
+  await page.locator('#territorio [role="status"]').filter({hasText:/El permiso de ubicación fue rechazado/}).waitFor();
+}
 
 function wavFixture() {
   const count = 4000;
@@ -416,7 +447,8 @@ try{
   await assertGlobalNavigation(page,'/');
   const compactHome=page.locator('[data-compact-home]');
   await compactHome.getByRole('heading',{level:1,name:'Explora. Calcula. Estudia. Crece.'}).waitFor();
-  expect(await compactHome.locator('#herramientas-estudio a').count()===6,'compact home must expose all six business categories');
+  expect(await compactHome.locator('#herramientas-estudio a').count()===7,'compact home must expose all seven business categories');
+  expect(await compactHome.locator('#herramientas-estudio a[href="/fitness"]').isVisible(),'home fitness shortcut missing');
   expect(await compactHome.locator('[data-flame-studio], [data-flame-customizer]').count()===0,'the full studio is still mounted on the homepage');
   expect(await page.locator('.globalSiteBrandMascot').evaluate(mark=>getComputedStyle(mark).backgroundImage.includes('/images/fuego/mascot.webp')),'the fire dragon logo is missing');
   expect(await page.locator('link[rel="icon"][href="/fuego-icon-32.png"]').count()===1,'the browser tab has the wrong icon');
@@ -502,6 +534,7 @@ try{
     expect(retired.status() === 307 && new URL(retired.headers().location,base).pathname === '/astro', `game route remains open: ${path}`);
   }
 
+  await assertFitness(page);
   await assertLocalTools(page);
   await assertPublicQualityFixes(page);
 

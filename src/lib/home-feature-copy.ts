@@ -22,5 +22,6 @@ export const compactHomeCopy = {
   products: {es:'Productos digitales',en:'Digital products',pt:'Produtos digitais',zh:'数字产品'},
   gifts: {es:'Regalos digitales',en:'Digital gifts',pt:'Presentes digitais',zh:'数字礼物'},
   ai: {es:'IA gratis',en:'Free AI',pt:'IA grátis',zh:'免费 AI'},
+  fitness: {es:'Fitness y running',en:'Fitness and running',pt:'Fitness e corrida',zh:'健身与跑步'},
   github: {es:'Proyectos GitHub',en:'GitHub projects',pt:'Projetos GitHub',zh:'GitHub 项目'},
 };
