@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -9,8 +10,36 @@ if (appUrl.hostname === '127.0.0.1') appUrl.hostname = 'localhost';
 const base = appUrl.href.replace(/\/$/, '');
 function expect(value,message){if(!value)throw new Error(message);}
 
-const publicRoutes=['/','/fitness','/fitness/territorio','/iniciar-sesion','/registro','/community-guidelines','/help','/como-funciona','/explorar','/lima','/lima/miraflores','/guias','/guias/seguridad-en-citas-online','/safety','/seguridad-privacidad','/privacidad','/terminos','/verificacion','/blog-info','/stories-info','/premium-info','/para-ti-info','/random-connect','/match-intelligence'];
+const publicRoutes=['/','/fitness','/fitness/territorio','/fitness/puntos','/iniciar-sesion','/registro','/community-guidelines','/help','/como-funciona','/explorar','/lima','/lima/miraflores','/guias','/guias/seguridad-en-citas-online','/safety','/seguridad-privacidad','/privacidad','/terminos','/verificacion','/blog-info','/stories-info','/premium-info','/para-ti-info','/random-connect','/match-intelligence'];
 const giftTiles = ['Amigo Secreto', 'Calendario', 'Tarjetas', 'Cumpleaños'];
+
+async function assertFitnessPoints(page) {
+  const routePattern=/\/api\/fitness\/points(?:\?.*)?$/;
+  const commitment='a'.repeat(64);
+  const hash=createHash('sha256').update('0'.repeat(64)+':1:65536:'+commitment).digest('hex');
+  let redeemed=false;
+  await page.route(routePattern,async route=>{
+    const request=route.request();
+    if(request.method()==='POST'){
+      redeemed=true;
+      return route.fulfill({json:{status:'ok'}});
+    }
+    return route.fulfill({json:{issued:65536,serial:1,hash,balance:redeemed?57344:65536,palette:redeemed,
+      history:[],receipts:[{serial:1,units:65536,commitment,hash}]}});
+  });
+  try {
+    await page.goto(base+'/fitness/puntos');
+    await page.getByRole('heading',{level:1,name:'Puntos de territorio.'}).waitFor();
+    await page.getByRole('button',{name:'Verificar registro'}).click();
+    await page.getByText(/1 emisiones verificadas/).waitFor();
+    await page.getByRole('button',{name:/Desbloquear/}).click();
+    await page.getByText(/Paleta desbloqueada/).waitFor();
+    expect(await page.getByText('56 pts',{exact:true}).isVisible(),'points redemption did not show the updated balance');
+    expect(await page.getByRole('link',{name:'Usar en el mapa'}).isVisible(),'redeemed palette has no map entry');
+  } finally {
+    await page.unroute(routePattern);
+  }
+}
 
 async function assertFitness(page) {
   await page.goto(base + '/fitness');
@@ -535,6 +564,7 @@ try{
   }
 
   await assertFitness(page);
+  await assertFitnessPoints(page);
   await assertLocalTools(page);
   await assertPublicQualityFixes(page);
 

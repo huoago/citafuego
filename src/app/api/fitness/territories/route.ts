@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient, getSupabaseServerSecret } from '@/lib/supabase/service';
+import { BONUS_COLORS } from '@/lib/fitness-points';
 import { evaluateActivity, MAX_SAMPLES, TERRITORY_COLORS } from '@/lib/territory-activity';
 
 const uuid = z.string().uuid();
@@ -9,7 +10,7 @@ const lat = z.number().min(-85).max(85);
 const lon = z.number().min(-180).max(180);
 const metadata = {
   name: z.string().trim().min(2).max(40).regex(/^[\p{L}\p{M}\p{N} _.-]+$/u),
-  color: z.string().refine(color => TERRITORY_COLORS.includes(color)),
+  color: z.string().refine(color => TERRITORY_COLORS.includes(color) || BONUS_COLORS.some(swatch=>swatch.color===color)),
 };
 const actionSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('start'), target: uuid.nullable() }),
@@ -85,12 +86,17 @@ export async function POST(request: Request) {
     const {data,error} = await service.rpc('fitness_territory_start',{p_owner:user.id,p_target:action.target});
     return error ? unavailable() : NextResponse.json(data,{headers:cachedNever});
   }
+  if ('color' in action && BONUS_COLORS.some(swatch=>swatch.color===action.color)) {
+    const {data,error}=await service.rpc('fitness_points_read',{p_owner:user.id,p_after:11264});
+    if (error) return unavailable();
+    if (!data?.palette) return NextResponse.json({status:'palette_locked'},{status:403});
+  }
   if (action.action === 'claim') {
     const stats = evaluateActivity(action.samples);
     const first = action.samples[0].time, last = action.samples.at(-1)!.time;
     if (!stats.ready || last < first + 40_000 || first < Date.now() - 8*3600*1000 || last > Date.now()+10_000 ||
         action.samples.some((sample,index) => index > 0 && sample.time <= action.samples[index-1].time)) return invalid();
-    const {data,error} = await service.rpc('fitness_territory_claim',{
+    const {data,error} = await service.rpc('fitness_territory_claim_reward',{
       p_owner:user.id,p_attempt:action.attempt,p_first:new Date(first).toISOString(),p_last:new Date(last).toISOString(),
       p_boundary:{type:'Polygon',coordinates:[stats.coordinates]},p_mode:stats.mode,p_speed:stats.speed,
       p_name:action.name,p_color:action.color,
