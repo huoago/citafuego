@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient, getSupabaseServerSecret } from '@/lib/supabase/service';
-import { BONUS_COLORS } from '@/lib/fitness-points';
+import { BONUS_COLORS, MAX_RECEIPT_SERIAL } from '@/lib/fitness-points';
 import { evaluateActivity, MAX_SAMPLES, TERRITORY_COLORS } from '@/lib/territory-activity';
 
 const uuid = z.string().uuid();
@@ -87,7 +87,7 @@ export async function POST(request: Request) {
     return error ? unavailable() : NextResponse.json(data,{headers:cachedNever});
   }
   if ('color' in action && BONUS_COLORS.some(swatch=>swatch.color===action.color)) {
-    const {data,error}=await service.rpc('fitness_points_read',{p_owner:user.id,p_after:11264});
+    const {data,error}=await service.rpc('fitness_points_read_v2',{p_owner:user.id,p_after:MAX_RECEIPT_SERIAL});
     if (error) return unavailable();
     if (!data?.palette) return NextResponse.json({status:'palette_locked'},{status:403});
   }

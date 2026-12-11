@@ -10,7 +10,7 @@ import styles from './territory.module.css';
 
 const endpoint = '/api/fitness/territories';
 const numbers = new Intl.NumberFormat('es-PE',{maximumFractionDigits:2});
-const pointFormat = new Intl.NumberFormat('es-PE',{maximumFractionDigits:4});
+const pointFormat = new Intl.NumberFormat('es-PE',{maximumFractionDigits:10});
 const date = new Intl.DateTimeFormat('es-PE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'America/Lima'});
 const messages: Record<string,string> = {
   palette_locked:'Desbloquea esta paleta con tus puntos.',

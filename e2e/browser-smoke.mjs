@@ -16,7 +16,7 @@ const giftTiles = ['Amigo Secreto', 'Calendario', 'Tarjetas', 'Cumpleaños'];
 async function assertFitnessPoints(page) {
   const routePattern=/\/api\/fitness\/points(?:\?.*)?$/;
   const commitment='a'.repeat(64);
-  const hash=createHash('sha256').update('0'.repeat(64)+':1:65536:'+commitment).digest('hex');
+  const hash=createHash('sha256').update('0'.repeat(64)+':1:65536:'+commitment+':conquest:0').digest('hex');
   let redeemed=false;
   await page.route(routePattern,async route=>{
     const request=route.request();
@@ -25,13 +25,14 @@ async function assertFitnessPoints(page) {
       return route.fulfill({json:{status:'ok'}});
     }
     return route.fulfill({json:{issued:65536,serial:1,hash,balance:redeemed?57344:65536,palette:redeemed,
-      history:[],receipts:[{serial:1,units:65536,commitment,hash}]}});
+      epoch:0,retiredUnits:0,nextHalving:'2030-12-11T18:00:00Z',pools:{signup:0,referral:0,conquest:65536,reserve:0,retirement:0},
+      history:[],receipts:[{serial:1,units:65536,commitment,hash,pool:'conquest',epoch:0}]}});
   });
   try {
     await page.goto(base+'/fitness/puntos');
     await page.getByRole('heading',{level:1,name:'Puntos de territorio.'}).waitFor();
     await page.getByRole('button',{name:'Verificar registro'}).click();
-    await page.getByText(/1 emisiones verificadas/).waitFor();
+    await page.getByText(/Emisiones verificadas: 1/).waitFor();
     await page.getByRole('button',{name:/Desbloquear/}).click();
     await page.getByText(/Paleta desbloqueada/).waitFor();
     expect(await page.getByText('56 pts',{exact:true}).isVisible(),'points redemption did not show the updated balance');

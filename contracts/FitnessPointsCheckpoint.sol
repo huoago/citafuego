@@ -8,7 +8,7 @@ contract FitnessPointsCheckpoint {
     bytes32 private constant CHECKPOINT_TYPEHASH =
         keccak256("Checkpoint(uint256 previousSerial,bytes32 previousHead,uint256 serial,bytes32 head)");
     bytes32 private constant NAME_HASH = keccak256("CitaFuego Fitness Points");
-    bytes32 private constant VERSION_HASH = keccak256("1");
+    bytes32 private constant VERSION_HASH = keccak256("2");
     uint256 private constant MAX_S = 0x7fffffffffffffffffffffffffffffff5d576e7357a4501ddfe92f46681b20a0;
 
     uint256 public immutable threshold;
@@ -43,7 +43,7 @@ contract FitnessPointsCheckpoint {
 
     /// @dev Independent signers must verify public receipts and sort approvals by signer address.
     function publish(uint256 nextSerial, bytes32 nextHead, bytes[] calldata approvals) external {
-        if (nextSerial <= serial || nextSerial > 11264 || nextHead == bytes32(0)) revert InvalidCheckpoint();
+        if (nextSerial <= serial || nextSerial > 819200000000 || nextHead == bytes32(0)) revert InvalidCheckpoint();
         if (approvals.length != threshold) revert InvalidApproval();
 
         bytes32 digest = approvalDigest(nextSerial, nextHead);

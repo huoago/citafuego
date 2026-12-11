@@ -37,7 +37,7 @@ export default async function InvitePage() {
     <div className="pageHeader"><p className="eyebrow">Invita y gana</p><h1>Invita a un amigo y gana 3 días de mayor visibilidad GRATIS.</h1><p>Comparte tu enlace. Cuando tu amigo complete un registro válido, recibirás 3 días de impulso para tu perfil.</p></div>
     <div className="referralHeroGrid">
       <div><ReferralShare url={dashboard.link} qrDataUrl={qrDataUrl}/></div>
-      <aside className="referralRulesCard"><p className="eyebrow">Cómo funciona</p><h2>Un registro válido, no un clic</h2><ol><li>Tu amigo abre tu enlace y crea una cuenta nueva de adulto.</li><li>Completa su perfil, sube una foto aprobada y verifica su identidad o correo.</li><li>Usa CitaFuego al menos una vez (like o mensaje real).</li><li>Esperamos 24 horas de observación y revisamos el antifraude.</li></ol><p>La recompensa son 72 horas de impulso. Se activa en tu cola sin quitar tiempo pagado.</p></aside>
+      <aside className="referralRulesCard"><p className="eyebrow">Cómo funciona</p><h2>Un registro válido, no un clic</h2><ol><li>Tu amigo abre tu enlace y crea una cuenta nueva de adulto.</li><li>Completa su perfil, sube una foto aprobada y verifica su identidad o correo.</li><li>Usa CitaFuego al menos una vez (like o mensaje real).</li><li>Esperamos 24 horas de observación y revisamos el antifraude.</li></ol><p>La recompensa son 72 horas de impulso. Se activa en tu cola sin quitar tiempo pagado.</p><p>Las invitaciones nuevas que superan la revisión también suman <Link href="/fitness/puntos">puntos de invitación</Link>.</p></aside>
     </div>
     <div className="referralRewardGrid">
       <article><strong>{dashboard.qualified}</strong><span>invitaciones válidas</span></article>

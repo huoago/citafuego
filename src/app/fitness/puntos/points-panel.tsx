@@ -3,18 +3,26 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import {
-  BONUS_COLORS, EPOCHS, GENESIS_HASH, PALETTE_PRICE, REWARDS_PER_EPOCH, SUPPLY_CAP_POINTS,
-  UNITS_PER_POINT, nextIssuanceHash, rewardUnits, type IssuanceReceipt,
+  BONUS_COLORS, GENESIS_HASH, PALETTE_PRICE, POINTS_POOL_CAP, POINTS_V2_CAP, REWARD_POOLS,
+  UNITS_PER_POINT, nextIssuanceHash, retiredUnits, rewardUnits, timeRewardUnits, type IssuanceReceipt, type PointsPool, type RewardPool,
 } from '@/lib/fitness-points';
 import styles from './points.module.css';
 
 const endpoint='/api/fitness/points';
-const number=new Intl.NumberFormat('es-PE',{maximumFractionDigits:4});
+const number=new Intl.NumberFormat('es-PE',{maximumFractionDigits:10});
 const date=new Intl.DateTimeFormat('es-PE',{dateStyle:'medium',timeZone:'America/Lima'});
 const points=(units:number)=>number.format(units/UNITS_PER_POINT);
+const utcDate=new Intl.DateTimeFormat('es-PE',{dateStyle:'long',timeStyle:'short',timeZone:'UTC'});
+const rewardNames={signup:'Registro verificado',referral:'Invitación aprobada',conquest:'Conquista',palette:'Canje de paleta'};
+const rewardPools=Object.keys(REWARD_POOLS) as RewardPool[];
+const poolLabels:Record<PointsPool,string>={
+  signup:REWARD_POOLS.signup.name,referral:REWARD_POOLS.referral.name,conquest:REWARD_POOLS.conquest.name,
+  reserve:'Reserva',retirement:'Retiro programado',
+};
 type Statement={
   issued:number;serial:number;hash:string;balance:number|null;palette:boolean;receipts:IssuanceReceipt[];
-  history:{serial:number|null;created_at:string;kind:'palette'|'conquest';units:number}[];
+  history:{serial:number|null;created_at:string;kind:keyof typeof rewardNames;units:number}[];
+  epoch:number;nextHalving:string;retiredUnits:number;pools:Record<PointsPool,number>;
 };
 
 async function load(url:string,signal?:AbortSignal):Promise<Statement> {
@@ -59,26 +67,30 @@ export function PointsPanel(){
     try{
       const snapshot=await load(endpoint+'?after=0');
       let checked=0, sum=0, head=GENESIS_HASH;
+      const totals={signup:0,referral:0,conquest:0};
       let batch=snapshot.receipts;
       while (checked<snapshot.serial){
         if (!batch.length) throw new Error();
         for (const event of batch){
           if (event.serial>snapshot.serial) break;
-          if (event.serial!==checked+1||event.units!==rewardUnits(event.serial)||!/^[0-9a-f]{64}$/.test(event.commitment)) throw new Error();
-          head=await nextIssuanceHash(head,event.serial,event.units,event.commitment);
+          const expected=event.pool!=null&&event.epoch!=null?timeRewardUnits(event.pool,event.epoch):rewardUnits(event.serial);
+          if (event.serial!==checked+1||event.units!==expected||!/^[0-9a-f]{64}$/.test(event.commitment)) throw new Error();
+          head=await nextIssuanceHash(head,event.serial,event.units,event.commitment,event.pool,event.epoch);
           if (head!==event.hash) throw new Error();
           checked=event.serial;
           sum+=event.units;
+          totals[event.pool??'conquest']+=event.units;
         }
         if (checked<snapshot.serial) batch=(await load(endpoint+'?after='+checked)).receipts;
       }
-      if (head!==snapshot.hash||sum!==snapshot.issued) throw new Error();
-      setAudit(checked ? `${number.format(checked)} emisiones verificadas frente a la regla y su cadena de huellas.` : 'Registro verificado. Aún no se han emitido puntos.');
+      if (head!==snapshot.hash||sum!==snapshot.issued||snapshot.retiredUnits!==retiredUnits(snapshot.epoch)
+          ||rewardPools.some(pool=>totals[pool]!==snapshot.pools[pool]||totals[pool]>POINTS_POOL_CAP*UNITS_PER_POINT)
+          ||snapshot.pools.reserve!==0||snapshot.pools.retirement!==0) throw new Error();
+      setAudit(checked ? `Emisiones verificadas: ${number.format(checked)}. La cadena de huellas coincide.` : 'Registro verificado. Aún no se han emitido puntos.');
     }catch{setAudit('No se pudo verificar el registro. Inténtalo otra vez.');}
     finally{setVerifying(false);}
   }
 
-  const next=data?rewardUnits(data.serial+1):0;
   return <>
     <div className={styles.columns}>
       <section className={styles.balance} aria-labelledby="points-balance">
@@ -97,11 +109,20 @@ export function PointsPanel(){
       <h2 id="points-issuance">Emisión pública</h2>
       {data&&<>
         <dl>
-          <div><dt>Emitidos</dt><dd>{points(data.issued)} / {number.format(SUPPLY_CAP_POINTS)} pts</dd></div>
-          <div><dt>Ronda actual</dt><dd>{Math.min(Math.floor(data.serial/REWARDS_PER_EPOCH)+1,EPOCHS)} / {EPOCHS}</dd></div>
-          <div><dt>Próxima recompensa</dt><dd>{next ? points(next)+' pts' : 'Emisión completada'}</dd></div>
+          <div><dt>Tope original</dt><dd>{number.format(POINTS_V2_CAP)} pts</dd></div>
+          <div><dt>Emitidos</dt><dd>{points(data.issued)} pts</dd></div>
+          <div><dt>Retirados de la emisión</dt><dd>{points(data.retiredUnits)} pts</dd></div>
         </dl>
-        <progress value={data.issued/UNITS_PER_POINT} max={SUPPLY_CAP_POINTS} aria-label="Progreso de la emisión"/>
+        <progress value={data.issued/UNITS_PER_POINT} max={POINTS_V2_CAP-data.retiredUnits/UNITS_PER_POINT} aria-label="Progreso de la emisión"/>
+        <p><strong>Próxima reducción:</strong> {utcDate.format(new Date(data.nextHalving))} UTC</p>
+        <ul aria-label="Distribución de los puntos">
+          {([...rewardPools,'reserve','retirement'] as PointsPool[]).map(pool=><li key={pool}>
+            <span>{poolLabels[pool]} <small>{pool==='reserve' ? 'Reservados para futuros usos' : pool==='retirement' ? points(data.retiredUnits)+' pts retirados' :
+              points(data.pools[pool])+' pts emitidos · '+points(timeRewardUnits(pool,data.epoch))+' pts por recompensa'}</small></span>
+            <strong>{number.format(POINTS_POOL_CAP)} pts</strong>
+          </li>)}
+        </ul>
+        <Link href="/invitar">Abrir invitaciones →</Link>
         <details><summary>Ver huella de emisión</summary><p className={styles.hash}>{data.hash}</p></details>
         <div className={styles.actions}>
           <button type="button" onClick={()=>void verify()} disabled={verifying}>{verifying?'Verificando…':'Verificar registro'}</button>
@@ -112,7 +133,7 @@ export function PointsPanel(){
     </section>
     {data&&data.balance!==null&&<section className={styles.supply} aria-labelledby="points-history"><h2 id="points-history">Movimientos recientes</h2>
       {data.history.length?<ul>{data.history.map((item,index)=><li key={item.serial ?? 'canje-'+index}>
-        <span>{item.kind==='conquest'?'Conquista #'+item.serial:'Canje de paleta'} <small>{date.format(new Date(item.created_at))}</small></span>
+        <span>{rewardNames[item.kind]+(item.serial ? ' #'+item.serial : '')} <small>{date.format(new Date(item.created_at))}</small></span>
         <strong>{item.units>0?'+':''}{points(item.units)} pts</strong>
       </li>)}</ul>:<p>Tus recompensas y canjes aparecerán aquí.</p>}
     </section>}
