@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { NotificationPreferences } from '@/components/settings/notification-preferences';
 import styles from './settings-center.module.css';
 
 type ModuleId = 'cuenta' | 'perfil' | 'privacidad' | 'compras' | 'notificaciones';
@@ -205,8 +206,9 @@ function NotificationsCard() {
   return (
     <section className={styles.card}>
       <div className={styles.cardHeader}><h2>Notificaciones</h2><small>Canales y tipos de aviso</small></div>
-      <div className="settingsList routedSettings">
-        <Link className="settingsRoute" href="/notificaciones"><span><strong>Preferencias de aviso</strong><small>Likes, matches, chats y transacciones por canal</small></span><b aria-hidden="true">›</b></Link>
+      <NotificationPreferences />
+      <div className="settingsList routedSettings" style={{ marginTop: 16 }}>
+        <Link className="settingsRoute" href="/notificaciones"><span><strong>Historial de actividad</strong><small>Revisa avisos recientes</small></span><b aria-hidden="true">›</b></Link>
       </div>
     </section>
   );
