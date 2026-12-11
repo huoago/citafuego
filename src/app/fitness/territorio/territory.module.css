@@ -11,6 +11,8 @@
 .mapPanel {min-width:0;display:flex;flex-direction:column;color:#edf7eb}
 .mapBar {display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 11px}
 .mapBar button,.areaList button {color:inherit;background:transparent;border:1px solid #719486;border-radius:8px;padding:5px 10px;cursor:pointer;min-height:40px}
+.mapViewport {position:relative}
+.mapViewport .tileNotice {position:absolute;bottom:18px;left:8px;max-width:calc(100% - 16px);z-index:1;border-radius:8px;padding:5px 8px;background:#fff;color:#244233;font-size:.8rem;pointer-events:none}
 .map {height:clamp(320px,47vw,550px);z-index:0;background:#dce5d9;border-radius:12px}
 .mapNotice {padding:10px 12px}
 .areaList {padding:9px 11px}

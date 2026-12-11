@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type * as Leaflet from 'leaflet';
 import type { Bounds, Territory } from '@/lib/territory-activity';
 import type { TrackPoint } from '@/lib/running-territory';
@@ -14,6 +14,7 @@ type Props = {
 
 export function TerritoryMap({ areas, selected, track, locate, onBounds, onSelect, onError }: Props) {
   const element = useRef<HTMLDivElement>(null);
+  const [tilesUnavailable,setTilesUnavailable] = useState(false);
   const kit = useRef<{ library: typeof Leaflet; map: Leaflet.Map; areas: Leaflet.LayerGroup;
     route: Leaflet.Polyline; position: Leaflet.CircleMarker; centered: boolean } | null>(null);
   const latest = useRef({areas,selected,track,locate,onBounds,onSelect,onError});
@@ -63,10 +64,13 @@ export function TerritoryMap({ areas, selected, track, locate, onBounds, onSelec
       map = library.map(element.current,{
         minZoom:8, maxZoom:19, worldCopyJump:true, preferCanvas:true, scrollWheelZoom:false,
       }).setView([-12.066,-77.044],13);
-      library.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+      const tiles = library.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
         maxZoom:19, referrerPolicy:'origin',
         attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       }).addTo(map);
+      tiles.on('load', () => {
+        if (mounted) setTilesUnavailable(!tiles.getContainer()?.querySelector('.leaflet-tile-loaded'));
+      });
       kit.current = { library,map,areas:library.layerGroup().addTo(map),
         route:library.polyline([],{color:'#f74c22',weight:5,interactive:false}).addTo(map),
         position:library.circleMarker([0,0],{radius:6,color:'#fff',fillColor:'#fa541d',fillOpacity:1,weight:3,interactive:false}),
@@ -89,5 +93,8 @@ export function TerritoryMap({ areas, selected, track, locate, onBounds, onSelec
     return () => { mounted=false; resize?.disconnect();map?.remove();kit.current=null; };
   }, []);
 
-  return <div ref={element} className={styles.map} role="region" aria-label="Mapa interactivo de territorios"/>;
+  return <div className={styles.mapViewport}>
+    <div ref={element} className={styles.map} role="region" aria-label="Mapa interactivo de territorios"/>
+    {tilesUnavailable && <p role="status" className={styles.tileNotice}>El mapa base no cargó. La ruta y los límites siguen visibles.</p>}
+  </div>;
 }
