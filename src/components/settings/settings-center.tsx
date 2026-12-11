@@ -1,0 +1,152 @@
+'use client';
+import { useState } from 'react';
+import Link from 'next/link';
+import styles from './settings-center.module.css';
+
+type ModuleId = 'cuenta' | 'perfil' | 'privacidad' | 'compras' | 'notificaciones';
+
+type Props = {
+  username: string;
+  email: string | null;
+  emailVerified: boolean;
+  phone: string | null;
+  phoneVerified: boolean;
+  completenessPct: number;
+  completenessHints: string[];
+};
+
+const MODULES: { id: ModuleId; icon: string; title: string; copy: string }[] = [
+  { id: 'cuenta', icon: '🔒', title: 'Cuenta y seguridad', copy: 'Correo, teléfono, contraseña y sesiones' },
+  { id: 'perfil', icon: '👤', title: 'Perfil social · 18+', copy: 'Datos visibles, fotos y verificación' },
+  { id: 'privacidad', icon: '👁️', title: 'Privacidad y descubrimiento', copy: 'Visibilidad, distancia y bloqueos' },
+  { id: 'compras', icon: '📦', title: 'Compras y descargas', copy: 'Tus productos digitales y preferencias' },
+  { id: 'notificaciones', icon: '🔔', title: 'Notificaciones', copy: 'Canales y tipos de aviso' },
+];
+
+function maskEmail(email: string): string {
+  const [user, domain] = email.split('@');
+  if (!domain) return email;
+  const head = user.slice(0, 2);
+  const tail = user.slice(-1);
+  return `${head}***${tail}@${domain}`;
+}
+
+export function SettingsCenter({ username, email, emailVerified, phone, phoneVerified, completenessPct, completenessHints }: Props) {
+  const [active, setActive] = useState<ModuleId>('cuenta');
+
+  return (
+    <div className={styles.wrap}>
+      <nav className={styles.sidebar} aria-label="Módulos de configuración">
+        {MODULES.map((m) => (
+          <button key={m.id} type="button" className={`${styles.tab} ${active === m.id ? styles.active : ''}`} onClick={() => setActive(m.id)} aria-current={active === m.id ? 'page' : undefined}>
+            <span className={styles.tabIcon} aria-hidden="true">{m.icon}</span>
+            <span className={styles.tabLabel}><strong>{m.title}</strong><small>{m.copy}</small></span>
+          </button>
+        ))}
+      </nav>
+
+      <div className={styles.mobileTabs} role="tablist" aria-label="Módulos de configuración">
+        {MODULES.map((m) => (
+          <button key={m.id} type="button" role="tab" aria-selected={active === m.id} className={`${styles.mobileTab} ${active === m.id ? styles.active : ''}`} onClick={() => setActive(m.id)}>{m.title}</button>
+        ))}
+      </div>
+
+      <div className={styles.content}>
+        {active === 'cuenta' && <AccountCard username={username} email={email} emailVerified={emailVerified} phone={phone} phoneVerified={phoneVerified} />}
+        {active === 'perfil' && <ProfileCard completenessPct={completenessPct} completenessHints={completenessHints} />}
+        {active === 'privacidad' && <PrivacyCard />}
+        {active === 'compras' && <PurchasesCard />}
+        {active === 'notificaciones' && <NotificationsCard />}
+      </div>
+    </div>
+  );
+}
+
+function AccountCard({ username, email, emailVerified, phone, phoneVerified }: { username: string; email: string | null; emailVerified: boolean; phone: string | null; phoneVerified: boolean }) {
+  return (
+    <section className={styles.card}>
+      <div className={styles.cardHeader}><h2>Cuenta y seguridad</h2><small>Zona de control de acceso</small></div>
+
+      <div className={styles.card}>
+        <h3>Correo de la cuenta</h3>
+        <p className={styles.hint}>Nombre de cuenta: <code>{username}</code></p>
+        {email ? (
+          <p><span className={emailVerified ? `${styles.badge} ${styles.ok}` : `${styles.badge} ${styles.warn}`}>{emailVerified ? '✓ Verificado' : 'No verificado'}</span> <span className={styles.masked}>{maskEmail(email)}</span></p>
+        ) : <p className={styles.hint}>No tienes un correo vinculado.</p>}
+        {!emailVerified && <Link className="ctaButton" href="/perfil/verificacion-telefono">Verificar correo o teléfono</Link>}
+        <Link className="ghostButton" href="/ajustes/cuenta">Cambiar contraseña y recuperación →</Link>
+      </div>
+
+      <div className={styles.card}>
+        <h3>Teléfono</h3>
+        {phone ? (
+          <p><span className={phoneVerified ? `${styles.badge} ${styles.ok}` : `${styles.badge} ${styles.warn}`}>{phoneVerified ? '✓ Verificado' : 'No verificado'}</span> {phone}</p>
+        ) : <p className={styles.hint}>Verifica tu número (+51) para ganar confianza y puntos.</p>}
+        <Link className="ghostButton" href="/perfil/verificacion-telefono">Verificar teléfono →</Link>
+      </div>
+
+      <div className={styles.card}>
+        <h3>Sesiones y zona de peligro</h3>
+        <p className={styles.hint}>Revisa los dispositivos con acceso y cierra sesión en los que no reconozcas.</p>
+        <Link className="ghostButton" href="/seguridad">Gestionar sesiones y seguridad →</Link>
+      </div>
+    </section>
+  );
+}
+
+function ProfileCard({ completenessPct, completenessHints }: { completenessPct: number; completenessHints: string[] }) {
+  return (
+    <section className={styles.card}>
+      <div className={styles.cardHeader}><h2>Perfil social · 18+</h2><small>Lo que otros ven de ti</small></div>
+      <div className={styles.progress}>
+        <span>Tu perfil está al <strong>{completenessPct}%</strong></span>
+        <div className={styles.bar} role="progressbar" aria-valuenow={completenessPct} aria-valuemin={0} aria-valuemax={100}><div className={styles.barFill} style={{ width: `${completenessPct}%` }} /></div>
+      </div>
+      {completenessHints.length > 0 && <p className={styles.hint}>{completenessHints.join(' · ')}</p>}
+      <div className="settingsList routedSettings">
+        <Link className="settingsRoute" href="/onboarding?edit=1"><span><strong>Datos básicos y ubicación</strong><small>Nombre, edad, género, orientación y distrito</small></span><b aria-hidden="true">›</b></Link>
+        <Link className="settingsRoute" href="/perfil/fotos"><span><strong>Galería (1–6 fotos o videos)</strong><small>Sube, ordena y elige tu foto principal</small></span><b aria-hidden="true">›</b></Link>
+        <Link className="settingsRoute" href="/perfil/identidad"><span><strong>Identidad, intereses y etiquetas</strong><small>Pronombres, idiomas y estilo de vida</small></span><b aria-hidden="true">›</b></Link>
+        <Link className="settingsRoute" href="/perfil/prompts"><span><strong>Preguntas del perfil</strong><small>Añade respuestas para mostrar más de ti</small></span><b aria-hidden="true">›</b></Link>
+        <Link className="settingsRoute" href="/perfil/verificacion-identidad"><span><strong>Verificación facial (selfie)</strong><small>Consigue la marca de confianza azul</small></span><b aria-hidden="true">›</b></Link>
+        <Link className="settingsRoute" href="/perfil/whatsapp"><span><strong>WhatsApp</strong><small>Número y visibilidad de contacto</small></span><b aria-hidden="true">›</b></Link>
+      </div>
+    </section>
+  );
+}
+
+function PrivacyCard() {
+  return (
+    <section className={styles.card}>
+      <div className={styles.cardHeader}><h2>Privacidad y descubrimiento</h2><small>Controla quién te ve e interactúa</small></div>
+      <div className="settingsList routedSettings">
+        <Link className="settingsRoute" href="/seguridad/preferencias"><span><strong>Visibilidad en Descubrir</strong><small>Apaga tu aparición sin perder la cuenta</small></span><b aria-hidden="true">›</b></Link>
+        <Link className="settingsRoute" href="/seguridad"><span><strong>Online, distancia y bloqueos</strong><small>Oculta estado, difumina distancia y gestiona bloqueados</small></span><b aria-hidden="true">›</b></Link>
+      </div>
+    </section>
+  );
+}
+
+function PurchasesCard() {
+  return (
+    <section className={styles.card}>
+      <div className={styles.cardHeader}><h2>Compras y descargas</h2><small>Tus productos digitales y preferencias</small></div>
+      <div className="settingsList routedSettings">
+        <Link className="settingsRoute" href="/tienda"><span><strong>Mis productos digitales</strong><small>Descargas, regalos electrónicos y recibos</small></span><b aria-hidden="true">›</b></Link>
+        <Link className="settingsRoute" href="/guardados"><span><strong>Guardados</strong><small>Contenido que conservaste</small></span><b aria-hidden="true">›</b></Link>
+        <Link className="settingsRoute" href="/perfil/mas"><span><strong>Idioma y moneda</strong><small>ES / EN / PT / 简体中文</small></span><b aria-hidden="true">›</b></Link>
+      </div>
+    </section>
+  );
+}
+
+function NotificationsCard() {
+  return (
+    <section className={styles.card}>
+      <div className={styles.cardHeader}><h2>Notificaciones</h2><small>Canales y tipos de aviso</small></div>
+      <div className="settingsList routedSettings">
+        <Link className="settingsRoute" href="/notificaciones"><span><strong>Preferencias de aviso</strong><small>Likes, matches, chats y transacciones por canal</small></span><b aria-hidden="true">›</b></Link>
+      </div>
+    </section>
+  );
+}

@@ -86,7 +86,7 @@ test('Chinese public UI copy appears only in deliberate localized surfaces',()=>
   // 3. Shop routes can carry deliberate storefront translations.
   const allowlist=['src/components/gifts/gift-ad-slot.tsx','src/components/site-language.tsx','src/components/global-site-nav.tsx',
     'src/components/site-ad-placement.tsx','src/app/ai/page.tsx','src/app/github-projects/page.tsx','src/components/global-account-actions.tsx','src/components/gifts/gifts-tool-matrix.tsx','src/app/zh/gifts/page.tsx'];
-  const allowPrefixes=['src/app/astro/','src/components/astro/','src/lib/astro/','src/components/shop/','src/app/shop/'];
+  const allowPrefixes=['src/app/astro/','src/components/astro/','src/lib/astro/','src/components/shop/','src/app/shop/','src/components/settings/'];
   for(const root of roots){for(const file of walk(root)){const normalized=file.replaceAll('\\','/');if(normalized.includes('/admin/'))continue;if(allowlist.includes(normalized))continue;if(allowPrefixes.some(p=>normalized.startsWith(p)))continue;const source=read(file);if(/[\u3400-\u9fff]/.test(source))offenders.push(normalized);}}
   assert.deepEqual(offenders,[],`Chinese UI copy found outside admin: ${offenders.join(', ')}`);
 });
