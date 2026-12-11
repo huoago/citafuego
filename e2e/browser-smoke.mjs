@@ -9,7 +9,7 @@ if (appUrl.hostname === '127.0.0.1') appUrl.hostname = 'localhost';
 const base = appUrl.href.replace(/\/$/, '');
 function expect(value,message){if(!value)throw new Error(message);}
 
-const publicRoutes=['/','/fitness','/iniciar-sesion','/registro','/community-guidelines','/help','/como-funciona','/explorar','/lima','/lima/miraflores','/guias','/guias/seguridad-en-citas-online','/safety','/seguridad-privacidad','/privacidad','/terminos','/verificacion','/blog-info','/stories-info','/premium-info','/para-ti-info','/random-connect','/match-intelligence'];
+const publicRoutes=['/','/fitness','/fitness/territorio','/iniciar-sesion','/registro','/community-guidelines','/help','/como-funciona','/explorar','/lima','/lima/miraflores','/guias','/guias/seguridad-en-citas-online','/safety','/seguridad-privacidad','/privacidad','/terminos','/verificacion','/blog-info','/stories-info','/premium-info','/para-ti-info','/random-connect','/match-intelligence'];
 const giftTiles = ['Amigo Secreto', 'Calendario', 'Tarjetas', 'Cumpleaños'];
 
 async function assertFitness(page) {

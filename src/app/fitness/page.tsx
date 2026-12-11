@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { publicMetadata } from '@/lib/seo';
 import { FitnessStudio } from './fitness-studio';
 import styles from './fitness.module.css';
@@ -11,6 +12,7 @@ export const metadata: Metadata = publicMetadata({
 
 export default function FitnessPage() {
   return <main className={styles.shell}>
+    <Link className={styles.multiplayer} href="/fitness/territorio"><strong>Conquista de territorios</strong><span>Mapa compartido · Caminata, carrera y ciclismo →</span></Link>
     <FitnessStudio />
   </main>;
 }

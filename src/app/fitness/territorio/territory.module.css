@@ -1,0 +1,55 @@
+.shell { --paper:#f0f5eb;--ink:#15251c;--dark:#172a21;--accent:#dbfa91;--line:#d1e0cd;
+  padding:clamp(24px,5vw,62px) max(16px,(100vw - 1240px)/2) clamp(32px,7vw,86px);
+  background:var(--paper);color:var(--ink);
+}
+.shell h1,.shell h2,.shell p,.shell dl,.shell dd {margin:0;color:inherit}
+.hero {display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:clamp(22px,5vw,42px)}
+.hero a {color:#2c5f45;font-weight:760}
+.hero h1 {font-size:clamp(3rem,9vw,7.3rem);letter-spacing:-.075em;line-height:.9;margin:13px 0}
+.hero p {font-size:clamp(1rem,1.6vw,1.2rem);max-width:47ch}
+.workbench {display:grid;grid-template-columns:minmax(0,1.6fr) minmax(285px,1fr);gap:6px;padding:7px;background:var(--dark);border-radius:25px}
+.mapPanel {min-width:0;display:flex;flex-direction:column;color:#edf7eb}
+.mapBar {display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 11px}
+.mapBar button,.areaList button {color:inherit;background:transparent;border:1px solid #719486;border-radius:8px;padding:5px 10px;cursor:pointer;min-height:40px}
+.mapViewport {position:relative}
+.zoom {position:absolute;top:10px;left:10px;z-index:1;display:grid;gap:2px}
+.zoom button {display:grid;place-items:center;margin:0;width:40px;height:40px;border-radius:7px;border:1px solid #a2b8a6;background:#fff;color:#203b2a;font:700 1.23rem/1 system-ui;cursor:pointer}
+.zoom button:hover {background:#eff6e9}
+
+.mapViewport .tileNotice {position:absolute;bottom:18px;left:8px;max-width:calc(100% - 16px);z-index:1;border-radius:8px;padding:5px 8px;background:#fff;color:#244233;font-size:.8rem;pointer-events:none}
+.map {height:clamp(320px,47vw,550px);z-index:0;background:#dce5d9;border-radius:12px}
+.mapNotice {padding:10px 12px}
+.areaList {padding:9px 11px}
+.areaList ul {list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:5px;margin:8px 0;max-height:160px;overflow:auto}
+.areaList i {display:inline-block;height:10px;width:10px;border-radius:3px;margin-inline-end:4px}
+.control {min-width:0;display:flex;flex-direction:column;align-items:start;gap:14px;padding:clamp(15px,3vw,28px);border-radius:17px;background:#fbfff9;color:var(--ink)}
+.control h2,.rules h2 {font-size:clamp(1.5rem,3vw,2.7rem);line-height:1.02;letter-spacing:-.045em}
+.eyebrow {font-size:.74rem;font-weight:800;letter-spacing:.075em;color:#305f48}
+.zone,.metrics {background:#edf4e8;border:1px solid var(--line);width:100%;border-radius:12px;padding:10px 12px}
+.zone p+p {margin-top:6px}
+.control button,.control .primary {display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1px solid #85a08a;border-radius:9px;background:white;color:var(--ink);font:inherit;font-weight:730;text-decoration:none;padding:7px 12px;cursor:pointer}
+.control .primary {background:var(--accent);border-color:#9abc69}
+.control button:disabled {opacity:.56;cursor:not-allowed}
+.controls {display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.control .tip,.control .notice {font-size:.91rem;color:#406151}
+.control .notice {padding:8px 10px;border-left:3px solid #478260;background:#edf4e8;width:100%}
+.metrics {display:grid;gap:8px 14px;grid-template-columns:1fr 1fr}
+.metrics dt {font-size:.79rem;color:#406151}
+.metrics dd {font-weight:780}
+.form {display:grid;gap:11px;width:100%}
+.form label {display:grid;gap:5px;font-size:.95rem;font-weight:700}
+.form input:not([type=checkbox]) {min-height:44px;width:100%;color:var(--ink);background:#fff;border:1px solid #a2b8a6;border-radius:8px;padding:7px 10px;font:inherit}
+.form .consent {display:flex;gap:8px;align-items:flex-start}
+.form input[type=checkbox] {height:20px;width:20px;flex:0 0 auto;accent-color:#225e41}
+.form fieldset {border:0;padding:0;margin:0}
+.form legend {font-weight:700;margin-bottom:4px}
+.form .colors {display:flex;flex-wrap:wrap;gap:7px}
+.form .colors button {padding:0;width:32px;height:32px;min-height:32px;border-radius:50%;border:2px solid white}
+.form .colors button[aria-pressed=true] {outline:2px solid #213829;outline-offset:1px}
+.rules {scroll-margin-top:calc(var(--cf-site-nav-height,66px) + 16px);background:#fff;padding:clamp(18px,4vw,38px);border:1px solid var(--line);border-radius:17px;margin-top:clamp(20px,4vw,48px)}
+.rules ol {padding-left:1.4rem}
+.rules li+p,.rules li+li,.rules p+p {margin-top:9px}
+@media(max-width:770px) {
+  .hero {align-items:flex-start;flex-direction:column;gap:10px}
+  .workbench {grid-template-columns:minmax(0,1fr)}
+}
