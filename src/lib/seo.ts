@@ -9,6 +9,7 @@ export const PUBLIC_INDEXABLE_ROUTES=[
   '/',
   '/fitness',
   '/fitness/territorio',
+  '/fitness/puntos',
   '/community-guidelines',
   '/help',
   '/safety',
