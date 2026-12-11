@@ -58,10 +58,19 @@ export function evaluateActivity(samples: Sample[]) {
   const stats = metrics();
   const circuit = inspectTrack(points, gapDetected);
   const ready = points.length >= 9 && stats.moving >= 40 && !circuit.issue && stats.speed >= 2;
-  const coordinates = ready ? points.map(point => [point.lon, point.lat] as [number,number]) : [];
+  const coordinates: [number,number][] = [];
   if (ready) {
-    const first = coordinates[0], last = coordinates.at(-1)!;
-    if (first[0] !== last[0] || first[1] !== last[1]) coordinates.push(first);
+    const ring = points.map(point => [point.lon, point.lat] as [number,number]);
+    const first = ring[0], last = ring.at(-1)!;
+    if (first[0] === last[0] && first[1] === last[1]) ring.pop();
+    // Pick a geometric origin so the polygon does not encode the GPS start.
+    let anchor = 0;
+    for (let index = 1; index < ring.length; index++) {
+      const [lon, lat] = ring[index];
+      const [west, south] = ring[anchor];
+      if (lon < west || (lon === west && lat < south)) anchor = index;
+    }
+    coordinates.push(...ring.slice(anchor), ...ring.slice(0, anchor), ring[anchor]);
   }
   return { ...stats, ready, circuit, coordinates, points: points.length, closure: CLOSURE_METRES };
 }

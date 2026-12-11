@@ -26,3 +26,13 @@ test('a gap, open loop or impossible speed cannot qualify for conquest',()=>{
   assert.equal(evaluateActivity(route.map((p,i)=>({...p,time:p.time + (i>3?95_000:0)}))).ready,false);
   assert.equal(evaluateActivity(route.map((p,i)=>({...p,accuracy:i>1?60:8}))).ready,false);
 });
+
+
+test('published boundaries do not encode which vertex started the activity',()=>{
+  const first = kmhTrack(12);
+  const ring = first.slice(0,-1);
+  const second = [...ring.slice(4),...ring.slice(0,4),ring[4]]
+    .map((sample,index)=>({...sample,time:first[index].time}));
+  assert.notDeepEqual([first[0].lat,first[0].lon],[second[0].lat,second[0].lon]);
+  assert.deepEqual(evaluateActivity(second).coordinates,evaluateActivity(first).coordinates);
+});
