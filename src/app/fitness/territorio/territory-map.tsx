@@ -64,13 +64,20 @@ export function TerritoryMap({ areas, selected, track, locate, onBounds, onSelec
       map = library.map(element.current,{
         minZoom:8, maxZoom:19, worldCopyJump:true, preferCanvas:true, scrollWheelZoom:false,
       }).setView([-12.066,-77.044],13);
-      const tiles = library.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
-        maxZoom:19, referrerPolicy:'origin',
-        attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      }).addTo(map);
-      tiles.on('load', () => {
-        if (mounted) setTilesUnavailable(!tiles.getContainer()?.querySelector('.leaflet-tile-loaded'));
-      });
+      map.attributionControl.addAttribution(
+        '<a href="https://openfreemap.org/">OpenFreeMap</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      );
+      void import('@maplibre/maplibre-gl-leaflet').then(({maplibreGL}) => {
+        if (!mounted || !map) return;
+        const base = maplibreGL({
+          style:'https://tiles.openfreemap.org/styles/positron',
+          attributionControl:false,
+        }).addTo(map).getMaplibreMap();
+        base.on('error',()=>{if (mounted && !base.isStyleLoaded()) setTilesUnavailable(true);});
+        base.on('load',()=>{if (mounted) setTilesUnavailable(false);});
+        base.on('webglcontextlost',()=>{if (mounted) setTilesUnavailable(true);});
+        base.on('webglcontextrestored',()=>{if (mounted) setTilesUnavailable(false);});
+      }).catch(()=>{if (mounted) setTilesUnavailable(true);});
       kit.current = { library,map,areas:library.layerGroup().addTo(map),
         route:library.polyline([],{color:'#f74c22',weight:5,interactive:false}).addTo(map),
         position:library.circleMarker([0,0],{radius:6,color:'#fff',fillColor:'#fa541d',fillOpacity:1,weight:3,interactive:false}),

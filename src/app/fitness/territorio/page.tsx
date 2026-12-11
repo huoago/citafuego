@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { publicMetadata } from '@/lib/seo';
 import { TerritoryStudio } from './territory-studio';
 import 'leaflet/dist/leaflet.css';
+import 'maplibre-gl/dist/maplibre-gl.css';
 import styles from './territory.module.css';
 
 export const metadata: Metadata = publicMetadata({
@@ -29,7 +30,7 @@ export default function TerritoryPage() {
         <li><strong>Reta después de siete días.</strong> Selecciona el territorio en el mapa. Tu circuito debe cubrir al menos el 80 % de su superficie, sin superar 1,5 veces el tamaño original. Para tomarlo, supera la velocidad media en movimiento del dueño por cualquier modo deportivo.</li>
       </ol>
       <p>La modalidad se estima por la velocidad habitual del recorrido: menos de 7 km/h caminata, de 7 a menos de 16 carrera y 16 km/h o más ciclismo. Hay ritmos que se solapan. Mantén la pestaña en primer plano y consulta el mapa al detenerte.</p>
-      <p>Solo se publica un contorno simplificado, el nombre del territorio y sus marcas deportivas. El navegador envía la ruta al pulsar Publicar para validarla; no se archiva ni aparece en el mapa. Las teselas del mapa provienen de OpenStreetMap. Elige rutas públicas que puedas recorrer legalmente.</p>
+      <p>Solo se publica un contorno simplificado, el nombre del territorio y sus marcas deportivas. El navegador envía la ruta al pulsar Publicar para validarla; no se archiva ni aparece en el mapa. OpenFreeMap sirve el mapa base con datos de OpenStreetMap. Elige rutas públicas que puedas recorrer legalmente.</p>
     </section>
   </main>;
 }
