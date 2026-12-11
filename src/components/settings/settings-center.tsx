@@ -16,6 +16,7 @@ type Props = {
   phoneVerified: boolean;
   completenessPct: number;
   completenessHints: string[];
+  astroSign: { name: string; emoji: string; key: string } | null;
 };
 
 const MODULES: { id: ModuleId; icon: string; title: string; copy: string }[] = [
@@ -34,7 +35,7 @@ function maskEmail(email: string): string {
   return `${head}***${tail}@${domain}`;
 }
 
-export function SettingsCenter({ username, email, emailVerified, phone, phoneVerified, completenessPct, completenessHints }: Props) {
+export function SettingsCenter({ username, email, emailVerified, phone, phoneVerified, completenessPct, completenessHints, astroSign }: Props) {
   const [active, setActive] = useState<ModuleId>('cuenta');
 
   return (
@@ -56,7 +57,7 @@ export function SettingsCenter({ username, email, emailVerified, phone, phoneVer
 
       <div className={styles.content}>
         {active === 'cuenta' && <AccountCard username={username} email={email} emailVerified={emailVerified} phone={phone} phoneVerified={phoneVerified} />}
-        {active === 'perfil' && <ProfileCard completenessPct={completenessPct} completenessHints={completenessHints} />}
+        {active === 'perfil' && <ProfileCard completenessPct={completenessPct} completenessHints={completenessHints} astroSign={astroSign} />}
         {active === 'privacidad' && <PrivacyCard />}
         {active === 'compras' && <PurchasesCard />}
         {active === 'notificaciones' && <NotificationsCard />}
@@ -156,7 +157,7 @@ function DangerZone() {
   );
 }
 
-function ProfileCard({ completenessPct, completenessHints }: { completenessPct: number; completenessHints: string[] }) {
+function ProfileCard({ completenessPct, completenessHints, astroSign }: { completenessPct: number; completenessHints: string[]; astroSign: { name: string; emoji: string; key: string } | null }) {
   return (
     <section className={styles.card}>
       <div className={styles.cardHeader}><h2>Perfil social · 18+</h2><small>Lo que otros ven de ti</small></div>
@@ -165,6 +166,16 @@ function ProfileCard({ completenessPct, completenessHints }: { completenessPct: 
         <div className={styles.bar} role="progressbar" aria-valuenow={completenessPct} aria-valuemin={0} aria-valuemax={100}><div className={styles.barFill} style={{ width: `${completenessPct}%` }} /></div>
       </div>
       {completenessHints.length > 0 && <p className={styles.hint}>{completenessHints.join(' · ')}</p>}
+      {astroSign && (
+        <div className={styles.card} style={{ borderColor: 'var(--line, #e3e7ec)' }}>
+          <h3>Tu signo y tu espacio</h3>
+          <p>{astroSign.emoji} <strong>{astroSign.name}</strong> · Muestra tu signo en el perfil y explora tu estudio.</p>
+          <div className="settingsList routedSettings">
+            <Link className="settingsRoute" href={`/astro/signos/${astroSign.key}`}><span><strong>Ver tu signo</strong><small>Astrología y cultura</small></span><b aria-hidden="true">›</b></Link>
+            <Link className="settingsRoute" href="/estudio"><span><strong>Estudio (mascota 3D)</strong><small>Logros y nivel de tu dragón</small></span><b aria-hidden="true">›</b></Link>
+          </div>
+        </div>
+      )}
       <div className="settingsList routedSettings">
         <Link className="settingsRoute" href="/onboarding?edit=1"><span><strong>Datos básicos y ubicación</strong><small>Nombre, edad, género, orientación y distrito</small></span><b aria-hidden="true">›</b></Link>
         <Link className="settingsRoute" href="/perfil/fotos"><span><strong>Galería (1–6 fotos o videos)</strong><small>Sube, ordena y elige tu foto principal</small></span><b aria-hidden="true">›</b></Link>

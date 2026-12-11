@@ -14,17 +14,37 @@ const defaultLayout:UiPreferences['module_layout']=[
 ];
 const SettingLink=({href,title,copy}:{href:string;title:string;copy:string})=><Link className="settingsRoute" href={href}><span><strong>{title}</strong><small>{copy}</small></span><b aria-hidden="true">›</b></Link>;
 
+function zodiacSign(iso: string): { name: string; emoji: string; key: string } | null {
+  const d = new Date(iso + 'T00:00:00');
+  if (Number.isNaN(d.getTime())) return null;
+  const month = d.getMonth() + 1, day = d.getDate();
+  const v = (month - 1) * 100 + day;
+  const ranges: [number, number, number, number, string, string, string][] = [
+    [3, 21, 4, 19, 'Aries', '♈', 'aries'], [4, 20, 5, 20, 'Tauro', '♉', 'tauro'], [5, 21, 6, 20, 'Géminis', '♊', 'geminis'],
+    [6, 21, 7, 22, 'Cáncer', '♋', 'cancer'], [7, 23, 8, 22, 'Leo', '♌', 'leo'], [8, 23, 9, 22, 'Virgo', '♍', 'virgo'],
+    [9, 23, 10, 22, 'Libra', '♎', 'libra'], [10, 23, 11, 21, 'Escorpio', '♏', 'escorpio'], [11, 22, 12, 21, 'Sagitario', '♐', 'sagitario'],
+    [12, 22, 1, 19, 'Capricornio', '♑', 'capricornio'], [1, 20, 2, 18, 'Acuario', '♒', 'acuario'], [2, 19, 3, 20, 'Piscis', '♓', 'piscis'],
+  ];
+  for (const [sm, sd, em, ed, name, emoji, key] of ranges) {
+    const s = (sm - 1) * 100 + sd;
+    const e = (em - 1) * 100 + ed;
+    if (s <= e ? (v >= s && v <= e) : (v >= s || v <= e)) return { name, emoji, key };
+  }
+  return null;
+}
+
 export const dynamic='force-dynamic';
 
 export default async function Page(){
   const supabase=await createClient();
   const{data:{user}}=await supabase.auth.getUser();
   if(!user)redirect('/iniciar-sesion');
-  const[{data},adminContext,{data:profile},photosQuery]=await Promise.all([
+  const[{data},adminContext,{data:profile},photosQuery,{data:priv}]=await Promise.all([
     supabase.from('user_ui_preferences').select('theme,custom_background,module_layout').eq('user_id',user.id).maybeSingle(),
     requireAdmin(['super_admin','trust_safety','support','finance','analyst']),
     supabase.from('profiles').select('display_name,profile_completion').eq('id',user.id).maybeSingle(),
     supabase.from('profile_photos').select('id',{count:'exact',head:true}).eq('user_id',user.id).eq('status','approved'),
+    supabase.from('user_private').select('birth_date').eq('user_id',user.id).maybeSingle(),
   ]);
   const activeRoles=adminContext?.roles??[];
   const isSuperAdmin=activeRoles.includes('super_admin');
@@ -33,6 +53,7 @@ export default async function Page(){
   const phoneVerified=Boolean(user.phone_confirmed_at);
   const baseCompletion=typeof profile?.profile_completion==='number'?Math.min(100,Math.max(0,profile.profile_completion)):0;
   const photoCount=photosQuery.count??0;
+  const astroSign=typeof priv?.birth_date==='string'&&priv.birth_date?zodiacSign(priv.birth_date):null;
   const verificationBonus=(emailVerified?10:0)+(phoneVerified?15:0);
   const completenessPct=Math.min(100,baseCompletion+verificationBonus);
   const hints:string[]=[];
@@ -55,6 +76,7 @@ export default async function Page(){
       phoneVerified={phoneVerified}
       completenessPct={completenessPct}
       completenessHints={hints}
+      astroSign={astroSign}
     />
 
     {isAnyAdmin?<section className="settingsSection"><header><div><h2>Administración</h2><p>Herramientas operativas visibles solo para personal autorizado.</p></div></header><div className="settingsList routedSettings">
