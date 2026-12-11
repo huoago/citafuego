@@ -8,6 +8,7 @@ export const DEFAULT_DESCRIPTION='Conoce personas reales cerca de ti en Lima con
 export const PUBLIC_INDEXABLE_ROUTES=[
   '/',
   '/fitness',
+  '/fitness/territorio',
   '/community-guidelines',
   '/help',
   '/safety',
