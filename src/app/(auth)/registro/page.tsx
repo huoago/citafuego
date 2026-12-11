@@ -37,6 +37,7 @@ export default async function Page({searchParams}:PageProps){
    <p className="eyebrow">Registro · Cuenta privada · 18+</p>
    <h1>Crea tu cuenta</h1>
    <p className="muted authIntro">{registrationIntro(readiness)}</p>
+   <p className="muted">Activa tu perfil y verifica tu correo o teléfono para ganar <Link href="/fitness/puntos">puntos de registro</Link>.</p>
   </div>
   {error?<div className="authInlineAlert" role="alert"><strong>No pudimos completar la verificación.</strong><span>{error}</span></div>:null}
   <AuthMethodSwitcher mode="register" turnstileSiteKey={turnstileSiteKey} readiness={readiness}/>

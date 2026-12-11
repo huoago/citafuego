@@ -1,18 +1,18 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient, getSupabaseServerSecret } from '@/lib/supabase/service';
-import { REWARD_SLOTS } from '@/lib/fitness-points';
+import { MAX_RECEIPT_SERIAL } from '@/lib/fitness-points';
 
 const headers = {'Cache-Control':'private, no-store'};
 const error = (status:number, code:string) => NextResponse.json({status:code},{status,headers});
 
 export async function GET(request:Request) {
   const after = new URL(request.url).searchParams.get('after');
-  if (after!==null && (!/^\d{1,5}$/.test(after)||Number(after)>REWARD_SLOTS)) return error(400,'invalid');
+  if (after!==null && (!/^\d{1,12}$/.test(after)||Number(after)>MAX_RECEIPT_SERIAL)) return error(400,'invalid');
   if (!getSupabaseServerSecret()) return error(503,'unavailable');
   const auth = await createClient();
   const {data} = await auth.auth.getClaims();
-  const {data:result,error:problem} = await createServiceClient().rpc('fitness_points_read',{
+  const {data:result,error:problem} = await createServiceClient().rpc('fitness_points_read_v2',{
     p_owner:after===null ? data?.claims.sub ?? null : null,
     p_after:Number(after ?? 0),
   });
