@@ -63,6 +63,7 @@ const privateRoutePatterns=[
   '/citas/:path*',
   '/me/:path*',
   '/invitar/:path*',
+  '/gifts/historia/ver',
   '/gifts/s/:path*',
   '/gifts/amigo-secreto/e/:path*',
   '/gifts/ai-music',
@@ -132,6 +133,8 @@ const nextConfig:NextConfig={
       {source:'/boost/yape',headers:yapeSecurityHeaders},
       {source:'/shop/:path*',headers:yapeSecurityHeaders},
       ...Array.from(localConversionPaths, source=>({source,headers:localConversionHeaders})),
+      ...['/gifts/historia','/gifts/historia/ver'].map(source=>({source,headers:[{key:'Content-Security-Policy',value:csp.replace(/script-src [^;]+/,"script-src 'self' 'unsafe-inline'").replace(/connect-src [^;]+/,"connect-src 'self'").replace(/img-src [^;]+/,"img-src 'self' data: blob: https://tile.openstreetmap.org").replace(/media-src [^;]+/,"media-src 'self' blob: data:").replace(/frame-src [^;]+/,"frame-src 'none'")},{key:'Referrer-Policy',value:'no-referrer'}]})),
+      {source:'/tools/restaurar-fotos',headers:[{key:'Content-Security-Policy',value:csp.replace(/script-src [^;]+/,"script-src 'self' 'unsafe-inline'").replace(/connect-src [^;]+/,"connect-src 'self'").replace(/img-src [^;]+/,"img-src 'self' data: blob:").replace(/frame-src [^;]+/,"frame-src 'none'")},{key:'Referrer-Policy',value:'no-referrer'}]},
       ...['/media-runtime/mediabunny-mp3-encoder.worker.js', '/ocr-runtime/worker.min.js'].map(source => ({ source, headers: [{
         key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'",
       }] })),
