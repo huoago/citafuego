@@ -12,6 +12,10 @@
 .mapBar {display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 11px}
 .mapBar button,.areaList button {color:inherit;background:transparent;border:1px solid #719486;border-radius:8px;padding:5px 10px;cursor:pointer;min-height:40px}
 .mapViewport {position:relative}
+.zoom {position:absolute;top:10px;left:10px;z-index:1;display:grid;gap:2px}
+.zoom button {display:grid;place-items:center;margin:0;width:40px;height:40px;border-radius:7px;border:1px solid #a2b8a6;background:#fff;color:#203b2a;font:700 1.23rem/1 system-ui;cursor:pointer}
+.zoom button:hover {background:#eff6e9}
+
 .mapViewport .tileNotice {position:absolute;bottom:18px;left:8px;max-width:calc(100% - 16px);z-index:1;border-radius:8px;padding:5px 8px;background:#fff;color:#244233;font-size:.8rem;pointer-events:none}
 .map {height:clamp(320px,47vw,550px);z-index:0;background:#dce5d9;border-radius:12px}
 .mapNotice {padding:10px 12px}

@@ -62,7 +62,7 @@ export function TerritoryMap({ areas, selected, track, locate, onBounds, onSelec
     void import('leaflet').then(library => {
       if (!mounted || !element.current) return;
       map = library.map(element.current,{
-        minZoom:8, maxZoom:19, worldCopyJump:true, preferCanvas:true, scrollWheelZoom:false,
+        minZoom:8, maxZoom:19, worldCopyJump:true, preferCanvas:true, scrollWheelZoom:false, zoomControl:false,
       }).setView([-12.066,-77.044],13);
       map.attributionControl.addAttribution(
         '<a href="https://openfreemap.org/">OpenFreeMap</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -102,6 +102,10 @@ export function TerritoryMap({ areas, selected, track, locate, onBounds, onSelec
 
   return <div className={styles.mapViewport}>
     <div ref={element} className={styles.map} role="region" aria-label="Mapa interactivo de territorios"/>
+    <div className={styles.zoom} role="group" aria-label="Escala del mapa">
+      <button type="button" aria-label="Acercar mapa" onClick={()=>kit.current?.map.zoomIn()}>+</button>
+      <button type="button" aria-label="Alejar mapa" onClick={()=>kit.current?.map.zoomOut()}>−</button>
+    </div>
     {tilesUnavailable && <p role="status" className={styles.tileNotice}>El mapa base no cargó. La ruta y los límites siguen visibles.</p>}
   </div>;
 }
