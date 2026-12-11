@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import styles from './settings-center.module.css';
 
@@ -111,7 +112,46 @@ function AccountCard({ username, email, emailVerified, phone, phoneVerified }: {
         <p className={styles.hint}>Revisa los dispositivos con acceso y cierra sesión en los que no reconozcas.</p>
         <Link className="ghostButton" href="/seguridad">Gestionar sesiones y seguridad →</Link>
       </div>
+
+      <DangerZone />
     </section>
+  );
+}
+
+function DangerZone() {
+  const router = useRouter();
+  const [confirming, setConfirming] = useState(false);
+  const [typed, setTyped] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+
+  async function doDelete() {
+    if (typed !== 'ELIMINAR') return;
+    setBusy(true); setMsg('');
+    const r = await fetch('/api/auth/account/delete', { method: 'POST' }).catch(() => null);
+    setBusy(false);
+    if (!r?.ok) { setMsg('No pudimos eliminar la cuenta. Inténtalo de nuevo.'); return; }
+    await createClient().auth.signOut();
+    router.push('/'); router.refresh();
+  }
+
+  return (
+    <div className={styles.card} style={{ borderColor: '#fecaca' }}>
+      <h3>Zona de peligro</h3>
+      {!confirming ? (
+        <button className="dangerLogoutButton" type="button" onClick={() => setConfirming(true)}>Eliminar cuenta permanentemente</button>
+      ) : (
+        <div>
+          <p className={styles.hint}>Esta acción es irreversible: tu perfil se anonimiza y deja de ser visible. Los comprobantes históricos se conservan por obligación legal. Escribe <strong>ELIMINAR</strong> para confirmar.</p>
+          <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="ELIMINAR" aria-label="Escribe ELIMINAR para confirmar" />
+          <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+            <button className="dangerLogoutButton" type="button" disabled={busy || typed !== 'ELIMINAR'} onClick={() => void doDelete()}>{busy ? 'Eliminando…' : 'Confirmar eliminación'}</button>
+            <button className="ghostButton" type="button" onClick={() => { setConfirming(false); setTyped(''); }}>Cancelar</button>
+          </div>
+          {msg && <p className={styles.hint} role="status">{msg}</p>}
+        </div>
+      )}
+    </div>
   );
 }
 
