@@ -1,6 +1,7 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { createClient } from '@/lib/supabase/client';
 import styles from './settings-center.module.css';
 
 type ModuleId = 'cuenta' | 'perfil' | 'privacidad' | 'compras' | 'notificaciones';
@@ -63,6 +64,21 @@ export function SettingsCenter({ username, email, emailVerified, phone, phoneVer
 }
 
 function AccountCard({ username, email, emailVerified, phone, phoneVerified }: { username: string; email: string | null; emailVerified: boolean; phone: string | null; phoneVerified: boolean }) {
+  const [cooldown, setCooldown] = useState(0);
+  const [resendMsg, setResendMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { if (cooldown <= 0) return; const t = setTimeout(() => setCooldown((c) => c - 1), 1000); return () => clearTimeout(t); }, [cooldown]);
+
+  async function resendEmail() {
+    if (cooldown > 0 || !email || busy) return;
+    setBusy(true); setResendMsg('');
+    const s = createClient();
+    const { error } = await s.auth.resend({ type: 'signup', email });
+    setBusy(false);
+    if (error) { setResendMsg('No pudimos reenviar el código. Inténtalo más tarde.'); return; }
+    setCooldown(60); setResendMsg('Reenviamos el enlace de verificación a tu correo.');
+  }
+
   return (
     <section className={styles.card}>
       <div className={styles.cardHeader}><h2>Cuenta y seguridad</h2><small>Zona de control de acceso</small></div>
@@ -73,7 +89,12 @@ function AccountCard({ username, email, emailVerified, phone, phoneVerified }: {
         {email ? (
           <p><span className={emailVerified ? `${styles.badge} ${styles.ok}` : `${styles.badge} ${styles.warn}`}>{emailVerified ? '✓ Verificado' : 'No verificado'}</span> <span className={styles.masked}>{maskEmail(email)}</span></p>
         ) : <p className={styles.hint}>No tienes un correo vinculado.</p>}
-        {!emailVerified && <Link className="ctaButton" href="/perfil/verificacion-telefono">Verificar correo o teléfono</Link>}
+        {!emailVerified && email && (
+          <div>
+            <button className="ctaButton" type="button" disabled={busy || cooldown > 0} onClick={() => void resendEmail()}>{busy ? 'Enviando…' : cooldown > 0 ? `Reenviar en ${cooldown}s` : 'Enviar código de verificación'}</button>
+            {resendMsg && <p className={styles.hint} role="status">{resendMsg}</p>}
+          </div>
+        )}
         <Link className="ghostButton" href="/ajustes/cuenta">Cambiar contraseña y recuperación →</Link>
       </div>
 
