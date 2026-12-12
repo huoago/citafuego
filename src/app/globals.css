@@ -1,16 +1,16 @@
 :root {
-  --bg: #100909;
-  --surface: #181010;
-  --surface-2: #211515;
-  --line: rgba(255,255,255,.09);
-  --text: #fff7f2;
-  --muted: #bdaead;
-  --ember: #ff553d;
-  --ember-2: #ff7a4f;
-  --gold: #ffbd66;
-  --good: #65d69b;
-  --danger: #ff7373;
-  --radius: 24px;
+  --bg: var(--token-dark-bg);
+  --surface: var(--token-dark-surface);
+  --surface-2: var(--token-dark-surface-raised);
+  --line: var(--token-dark-border);
+  --text: var(--token-dark-text);
+  --muted: var(--token-dark-muted);
+  --ember: var(--token-brand);
+  --ember-2: var(--token-brand-soft);
+  --gold: var(--token-gold);
+  --good: var(--token-success);
+  --danger: var(--token-danger);
+  --radius: var(--token-radius-panel);
   --shadow: 0 20px 80px rgba(0,0,0,.34);
 }
 

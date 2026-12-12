@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import './design-tokens.css';
 import './globals.css';
 import './redesign.css';
 import './v14-onboarding-fixes.css';

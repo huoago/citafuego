@@ -1,4 +1,8 @@
-:root{--cf-control-radius:12px;--cf-control-border:#d5dce5;--cf-control-bg:#fff;--cf-control-text:#1f2937;--cf-focus:#d92f5b;--cf-site-nav-height:64px;--cf-app-header-offset:57px}
+:root{--cf-control-radius:var(--token-radius-control);--cf-control-border:var(--token-control-border);--cf-control-bg:var(--token-light-bg);--cf-control-text:var(--token-control-text);--cf-focus:var(--token-focus);--cf-site-nav-height:var(--token-nav-height);--cf-app-header-offset:57px}
+
+/* Phase B: public 18+ feature pages render their own dark V15 header.
+   Hide the universal nav there so the page never shows two competing nav bars. */
+body:has(.v15InfoShell) [data-global-site-nav],body:has(.v15PublicFeatureHero) [data-global-site-nav]{display:none}
 
 /* Durable site shell. Universal navigation and controls use the same light, readable baseline. */
 .globalSiteNav{position:sticky;top:0;z-index:120;width:100%;min-height:var(--cf-site-nav-height);background:#fff;border-bottom:1px solid #e5e8ec;color:#181c24}
@@ -46,7 +50,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
   .globalSitePrimary a{padding-inline:clamp(5px,.6vw,9px);font-size:clamp(.76rem,.95vw,.92rem)}
 }
 @media(max-width:1024px){.globalSitePrimary{display:none}.globalSiteNavInner{justify-content:space-between}}
-@media(max-width:620px){:root{--cf-site-nav-height:58px}.globalSiteNavInner{width:calc(100% - 20px);gap:8px}.globalSiteBrand{font-size:17px}.globalSiteBrandMark{width:32px;height:32px}.globalSitePrimaryButton{display:none}.globalSiteIconButton{width:38px;min-height:38px}.globalSiteMenu summary{width:38px;min-height:38px}}
+@media(max-width:620px){:root{--cf-site-nav-height:var(--token-nav-height-compact)}.globalSiteNavInner{width:calc(100% - 20px);gap:8px}.globalSiteBrand{font-size:17px}.globalSiteBrandMark{width:32px;height:32px}.globalSitePrimaryButton{display:none}.globalSiteIconButton{width:38px;min-height:38px}.globalSiteMenu summary{width:38px;min-height:38px}}
 @media(prefers-reduced-motion:reduce){button,a[role="button"]{transition:none!important}}
 
 .globalSiteMenuPanel .interfaceIcon {width:16px;height:16px}

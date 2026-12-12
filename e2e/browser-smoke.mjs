@@ -8,6 +8,7 @@ const appUrl = new URL(process.env.E2E_BASE_URL || 'http://localhost:3000');
 // Next normalizes the loopback IP to localhost in its same-origin guard.
 if (appUrl.hostname === '127.0.0.1') appUrl.hostname = 'localhost';
 const base = appUrl.href.replace(/\/$/, '');
+let submittedIdea = false;
 function expect(value,message){if(!value)throw new Error(message);}
 
 const publicRoutes=['/','/fitness','/fitness/territorio','/fitness/puntos','/iniciar-sesion','/registro','/community-guidelines','/help','/como-funciona','/explorar','/lima','/lima/miraflores','/guias','/guias/seguridad-en-citas-online','/safety','/seguridad-privacidad','/privacidad','/terminos','/verificacion','/blog-info','/stories-info','/premium-info','/para-ti-info','/random-connect','/match-intelligence'];
@@ -49,24 +50,15 @@ async function assertHomeInteractions(page) {
   expect(await search.locator('a[href="/astro/carta-natal"]').evaluate(a=>a===document.activeElement),'quick search cannot select a result by keyboard');
   await page.keyboard.press('Escape');
   await search.waitFor({state:'hidden'});
-  const api='**/api/home/ideas';
-  let submitted=false;
-  await page.route(api,async route=>{
-    if(route.request().method()==='POST'){
-      submitted=route.request().postDataJSON().message==='Un conversor gratuito para calendarios.';
-      return route.fulfill({json:{status:'sent'}});
-    }
-    return route.fulfill({json:{messages:[{id:'preview',body:'Una idea pública de ejemplo.'}]}});
-  });
   try{
     await page.getByRole('button',{name:/Qué función gratis/}).hover();
     await page.getByText('Una idea pública de ejemplo.').waitFor();
     await page.getByLabel('Tu idea').fill('Un conversor gratuito para calendarios.');
     await page.getByRole('button',{name:'Enviar idea'}).click();
     await page.getByText(/Recibimos tu idea/).waitFor();
-    expect(submitted,'guest feedback did not reach the API');
+    expect(submittedIdea,'guest feedback did not reach the API');
     await page.keyboard.press('Escape');
-  }finally{await page.unroute(api);}
+  }finally{/* route stays installed for the page lifetime */}
 }
 
 async function assertTikTokTool(page) {
@@ -131,7 +123,9 @@ async function assertFitnessPoints(page) {
 async function assertFitness(page) {
   await page.goto(base + '/fitness');
   await page.getByText('Circuito de ejemplo').waitFor();
-  expect(await page.locator('.globalSitePrimary a[href="/fitness"]').isVisible(), 'fitness missing from desktop navigation');
+  await page.locator('.globalSiteMenu summary').click();
+  expect(await page.locator('.globalSiteMenuPanel a[href="/fitness"]').isVisible(), 'fitness missing from the grouped navigation menu');
+  await page.keyboard.press('Escape');
   const file = page.getByLabel('Importar GPX');
   await file.setInputFiles({name:'bad.gpx', mimeType:'application/gpx+xml', buffer:Buffer.from('<xml/>')});
   await page.locator('#territorio [role="status"]').filter({hasText:'El archivo debe ser un GPX válido.'}).waitFor();
@@ -551,6 +545,15 @@ const browser=await chromium.launch({headless:true});
 try{
   const desktop=await browser.newContext({viewport:{width:1440,height:1000}});
   const page=await desktop.newPage();
+  /* Stub the community board before the first navigation: an earlier hover
+     would otherwise cache the real unavailable response for this page. */
+  await page.route('**/api/home/ideas',async route=>{
+    if(route.request().method()==='POST'){
+      submittedIdea=route.request().postDataJSON().message==='Un conversor gratuito para calendarios.';
+      return route.fulfill({json:{status:'sent'}});
+    }
+    return route.fulfill({json:{messages:[{id:'preview',body:'Una idea pública de ejemplo.'}]}});
+  });
   let response=await page.goto(`${base}/`,{waitUntil:'networkidle'});
   await declineAnalytics(page);
   expect(response?.status()===200,`home returned ${response?.status()}`);
@@ -562,9 +565,11 @@ try{
   expect(await page.locator('[data-home-directory] a[href="/explorar"]').count()===1,'public directory link missing');
   await assertGlobalNavigation(page,'/');
   const compactHome=page.locator('[data-compact-home]');
-  await compactHome.getByRole('heading',{level:1,name:'Explora. Calcula. Estudia. Crece.'}).waitFor();
-  expect(await compactHome.locator('#herramientas-estudio a').count()===7,'compact home must expose all seven business categories');
-  expect(await compactHome.locator('#herramientas-estudio a[href="/fitness"]').isVisible(),'home fitness shortcut missing');
+  await compactHome.getByRole('heading',{level:1,name:'Herramientas gratis, astrología y regalos digitales.'}).waitFor();
+  expect(await compactHome.getByRole('button',{name:/Buscar una herramienta/i}).count()>=2,'home command palette trigger is not exposed in the first viewport');
+  expect(await compactHome.locator('#herramientas-estudio nav[aria-label="Explorar CitaFuego"] a').count()===5,'home must expose exactly five concrete tool shortcuts');
+  expect(await compactHome.locator('#herramientas-estudio nav[aria-label="Explorar CitaFuego"] a[href="/tools/pdf"]').isVisible(),'home PDF shortcut missing');
+  expect(await compactHome.locator('#herramientas-estudio a[href="/fitness"]').count()===0,'fitness must not re-enter the homepage shortcuts');
   expect(await compactHome.locator('[data-flame-studio], [data-flame-customizer]').count()===0,'the full studio is still mounted on the homepage');
   expect(await page.locator('.globalSiteBrandMascot').evaluate(mark=>getComputedStyle(mark).backgroundImage.includes('/images/fuego/mascot.webp')),'the fire dragon logo is missing');
   expect(await page.locator('link[rel="icon"][href="/fuego-icon-32.png"]').count()===1,'the browser tab has the wrong icon');
@@ -737,13 +742,13 @@ try{
   expect(await page.getByRole('heading', { name: '和朋友一起制作数字礼物' }).isVisible(), 'Chinese gifts page did not render');
   await page.goto(base + '/');
   await language.locator('summary[aria-label="语言 · 简体中文"]').waitFor();
-  expect(await page.locator('#herramientas-estudio').getByRole('link', { name: '数字礼物', exact: true }).isVisible(), 'Chinese preference did not persist');
+  expect(await page.locator('#herramientas-estudio nav[aria-label="Explorar CitaFuego"] a[href="/gifts/canvas"]').isVisible(), 'Chinese preference did not persist');
   await language.locator('summary').click();
   await page.keyboard.press('Escape');
   expect(!(await language.getByRole('button', { name: 'Español' }).isVisible()), 'Escape did not close the language menu');
   await language.locator('summary').click();
   await language.getByRole('button', { name: 'Español' }).click();
-  await page.locator('#herramientas-estudio').getByRole('link', { name: 'Regalos digitales', exact: true }).waitFor();
+  await page.locator('#herramientas-estudio nav[aria-label="Explorar CitaFuego"] a[href="/gifts/canvas"]').waitFor();
   await assertServiceRail(page);
   await assertAstro(page);
   await assertTraditionalTools(page);
@@ -786,7 +791,7 @@ try{
   const mobileLanguage = mobilePage.locator('.globalSiteLanguage');
   await mobileLanguage.locator('summary').tap();
   await mobileLanguage.getByRole('button', { name: 'English' }).tap();
-  await mobilePage.locator('#herramientas-estudio').getByRole('link', { name: 'Digital gifts', exact: true }).waitFor();
+  await mobilePage.locator('#herramientas-estudio nav[aria-label="Explorar CitaFuego"] a[href="/gifts/canvas"]').waitFor();
   await mobilePage.goto(base+'/experiencias',{waitUntil:'domcontentloaded'});
   await mobilePage.getByRole('heading', { name: 'Digital products and astrology', exact: true }).waitFor();
   await mobilePage.locator('#astro-destacados a[href="/astro/horoscopo-2027"]').waitFor();

@@ -21,9 +21,12 @@ test('directory profile stylesheet is route-scoped instead of paid on every page
 
 test('site shell centralizes sticky offsets with reusable navigation height',()=>{
   const css=read('src/app/site-shell.css');
-  assert.match(css,/--cf-site-nav-height:64px/);
+  assert.match(css,/--cf-site-nav-height:var\(--token-nav-height\)/);
   assert.match(css,/top:var\(--cf-site-nav-height\)!important/);
-  assert.match(css,/@media\(max-width:620px\).*--cf-site-nav-height:58px/s);
+  assert.match(css,/@media\(max-width:620px\).*--cf-site-nav-height:var\(--token-nav-height-compact\)/s);
+  const tokens=read('src/app/design-tokens.css');
+  assert.match(tokens,/--token-nav-height: *64px/);
+  assert.match(tokens,/--token-nav-height-compact: *58px/);
 });
 
 test('directory profile prioritizes safety and keeps external contact closed',()=>{
