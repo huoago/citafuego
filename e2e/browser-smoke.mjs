@@ -18,9 +18,19 @@ async function assertHomeInteractions(page) {
   expect(await mascots.count()===6,'home must expose six individual mascot hotspots');
   for (const [index,href] of ['/tools','/shop','/ai','/tools/pdf','/gifts','/astro'].entries()) {
     const group=mascots.nth(index);
-    await group.locator('button').hover();
+    await group.locator('button[aria-expanded]').hover();
     const target=group.locator(`a[href="${href}"]`);
     await target.waitFor();
+    const selected = group.locator('[data-mascot-actor]');
+    const card = group.locator('div[id^="mascot-preview"]');
+    await page.waitForFunction(({name}) => {
+      const group = document.querySelector('[data-mascot="' + name + '"]');
+      const figure = group?.querySelector('[data-mascot-actor]');
+      const card = group?.querySelector('div[id^="mascot-preview"]');
+      return figure && card && card.getBoundingClientRect().left > figure.getBoundingClientRect().right;
+    }, { name: await group.getAttribute('data-mascot') });
+    expect(await selected.isVisible() && await card.isVisible(), 'selected mascot and preview card must share the stage');
+    expect(await mascots.nth((index + 1) % 6).getAttribute('data-highlight') === 'false', 'other mascots must be out of the spotlight');
     await target.hover();
     expect(await target.isVisible(),'mascot preview must stay open under the pointer');
     await page.keyboard.press('Escape');
