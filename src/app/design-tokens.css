@@ -1,0 +1,48 @@
+/* Single source of truth for the shared design vocabulary.
+   Outcome of review phase B: replace the five competing palettes with one
+   semantic token layer. Existing --bg/--cf-* names stay as aliases so the
+   260 routes migrate without a visual cutover. */
+:root {
+  /* Brand */
+  --token-brand: #ff553d;
+  --token-brand-strong: #e93867;
+  --token-brand-soft: #ff7a4f;
+  --token-gold: #ffbd66;
+  --token-success: #65d69b;
+  --token-danger: #ff7373;
+
+  /* Light surfaces (public site shell) */
+  --token-light-bg: #fff;
+  --token-light-surface: #f4f5f7;
+  --token-light-border: #e5e8ec;
+  --token-light-text: #181c24;
+  --token-light-muted: #6b7280;
+
+  /* Dark surfaces (18+ app surfaces that remain on this domain) */
+  --token-dark-bg: #100909;
+  --token-dark-surface: #181010;
+  --token-dark-surface-raised: #211515;
+  --token-dark-border: rgba(255, 255, 255, .09);
+  --token-dark-text: #fff7f2;
+  --token-dark-muted: #bdaead;
+
+  /* Focus and interaction */
+  --token-focus: #d92f5b;
+  --token-control-border: #d5dce5;
+  --token-control-text: #1f2937;
+
+  /* Shape */
+  --token-radius-control: 12px;
+  --token-radius-card: 18px;
+  --token-radius-panel: 24px;
+  --token-radius-pill: 999px;
+
+  /* Site chrome */
+  --token-nav-height: 64px;
+  --token-nav-height-compact: 58px;
+
+  /* Type */
+  --token-font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --token-font-serif: 'Cormorant Garamond Variable', Georgia, serif;
+  --token-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
