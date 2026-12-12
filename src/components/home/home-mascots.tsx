@@ -41,7 +41,7 @@ export function HomeMascots(){
           <p><SiteText copy={mascot.detail}/></p>
           <Link href={localizedSitePath(mascot.href,language)} prefetch={false}><SiteText copy={openCopy}/> <span aria-hidden="true">↗</span></Link>
         </div>
-      </div></div>;
+      </div>;
     })}
   </div></div>;
 }
