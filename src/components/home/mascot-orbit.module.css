@@ -1,6 +1,10 @@
 .scene {
   --character: clamp(98px, 14vw, 208px);
   --focus-y: 44;
+  --beat: 7.2s;
+  --hand-x: calc(var(--character) * .17);
+  --hand-y: calc(var(--character) * .29333);
+  --arc-height: clamp(52px, 17cqh, 112px);
   position: relative;
   container-type: size;
   width: min(1420px, 100%);
@@ -33,6 +37,7 @@
   --y: var(--desktop-y);
   --dx: var(--desktop-dx);
   --dy: var(--desktop-dy);
+  --heading: var(--desktop-heading);
 }
 
 .actor, .flight, .hitArea {
@@ -64,7 +69,7 @@
   width: 100%;
   height: 100%;
   transform-origin: 50% 80%;
-  animation: play 7.2s var(--phase) infinite both;
+  animation: play var(--beat) var(--phase) infinite both;
 }
 
 .puppet img {
@@ -90,17 +95,48 @@
 }
 
 .prop svg { width: 61%; height: 61%; }
-.held { bottom: 24%; left: 56%; transform: rotate(13deg); animation: grip 7.2s var(--phase) infinite both; }
+.held {
+  left: calc(50% + var(--hand-x));
+  top: calc(54% + var(--hand-y));
+  translate: -50% -50%;
+  rotate: 12deg;
+  animation: grip var(--beat) var(--phase) infinite both;
+}
 
 .flight {
   width: 0;
   height: 0;
   z-index: 1;
   pointer-events: none;
-  animation: toss 7.2s var(--phase) infinite both;
+  translate: var(--hand-x) var(--hand-y);
+  animation: toss var(--beat) linear var(--phase) infinite both;
 }
 
-.flight .prop { translate: -50% -50%; }
+.arc {
+  opacity: 1;
+  animation: arc var(--beat) linear var(--phase) infinite both;
+  transition: opacity .38s ease;
+}
+
+.flight .prop {
+  translate: -50% -50%;
+  animation: spin var(--beat) linear var(--phase) infinite both;
+}
+
+.actor::after {
+  position: absolute;
+  left: calc(50% + var(--hand-x));
+  top: calc(54% + var(--hand-y));
+  width: clamp(22px, 4cqw, 60px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 18px var(--accent);
+  opacity: 0;
+  animation: catch-light var(--beat) var(--phase) infinite both;
+  content: '';
+}
 
 .trail {
   position: absolute;
@@ -108,21 +144,19 @@
   width: clamp(28px, 8cqw, 106px);
   height: 3px;
   transform-origin: right center;
-  rotate: var(--twist);
+  transform: scaleX(var(--heading));
   border-radius: 100%;
   background: linear-gradient(90deg, transparent, var(--accent));
   box-shadow: 0 0 12px var(--accent);
 }
 
-.scene[data-active=true] [data-highlight=false] :is(.actor, .flight) { opacity: .34; }
+.scene[data-active=true] [data-highlight=false] :is(.actor, .arc) { opacity: .34; }
 .scene [data-highlight=true] .actor {
   z-index: 4;
   transform: translate(calc((var(--focus-x) - var(--x)) * 1cqw), calc((var(--focus-y) - var(--y)) * 1cqh)) scale(1.23);
 }
 .scene [data-highlight=true] .aura { opacity: 1; transform: scale(1.42); }
-.scene [data-highlight=true] .puppet { animation-name: featured; }
-.scene [data-highlight=true] .held { animation: none; }
-.scene [data-highlight=true] .flight { visibility: hidden; }
+
 
 .hitArea {
   z-index: 3;
@@ -279,34 +313,48 @@
 }
 
 .controls > button { pointer-events: auto; }
-.scene[data-running=false] :is(.puppet,.held,.flight) { animation-play-state: paused; }
+.scene[data-running=false] :is(.puppet,.held,.flight,.arc,.flight .prop),
+.scene[data-running=false] .actor::after { animation-play-state: paused; }
 
+/* Partners are half a cycle apart: an arrival at 47% meets the partner's catch at 97%. */
 @keyframes play {
-  0%, 24%, 44%, 100% { transform: translateY(0) rotate(0deg); }
-  15% { transform: translateY(3%) rotate(var(--twist)) scale(.97,1.03); }
-  28%, 34% { transform: translateY(-8%) rotate(var(--twist)) scale(1.035,.98); }
-  57%, 93% { transform: translateY(-3%) rotate(var(--twist)); }
-  77% { transform: translateY(-9%) rotate(var(--twist)) scale(1.02,1.035); }
-  83% { transform: translateY(1%) scale(1.03,.97); }
-}
-
-@keyframes featured {
-  0%, 100% { transform: translateY(1%); }
-  50% { transform: translateY(-4%); }
+  0% { transform: translateY(2%) scale(1.025,.975); }
+  10%, 30%, 50%, 97% { transform: translateY(0) rotate(0deg) scale(1); }
+  22% { transform: translateY(2%) rotate(var(--twist)) scale(1.02,.98); }
+  38% { transform: translateY(-5%) rotate(var(--twist)) scale(.99,1.015); }
+  72% { transform: translateY(-4%) rotate(calc(var(--twist) * -.45)) scale(1); }
+  100% { transform: translateY(2%) scale(1.025,.975); }
 }
 
 @keyframes grip {
-  0%, 25%, 54%, 100% { opacity: 1; }
-  27%, 49% { opacity: 0; }
+  0%, 29.5%, 65%, 100% { opacity: 1; }
+  30%, 57% { opacity: 0; }
 }
 
 @keyframes toss {
-  0%, 25% { opacity: 0; transform: translate(3cqw, 3cqh) rotate(12deg) scale(.85); }
-  28% { opacity: 1; transform: translate(3cqw, 0) rotate(12deg) scale(.95); }
-  34% { opacity: 1; transform: translate(calc(var(--dx) * .35cqw), calc(var(--dy) * .3cqh - 19cqh)) rotate(70deg) scale(1.2); }
-  40% { opacity: 1; transform: translate(calc(var(--dx) * .67cqw), calc(var(--dy) * .6cqh - 22cqh)) rotate(125deg) scale(1.08); }
-  45% { opacity: 1; transform: translate(calc(var(--dx) * .89cqw), calc(var(--dy) * .9cqh - 12cqh)) rotate(176deg) scale(.94); }
-  49%, 100% { opacity: 0; transform: translate(calc(var(--dx) * 1cqw), calc(var(--dy) * 1cqh)) rotate(215deg) scale(.6); }
+  0%, 29.5% { opacity: 0; transform: translate(0, 0); }
+  30% { opacity: 1; transform: translate(0, 0); }
+  47% { opacity: 1; transform: translate(calc(var(--dx) * 1cqw), calc(var(--dy) * 1cqh)); }
+  48%, 100% { opacity: 0; transform: translate(calc(var(--dx) * 1cqw), calc(var(--dy) * 1cqh)); }
+}
+
+@keyframes arc {
+  0%, 30% { transform: translateY(0); animation-timing-function: cubic-bezier(.28,.55,.6,1); }
+  38.5% { transform: translateY(calc(-1 * var(--arc-height))); animation-timing-function: cubic-bezier(.4,0,.72,.45); }
+  47%, 100% { transform: translateY(0); }
+}
+
+@keyframes spin {
+  0%, 30% { transform: rotate(12deg) scale(1); }
+  38.5% { transform: rotate(calc(12deg + var(--spin) / 2)) scale(1.12); }
+  47%, 100% { transform: rotate(calc(12deg + var(--spin))) scale(1); }
+}
+
+@keyframes catch-light {
+  0% { opacity: .6; transform: scale(.9); }
+  5%, 96% { opacity: 0; transform: scale(1.7); }
+  97% { opacity: .72; transform: scale(.64); }
+  100% { opacity: .6; transform: scale(.9); }
 }
 
 @keyframes panel-in {
@@ -337,6 +385,7 @@
     --y: var(--mobile-y);
     --dx: var(--mobile-dx);
     --dy: var(--mobile-dy);
+    --heading: var(--mobile-heading);
   }
 
   .hitArea { width: min(30cqw, var(--character)); }
@@ -351,5 +400,5 @@
 @media (prefers-reduced-motion: reduce) {
   .scene :is(.puppet, .held, .preview, .preview h2, .preview p, .preview > a) { animation: none; }
   .scene :is(.actor, .aura) { transition: none; }
-  .flight, .controls > button { display: none !important; }
+  .flight, .actor::after, .controls > button { display: none !important; }
 }

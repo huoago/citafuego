@@ -23,16 +23,23 @@ const sections = [
   {href:'/tools',icon:'grid',label:copy.tools},
   {href:'/astro',icon:'orbit',label:copy.astro},
   {href:'/shop',icon:'bag',label:copy.products},
-  {href:'/gifts',icon:'gift',label:copy.gifts},
+  {href:'/fitness',icon:'running',label:copy.fitness},
   {href:'/ai',icon:'star',label:copy.ai},
   {href:'/github-projects',icon:'numbers',label:copy.github},
-  {href:'/fitness',icon:'compass',label:copy.fitness},
 ] satisfies {href:string;icon:InterfaceIconName;label:typeof copy.tools}[];
 
 export default function LandingPage(){
   return <main className={styles.page} data-home-page data-liquid-home data-compact-home>
     <section className={styles.hero} aria-labelledby="home-title">
-      <Image className={styles.heroArtwork} src="/images/fuego/cosmic-cliffs.webp" alt="" fill preload unoptimized/>
+      <div className={styles.cosmicBackdrop} aria-hidden="true">
+        <Image className={styles.heroArtwork} src="/images/fuego/cosmic-cliffs.webp" alt="" fill preload unoptimized/>
+        <div className={styles.pillars}>
+          <Image className={styles.heroArtwork} src="/images/fuego/pillars-of-creation.webp" alt="" fill fetchPriority="low" unoptimized/>
+        </div>
+        <div className={styles.protostar}>
+          <Image className={styles.heroArtwork} src="/images/fuego/protostar-l1527.webp" alt="" fill fetchPriority="low" unoptimized/>
+        </div>
+      </div>
       <div className={styles.heroCopy}>
         <h1 id="home-title">Explora. Calcula. Estudia. Crece.</h1>
         <p><SiteText copy={copy.description}/></p>
@@ -42,7 +49,12 @@ export default function LandingPage(){
         </div>
       </div>
       <HomeMascots/>
-      <a className={styles.imageCredit} href="https://esawebb.org/images/weic2205a/">NASA, ESA, CSA, STScI</a>
+      <div className={styles.imageCredit}>
+        <span>NASA, ESA, CSA, STScI</span>
+        <a href="https://esawebb.org/images/weic2205a/">Carina</a>
+        <a href="https://esawebb.org/images/weic2216a/">M16</a>
+        <a href="https://esawebb.org/images/weic2219a/">L1527</a>
+      </div>
     </section>
 
     <div className={styles.content}>

@@ -5,12 +5,14 @@ import {join} from 'node:path';
 
 const read=(path:string)=>readFileSync(join(process.cwd(),path),'utf8');
 
-test('public navigation highlights the catalog, astrology, gifts and tools with directory and support available in the menu',()=>{
+test('public navigation highlights the catalog, astrology, fitness and tools with directory and support available in the menu',()=>{
   const nav=read('src/components/global-site-nav.tsx');
   const accountActions=read('src/components/global-account-actions.tsx');
   const home=read('src/app/page.tsx');
   const controls=read('src/components/public/HomeDirectoryEnhancements.tsx');
-  for (const path of ['/shop', '/astro', '/gifts', '/tools']) assert.ok(nav.includes(path));
+  for (const path of ['/shop', '/astro', '/fitness', '/tools']) assert.ok(nav.includes(path));
+  assert.ok(!nav.includes("href:'/gifts'"));
+  assert.match(read('src/app/shop/page.tsx'), /id="regalos"/);
   assert.match(accountActions,/Explorar/);
   assert.match(accountActions,/Seguridad/);
   assert.match(accountActions,/Ayuda/);

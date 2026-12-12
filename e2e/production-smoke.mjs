@@ -97,7 +97,9 @@ for(const path of publicChecks){
       requireMarker(body,path,'data-home-studio-tour');
       requireMarker(body,path,'/fuego-icon-32.png');
       requireMarker(body,path,'data-mascot-orbit');
-      requireMarker(body,path,'/images/fuego/cosmic-cliffs.webp');
+      for (const image of ['cosmic-cliffs', 'pillars-of-creation', 'protostar-l1527']) {
+        requireMarker(body,path,'/images/fuego/' + image + '.webp');
+      }
       requireMarker(body,path,'data-home-directory');
       if(body.includes('data-preview-profile'))throw new Error('home contains illustrative profiles');
     }

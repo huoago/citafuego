@@ -14,21 +14,44 @@
   color: white;
 }
 
+.cosmicBackdrop, .pillars, .protostar {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
 .heroArtwork {
   object-fit: cover;
   object-position: center 58%;
-  animation: cosmic-drift 21s ease-in-out infinite alternate;
+  animation: cosmic-drift 26s ease-in-out infinite alternate;
 }
 
-.hero:has([data-running=false]) .heroArtwork { animation-play-state: paused; }
+.pillars, .protostar { opacity: 0; }
+.pillars { animation: cosmic-pillars 48s ease-in-out infinite; }
+.pillars .heroArtwork { object-position: center 48%; animation-direction: alternate-reverse; }
+.protostar { animation: cosmic-protostar 48s ease-in-out infinite; }
+.protostar .heroArtwork { object-position: center 49%; animation-delay: -9s; }
+
+.hero:has([data-running=false]) :is(.heroArtwork, .pillars, .protostar) { animation-play-state: paused; }
 
 @keyframes cosmic-drift {
-  from { transform: scale(1.025) translate(-.4%, -.3%); }
-  to { transform: scale(1.095) translate(.9%, .65%); }
+  from { transform: scale(1.035) translate(-.8%, -.45%); }
+  to { transform: scale(1.14) translate(1.4%, .9%); }
+}
+
+@keyframes cosmic-pillars {
+  0%, 18%, 82%, 100% { opacity: 0; }
+  30%, 68% { opacity: 1; }
+}
+
+@keyframes cosmic-protostar {
+  0%, 49%, 100% { opacity: 0; }
+  62%, 86% { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .heroArtwork { animation: none; }
+  .heroArtwork, .pillars, .protostar { animation: none; }
+  .pillars, .protostar { display: none; }
 }
 
 .hero::after {
@@ -107,11 +130,11 @@
   align-items: center;
   color: #edf0fa;
   font-size: .62rem;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  gap: 7px;
 }
 
-.imageCredit:hover { color: #fff; }
+.imageCredit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.imageCredit a:hover { color: #fff; }
 
 .heroActions svg,.directoryLink svg { width: 15px; height: 15px; }
 
@@ -144,7 +167,7 @@
   text-decoration: none;
 }
 
-.shortcuts a[href='/fitness'] { grid-column: 1 / -1; background: #eef5e8; border-color: #d4e1ce; }
+.shortcuts a[href='/fitness'] { background: #eef5e8; border-color: #d4e1ce; }
 .shortcuts a[href='/fitness'] i { background: #dcecd1; color: #345939; }
 .shortcuts a:hover,.shortcuts a:focus-visible { border-color: #d39779; background: #fff8f4; color: #58321e; }
 .shortcuts a > svg { width: 13px; height: 13px; margin-left: auto; color: #626675; }

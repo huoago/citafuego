@@ -16,7 +16,7 @@ const giftTiles = ['Amigo Secreto', 'Calendario', 'Tarjetas', 'Cumpleaños'];
 async function assertHomeInteractions(page) {
   const mascots=page.locator('[data-mascot]');
   expect(await mascots.count()===6,'home must expose six individual mascot hotspots');
-  for (const [index,href] of ['/tools','/shop','/ai','/tools/pdf','/gifts','/astro'].entries()) {
+  for (const [index,href] of ['/tools','/shop','/ai','/tools/pdf','/fitness','/astro'].entries()) {
     const group=mascots.nth(index);
     await group.locator('button[aria-expanded]').hover();
     const target=group.locator(`a[href="${href}"]`);
@@ -563,12 +563,14 @@ try{
   await assertGlobalNavigation(page,'/');
   const compactHome=page.locator('[data-compact-home]');
   await compactHome.getByRole('heading',{level:1,name:'Explora. Calcula. Estudia. Crece.'}).waitFor();
-  expect(await compactHome.locator('#herramientas-estudio a').count()===7,'compact home must expose all seven business categories');
+  expect(await compactHome.locator('#herramientas-estudio a').count()===6,'compact home must expose six categories after merging gifts into digital products');
   expect(await compactHome.locator('#herramientas-estudio a[href="/fitness"]').isVisible(),'home fitness shortcut missing');
   expect(await compactHome.locator('[data-flame-studio], [data-flame-customizer]').count()===0,'the full studio is still mounted on the homepage');
   expect(await page.locator('.globalSiteBrandMascot').evaluate(mark=>getComputedStyle(mark).backgroundImage.includes('/images/fuego/mascot.webp')),'the fire dragon logo is missing');
   expect(await page.locator('link[rel="icon"][href="/fuego-icon-32.png"]').count()===1,'the browser tab has the wrong icon');
-  await compactHome.locator('img[src="/images/fuego/cosmic-cliffs.webp"]').waitFor();
+  for (const image of ['cosmic-cliffs', 'pillars-of-creation', 'protostar-l1527']) {
+    await compactHome.locator('img[src="/images/fuego/' + image + '.webp"]').waitFor();
+  }
   await assertHomeInteractions(page);
   await compactHome.getByRole('link',{name:'Ver recorrido 3D'}).click();
   await page.waitForURL('**/#recorrido');
@@ -599,6 +601,11 @@ try{
   const portrait=custom.locator('[data-fuego="cereza"] img[src="/images/fuego/cereza.webp"]');
   await portrait.waitFor({state:'visible'});
   expect(await portrait.evaluate(img=>img.getBoundingClientRect().width>40),'the matching fire dragon portrait is collapsed');
+  await page.goto(base+'/shop',{waitUntil:'domcontentloaded'});
+  const shopGifts = page.locator('#regalos');
+  await shopGifts.getByRole('heading',{name:'Regalos digitales',exact:true}).waitFor();
+  expect(await shopGifts.getByRole('link',{name:'Crear un regalo'}).getAttribute('href')==='/gifts/crear','the merged catalog must open the gift builder');
+  await assertGiftTiles(page, 4);
   await page.goto(base+'/gifts',{waitUntil:'domcontentloaded'});
   await assertGiftTiles(page, 4);
   await page.goto(base+'/marca',{waitUntil:'domcontentloaded'});
@@ -786,7 +793,7 @@ try{
   const mobileLanguage = mobilePage.locator('.globalSiteLanguage');
   await mobileLanguage.locator('summary').tap();
   await mobileLanguage.getByRole('button', { name: 'English' }).tap();
-  await mobilePage.locator('#herramientas-estudio').getByRole('link', { name: 'Digital gifts', exact: true }).waitFor();
+  await mobilePage.locator('#herramientas-estudio').getByRole('link', { name: 'Digital products', exact: true }).waitFor();
   await mobilePage.goto(base+'/experiencias',{waitUntil:'domcontentloaded'});
   await mobilePage.getByRole('heading', { name: 'Digital products and astrology', exact: true }).waitFor();
   await mobilePage.locator('#astro-destacados a[href="/astro/horoscopo-2027"]').waitFor();
