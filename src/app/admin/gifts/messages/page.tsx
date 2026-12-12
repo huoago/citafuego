@@ -8,7 +8,7 @@ import { privateMetadata } from '@/lib/seo';
 export const dynamic='force-dynamic';
 export const metadata: Metadata={...privateMetadata,title:'Mensajes de contacto — Administración'};
 
-type Message={id:string;name:string|null;email:string|null;subject:string|null;body:string|null;status:string;created_at:string};
+type Message={id:string;name:string|null;email:string|null;subject:string|null;body:string|null;status:string;created_at:string;home_idea?:boolean;home_idea_public?:boolean};
 
 export default async function GiftsMessagesAdmin(){
   const auth=await requireAdmin(['super_admin','support']);
@@ -32,6 +32,18 @@ export default async function GiftsMessagesAdmin(){
     revalidatePath('/admin/gifts/messages');
   }
 
+  async function publishIdea(formData:FormData){
+    'use server';
+    const auth2=await requireAdmin(['super_admin','support']);
+    if(!auth2)throw new Error('forbidden');
+    const sb=await createClient();
+    const {data,error}=await sb.rpc('admin_publish_home_idea',{
+      p_id:String(formData.get('id')??''),p_visible:formData.get('visible')==='true',
+    });
+    if(error||data!==true)throw new Error('idea_review_failed');
+    revalidatePath('/admin/gifts/messages');
+  }
+
   return <main className="adminPage">
     <div className="pageHeader"><p className="eyebrow">Administración</p><h1>Mensajes de contacto</h1></div>
     {!mailConfigured()?<div className="adminNotice danger">El envío de correo no está configurado (falta RESEND_API_KEY en Vercel). Los mensajes se reciben, pero no se puede responder por correo.</div>:null}
@@ -46,8 +58,12 @@ export default async function GiftsMessagesAdmin(){
             <summary>{m.body.slice(0, 160)}…</summary>
             <p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{m.body}</p>
           </details> : m.body}</td>
-          <td><span className="adminBadge">{m.status}</span></td>
-          <td>{m.email?<details><summary className="adminButton">Responder</summary>
+          <td><span className="adminBadge">{m.home_idea ? m.home_idea_public ? 'Publicada' : 'Pendiente de revisión' : m.status}</span></td>
+          <td>{m.home_idea?<form action={publishIdea}>
+            <input type="hidden" name="id" value={m.id}/>
+            <input type="hidden" name="visible" value={String(!m.home_idea_public)}/>
+            <button className="adminButton">{m.home_idea_public?'Quitar del tablón':'Publicar idea'}</button>
+          </form>:m.email?<details><summary className="adminButton">Responder</summary>
             <form action={reply} className="adminPanel">
               <input type="hidden" name="id" value={m.id}/>
               <input type="hidden" name="to" value={m.email}/>

@@ -4,6 +4,8 @@ import type {Metadata} from 'next';
 import {InterfaceIcon,type InterfaceIconName} from '@/components/interface/icon';
 import {HomeDirectoryEnhancements} from '@/components/public/HomeDirectoryEnhancements';
 import {HomeStudioAtmosphere,HomeStudioTour} from '@/components/robot-studio/home-studio-tour';
+import { HomeMascots } from '@/components/home/home-mascots';
+import { HomeQuickSearch } from '@/components/home/home-quick-search';
 import {SiteText} from '@/components/site-language';
 import {compactHomeCopy as copy} from '@/lib/home-feature-copy';
 import {publicMetadata} from '@/lib/seo';
@@ -31,6 +33,7 @@ export default function LandingPage(){
   return <main className={styles.page} data-home-page data-liquid-home data-compact-home>
     <section className={styles.hero} aria-labelledby="home-title">
       <HomeStudioAtmosphere><Image className={styles.heroArtwork} src="/images/fuego/studio.webp" alt="" fill preload unoptimized/></HomeStudioAtmosphere>
+      <HomeMascots/>
       <div className={styles.heroCopy}>
         <h1 id="home-title">Explora. Calcula. Estudia. Crece.</h1>
         <p><SiteText copy={copy.description}/></p>
@@ -42,6 +45,7 @@ export default function LandingPage(){
     </section>
 
     <div className={styles.content}>
+      <HomeQuickSearch/>
       <nav id="herramientas-estudio" className={styles.shortcuts} aria-label="Explorar CitaFuego">
         {sections.map(({href,icon,label})=><Link key={href} href={href} prefetch={false}>
           <i><InterfaceIcon name={icon}/></i><strong><SiteText copy={label}/></strong><InterfaceIcon name="right"/>
