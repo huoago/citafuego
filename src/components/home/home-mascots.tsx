@@ -13,7 +13,7 @@ const props: InterfaceIconName[] = ['qr', 'calendar', 'star', 'file', 'gift', 'o
 
 function placement(index: number) {
   return {
-    '--desktop-x': 10 + index * 16,
+    '--desktop-x': 12 + index * 15.2,
     '--mobile-x': 18 + (index % 3) * 32,
     '--desktop-y': index % 2 === 0 ? 61 : 66,
     '--mobile-y': index < 3 ? 30 : 72,

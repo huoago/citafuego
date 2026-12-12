@@ -1,6 +1,5 @@
 .scene {
   --character: clamp(98px, 14vw, 208px);
-  --focus-x: 28;
   --focus-y: 44;
   position: relative;
   container-type: size;
@@ -30,6 +29,7 @@
 
 .scene [data-mascot] {
   --x: var(--desktop-x);
+  --focus-x: min(25, calc(var(--x) - 2));
   --y: var(--desktop-y);
   --dx: var(--desktop-dx);
   --dy: var(--desktop-dy);
@@ -175,7 +175,7 @@
   position: absolute;
   z-index: 5;
   top: calc(var(--focus-y) * 1%);
-  left: 43%;
+  left: calc((var(--focus-x) + 15) * 1%);
   width: min(46%, 480px);
   translate: 0 -50%;
   padding: clamp(14px, 2.5vw, 34px);
@@ -327,13 +327,13 @@
 @media (max-width: 740px) {
   .scene {
     --character: clamp(84px, 25vw, 132px);
-    --focus-x: 19;
     --focus-y: 49;
     height: clamp(300px, 84vw, 420px);
   }
 
   .scene [data-mascot] {
     --x: var(--mobile-x);
+    --focus-x: 16;
     --y: var(--mobile-y);
     --dx: var(--mobile-dx);
     --dy: var(--mobile-dy);

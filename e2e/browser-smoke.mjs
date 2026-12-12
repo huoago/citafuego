@@ -27,7 +27,12 @@ async function assertHomeInteractions(page) {
       const group = document.querySelector('[data-mascot="' + name + '"]');
       const figure = group?.querySelector('[data-mascot-actor]');
       const card = group?.querySelector('div[id^="mascot-preview"]');
-      return figure && card && card.getBoundingClientRect().left > figure.getBoundingClientRect().right;
+      const trigger = group?.querySelector('button[aria-expanded]');
+      if (!(figure && card && trigger)) return false;
+      const actor = figure.getBoundingClientRect();
+      const origin = trigger.getBoundingClientRect();
+      return card.getBoundingClientRect().left > actor.right
+        && actor.x + actor.width / 2 < origin.x + origin.width / 2 - 4;
     }, { name: await group.getAttribute('data-mascot') });
     expect(await selected.isVisible() && await card.isVisible(), 'selected mascot and preview card must share the stage');
     expect(await mascots.nth((index + 1) % 6).getAttribute('data-highlight') === 'false', 'other mascots must be out of the spotlight');
