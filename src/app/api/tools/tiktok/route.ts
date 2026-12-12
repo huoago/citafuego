@@ -11,7 +11,13 @@ function fail(error:string,status:number) {
 
 export async function POST(request:Request) {
   const origin=request.headers.get('origin');
-  if(origin&&origin!==new URL(request.url).origin) return fail('invalid',403);
+  if(request.headers.get('sec-fetch-site')==='cross-site') return fail('invalid',403);
+  if(origin) {
+    try {
+      const originHost=new URL(origin).host;
+      if(originHost!==request.headers.get('host')&&originHost!==new URL(request.url).host) return fail('invalid',403);
+    }catch{return fail('invalid',403);}
+  }
   if(!request.headers.get('content-type')?.startsWith('application/json')) return fail('invalid',400);
   let payload:unknown;
   try {

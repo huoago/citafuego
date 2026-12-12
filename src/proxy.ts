@@ -18,6 +18,11 @@ export async function proxy(request:NextRequest){
     return NextResponse.redirect(url,308);
   }
 
+  // This tool is stateless and never reads or refreshes an account session.
+  if (request.nextUrl.pathname==='/api/tools/tiktok'||request.nextUrl.pathname==='/api/tools/tiktok/download') {
+    return NextResponse.next();
+  }
+
   const inviteMatch=request.nextUrl.pathname.match(/^\/invite\/([A-Za-z0-9]{10})$/);
   if(inviteMatch){
     const code=inviteMatch[1].toUpperCase();
