@@ -18,9 +18,24 @@ async function assertHomeInteractions(page) {
   expect(await mascots.count()===6,'home must expose six individual mascot hotspots');
   for (const [index,href] of ['/tools','/shop','/ai','/tools/pdf','/gifts','/astro'].entries()) {
     const group=mascots.nth(index);
-    await group.locator('button').hover();
+    await group.locator('button[aria-expanded]').hover();
     const target=group.locator(`a[href="${href}"]`);
     await target.waitFor();
+    const selected = group.locator('[data-mascot-actor]');
+    const card = group.locator('div[id^="mascot-preview"]');
+    await page.waitForFunction(({name}) => {
+      const group = document.querySelector('[data-mascot="' + name + '"]');
+      const figure = group?.querySelector('[data-mascot-actor]');
+      const card = group?.querySelector('div[id^="mascot-preview"]');
+      const trigger = group?.querySelector('button[aria-expanded]');
+      if (!(figure && card && trigger)) return false;
+      const actor = figure.getBoundingClientRect();
+      const origin = trigger.getBoundingClientRect();
+      return card.getBoundingClientRect().left > actor.right
+        && actor.x + actor.width / 2 < origin.x + origin.width / 2 - 4;
+    }, { name: await group.getAttribute('data-mascot') });
+    expect(await selected.isVisible() && await card.isVisible(), 'selected mascot and preview card must share the stage');
+    expect(await mascots.nth((index + 1) % 6).getAttribute('data-highlight') === 'false', 'other mascots must be out of the spotlight');
     await target.hover();
     expect(await target.isVisible(),'mascot preview must stay open under the pointer');
     await page.keyboard.press('Escape');
@@ -553,7 +568,7 @@ try{
   expect(await compactHome.locator('[data-flame-studio], [data-flame-customizer]').count()===0,'the full studio is still mounted on the homepage');
   expect(await page.locator('.globalSiteBrandMascot').evaluate(mark=>getComputedStyle(mark).backgroundImage.includes('/images/fuego/mascot.webp')),'the fire dragon logo is missing');
   expect(await page.locator('link[rel="icon"][href="/fuego-icon-32.png"]').count()===1,'the browser tab has the wrong icon');
-  await compactHome.locator('img[src="/images/fuego/studio.webp"]').waitFor();
+  await compactHome.locator('img[src="/images/fuego/cosmic-cliffs.webp"]').waitFor();
   await assertHomeInteractions(page);
   await compactHome.getByRole('link',{name:'Ver recorrido 3D'}).click();
   await page.waitForURL('**/#recorrido');
@@ -752,6 +767,18 @@ try{
   await declineAnalytics(mobilePage);
   await assertGlobalNavigation(mobilePage,'mobile /');
   expect(await mobilePage.locator('.globalSiteBrandMascot').isVisible(),'the mascot is hidden on mobile');
+  const mobileMascots = mobilePage.locator('[data-mascot] button[aria-expanded]');
+  const rowPositions = await mobileMascots.evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect().top));
+  expect(rowPositions[3] - rowPositions[0] >= 90, 'mobile mascots must occupy two rows');
+  for (let index = 0; index < 6; index++) {
+    const trigger = mobileMascots.nth(index);
+    const panel = mobilePage.locator('#' + await trigger.getAttribute('aria-controls'));
+    await trigger.tap();
+    await panel.getByRole('link').waitFor();
+    await panel.getByRole('button', {name:'Cerrar vista previa'}).tap();
+    await panel.waitFor({state:'hidden'});
+  }
+
   await mobilePage.goto(base+'/gifts',{waitUntil:'domcontentloaded'});
   await assertGiftTiles(mobilePage, 2);
   await mobilePage.goto(base+'/',{waitUntil:'domcontentloaded'});

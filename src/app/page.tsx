@@ -3,7 +3,7 @@ import Link from 'next/link';
 import type {Metadata} from 'next';
 import {InterfaceIcon,type InterfaceIconName} from '@/components/interface/icon';
 import {HomeDirectoryEnhancements} from '@/components/public/HomeDirectoryEnhancements';
-import {HomeStudioAtmosphere,HomeStudioTour} from '@/components/robot-studio/home-studio-tour';
+import {HomeStudioTour} from '@/components/robot-studio/home-studio-tour';
 import { HomeMascots } from '@/components/home/home-mascots';
 import { HomeQuickSearch } from '@/components/home/home-quick-search';
 import {SiteText} from '@/components/site-language';
@@ -32,8 +32,7 @@ const sections = [
 export default function LandingPage(){
   return <main className={styles.page} data-home-page data-liquid-home data-compact-home>
     <section className={styles.hero} aria-labelledby="home-title">
-      <HomeStudioAtmosphere><Image className={styles.heroArtwork} src="/images/fuego/studio.webp" alt="" fill preload unoptimized/></HomeStudioAtmosphere>
-      <HomeMascots/>
+      <Image className={styles.heroArtwork} src="/images/fuego/cosmic-cliffs.webp" alt="" fill preload unoptimized/>
       <div className={styles.heroCopy}>
         <h1 id="home-title">Explora. Calcula. Estudia. Crece.</h1>
         <p><SiteText copy={copy.description}/></p>
@@ -42,6 +41,8 @@ export default function LandingPage(){
           <a href="#recorrido" className={styles.secondary}><SiteText copy={copy.studio}/><InterfaceIcon name="right"/></a>
         </div>
       </div>
+      <HomeMascots/>
+      <a className={styles.imageCredit} href="https://esawebb.org/images/weic2205a/">NASA, ESA, CSA, STScI</a>
     </section>
 
     <div className={styles.content}>
