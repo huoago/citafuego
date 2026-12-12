@@ -19,7 +19,7 @@ export async function proxy(request:NextRequest){
   }
 
   // This tool is stateless and never reads or refreshes an account session.
-  if (request.nextUrl.pathname==='/api/tools/tiktok'||request.nextUrl.pathname==='/api/tools/tiktok/download') {
+  if (request.nextUrl.pathname==='/api/tools/tiktok'||request.nextUrl.pathname==='/api/tools/tiktok/download'||request.nextUrl.pathname==='/api/home/ideas') {
     return NextResponse.next();
   }
 

@@ -13,6 +13,47 @@ function expect(value,message){if(!value)throw new Error(message);}
 const publicRoutes=['/','/fitness','/fitness/territorio','/fitness/puntos','/iniciar-sesion','/registro','/community-guidelines','/help','/como-funciona','/explorar','/lima','/lima/miraflores','/guias','/guias/seguridad-en-citas-online','/safety','/seguridad-privacidad','/privacidad','/terminos','/verificacion','/blog-info','/stories-info','/premium-info','/para-ti-info','/random-connect','/match-intelligence'];
 const giftTiles = ['Amigo Secreto', 'Calendario', 'Tarjetas', 'Cumpleaños'];
 
+async function assertHomeInteractions(page) {
+  const mascots=page.locator('[data-mascot]');
+  expect(await mascots.count()===6,'home must expose six individual mascot hotspots');
+  for (const [index,href] of ['/tools','/shop','/ai','/tools/pdf','/gifts','/astro'].entries()) {
+    const group=mascots.nth(index);
+    await group.locator('button').hover();
+    const target=group.locator(`a[href="${href}"]`);
+    await target.waitFor();
+    await target.hover();
+    expect(await target.isVisible(),'mascot preview must stay open under the pointer');
+    await page.keyboard.press('Escape');
+    await target.waitFor({state:'hidden'});
+  }
+  await page.keyboard.press('Control+k');
+  const search=page.getByRole('dialog',{name:'Buscar una herramienta'});
+  await search.getByRole('searchbox').fill('carta astral');
+  await search.locator('a[href="/astro/carta-natal"]').waitFor();
+  await page.keyboard.press('ArrowDown');
+  expect(await search.locator('a[href="/astro/carta-natal"]').evaluate(a=>a===document.activeElement),'quick search cannot select a result by keyboard');
+  await page.keyboard.press('Escape');
+  await search.waitFor({state:'hidden'});
+  const api='**/api/home/ideas';
+  let submitted=false;
+  await page.route(api,async route=>{
+    if(route.request().method()==='POST'){
+      submitted=route.request().postDataJSON().message==='Un conversor gratuito para calendarios.';
+      return route.fulfill({json:{status:'sent'}});
+    }
+    return route.fulfill({json:{messages:[{id:'preview',body:'Una idea pública de ejemplo.'}]}});
+  });
+  try{
+    await page.getByRole('button',{name:/Qué función gratis/}).hover();
+    await page.getByText('Una idea pública de ejemplo.').waitFor();
+    await page.getByLabel('Tu idea').fill('Un conversor gratuito para calendarios.');
+    await page.getByRole('button',{name:'Enviar idea'}).click();
+    await page.getByText(/Recibimos tu idea/).waitFor();
+    expect(submitted,'guest feedback did not reach the API');
+    await page.keyboard.press('Escape');
+  }finally{await page.unroute(api);}
+}
+
 async function assertTikTokTool(page) {
   await page.goto(base+'/tools');
   await page.locator('main a[href="/tools/tiktok"]').first().waitFor();
@@ -513,6 +554,7 @@ try{
   expect(await page.locator('.globalSiteBrandMascot').evaluate(mark=>getComputedStyle(mark).backgroundImage.includes('/images/fuego/mascot.webp')),'the fire dragon logo is missing');
   expect(await page.locator('link[rel="icon"][href="/fuego-icon-32.png"]').count()===1,'the browser tab has the wrong icon');
   await compactHome.locator('img[src="/images/fuego/studio.webp"]').waitFor();
+  await assertHomeInteractions(page);
   await compactHome.getByRole('link',{name:'Ver recorrido 3D'}).click();
   await page.waitForURL('**/#recorrido');
   const tour=compactHome.locator('[data-home-studio-tour]');
