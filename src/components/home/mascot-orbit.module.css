@@ -220,14 +220,14 @@
   place-items: center;
   border: 1px solid #adbce361;
   border-radius: 50%;
-  background: #0b142b;
-  color: #fff;
+  background: #0b142b !important;
+  color: #fff !important;
   box-shadow: none;
   cursor: pointer;
   font: 500 1.25rem/1 system-ui;
 }
 
-.scene .close:hover, .scene .controls > button:hover { background: #28365a; color: white; transform: none; }
+.scene .close:hover, .scene .controls > button:hover { background: #28365a !important; transform: none; }
 .preview h2 {
   margin: 7px 0 5px;
   color: var(--accent);
@@ -279,7 +279,6 @@
 }
 
 .controls > button { pointer-events: auto; }
-.controls > button > span { font-size: .85rem; }
 .scene[data-running=false] :is(.puppet,.held,.flight) { animation-play-state: paused; }
 
 @keyframes play {

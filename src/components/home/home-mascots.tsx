@@ -121,15 +121,15 @@ export function HomeMascots() {
         </div>
         <div className={styles.hitArea}>
           <button ref={node => { buttons.current[index] = node; }} type="button" className={styles.mascotButton}
-          aria-label={mascot.name + ' · ' + mascot.label[language]}
-          aria-expanded={open} aria-controls={id}
-          onPointerEnter={event => { if (event.pointerType === 'mouse') hover(index); }}
-          onFocus={event => { if (event.target.matches(':focus-visible')) { cancelHover(); setSelected(index); } }}
-          onClick={() => {
-            cancelHover();
-            if (open && pinned) close();
-            else { setSelected(index); setPinned(true); }
-          }}>
+            aria-label={mascot.name + ' · ' + mascot.label[language]}
+            aria-expanded={open} aria-controls={id}
+            onPointerEnter={event => { if (event.pointerType === 'mouse') hover(index); }}
+            onFocus={event => { if (event.target.matches(':focus-visible')) { cancelHover(); setSelected(index); } }}
+            onClick={() => {
+              cancelHover();
+              if (open && pinned) close();
+              else { setSelected(index); setPinned(true); }
+            }}>
             <span aria-hidden="true">{mascot.name}</span>
           </button>
         </div>
@@ -153,7 +153,10 @@ export function HomeMascots() {
     <div className={styles.controls}>
       <span>{copy.invite}</span>
       <button type="button" aria-pressed={paused} onClick={() => setPaused(value => !value)} aria-label={paused ? copy.play : copy.pause}>
-        <span aria-hidden="true">{paused ? '▶' : 'Ⅱ'}</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor"
+          strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d={paused ? 'M9 5v14l10-7-10-7Z' : 'M9 5v14m6-14v14'}/>
+        </svg>
       </button>
     </div>
   </div>;
