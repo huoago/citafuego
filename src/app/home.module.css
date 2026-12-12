@@ -28,7 +28,7 @@
 
 .heroCopy {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   width: min(900px, calc(100% - 30px));
   margin: 0 auto;
   padding-top: clamp(25px, 3.4vw, 54px);

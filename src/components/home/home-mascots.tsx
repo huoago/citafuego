@@ -24,7 +24,7 @@ export function HomeMascots(){
     return ()=>window.removeEventListener('keydown',dismiss);
   },[active]);
 
-  return <div className={styles.artSpace}>
+  return <div className={styles.mascotLayer}><div className={styles.artSpace}>
     {mascots.map((mascot,index)=>{
       const open=active===index;
       const id='mascot-preview-'+mascot.name.toLowerCase();
@@ -34,14 +34,14 @@ export function HomeMascots(){
         onPointerLeave={()=>setHovered(value=>value===index?null:value)}
         onFocus={event=>{if(event.target instanceof HTMLElement&&event.target.matches(':focus-visible'))setFocused(index);}}
         onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))setFocused(value=>value===index?null:value);}}>
-        <button type="button" aria-label={mascot.name+' · '+mascot.label[language]} aria-expanded={open} aria-controls={id}
+        <button type="button" className={styles.mascotButton} aria-label={mascot.name+' · '+mascot.label[language]} aria-expanded={open} aria-controls={id}
           onClick={()=>setPinned(value=>value===index?null:index)}><span aria-hidden="true">+</span></button>
         <div className={styles.mascotTip} id={id} hidden={!open}>
           <strong><SiteText copy={mascot.label}/></strong>
           <p><SiteText copy={mascot.detail}/></p>
           <Link href={localizedSitePath(mascot.href,language)} prefetch={false}><SiteText copy={openCopy}/> <span aria-hidden="true">↗</span></Link>
         </div>
-      </div>;
+      </div></div>;
     })}
-  </div>;
+  </div></div>;
 }

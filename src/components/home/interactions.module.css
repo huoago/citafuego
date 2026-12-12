@@ -1,10 +1,11 @@
+.mascotLayer {position:absolute;inset:-2px -9px;container-type:size;pointer-events:none;z-index:2}
 .artSpace {position:absolute;left:50%;top:63%;width:max(100cqw,calc(100cqh * 16 / 9));aspect-ratio:16/9;transform:translate(-50%,-63%);pointer-events:none}
 .hotspot {position:absolute;top:43%;width:14.3%;height:40%;transform:translateX(-50%);pointer-events:auto}
 .hotspot[data-highlight=true] {z-index:2}
-.hotspot>button {position:absolute;inset:0;width:100%;min-height:44px;min-width:44px;padding:0;margin:0;border:1px solid transparent;border-radius:38% 38% 25% 25%;background:transparent!important;color:inherit!important;box-shadow:none!important;cursor:pointer;transition:none!important}
-.hotspot>button:hover {transform:none!important}
-.hotspot>button:focus-visible,.hotspot[data-highlight=true]>button {border-color:currentColor;background:radial-gradient(ellipse at center,transparent 40%,color-mix(in srgb,currentColor 16%,transparent) 100%)!important;box-shadow:0 0 24px color-mix(in srgb,currentColor 30%,transparent)!important}
-.hotspot>button>span {position:absolute;bottom:9%;right:12%;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:#0d1833;border:1px solid currentColor;font:700 16px/1 system-ui;box-shadow:0 2px 6px #0008}
+.hotspot>.mascotButton {position:absolute;inset:0;width:100%;min-height:44px;min-width:44px;padding:0;margin:0;border:1px solid transparent!important;border-radius:38% 38% 25% 25%;background:transparent!important;color:inherit!important;box-shadow:none!important;cursor:pointer;transition:none!important}
+.hotspot>.mascotButton:hover {transform:none!important}
+.hotspot>.mascotButton:focus-visible,.hotspot[data-highlight=true]>.mascotButton {border-color:currentColor!important;background:radial-gradient(ellipse at center,transparent 40%,color-mix(in srgb,currentColor 16%,transparent) 100%)!important;box-shadow:0 0 24px color-mix(in srgb,currentColor 30%,transparent)!important}
+.hotspot>.mascotButton>span {position:absolute;bottom:9%;right:12%;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:#0d1833;border:1px solid currentColor;font:700 16px/1 system-ui;box-shadow:0 2px 6px #0008}
 .mascotTip {position:absolute;top:55%;left:50%;width:clamp(155px,18vw,212px);transform:translateX(-50%);padding:10px 11px;color:#fff;background:#111b35f7;border:1px solid #bcd1ff99;border-radius:11px;box-shadow:0 8px 22px #04091799;font-size:.83rem;line-height:1.32;z-index:2}
 .mascotTip p {margin:4px 0;color:#e5ebfb}
 .mascotTip a {display:inline-flex;align-items:center;justify-content:space-between;gap:7px;min-height:29px;color:#fff;text-underline-offset:3px;font-weight:720}
@@ -42,7 +43,7 @@
 .quickDialog a:hover,.quickDialog a:focus-visible {background:#f1eafa}
 @media(max-width:760px){
   .artSpace {top:auto;bottom:0;width:min(100cqw,calc(100cqh * 16 / 9));transform:translateX(-50%)}
-  .hotspot>button>span {width:18px;height:18px;font-size:13px;right:6%}
+  .hotspot>.mascotButton>span {width:18px;height:18px;font-size:13px;right:6%}
   .mascotTip {top:auto;bottom:73%;font-size:.77rem}
 }
 @media(max-width:550px){

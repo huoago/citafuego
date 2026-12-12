@@ -1,6 +1,6 @@
 .atmosphere,.drift,.pan,.stars { position:absolute; inset:0; }
 .atmosphere { z-index:0; overflow:hidden; }
-.pan { inset:-2px -9px; container-type:size; }
+.pan { inset:-2px -9px; }
 .stars {
   pointer-events:none;
   opacity:.45;

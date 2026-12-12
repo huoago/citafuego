@@ -32,7 +32,7 @@ export function HomeStudioAtmosphere({children}:{children:ReactNode}){
   const y=useSpring(0,{stiffness:110,damping:24});
   const {scrollYProgress}=useScroll({target:surface,offset:['start start','end start']});
   const drift=useTransform(scrollYProgress,[0,1],[0,44]);
-  return <div ref={surface} className={styles.atmosphere}
+  return <div ref={surface} className={styles.atmosphere} aria-hidden="true"
     onPointerMove={event=>{
       if(reduced||event.pointerType!=='mouse')return;
       const rect=event.currentTarget.getBoundingClientRect();
@@ -43,7 +43,7 @@ export function HomeStudioAtmosphere({children}:{children:ReactNode}){
     <motion.div className={styles.drift} style={reduced?undefined:{y:drift}}>
       <motion.div className={styles.pan} style={reduced?undefined:{x,y}}>{children}</motion.div>
     </motion.div>
-    <span className={styles.stars} aria-hidden="true"/>
+    <span className={styles.stars}/>
   </div>;
 }
 
