@@ -568,7 +568,7 @@ try{
   expect(await compactHome.locator('[data-flame-studio], [data-flame-customizer]').count()===0,'the full studio is still mounted on the homepage');
   expect(await page.locator('.globalSiteBrandMascot').evaluate(mark=>getComputedStyle(mark).backgroundImage.includes('/images/fuego/mascot.webp')),'the fire dragon logo is missing');
   expect(await page.locator('link[rel="icon"][href="/fuego-icon-32.png"]').count()===1,'the browser tab has the wrong icon');
-  await compactHome.locator('img[src="/images/fuego/studio.webp"]').waitFor();
+  await compactHome.locator('img[src="/images/fuego/cosmic-cliffs.webp"]').waitFor();
   await assertHomeInteractions(page);
   await compactHome.getByRole('link',{name:'Ver recorrido 3D'}).click();
   await page.waitForURL('**/#recorrido');
