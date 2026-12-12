@@ -13,6 +13,36 @@ function expect(value,message){if(!value)throw new Error(message);}
 const publicRoutes=['/','/fitness','/fitness/territorio','/fitness/puntos','/iniciar-sesion','/registro','/community-guidelines','/help','/como-funciona','/explorar','/lima','/lima/miraflores','/guias','/guias/seguridad-en-citas-online','/safety','/seguridad-privacidad','/privacidad','/terminos','/verificacion','/blog-info','/stories-info','/premium-info','/para-ti-info','/random-connect','/match-intelligence'];
 const giftTiles = ['Amigo Secreto', 'Calendario', 'Tarjetas', 'Cumpleaños'];
 
+async function assertTikTokTool(page) {
+  await page.goto(base+'/tools');
+  await page.locator('main a[href="/tools/tiktok"]').first().waitFor();
+  await page.goto(base+'/tools/tiktok');
+  const box=page.getByLabel('Enlace de TikTok');
+  await box.fill('https://www.tiktok.com.attacker.test/@persona/video/6718335390845095173');
+  await page.getByRole('button',{name:'Buscar descargas'}).click();
+  await page.getByText('Pega un enlace a un video o a una publicación de fotos de TikTok.').waitFor();
+  const routePattern='**/api/tools/tiktok';
+  await page.route(routePattern,async route=>{
+    const data=route.request().postDataJSON();
+    expect(data.link==='https://www.tiktok.com/@scout2015/video/6718335390845095173','TikTok request contains tracking parameters');
+    await route.fulfill({json:{id:'6718335390845095173',title:'Ejemplo de descarga',author:'Creador',cover:null,duration:10,assets:[
+      {kind:'hd',index:0,clean:true,href:'/api/tools/tiktok/download?t=demo',direct:'https://v16m.tiktokcdn-us.com/video'},
+      {kind:'audio',index:0,href:'/api/tools/tiktok/download?t=audio',direct:'https://v16m.tiktokcdn-us.com/audio'},
+      {kind:'photo',index:1,href:'/api/tools/tiktok/download?t=photo',direct:'https://v16m.tiktokcdn-us.com/photo'},
+    ]}});
+  });
+  try {
+    await box.fill('https://www.tiktok.com/@scout2015/video/6718335390845095173?tracking=discard');
+    await page.getByRole('button',{name:'Buscar descargas'}).click();
+    await page.getByRole('heading',{name:'Archivos disponibles'}).waitFor();
+    expect(await page.getByRole('link',{name:'Descargar MP4 HD sin marca'}).isVisible(),'TikTok HD download missing');
+    expect(await page.getByRole('link',{name:'Descargar Audio de la publicación'}).isVisible(),'TikTok audio download missing');
+    expect(await page.getByRole('link',{name:'Descargar Foto 1'}).isVisible(),'TikTok photo download missing');
+  } finally {
+    await page.unroute(routePattern);
+  }
+}
+
 async function assertFitnessPoints(page) {
   const routePattern=/\/api\/fitness\/points(?:\?.*)?$/;
   const commitment='a'.repeat(64);
@@ -566,6 +596,7 @@ try{
 
   await assertFitness(page);
   await assertFitnessPoints(page);
+  await assertTikTokTool(page);
   await assertLocalTools(page);
   await assertPublicQualityFixes(page);
 
