@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'CitaFuego',
     short_name: 'CitaFuego',
-    description: 'Personas reales. Conexiones reales.',
+    description: 'Herramientas gratis, astrología y regalos digitales en tu navegador.',
     start_url: '/',
     scope: '/',
     display: 'standalone',

@@ -11,6 +11,8 @@ export const mascots=[
 ] as const;
 
 
+export const HOME_SEARCH_EVENT = 'cf:open-search';
+
 export const orbitCopy = {
   es: { invite: 'Explora con los dragones', close: 'Cerrar vista previa', play: 'Reanudar animación', pause: 'Pausar animación' },
   en: { invite: 'Explore with the dragons', close: 'Close preview', play: 'Resume animation', pause: 'Pause animation' },

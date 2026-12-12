@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 
 export const SITE_URL='https://citafuego.com';
 export const SITE_NAME='CitaFuego';
-export const DEFAULT_TITLE='CitaFuego — Personas reales. Citas reales.';
-export const DEFAULT_DESCRIPTION='Conoce personas reales cerca de ti en Lima con controles de seguridad, privacidad y perfiles reales.';
+export const DEFAULT_TITLE='CitaFuego — Herramientas gratis, astrología y regalos digitales';
+export const DEFAULT_DESCRIPTION='Convierte imágenes y PDF, consulta tu carta astral y crea regalos digitales. Gratis, sin cuenta y sin subir tus archivos.';
 
 export const PUBLIC_INDEXABLE_ROUTES=[
   '/',

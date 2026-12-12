@@ -7,7 +7,7 @@ import { InterfaceIcon } from '@/components/interface/icon';
 import { useSiteLanguage } from '@/components/site-language';
 import { localizedSitePath } from '@/lib/site-language';
 import { HomeIdeas } from './home-ideas';
-import { items, ui } from '@/lib/home-interaction-copy';
+import { HOME_SEARCH_EVENT, items, ui } from '@/lib/home-interaction-copy';
 import styles from './interactions.module.css';
 
 const normalize=(value:string)=>value.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'');
@@ -33,8 +33,10 @@ export function HomeQuickSearch(){
       dialog.current?.showModal();
       input.current?.focus();
     };
+    const openFromHero=()=>{dialog.current?.showModal();input.current?.focus();};
     document.addEventListener('keydown',shortcut);
-    return()=>document.removeEventListener('keydown',shortcut);
+    window.addEventListener(HOME_SEARCH_EVENT,openFromHero);
+    return()=>{document.removeEventListener('keydown',shortcut);window.removeEventListener(HOME_SEARCH_EVENT,openFromHero);};
   },[]);
 
   return <div className={styles.homeActions}>

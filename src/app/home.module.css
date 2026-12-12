@@ -50,12 +50,12 @@
   pointer-events: none;
 }
 
-.heroCopy a { pointer-events: auto; }
+.heroCopy a, .heroCopy button { pointer-events: auto; }
 
 .heroCopy h1 {
   margin: 0;
   color: white;
-  font-size: clamp(2.2rem, 5.15vw, 5.8rem);
+  font-size: clamp(2.1rem, 4.4vw, 4.9rem);
   font-weight: 850;
   letter-spacing: -.068em;
   line-height: 1;
@@ -97,6 +97,29 @@
 .secondary { background: #13233ef2; color: #fff; border-color: #8499c2; }
 .primary:hover { background: #e4efff; color: #111923; }
 .secondary:hover { background: #263d63; color: #fff; }
+
+/* Phase A: search is a first-viewport control; the 3D tour is a quiet text link. */
+.heroSearch {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 0 13px;
+  border: 1px solid #dbe5f8;
+  border-radius: 999px;
+  background: #fff;
+  color: #111923;
+  font-family: inherit;
+  font-size: .82rem;
+  font-weight: 790;
+  cursor: pointer;
+}
+.heroSearch svg { width: 15px; height: 15px; }
+.heroSearch kbd { padding: 2px 5px; border: 1px solid #dbe0ee; border-radius: 4px; background: #f2f5fb; font: inherit; font-size: .66rem; color: #4b5566; }
+.heroSearch:hover { background: #e4efff; }
+.textLink { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: #e9eef9; font-size: .82rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.textLink:hover { color: #fff; }
 .imageCredit {
   position: absolute;
   z-index: 3;

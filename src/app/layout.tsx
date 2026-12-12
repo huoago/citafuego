@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     locale:'es_PE',
     title:DEFAULT_TITLE,
     description:DEFAULT_DESCRIPTION,
-    images:[{url:'/opengraph-image',width:1200,height:630,alt:'CitaFuego — personas reales y citas reales en Lima'}],
+    images:[{url:'/opengraph-image',width:1200,height:630,alt:'CitaFuego — herramientas gratis, astrología y regalos digitales'}],
   },
   twitter:{
     card:'summary_large_image',
