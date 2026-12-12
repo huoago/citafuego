@@ -1,3 +1,4 @@
+import { GiftsToolMatrix } from '@/components/gifts/gifts-tool-matrix';
 import { SceneView } from '@/components/immersive/scene-view';
 import { freeAccess } from '@/lib/features/free-access';
 import { isStudioMedia } from '@/lib/shop/studio-products';
@@ -12,7 +13,7 @@ import { SHOP_PRODUCTS, SHOP_CATEGORIES } from '@/lib/shop/catalog';
 import { InterfaceTile } from '@/components/interface/tile';
 import { InterfaceIcon, type InterfaceIconName } from '@/components/interface/icon';
 import { InteriorIntro } from '@/components/public/interior-intro';
-import { PRODUCT_I18N, SHOP_CATEGORY_COPY, SHOP_INTRO, SHOP_TITLE } from '@/lib/shop/i18n';
+import { PRODUCT_I18N, SHOP_CATEGORY_COPY, SHOP_INTRO, SHOP_TITLE, SHOP_GIFTS } from '@/lib/shop/i18n';
 import { SiteText } from '@/components/site-language';
 
 export const metadata: Metadata = publicMetadata({ title: 'Tienda de productos digitales | CitaFuego Shop', description: 'Productos digitales personalizados: regalos, invitaciones, álbumes, informes astrológicos y material educativo. Descarga o genera al instante.', path: '/shop' });
@@ -45,11 +46,21 @@ export default async function ShopHome(){
 
     <SceneView kind="book" compact/>
     <nav className="editorialCategoryNav" aria-label="Categorías de la tienda">
+      <Link href="#regalos"><InterfaceIcon name="gift"/><SiteText copy={SHOP_GIFTS.title}/></Link>
       {featuredCategories.map(category => <Link key={category.id} href={'#' + category.id}>
         <InterfaceIcon name={icons[category.id]}/>
         <SiteText copy={SHOP_CATEGORY_COPY[category.id]}/>
       </Link>)}
     </nav>
+    <section id="regalos" className="interfaceCategory">
+      <h2><SiteText copy={SHOP_GIFTS.title}/></h2>
+      <p><SiteText copy={SHOP_GIFTS.intro}/></p>
+      <GiftsToolMatrix/>
+      <div className="marketingActions">
+        <Link className="ctaButton" href="/gifts/crear"><SiteText copy={SHOP_GIFTS.create}/></Link>
+        <Link className="ghostButton" href="/gifts"><SiteText copy={SHOP_GIFTS.view}/></Link>
+      </div>
+    </section>
     {featuredCategories.map((c) => {
       const items = SHOP_PRODUCTS.filter((p) => p.category === c.id);
       return <section key={c.id} id={c.id} className="giftsToolMatrix interfaceCategory">

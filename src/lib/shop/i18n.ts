@@ -1,3 +1,5 @@
+import { compactHomeCopy } from '../home-feature-copy';
+
 // Product name translations (pt = Portuguese, zh = Chinese) for the shop catalog.
 export const SHOP_TITLE = {es:'Tienda de productos digitales',en:'Digital product shop',pt:'Loja de produtos digitais',zh:'数字商城'};
 export const SHOP_ASTRO_TITLE = {es:'Astrología y cultura',en:'Astrology and culture',pt:'Astrologia e cultura',zh:'星座与传统文化'};
@@ -7,6 +9,12 @@ export const SHOP_INTRO = {
   en: 'Personalized gifts, invitations, albums, reports and learning materials.',
   pt: 'Presentes personalizados, convites, álbuns, relatórios e materiais educativos.',
   zh: '挑选个性礼物、电子邀请函、纪念相册、星座报告和学习资料。',
+};
+export const SHOP_GIFTS = {
+  title: compactHomeCopy.gifts,
+  intro: {es:'Crea un regalo gratis y comparte el enlace para que tus amigos dejen mensajes.',en:'Create a free gift and share the link so friends can leave messages.',pt:'Crie um presente gratuito e compartilhe o link para que seus amigos deixem mensagens.',zh:'免费创建数字礼物，把链接分享给朋友，让他们写下祝福。'},
+  create: {es:'Crear un regalo',en:'Create a gift',pt:'Criar um presente',zh:'创建礼物'},
+  view: {es:'Ver todas las ideas de regalo',en:'Browse all gift ideas',pt:'Ver todas as ideias de presente',zh:'查看全部礼物玩法'},
 };
 export const SHOP_CATEGORY_COPY = {
   astro: SHOP_ASTRO_TITLE,

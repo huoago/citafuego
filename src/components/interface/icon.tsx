@@ -5,6 +5,7 @@ const icons = {
   bell: <path d="M18 8a6 6 0 0 0-12 0c0 8-3 8-3 9h18c0-1-3-1-3-9Zm-8 12a2 2 0 0 0 4 0"/>,
   settings: <><path d="M3 6h18M3 12h18M3 18h18"/><path d="M7 4v4m10 2v4m-7 2v4"/></>,
   home: <path d="m3 11 9-8 9 8v9h-6v-6H9v6H3z"/>,
+  running: <><circle cx="15" cy="4" r="2"/><path d="m12 9 4 4h4m-9-5-4 4H4m8-3-3 6 4 2-2 4m-2-6-4 5H2"/></>,
   compass: <><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5z"/></>,
   orbit: <><circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-32 12 12)"/></>,
   shield: <path d="M12 22s8-3 8-10V5l-8-3-8 3v7c0 7 8 10 8 10Zm-3-10 2 2 4-4"/>,

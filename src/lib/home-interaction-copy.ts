@@ -3,10 +3,10 @@ import type { SiteTranslation } from './site-language';
 
 export const mascots=[
   {name:'Brasa',href:'/tools',label:copy.tools,color:'#ffc06d',detail:{es:'Convierte archivos, genera QR y descarga publicaciones de TikTok.',en:'Convert files, create QR codes and download TikTok posts.',pt:'Converta arquivos, crie códigos QR e baixe publicações do TikTok.',zh:'转换文件、生成二维码，也能下载公开 TikTok 内容。'}},
-  {name:'Luma',href:'/shop',label:copy.products,color:'#e9e5ff',detail:{es:'Agendas, calendarios e informes digitales.',en:'Digital planners, calendars and reports.',pt:'Agendas, calendários e relatórios digitais.',zh:'探索数字日程本、定制日历和报告。'}},
+  {name:'Luma',href:'/shop',label:copy.products,color:'#e9e5ff',detail:{es:'Agendas, calendarios, informes y regalos digitales para compartir.',en:'Digital planners, calendars, reports and gifts to share.',pt:'Agendas, calendários, relatórios e presentes digitais para compartilhar.',zh:'探索数字日程本、定制日历、报告与可分享的数字礼物。'}},
   {name:'Nox',href:'/ai',label:copy.ai,color:'#cfc9de',detail:{es:'Encuentra herramientas de IA para escribir, crear imágenes y producir video.',en:'Find AI tools for writing, images and video.',pt:'Encontre ferramentas de IA para texto, imagens e vídeo.',zh:'查找写作、图片生成和视频制作的免费 AI 工具。'}},
   {name:'Onda',href:'/tools/pdf',label:{es:'Archivos y PDF',en:'Files and PDF',pt:'Arquivos e PDF',zh:'文件与 PDF'},color:'#83dcff',detail:{es:'Une, divide y convierte PDF en tu navegador.',en:'Merge, split and convert PDFs in your browser.',pt:'Junte, divida e converta PDF no navegador.',zh:'直接在浏览器中合并、拆分和转换 PDF。'}},
-  {name:'Cereza',href:'/gifts',label:copy.gifts,color:'#ffadb7',detail:{es:'Diseña tarjetas, álbumes y sorpresas para compartir.',en:'Design cards, albums and surprises to share.',pt:'Crie cartões, álbuns e surpresas para compartilhar.',zh:'制作可分享的贺卡、相册和数字惊喜。'}},
+  {name:'Cereza',href:'/fitness',label:copy.fitness,color:'#ffadb7',detail:{es:'Entrena, registra tus rutas GPS y conquista territorios al correr, caminar o pedalear.',en:'Train, track your GPS routes and claim territory by running, walking or cycling.',pt:'Treine, registre suas rotas por GPS e conquiste territórios correndo, caminhando ou pedalando.',zh:'查看训练计划、记录 GPS 路线，还能跑步、步行或骑车占领地盘。'}},
   {name:'Vela',href:'/astro',label:copy.astro,color:'#dcbaff',detail:{es:'Explora cartas natales, horóscopos e I Ching.',en:'Explore birth charts, horoscopes and I Ching.',pt:'Explore mapas astrais, horóscopos e I Ching.',zh:'查看星盘、运势与易经内容。'}},
 ] as const;
 
@@ -39,7 +39,7 @@ export const items:{title:SiteTranslation;href:string;key:string}[]=[
   {title:{es:'I Ching',en:'I Ching',pt:'I Ching',zh:'易经与占卜'},href:'/astro/iching',key:'iching oraculo 易经 算卦 占卜'},
   {title:{es:'Diseñar una tarjeta',en:'Design a card',pt:'Criar um cartão',zh:'设计贺卡'},href:'/gifts/canvas',key:'regalo tarjeta canvas greeting 贺卡 礼物'},
   {title:{es:'Conquistar territorio',en:'Claim territory',pt:'Conquistar território',zh:'多人占地盘'},href:'/fitness/territorio',key:'fitness correr gps bicicleta running 骑行 跑步 走路'},
-  {title:copy.products,href:'/shop',key:'agenda calendario pdf planner 日程 日历'},
+  {title:copy.products,href:'/shop',key:'agenda calendario pdf planner regalos gifts presentes 日程 日历 数字礼物'},
   {title:copy.ai,href:'/ai',key:'video fotos oficina inteligencia ai 图片 免费视频'},
   {title:copy.github,href:'/github-projects',key:'tendencias github semanal mensual proyectos 热门'},
 ];

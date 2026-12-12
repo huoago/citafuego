@@ -9,7 +9,7 @@ import { localizedSitePath } from '@/lib/site-language';
 import { mascots, openCopy, orbitCopy } from '@/lib/home-interaction-copy';
 import styles from './mascot-orbit.module.css';
 
-const props: InterfaceIconName[] = ['qr', 'calendar', 'star', 'file', 'gift', 'orbit'];
+const props: InterfaceIconName[] = ['qr', 'calendar', 'star', 'file', 'running', 'orbit'];
 
 function placement(index: number) {
   return {
@@ -98,12 +98,15 @@ export function HomeMascots() {
       const destination = placement(index ^ 1);
       const variables = {
         ...origin,
+        '--desktop-heading': destination['--desktop-x'] > origin['--desktop-x'] ? 1 : -1,
+        '--mobile-heading': destination['--mobile-x'] > origin['--mobile-x'] ? 1 : -1,
         '--desktop-dx': destination['--desktop-x'] - origin['--desktop-x'],
         '--mobile-dx': destination['--mobile-x'] - origin['--mobile-x'],
         '--desktop-dy': destination['--desktop-y'] - origin['--desktop-y'],
         '--mobile-dy': destination['--mobile-y'] - origin['--mobile-y'],
         '--accent': mascot.color,
-        '--twist': index % 2 === 0 ? '-9deg' : '9deg',
+        '--twist': index % 2 === 0 ? '-6deg' : '6deg',
+        '--spin': index % 2 === 0 ? '360deg' : '-360deg',
         '--phase': `${-((index % 2) * 3.6 + Math.floor(index / 2) * 1.2)}s`,
       } as CSSProperties;
 
@@ -116,8 +119,10 @@ export function HomeMascots() {
           </div>
         </div>
         <div className={styles.flight} data-mascot-flight aria-hidden="true">
-          <div className={styles.trail}/>
-          <i className={styles.prop}><InterfaceIcon name={props[index]}/></i>
+          <div className={styles.arc}>
+            <div className={styles.trail}/>
+            <i className={styles.prop}><InterfaceIcon name={props[index]}/></i>
+          </div>
         </div>
         <div className={styles.hitArea}>
           <button ref={node => { buttons.current[index] = node; }} type="button" className={styles.mascotButton}
