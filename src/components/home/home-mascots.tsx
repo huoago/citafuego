@@ -119,7 +119,8 @@ export function HomeMascots() {
           <div className={styles.trail}/>
           <i className={styles.prop}><InterfaceIcon name={props[index]}/></i>
         </div>
-        <button ref={node => { buttons.current[index] = node; }} type="button" className={styles.mascotButton}
+        <div className={styles.hitArea}>
+          <button ref={node => { buttons.current[index] = node; }} type="button" className={styles.mascotButton}
           aria-label={mascot.name + ' · ' + mascot.label[language]}
           aria-expanded={open} aria-controls={id}
           onPointerEnter={event => { if (event.pointerType === 'mouse') hover(index); }}
@@ -129,8 +130,9 @@ export function HomeMascots() {
             if (open && pinned) close();
             else { setSelected(index); setPinned(true); }
           }}>
-          <span aria-hidden="true">{mascot.name}</span>
-        </button>
+            <span aria-hidden="true">{mascot.name}</span>
+          </button>
+        </div>
         <div className={styles.preview} id={id} hidden={!open}
           onPointerEnter={cancelHover}
           onBlur={event => {

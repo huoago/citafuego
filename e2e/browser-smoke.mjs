@@ -762,6 +762,18 @@ try{
   await declineAnalytics(mobilePage);
   await assertGlobalNavigation(mobilePage,'mobile /');
   expect(await mobilePage.locator('.globalSiteBrandMascot').isVisible(),'the mascot is hidden on mobile');
+  const mobileMascots = mobilePage.locator('[data-mascot] button[aria-expanded]');
+  const rowPositions = await mobileMascots.evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect().top));
+  expect(rowPositions[3] - rowPositions[0] >= 90, 'mobile mascots must occupy two rows');
+  for (let index = 0; index < 6; index++) {
+    const trigger = mobileMascots.nth(index);
+    const panel = mobilePage.locator('#' + await trigger.getAttribute('aria-controls'));
+    await trigger.tap();
+    await panel.getByRole('link').waitFor();
+    await panel.getByRole('button', {name:'Cerrar vista previa'}).tap();
+    await panel.waitFor({state:'hidden'});
+  }
+
   await mobilePage.goto(base+'/gifts',{waitUntil:'domcontentloaded'});
   await assertGiftTiles(mobilePage, 2);
   await mobilePage.goto(base+'/',{waitUntil:'domcontentloaded'});

@@ -35,7 +35,7 @@
   --dy: var(--desktop-dy);
 }
 
-.actor, .flight, .mascotButton {
+.actor, .flight, .hitArea {
   position: absolute;
   left: calc(var(--x) * 1%);
   top: calc(var(--y) * 1%);
@@ -124,10 +124,16 @@
 .scene [data-highlight=true] .held { animation: none; }
 .scene [data-highlight=true] .flight { visibility: hidden; }
 
-.scene [data-mascot] > .mascotButton {
+.hitArea {
   z-index: 3;
   width: min(15cqw, var(--character));
   height: calc(var(--character) * 1.17);
+  translate: -50% -48%;
+}
+
+.scene .hitArea > .mascotButton {
+  width: 100%;
+  height: 100%;
   min-width: 44px;
   min-height: 44px;
   display: flex;
@@ -135,7 +141,6 @@
   justify-content: center;
   margin: 0;
   padding: 0;
-  translate: -50% -46%;
   border: 0;
   border-radius: 35% 35% 20% 20%;
   background: transparent;
@@ -145,8 +150,8 @@
   transform: none;
 }
 
-.scene [data-mascot] > .mascotButton:hover,
-.scene [data-mascot] > .mascotButton:focus-visible {
+.scene .hitArea > .mascotButton:hover,
+.scene .hitArea > .mascotButton:focus-visible {
   background: transparent;
   color: #fff;
   box-shadow: none;
@@ -270,8 +275,10 @@
   letter-spacing: .1em;
   text-transform: uppercase;
   white-space: nowrap;
+  pointer-events: none;
 }
 
+.controls > button { pointer-events: auto; }
 .controls > button > span { font-size: .85rem; }
 .scene[data-running=false] :is(.puppet,.held,.flight) { animation-play-state: paused; }
 
@@ -333,7 +340,7 @@
     --dy: var(--mobile-dy);
   }
 
-  .scene [data-mascot] > .mascotButton { width: min(30cqw, var(--character)); }
+  .hitArea { width: min(30cqw, var(--character)); }
   .scene [data-highlight=true] .actor { transform: translate(calc((var(--focus-x) - var(--x)) * 1cqw), calc((var(--focus-y) - var(--y)) * 1cqh)) scale(1.1); }
   .preview { left: 35%; width: 61%; padding: 10px 12px 13px; }
   .preview h2 { font-size: clamp(1.38rem, 5.6vw, 2rem); }
