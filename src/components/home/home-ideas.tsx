@@ -3,14 +3,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { InterfaceIcon } from '@/components/interface/icon';
 import { useSiteLanguage } from '@/components/site-language';
+import { board } from '@/lib/home-interaction-copy';
 import styles from './interactions.module.css';
 
-const board={
-  es:{title:'¿Qué función gratis te gustaría encontrar aquí?', label:'Tu idea', placeholder:'Por ejemplo, una herramienta para…', send:'Enviar idea',close:'Cerrar tablón',public:'Ideas de la comunidad',note:'Puedes escribir sin crear una cuenta. Las ideas públicas pasan por revisión.',empty:'Las ideas aprobadas aparecerán aquí.',sent:'Recibimos tu idea. ¡Gracias por compartirla!',limited:'Has enviado varias ideas. Vuelve a intentarlo más tarde.',invalid:'Escribe entre 8 y 500 caracteres.',unavailable:'No pudimos enviar la idea. Inténtalo de nuevo.'},
-  en:{title:'What free feature would you like to see here?',label:'Your idea',placeholder:'For example, a tool that…',send:'Send idea',close:'Close board',public:'Community ideas',note:'Post as a guest. Public ideas are reviewed before publication.',empty:'Approved ideas will appear here.',sent:'We received your idea. Thanks for sharing!',limited:'You have sent several ideas. Try again later.',invalid:'Write between 8 and 500 characters.',unavailable:'We could not send your idea. Try again.'},
-  pt:{title:'Qual recurso gratuito você gostaria de encontrar aqui?',label:'Sua ideia',placeholder:'Por exemplo, uma ferramenta para…',send:'Enviar ideia',close:'Fechar mural',public:'Ideias da comunidade',note:'Publique como visitante. As ideias públicas passam por revisão.',empty:'As ideias aprovadas aparecerão aqui.',sent:'Recebemos sua ideia. Obrigado por compartilhar!',limited:'Você enviou várias ideias. Tente novamente mais tarde.',invalid:'Escreva entre 8 e 500 caracteres.',unavailable:'Não foi possível enviar a ideia. Tente novamente.'},
-  zh:{title:'你需要我的网站提供什么免费功能',label:'你的建议',placeholder:'例如，我想要一个可以……的工具',send:'提交留言',close:'关闭留言板',public:'大家的建议',note:'无需注册即可留言，审核通过后显示在留言板。',empty:'通过审核的留言将显示在这里。',sent:'已收到你的留言，谢谢分享！',limited:'你已提交多条留言，请稍后再试。',invalid:'请输入 8 至 500 个字符。',unavailable:'留言提交失败，请重试。'},
-} as const;
 type Status='sent'|'limited'|'invalid'|'unavailable';
 type Idea={id:string;body:string};
 
