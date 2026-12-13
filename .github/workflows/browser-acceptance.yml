@@ -44,3 +44,18 @@ jobs:
         env:
           E2E_BASE_URL: http://127.0.0.1:3000
         run: node e2e/browser-smoke.mjs
+      - name: Private local photo restoration acceptance
+        env:
+          E2E_BASE_URL: http://127.0.0.1:3000
+        run: node e2e/photo-restoration-smoke.mjs
+      - name: Private couple gift browser acceptance
+        env:
+          E2E_BASE_URL: http://127.0.0.1:3000
+        run: node e2e/story-smoke.mjs
+      - name: Photo restoration visual diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: photo-restoration-visual
+          path: test-output/visual/
+          if-no-files-found: ignore

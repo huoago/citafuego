@@ -1,0 +1,78 @@
+name: Private Gift Database Acceptance
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: local-test-only
+          POSTGRES_DB: story_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: local-test-only
+      PGDATABASE: story_test
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set up isolated database roles
+        run: |
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          create role anon nologin;
+          create role authenticated nologin;
+          create role service_role nologin bypassrls;
+          create schema auth;
+          create table auth.users(id uuid primary key);
+          insert into auth.users values ('00000000-0000-4000-8000-000000000001'),('00000000-0000-4000-8000-000000000002');
+          SQL
+      - name: Apply schema and test security in temporary database
+        run: |
+          psql -v ON_ERROR_STOP=1 -f docs/nuestra-historia-database.sql
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          do $$
+          begin
+            if has_table_privilege('anon','public.private_gift_stories','SELECT') or has_table_privilege('authenticated','public.private_gift_stories','SELECT') or has_table_privilege('authenticated','public.private_gift_stories','INSERT') or has_table_privilege('authenticated','public.private_gift_stories','DELETE') then
+              raise exception 'Unexpected public table privilege';
+            end if;
+            if not (select relrowsecurity from pg_class where oid='public.private_gift_stories'::regclass) then
+              raise exception 'RLS disabled';
+            end if;
+          end $$;
+          set role service_role;
+          insert into public.private_gift_stories(id,owner_id,envelope)
+            select lpad(n::text,32,'a'),'00000000-0000-4000-8000-000000000001','{"version":1,"ciphertext":"test"}'::jsonb from generate_series(1,10) n;
+          do $$
+          begin
+            begin
+              insert into public.private_gift_stories(id,owner_id,envelope)
+              values (repeat('z',32),'00000000-0000-4000-8000-000000000001','{}');
+              raise exception 'Quota was bypassed';
+            exception when raise_exception then
+              if sqlerrm <> 'gift_story_limit' then raise; end if;
+            end;
+          end $$;
+          insert into public.private_gift_stories(id,owner_id,envelope)
+            values (repeat('x',32),'00000000-0000-4000-8000-000000000002','{}');
+          delete from public.private_gift_stories where id=lpad('1',32,'a') and owner_id='00000000-0000-4000-8000-000000000001';
+          insert into public.private_gift_stories(id,owner_id,envelope)
+            values (repeat('z',32),'00000000-0000-4000-8000-000000000001','{}');
+          reset role;
+          do $$ begin
+            if (select count(*) from public.private_gift_stories) <> 11 then raise exception 'Unexpected row count'; end if;
+          end $$;
+          SQL
+          echo "Isolated Postgres schema, role privileges, RLS and quota passed."

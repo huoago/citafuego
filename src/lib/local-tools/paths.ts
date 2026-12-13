@@ -4,4 +4,5 @@ export const localConversionPaths: ReadonlySet<string> = new Set([
   '/tools/pdf',
   '/tools/texto',
   '/tools/multimedia',
+  '/tools/restaurar-fotos',
 ]);
