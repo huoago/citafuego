@@ -53,3 +53,22 @@ test('the five-item primary navigation stays shared by every route', () => {
   assert.ok(!hrefs.includes('/explorar'), '18+ directory must not re-enter the primary navigation');
   assert.match(layout, /<GlobalSiteNav\/>/);
 });
+
+
+test('public shell colors reference shared tokens instead of duplicating their values', () => {
+  // These literals exactly matched shared tokens and were migrated. They must
+  // not reappear as hard-coded values in the public navigation layer.
+  for (const literal of ['#fff', '#e5e8ec', '#181c24', '#f4f5f7', '#e93867']) {
+    const exact = new RegExp(`(?<![0-9a-f])${literal}(?![0-9a-f])`, 'i');
+    assert.doesNotMatch(shell, exact, `${literal} must resolve through a shared token`);
+  }
+  assert.match(shell, /\.globalSiteNav\{[^}]*background:var\(--token-light-bg\)/);
+  assert.match(shell, /\.globalSiteNav\{[^}]*border-bottom:1px solid var\(--token-light-border\)/);
+  assert.match(shell, /\.globalSiteNav\{[^}]*color:var\(--token-light-text\)\}/);
+  // The migration is visually inert: each token still resolves to the old value.
+  assert.ok(/--token-light-bg:\s*#fff\s*;/.test(tokens));
+  assert.ok(/--token-light-border:\s*#e5e8ec\s*;/.test(tokens));
+  assert.ok(/--token-light-text:\s*#181c24\s*;/.test(tokens));
+  assert.ok(/--token-light-surface:\s*#f4f5f7\s*;/.test(tokens));
+  assert.ok(/--token-brand-strong:\s*#e93867\s*;/.test(tokens));
+});
