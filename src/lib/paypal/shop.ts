@@ -1,4 +1,6 @@
 import 'server-only';
+import { shopFreeAccess } from '@/lib/features/free-access';
+import { isLaunchSku } from '@/lib/shop/launch-catalog';
 import { capturePaypalOrder,createPaypalShopOrder,extractCapture,getPaypalOrder } from './client';
 import { getPaypalConfiguration } from './config';
 import { createClient } from '@/lib/supabase/server';
@@ -17,6 +19,7 @@ export function shopPaypalConfig() {
 }
 
 export async function shopPaypalQuote(skus:string[]) {
+  if (shopFreeAccess || !skus.length || skus.some(sku=>!isLaunchSku(sku))) return null;
   const config=shopPaypalConfig();
   const minimum=Number(process.env.CITAFUEGO_PAYPAL_SHOP_MINIMUM_USD_MINOR);
   if(process.env.CITAFUEGO_PAYPAL_SHOP_ENABLED!=='true'||!config||!Number.isSafeInteger(minimum)||minimum<=0) return null;

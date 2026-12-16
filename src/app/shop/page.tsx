@@ -1,4 +1,5 @@
-import { freeAccess } from '@/lib/features/free-access';
+import { shopFreeAccess as freeAccess } from '@/lib/features/free-access';
+import { isLaunchSku } from '@/lib/shop/launch-catalog';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { hasShopGenerator } from '@/lib/shop/product-delivery';
@@ -14,14 +15,8 @@ import { SiteText } from '@/components/site-language';
 
 export const metadata: Metadata = publicMetadata({ title: 'Tienda de productos digitales | CitaFuego Shop', description: 'Productos digitales personalizados: regalos, invitaciones, álbumes, informes astrológicos y material educativo. Descarga o genera al instante.', path: '/shop' });
 const icons = { festivos: 'gift', amor: 'heart', eventos: 'calendar', diseno: 'canvas', astro: 'orbit', educacion: 'book' } satisfies Record<string, InterfaceIconName>;
-const launchSkus = new Set([
-  'LOVE_LETTER_PREMIUM','LOVE_STORY_BOOK','FAMILY_YEAR_BOOK','FRIENDSHIP_BOOK',
-  'EVENT_BIRTHDAY_INVITATION','EVENT_WEDDING_INVITATION','EVENT_FAREWELL_BOOK',
-  'DESIGN_DIGITAL_PLANNER','DESIGN_CUSTOM_CALENDAR',
-  'ASTRO_YEAR_REPORT','ASTRO_COUPLE_REPORT','ASTRO_BAZI_REPORT',
-]);
 const featuredCategories = SHOP_CATEGORIES.filter(category =>
-  SHOP_PRODUCTS.some(product => product.category === category.id && launchSkus.has(product.sku) && hasShopGenerator(product.sku)));
+  SHOP_PRODUCTS.some(product => product.category === category.id && isLaunchSku(product.sku) && hasShopGenerator(product.sku)));
 const productIcons: Partial<Record<string, InterfaceIconName>> = {
   ASTRO_YEAR_REPORT: 'star',
   ASTRO_BIRTH_CHART: 'orbit',
@@ -51,7 +46,7 @@ export default async function ShopHome(){
       </Link>)}
     </nav>
     {featuredCategories.map((c) => {
-      const items = SHOP_PRODUCTS.filter((p) => p.category === c.id && launchSkus.has(p.sku) && hasShopGenerator(p.sku));
+      const items = SHOP_PRODUCTS.filter((p) => p.category === c.id && isLaunchSku(p.sku) && hasShopGenerator(p.sku));
       return <section key={c.id} id={c.id} className="giftsToolMatrix interfaceCategory">
         <h2><SiteText copy={SHOP_CATEGORY_COPY[c.id]}/></h2>
         <div className="interfaceTiles">{items.map((p) => <InterfaceTile key={p.sku} href={'/shop/' + p.slug}

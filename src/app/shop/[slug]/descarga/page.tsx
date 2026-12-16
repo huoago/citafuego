@@ -1,4 +1,5 @@
-import { freeAccess } from '@/lib/features/free-access';
+import { shopFreeAccess } from '@/lib/features/free-access';
+import { isLaunchSku } from '@/lib/shop/launch-catalog';
 import { FreeStudioDesign } from '@/components/shop/free-studio-design';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
@@ -34,6 +35,7 @@ export default async function ShopDownloadPage({ params, searchParams }: {
   const product = shopProductBySlug(slug);
   if (!product || !hasShopGenerator(product.sku)) notFound();
 
+  const freeAccess = shopFreeAccess || !isLaunchSku(product.sku);
   const credentials = orderCredentials.safeParse({order:orden,session:cookieStore.get(SHOP_BUYER_COOKIE)?.value});
   let edition: string | undefined;
   if (credentials.success) {

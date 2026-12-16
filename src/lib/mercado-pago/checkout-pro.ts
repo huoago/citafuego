@@ -1,4 +1,6 @@
 import 'server-only';
+import { shopFreeAccess } from '@/lib/features/free-access';
+import { isLaunchSku } from '@/lib/shop/launch-catalog';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
@@ -28,6 +30,7 @@ export function getCheckoutProConfig(env = process.env) {
 type Config = NonNullable<ReturnType<typeof getCheckoutProConfig>>;
 
 export async function getCheckoutProOffer(skus:string[],amountMinor:number) {
+  if (shopFreeAccess || skus.some(sku=>!isLaunchSku(sku))) return null;
   const config=getCheckoutProConfig();
   const minimum=Number(process.env.CITAFUEGO_MP_PRO_MINIMUM_PEN_MINOR);
   const allowed=new Set((process.env.CITAFUEGO_MP_PRO_SALE_SKUS ?? '').split(',').map(sku=>sku.trim()));

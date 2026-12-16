@@ -1,4 +1,5 @@
-import { freeAccess } from '@/lib/features/free-access';
+import { shopFreeAccess as freeAccess } from '@/lib/features/free-access';
+import { isLaunchSku } from '@/lib/shop/launch-catalog';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -29,7 +30,7 @@ export default async function CheckoutPage({searchParams}: {searchParams:Promise
   const prices=await getDigitalPrices();
   const lines=await Promise.all(requested.map(async sku=>{
     const product=SHOP_PRODUCTS.find(p=>p.sku===sku);
-    if(!product || !hasShopGenerator(sku) || (fromCart && isStudioMedia(sku))) return null;
+    if(!product || !isLaunchSku(sku) || !hasShopGenerator(sku) || (fromCart && isStudioMedia(sku))) return null;
     const quote=prices[sku];
     const amount=isStudioMedia(sku) ? await studioMediaOffer(sku) : quote?.amountMinor ?? product.priceMinor;
     return amount && amount>0 && quote?.active !== false ? {product,amount,quote} : null;

@@ -1,4 +1,6 @@
 import 'server-only';
+import { shopFreeAccess } from '@/lib/features/free-access';
+import { isLaunchSku } from '@/lib/shop/launch-catalog';
 import { getYapeConfiguration } from '@/lib/mercado-pago/yape';
 import { getDigitalPrices } from './prices-server';
 import { createClient } from '@/lib/supabase/server';
@@ -7,11 +9,12 @@ import { isStudioMedia } from '@/lib/shop/studio-products';
 import { studioMediaOffer } from '@/lib/shop/studio-media';
 
 export async function getShopCheckoutConfiguration() {
+  if (shopFreeAccess) return null;
   const payment = getYapeConfiguration();
   const minimumMinor = Number(process.env.CITAFUEGO_SHOP_MINIMUM_PEN_MINOR);
   if (process.env.CITAFUEGO_SHOP_CHECKOUT_ENABLED !== 'true' || !payment ||
       !Number.isSafeInteger(minimumMinor) || minimumMinor <= 0) return null;
-  const selected = (process.env.CITAFUEGO_SHOP_SALE_SKUS ?? '').split(',').map(sku=>sku.trim()).filter(hasShopGenerator);
+  const selected = (process.env.CITAFUEGO_SHOP_SALE_SKUS ?? '').split(',').map(sku=>sku.trim()).filter(sku=>isLaunchSku(sku)&&hasShopGenerator(sku));
   if (!selected.length) return null;
   const prices=await getDigitalPrices();
   const allowed=await Promise.all(selected.map(async sku=>{

@@ -1,4 +1,4 @@
-import { freeAccess } from '@/lib/features/free-access';
+import { shopFreeAccess as freeAccess } from '@/lib/features/free-access';
 import { getDigitalPrices } from '@/lib/shop/prices-server';
 import { ShopNav } from '@/components/shop/shop-nav';
 import { ShopCartProvider } from '@/lib/shop/cart';

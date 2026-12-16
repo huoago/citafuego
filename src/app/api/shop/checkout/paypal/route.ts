@@ -1,4 +1,4 @@
-import { freeAccess, freeAccessResponse } from '@/lib/features/free-access';
+import { shopFreeAccess as freeAccess, freeAccessResponse } from '@/lib/features/free-access';
 import { openShopPaypalOrder,shopPaypalQuote,shopPaypalRedirect } from '@/lib/paypal/shop';
 import { hostedInput,hostedReply,startHostedCheckout } from '@/lib/shop/hosted-checkout';
 

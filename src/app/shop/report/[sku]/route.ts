@@ -1,4 +1,5 @@
-import { freeAccess } from '@/lib/features/free-access';
+import { shopFreeAccess } from '@/lib/features/free-access';
+import { isLaunchSku } from '@/lib/shop/launch-catalog';
 import { buildAstroPdf } from '@/lib/astro/report-pdf';
 import { cookies } from 'next/headers';
 import { z } from 'zod';
@@ -29,6 +30,7 @@ export async function POST(request: Request, {params}: {params:Promise<{sku:stri
   if (request.headers.get('origin') !== new URL(request.url).origin) return error('invalid_origin',403);
   const {sku}=await params;
   if(!isAstroProduct(sku)) return error('not_found',404);
+  const freeAccess = shopFreeAccess || !isLaunchSku(sku);
   const raw=await request.text().catch(()=>'');
   let value:unknown;
   try {if(raw.length<=4096) value=JSON.parse(raw);} catch {}

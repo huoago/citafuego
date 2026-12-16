@@ -1,4 +1,5 @@
-import { freeAccess } from '@/lib/features/free-access';
+import { shopFreeAccess } from '@/lib/features/free-access';
+import { isLaunchSku } from '@/lib/shop/launch-catalog';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -34,6 +35,7 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
   const { slug } = await params;
   const p = shopProductBySlug(slug);
   if (!p) notFound();
+  const freeAccess = shopFreeAccess || !isLaunchSku(p.sku);
   const cat = SHOP_CATEGORIES.find((c) => c.id === p.category);
   const ready = hasShopGenerator(p.sku);
   const media = isStudioMedia(p.sku);
@@ -56,7 +58,7 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
     <InteriorIntro title={translation ? { es:p.name, en:p.en, ...translation } : p.name} description={astro ? astroProducts[astro].summary : p.desc}
       theme={astro ? 'astro' : 'shop'} back={{href:'/shop',label:cat?.label ?? 'Tienda'}}/>
     <div className="adminMetricGrid">
-      <div className="adminMetric"><small>Precio</small>{(freeAccess && !freeDownload && !freeGift) || price === null ? <strong>En preparación</strong> : <PriceLabel offer={quote} base={price}/>}</div>
+      <div className="adminMetric"><small>Precio</small>{(freeAccess && !freeDownload && !freeGift) || price === null ? <strong>En preparación</strong> : <PriceLabel offer={quote} base={price} free={freeAccess}/>}</div>
       <div className="adminMetric"><small>Formato</small><strong>{p.formats}</strong></div>
       <div className="adminMetric"><small>Tipo de entrega</small><strong>{p.delivery === 'instant' ? 'Descarga inmediata' : p.delivery === 'personalized' ? 'Generación personalizada' : p.delivery === 'interactive' ? 'Enlace interactivo' : 'IA'}</strong></div>
     </div>
@@ -68,7 +70,7 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
       <h2>Muestra imprimible</h2>
       <DigitalPlanner calendar={p.sku === 'DESIGN_CUSTOM_CALENDAR'} sample/>
     </section>}
-    <ShopProductActions sku={p.sku} slug={p.slug} canBuy={purchasable} canCart={listable && !media}/>
+    <ShopProductActions sku={p.sku} slug={p.slug} canBuy={purchasable} canCart={purchasable && !media}/>
     {freeAccess ? (
       <section className="giftPanel">
         {freeGift ? <Link className="ctaButton" href={freeGift}>Usar regalo gratis</Link>

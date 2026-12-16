@@ -1,4 +1,4 @@
-import { freeAccess, freeAccessResponse } from '@/lib/features/free-access';
+import { shopFreeAccess as freeAccess, freeAccessResponse } from '@/lib/features/free-access';
 import { checkoutProRedirect,createCheckoutProPreference,getCheckoutProOffer } from '@/lib/mercado-pago/checkout-pro';
 import { hostedInput,hostedReply,startHostedCheckout } from '@/lib/shop/hosted-checkout';
 
