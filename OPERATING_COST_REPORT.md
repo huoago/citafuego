@@ -1,0 +1,7 @@
+# Costos y margen · 2026-12-16
+
+No se encontró ninguna captura de tienda en la consulta de gift_orders con shop_order_items. No hay base para certificar rentabilidad o comisiones efectivas. No se contrataron servicios, campañas ni recursos adicionales. No se consultó facturación completa de las cuentas. Se observaron nueve buckets y ninguna edición en shop-studio-private. La consulta a cron.job no devolvió un inventario válido. No se cambiaron tareas de producción.
+
+No sumar PEN y USD. Por moneda y periodo, reconciliar capturas liquidadas con el extracto del proveedor. Separar devoluciones, comisiones netas, impuestos aplicables, generación, envío, almacenamiento y adquisición. La contribución es el ingreso cobrado menos cada una de esas partidas. El resultado mensual descuenta además los gastos fijos. No deducir dos veces una comisión ya contenida en el neto. Las partidas desconocidas se conservan como desconocidas. La contabilidad Yape disponible aún no tiene observaciones. El panel de utilidad completa y los gastos de PayPal y Checkout Pro siguen pendientes.
+
+Los importes sugeridos de S/ 4,90 están por debajo del mínimo de S/ 5,00 en el código de precio digital y Checkout Pro. No se ha confirmado el mínimo contractual del proveedor. La tarifa, impuestos y obligaciones de comprobante deben verificarse con el titular antes de cambiar precios. [Orientación de SUNAT](https://emprender.sunat.gob.pe/principales-impuestos/otros/obligaciones-si-vendo-o-presto-servicios-por-internet).

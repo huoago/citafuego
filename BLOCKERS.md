@@ -1,3 +1,14 @@
+# V2 · impedimentos vigentes al 16 de diciembre de 2026
+
+- **Pagos.** El titular debe confirmar el comercio habilitado y configurar credenciales de prueba por canal en entornos privados separados. Faltan las pruebas de sandbox, conciliación, entrega real y reembolso. Se requiere autorización independiente y explícita antes de cualquier cargo o devolución. No enviar secretos por chat.
+- **Atención.** El perfil publicado contiene datos fiscales y soporte. Los campos de correo específico para privacidad y reclamaciones estaban vacíos. Validar la identidad, el canal de atención, el comprobante fiscal y la URL oficial del libro del proveedor. Configurar CITAFUEGO_CLAIMS_BOOK_URL sólo después de verificar su funcionamiento. [Indecopi](https://consumidor.gob.pe/libro-de-reclamaciones) establece un plazo de 15 días hábiles improrrogables. Un enlace de contacto no sustituye al libro.
+- **Productos.** Revisar derechos, textos y muestras de los doce SKU. Faltan autorización de activos, revisión de marca y licencias, verificación del mínimo, comisiones e impuestos. Dos libros estaban inactivos. Nueve generadores locales requieren aislar la edición premium en el servidor antes de cualquier venta.
+- **Operación.** Verificar copias de seguridad, usuarios históricos y permisos, cron y proveedores, privacidad y eliminación, analítica de conversión y margen completo. Completar accesibilidad, traducciones y flujos de reclamación. Quedan controles de seguridad y revisión legal pendientes. Mantener producción sin cambios.
+
+---
+
+## Archivo histórico · no utilizar para autorizar la versión V2
+
 # Blockers — CitaFuego showcase rollout
 
 Everything the platform itself can do is coded and tested. The following external items block production activation. Each item states exactly who can unblock it and how.
