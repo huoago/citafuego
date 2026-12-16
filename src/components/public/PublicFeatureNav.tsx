@@ -1,3 +1,4 @@
+import { isProfilePage, profilesEnabled } from '@/lib/features/profiles';
 import Link from 'next/link';
 import styles from './public-feature.module.css';
 
@@ -16,12 +17,12 @@ export function PublicFeatureNav() {
       </Link>
       <div className={styles.navViewport} aria-label="Información principal de CitaFuego">
         <nav className={styles.nav}>
-          {primaryLinks.map((item)=><Link key={item.href} href={item.href}>{item.label}</Link>)}
+          {primaryLinks.filter(item => profilesEnabled || !isProfilePage(item.href)).map((item)=><Link key={item.href} href={item.href}>{item.label}</Link>)}
         </nav>
       </div>
       <div className={styles.actions}>
         <Link className={styles.login} href="/iniciar-sesion">Entrar</Link>
-        <Link className={styles.join} href="/registro">Crear perfil</Link>
+        {profilesEnabled && <Link className={styles.join} href="/registro">Crear perfil</Link>}
       </div>
     </header>
   );

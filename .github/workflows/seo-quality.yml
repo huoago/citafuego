@@ -56,10 +56,10 @@ jobs:
           # GitHub-hosted runners have variable CPU contention. Capture three
           # independent samples per page and gate on the median rather than one
           # noisy trace. Thresholds remain unchanged in the next step.
-          for target in home lima guide; do
+          for target in home astro guide; do
             case "$target" in
               home) url='http://127.0.0.1:3000/' ;;
-              lima) url='http://127.0.0.1:3000/lima' ;;
+              astro) url='http://127.0.0.1:3000/astro/carta-natal' ;;
               guide) url='http://127.0.0.1:3000/guias/seguridad-en-citas-online' ;;
             esac
             for sample in 1 2 3; do
@@ -90,7 +90,7 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           const thresholds={performance:0.80,accessibility:0.90,'best-practices':0.90,seo:0.95};
-          const targets=['home','lima','guide'];
+          const targets=['home','astro','guide'];
           const median=(values)=>{
             const sorted=[...values].sort((a,b)=>a-b);
             return sorted[Math.floor(sorted.length/2)];

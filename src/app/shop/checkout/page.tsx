@@ -32,8 +32,8 @@ export default async function CheckoutPage({searchParams}: {searchParams:Promise
     const product=SHOP_PRODUCTS.find(p=>p.sku===sku);
     if(!product || !isLaunchSku(sku) || !hasShopGenerator(sku) || (fromCart && isStudioMedia(sku))) return null;
     const quote=prices[sku];
-    const amount=isStudioMedia(sku) ? await studioMediaOffer(sku) : quote?.amountMinor ?? product.priceMinor;
-    return amount && amount>0 && quote?.active !== false ? {product,amount,quote} : null;
+    const amount=isStudioMedia(sku) ? await studioMediaOffer(sku) : quote?.amountMinor;
+    return amount && amount>0 && quote?.active === true ? {product,amount,quote} : null;
   }));
   const items=lines.filter(line=>line!==null);
   const total=items.reduce((sum,line)=>sum+line.amount,0);

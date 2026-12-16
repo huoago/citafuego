@@ -1,3 +1,4 @@
+import { profilesEnabled } from '@/lib/features/profiles';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -37,6 +38,6 @@ export default async function GuidePage({params}:{params:Promise<{slug:string}>}
     {guide.sections.map((section)=><section key={section.heading}><h2>{section.heading}</h2><p>{section.body}</p></section>)}
     <h2>Regla básica</h2>
     <p>Las citas deben ser entre adultos, con consentimiento, respeto y sin intercambio económico por encuentros. Si algo no encaja, no continúes la interacción y utiliza bloqueo o reporte.</p>
-    <p><Link href="/guias">Más guías</Link> · <Link href="/safety">Centro de seguridad</Link> · <Link href="/registro">Crear una cuenta</Link></p>
+    <p><Link href="/guias">Más guías</Link> · <Link href="/safety">Centro de seguridad</Link>{profilesEnabled && <> · <Link href="/registro">Crear una cuenta</Link></>}</p>
   </main>;
 }

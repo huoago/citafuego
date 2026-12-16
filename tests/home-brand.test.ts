@@ -51,7 +51,8 @@ test('homepage preserves privacy resources and legacy feature contracts',()=>{
   assert.doesNotMatch(page,/ejemplo ilustrativo/);
   assert.doesNotMatch(`${page}\n${enhancements}`,/Demo · datos de ejemplo/);
   assert.match(homeCopy,/Perfiles personales · 18\+/);
-  assert.match(page,/href="\/privacidad"/);
+  assert.match(page,/home.legal.map/);
+  assert.ok(readFileSync(join(root,'src/lib/gift-home.ts'),'utf8').includes("'/privacidad'"));
   assert.doesNotMatch(`${page}\n${enhancements}`,/Chat P2P|Random, contenido social/);
   assert.match(features,/168 horas de prioridad/);
   assert.match(features,/72 horas por invitación válida/);

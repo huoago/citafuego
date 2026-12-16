@@ -1,3 +1,4 @@
+import { profilesEnabled } from '@/lib/features/profiles';
 /* eslint-disable @next/next/no-html-link-for-pages */
 import type { directoryLinks as links } from '@/components/global-site-nav';
 import { SiteLanguageMenu, SiteNavLink, SiteText } from '@/components/site-language';
@@ -49,7 +50,7 @@ export function GlobalAccountActions({directoryLinks}:{directoryLinks:typeof lin
       <SiteNavLink href="/gifts" icon="gift" copy={{es:'Regalos',en:'Gifts',pt:'Presentes',zh:'礼物'}}/>
       <p className="globalSiteMenuLabel">Cuenta</p>
       <a data-account-guest href="/iniciar-sesion"><SiteText copy={{es:'Iniciar sesión',en:'Sign in',pt:'Entrar',zh:'登录'}}/></a>
-      <a data-account-guest href="/registro"><SiteText copy={{es:'Crear cuenta',en:'Create account',pt:'Criar conta',zh:'创建账户'}}/></a>
+      {profilesEnabled && <a data-account-guest href="/registro"><SiteText copy={{es:'Crear cuenta',en:'Create account',pt:'Criar conta',zh:'创建账户'}}/></a>}
       <SiteNavLink href="/safety" icon="shield" copy={{es:'Seguridad y Ayuda',en:'Safety and help',pt:'Segurança e ajuda',zh:'安全与帮助'}}/>
       <a data-account-auth hidden href="/perfil"><SiteText copy={{es:'Mi perfil',en:'My profile',pt:'Meu perfil',zh:'我的资料'}}/></a>
       <SiteNavLink href="/shop/orders" icon="bag" copy={{es:'Mis pedidos',en:'My orders',pt:'Meus pedidos',zh:'我的订单'}}/>

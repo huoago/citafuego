@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -8,63 +7,16 @@ const appUrl = new URL(process.env.E2E_BASE_URL || 'http://localhost:3000');
 // Next normalizes the loopback IP to localhost in its same-origin guard.
 if (appUrl.hostname === '127.0.0.1') appUrl.hostname = 'localhost';
 const base = appUrl.href.replace(/\/$/, '');
-let submittedIdea = false;
 function expect(value,message){if(!value)throw new Error(message);}
 
 const publicRoutes=['/','/fitness','/fitness/territorio','/fitness/puntos','/iniciar-sesion','/registro','/community-guidelines','/help','/como-funciona','/explorar','/lima','/lima/miraflores','/guias','/guias/seguridad-en-citas-online','/safety','/seguridad-privacidad','/privacidad','/terminos','/verificacion','/blog-info','/stories-info','/premium-info','/para-ti-info','/random-connect','/match-intelligence'];
 const giftTiles = ['Amigo Secreto', 'Calendario', 'Tarjetas', 'Cumpleaños'];
 
-async function assertHomeInteractions(page) {
-  const mascots=page.locator('[data-mascot]');
-  expect(await mascots.count()===6,'home must expose six individual mascot hotspots');
-  for (const [index,href] of ['/tools','/shop','/ai','/tools/pdf','/gifts','/astro'].entries()) {
-    const group=mascots.nth(index);
-    await group.locator('button[aria-expanded]').hover();
-    const target=group.locator(`a[href="${href}"]`);
-    await target.waitFor();
-    const selected = group.locator('[data-mascot-actor]');
-    const card = group.locator('div[id^="mascot-preview"]');
-    await page.waitForFunction(({name}) => {
-      const group = document.querySelector('[data-mascot="' + name + '"]');
-      const figure = group?.querySelector('[data-mascot-actor]');
-      const card = group?.querySelector('div[id^="mascot-preview"]');
-      const trigger = group?.querySelector('button[aria-expanded]');
-      if (!(figure && card && trigger)) return false;
-      const actor = figure.getBoundingClientRect();
-      const origin = trigger.getBoundingClientRect();
-      return card.getBoundingClientRect().left > actor.right
-        && actor.x + actor.width / 2 < origin.x + origin.width / 2 - 4;
-    }, { name: await group.getAttribute('data-mascot') });
-    expect(await selected.isVisible() && await card.isVisible(), 'selected mascot and preview card must share the stage');
-    expect(await mascots.nth((index + 1) % 6).getAttribute('data-highlight') === 'false', 'other mascots must be out of the spotlight');
-    await target.hover();
-    expect(await target.isVisible(),'mascot preview must stay open under the pointer');
-    await page.keyboard.press('Escape');
-    await target.waitFor({state:'hidden'});
-  }
-  await page.keyboard.press('Control+k');
-  const search=page.getByRole('dialog',{name:'Buscar una herramienta'});
-  await search.getByRole('searchbox').fill('carta astral');
-  await search.locator('a[href="/astro/carta-natal"]').waitFor();
-  await page.keyboard.press('ArrowDown');
-  expect(await search.locator('a[href="/astro/carta-natal"]').evaluate(a=>a===document.activeElement),'quick search cannot select a result by keyboard');
-  await page.keyboard.press('Escape');
-  await search.waitFor({state:'hidden'});
-  try{
-    await page.getByRole('button',{name:/Qué función gratis/}).hover();
-    await page.getByText('Una idea pública de ejemplo.').waitFor();
-    await page.getByLabel('Tu idea').fill('Un conversor gratuito para calendarios.');
-    await page.getByRole('button',{name:'Enviar idea'}).click();
-    await page.getByText(/Recibimos tu idea/).waitFor();
-    expect(submittedIdea,'guest feedback did not reach the API');
-    await page.keyboard.press('Escape');
-  }finally{/* route stays installed for the page lifetime */}
-}
-
 async function assertTikTokTool(page) {
   await page.goto(base+'/tools');
   await page.locator('main a[href="/tools/tiktok"]').first().waitFor();
   await page.goto(base+'/tools/tiktok');
+  await page.locator('[data-authorized-use]').getByText('Descarga solo contenido propio o para el que tengas autorización.').waitFor();
   const box=page.getByLabel('Enlace de TikTok');
   await box.fill('https://www.tiktok.com.attacker.test/@persona/video/6718335390845095173');
   await page.getByRole('button',{name:'Buscar descargas'}).click();
@@ -89,68 +41,6 @@ async function assertTikTokTool(page) {
   } finally {
     await page.unroute(routePattern);
   }
-}
-
-async function assertFitnessPoints(page) {
-  const routePattern=/\/api\/fitness\/points(?:\?.*)?$/;
-  const commitment='a'.repeat(64);
-  const hash=createHash('sha256').update('0'.repeat(64)+':1:65536:'+commitment+':conquest:0').digest('hex');
-  let redeemed=false;
-  await page.route(routePattern,async route=>{
-    const request=route.request();
-    if(request.method()==='POST'){
-      redeemed=true;
-      return route.fulfill({json:{status:'ok'}});
-    }
-    return route.fulfill({json:{issued:65536,serial:1,hash,balance:redeemed?57344:65536,palette:redeemed,
-      epoch:0,retiredUnits:0,nextHalving:'2030-12-11T18:00:00Z',pools:{signup:0,referral:0,conquest:65536,reserve:0,retirement:0},
-      history:[],receipts:[{serial:1,units:65536,commitment,hash,pool:'conquest',epoch:0}]}});
-  });
-  try {
-    await page.goto(base+'/fitness/puntos');
-    await page.getByRole('heading',{level:1,name:'Puntos de territorio.'}).waitFor();
-    await page.getByRole('button',{name:'Verificar registro'}).click();
-    await page.getByText(/Emisiones verificadas: 1/).waitFor();
-    await page.getByRole('button',{name:/Desbloquear/}).click();
-    await page.getByText(/Paleta desbloqueada/).waitFor();
-    expect(await page.getByText('56 pts',{exact:true}).isVisible(),'points redemption did not show the updated balance');
-    expect(await page.getByRole('link',{name:'Usar en el mapa'}).isVisible(),'redeemed palette has no map entry');
-  } finally {
-    await page.unroute(routePattern);
-  }
-}
-
-async function assertFitness(page) {
-  await page.goto(base + '/fitness');
-  await page.getByText('Circuito de ejemplo').waitFor();
-  await page.locator('.globalSiteMenu summary').click();
-  expect(await page.locator('.globalSiteMenuPanel a[href="/fitness"]').isVisible(), 'fitness missing from the grouped navigation menu');
-  await page.keyboard.press('Escape');
-  const file = page.getByLabel('Importar GPX');
-  await file.setInputFiles({name:'bad.gpx', mimeType:'application/gpx+xml', buffer:Buffer.from('<xml/>')});
-  await page.locator('#territorio [role="status"]').filter({hasText:'El archivo debe ser un GPX válido.'}).waitFor();
-  const track = [[0,0],[0,.002],[.002,.002],[.002,0],[0,0]]
-    .map(([lat,lon]) => `<trkpt lat="${lat}" lon="${lon}"/>`).join('');
-  await file.setInputFiles({name:'loop.gpx', mimeType:'application/gpx+xml', buffer:Buffer.from(`<gpx xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>${track}</trkseg></trk></gpx>`)});
-  await page.getByText('¡Territorio conquistado!').waitFor();
-  await page.getByRole('button',{name:'Guardar carrera'}).click();
-  await page.getByRole('button',{name:/Eliminar carrera/}).waitFor();
-  const training = page.locator('#entrenamiento');
-  await training.getByRole('button',{name:'Semana 2',exact:true}).click();
-  await training.getByRole('checkbox',{name:/Sesión 1/}).check();
-  await page.reload();
-  await training.getByRole('button',{name:'Semana 2',exact:true}).click();
-  expect(await training.getByRole('checkbox',{name:/Sesión 1/}).isChecked(),'fitness plan lost its saved progress');
-  await page.getByRole('button',{name:/Eliminar carrera/}).click();
-  await page.getByText('Cuando guardes tu primera carrera, podrás comparar tus resultados aquí.').waitFor();
-  await page.evaluate(() => {
-    navigator.geolocation.watchPosition = (_success, error) => {
-      setTimeout(() => error({code:1}), 0);
-      return -1;
-    };
-  });
-  await page.getByRole('button',{name:'Iniciar carrera GPS'}).click();
-  await page.locator('#territorio [role="status"]').filter({hasText:/El permiso de ubicación fue rechazado/}).waitFor();
 }
 
 function wavFixture() {
@@ -281,11 +171,9 @@ async function assertFreeReport(page, heading) {
 }
 
 async function assertAstro(page) {
-  await page.goto(base + '/experiencias', { waitUntil: 'domcontentloaded' });
-  const planner = page.locator('[data-home-products] a[href="/shop/agenda-digital"]');
-  await planner.waitFor();
-  expect(await page.locator('[data-home-carousel]').count() === 0, 'the homepage still rotates content');
-  await page.locator('[data-home-destinations] a[href="/astro"]').click();
+  await page.goto(base + '/');
+  await page.locator('[data-featured-products] a[href="/shop/agenda-digital"]').waitFor();
+  await page.locator('main a[href="/astro"]').click();
   await page.getByRole('heading', { name: 'Cartas e informes personalizados' }).waitFor();
 
   await page.getByRole('link', { name: /Carta BaZi/ }).click();
@@ -299,7 +187,11 @@ async function assertAstro(page) {
   await page.getByRole('button', { name: 'Comparar cartas BaZi' }).click();
   await assertFreeReport(page,'Segunda carta y afinidad');
 
+  await page.goto(base + '/shop/carta-astral');
+  await page.getByText('Ver ejemplo parcial', {exact:true}).click();
+  await page.locator('details [data-whole-sign]').getByText('Sistema de casas: Signos completos (Whole Sign)').waitFor();
   await page.goto(base + '/astro/carta-natal');
+  await page.locator('[data-whole-sign]').getByText('Sistema de casas: Signos completos (Whole Sign)').waitFor();
   await page.locator('.astroForm:not([inert])').waitFor();
   await page.locator('[name="natal-date"]').fill('2000-01-01');
   await page.locator('[name="natal-time"]').fill('07:00');
@@ -461,8 +353,10 @@ async function assertFreeAccess(page) {
     page.waitForEvent('download'), page.getByRole('button',{name:/Descargar manual PDF/}).click(),
   ]);
   expect(download.suggestedFilename() === '30-dias-vida-verde.pdf', 'the free product download is missing');
-  const checkout = await page.request.post(base+'/api/shop/checkout/paypal');
+  for (const method of ['paypal','mercadopago','create-payment']) {
+  const checkout = await page.request.post(base+'/api/shop/checkout/'+method);
   expect(checkout.status() === 409 && (await checkout.json()).error === 'free_access_active', 'a new paid checkout can still start');
+  }
 
   await page.goto(base+'/astro/tarot-del-amor');
   await page.getByRole('button',{name:'Sacar 3 cartas del amor'}).click();
@@ -472,12 +366,12 @@ async function assertFreeAccess(page) {
   ]);
   expect(pdf.suggestedFilename().endsWith('.pdf'), 'the complete free PDF did not download');
 
-  await page.goto(base+'/ai');
-  expect(await page.locator('[data-site-ad]').count() === 1, 'the shared ad slot is missing');
-  expect(await page.locator('#guest a[target="_blank"]').count() >= 2, 'guest image and video destinations are missing');
-  await page.goto(base+'/github-projects');
-  for (const period of ['overall','weekly','monthly']) {
-    expect(await page.locator(`[data-github-ranking="${period}"] ol li`).count() === 10, `the ${period} ranking is incomplete`);
+  for (const path of ['/ai','/github-projects','/estudio','/experiencias','/marca','/fitness']) {
+    const result=await page.request.get(base+path);
+    expect(result.headers()['x-robots-tag']?.includes('noindex') && (await result.text()).includes('data-profiles-coming-soon'),path+' must be paused');
+  }
+  for (const path of ['/api/fitness/points','/api/fitness/territories']) {
+    expect((await page.request.get(base+path)).status()===403, path+' still active');
   }
 
   await page.goto(base+'/shop/orders');
@@ -541,19 +435,10 @@ async function declineAnalytics(page) {
   expect(await page.evaluate(()=>localStorage.getItem('cf_analytics_consent'))==='denied','analytics consent was not saved');
 }
 
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH});
 try{
   const desktop=await browser.newContext({viewport:{width:1440,height:1000}});
   const page=await desktop.newPage();
-  /* Stub the community board before the first navigation: an earlier hover
-     would otherwise cache the real unavailable response for this page. */
-  await page.route('**/api/home/ideas',async route=>{
-    if(route.request().method()==='POST'){
-      submittedIdea=route.request().postDataJSON().message==='Un conversor gratuito para calendarios.';
-      return route.fulfill({json:{status:'sent'}});
-    }
-    return route.fulfill({json:{messages:[{id:'preview',body:'Una idea pública de ejemplo.'}]}});
-  });
   let response=await page.goto(`${base}/`,{waitUntil:'networkidle'});
   await declineAnalytics(page);
   expect(response?.status()===200,`home returned ${response?.status()}`);
@@ -562,93 +447,32 @@ try{
   expect(await page.locator('meta[property="og:title"]').count()===1,'home Open Graph title missing');
   expect(await page.locator('meta[name="twitter:card"]').count()===1,'home Twitter card missing');
   expect(await page.locator('[data-preview-profile]').count()===0,'fictional directory cards are visible');
-  expect(await page.locator('[data-home-directory] a[href="/explorar"]').count()===1,'public directory link missing');
+  const profilesOpen = await page.locator('[data-global-site-nav]').getAttribute('data-profiles-enabled') === 'true';
+  expect(await page.locator('[data-home-directory] a[href="/explorar"]').count()===(profilesOpen?1:0),'homepage directory does not follow its switch');
+  if (!profilesOpen) expect(await page.locator('a[href="/registro"]').count()===0,'homepage exposes profile registration');
+  expect(await page.locator('a[href="/tools/tiktok"]').count()===0,'homepage promotes the TikTok downloader');
   await assertGlobalNavigation(page,'/');
   const compactHome=page.locator('[data-compact-home]');
-  await compactHome.getByRole('heading',{level:1,name:'Herramientas gratis, astrología y regalos digitales.'}).waitFor();
-  expect(await compactHome.getByRole('button',{name:/Buscar una herramienta/i}).count()>=2,'home command palette trigger is not exposed in the first viewport');
-  expect(await compactHome.locator('#herramientas-estudio nav[aria-label="Explorar CitaFuego"] a').count()===5,'home must expose exactly five concrete tool shortcuts');
-  expect(await compactHome.locator('#herramientas-estudio nav[aria-label="Explorar CitaFuego"] a[href="/tools/pdf"]').isVisible(),'home PDF shortcut missing');
-  expect(await compactHome.locator('#herramientas-estudio a[href="/fitness"]').count()===0,'fitness must not re-enter the homepage shortcuts');
+  await compactHome.getByRole('heading',{level:1,name:'Regalos digitales para momentos que importan.'}).waitFor();
+  expect(await compactHome.locator('[data-featured-products] a').count()===3,'missing featured products');
+  for (const href of ['/shop','/gifts/crear','/tools','/astro']) {
+    expect(await compactHome.locator('a[href="'+href+'"]').first().isVisible(),'missing destination '+href);
+  }
+  expect(await compactHome.locator('a[href="/fitness"],[data-home-studio-tour]').count()===0,'legacy module on homepage');
   expect(await compactHome.locator('[data-flame-studio], [data-flame-customizer]').count()===0,'the full studio is still mounted on the homepage');
   expect(await page.locator('.globalSiteBrandMascot').evaluate(mark=>getComputedStyle(mark).backgroundImage.includes('/images/fuego/mascot.webp')),'the fire dragon logo is missing');
   expect(await page.locator('link[rel="icon"][href="/fuego-icon-32.png"]').count()===1,'the browser tab has the wrong icon');
-  await compactHome.locator('img[src="/images/fuego/cosmic-cliffs.webp"]').waitFor();
-  await assertHomeInteractions(page);
-  await compactHome.getByRole('link',{name:'Ver recorrido 3D'}).click();
-  await page.waitForURL('**/#recorrido');
-  const tour=compactHome.locator('[data-home-studio-tour]');
-  await tour.locator('[data-tour-stage] [data-studio-scene="tools"]').waitFor();
-  await tour.locator('#estudio-creacion').evaluate(step=>{
-    const rect=step.getBoundingClientRect();
-    const stage=document.querySelector('[data-tour-stage]').parentElement;
-    const readingLine=parseFloat(getComputedStyle(stage).top)+stage.offsetHeight/2;
-    window.scrollTo(0, window.scrollY+rect.top+rect.height/2-readingLine);
-  });
-  await tour.locator('[data-tour-stage] [data-studio-scene="design"]').waitFor();
-  await tour.getByRole('button',{name:'Estudio completo',exact:true}).click();
-  await tour.locator('[data-tour-stage] [data-studio-scene="rooms"]').waitFor();
-  await tour.getByRole('link',{name:'Entrar al estudio',exact:true}).click();
-  await page.waitForURL('**/estudio');
-  const flameStudio=page.locator('[data-flame-studio]');
-  await flameStudio.getByRole('heading',{level:1,name:'Estudio de CitaFuego'}).waitFor();
-  await flameStudio.getByLabel('Texto de entrada').fill('Hola');
-  await flameStudio.getByRole('button',{name:'Convertir',exact:true}).click();
-  await flameStudio.locator('[data-base64-result]').getByText('SG9sYQ==').waitFor();
-  const custom=flameStudio.locator('[data-flame-customizer]');
-  await custom.getByRole('button',{name:'Cereza',exact:true}).click();
-  await custom.getByRole('button',{name:'Guiño',exact:true}).click();
-  await custom.getByRole('button',{name:'Gel translúcido',exact:true}).click();
-  await flameStudio.locator('[data-flame-customizer][data-color="#f13743"][data-eyes="wink"][data-finish="jelly"]').waitFor();
-  expect(await flameStudio.locator('#equipo [data-fuego]').count()===6,'the six fire dragon portraits are missing');
-  const portrait=custom.locator('[data-fuego="cereza"] img[src="/images/fuego/cereza.webp"]');
-  await portrait.waitFor({state:'visible'});
-  expect(await portrait.evaluate(img=>img.getBoundingClientRect().width>40),'the matching fire dragon portrait is collapsed');
+  await compactHome.locator('img[src="/images/correspondencia.svg"]').waitFor();
+  await compactHome.locator('a[href="/shop"]').first().click();
+  await page.waitForURL('**/shop');
+  expect(await page.locator('main .interfaceTiles a').count()===12,'catalog must show twelve curated items');
+  await page.locator('main a[href="/shop/cartas-de-amor"]').click();
+  await page.getByRole('link',{name:'Personalizar y descargar gratis'}).click();
+  await page.getByRole('heading',{name:'Personaliza y descarga gratis'}).waitFor();
   await page.goto(base+'/gifts',{waitUntil:'domcontentloaded'});
   await assertGiftTiles(page, 4);
-  await page.goto(base+'/marca',{waitUntil:'domcontentloaded'});
-  const liquidHero=page.locator('[data-liquid-hero]');
-  await liquidHero.getByRole('heading',{level:1,name:/TU VIDA,\s*TUS REGLAS/}).waitFor();
-  expect(await liquidHero.getByRole('link',{name:'EXPLORA AHORA'}).getAttribute('href')==='/explorar','liquid homepage missed the public directory');
-  const liquidStage=liquidHero.locator('[data-liquid-stage]');
-  await liquidStage.getByRole('slider').fill('100');
-  await liquidHero.locator('[data-liquid-stage][data-phase="4"]').waitFor();
-  for (const path of ['/gifts/amigo-secreto','/shop/calendario-personalizado','/gifts/canvas','/astro/carta-natal']) {
-    expect(await page.locator(`#herramientas-destacadas a[href="${path}"]`).count()===1,`missing liquid showcase destination ${path}`);
-  }
-  await page.goto(base+'/experiencias',{waitUntil:'domcontentloaded'});
-  const featuredAstro = page.locator('#astro-destacados');
-  for (const path of ['/astro/carta-natal','/astro/horoscopo-2027','/astro/liu-yao','/astro/mei-hua','/astro/quiromancia-china','/astro/fisonomia-china']) {
-    expect(await featuredAstro.locator(`a[href="${path}"]`).count() === 1, `missing featured link ${path}`);
-  }
-  for (const scene of ['wheel','zodiac','crystal','book','converter','studio']) {
-    expect(await page.locator(`[data-scene="${scene}"]`).count() === 1, `missing home scene ${scene}`);
-  }
-  const zodiacStage=featuredAstro.locator('[data-scene="zodiac"]');
-  const dial=zodiacStage.getByRole('group',{name:/Rueda zodiacal · Flechas/});
-  const stagePose=zodiacStage.locator('[data-dragging]');
-  const initialPose=await stagePose.getAttribute('style');
-  await dial.focus();
-  await dial.press('ArrowRight');
-  expect(await stagePose.getAttribute('style') !== initialPose, 'keyboard rotation did not move the zodiac scene');
-  await dial.getByRole('button',{name:'Seleccionar Leo',exact:true}).click();
-  await dial.locator('button[aria-label="Seleccionar Leo"][aria-pressed="true"]').waitFor();
-  expect(await featuredAstro.getByRole('link',{name:/Ver signo/}).getAttribute('href') === '/astro/signos/leo', 'sign selection did not resolve to its own page');
-  const planner=page.locator('[data-scene="book"]');
-  await planner.getByRole('button',{name:'Pasar la página en escena'}).click();
-  await planner.locator('[data-page="2"]').waitFor();
-  expect(await planner.getByRole('link',{name:/Abrir producto/}).getAttribute('href') === '/shop/calendario-personalizado', 'the scene did not turn the planner page');
-  const converter=page.locator('[data-scene="converter"]');
-  await converter.getByRole('button',{name:'Seleccionar PDF',exact:true}).click();
-  await converter.locator('button[aria-label="Seleccionar PDF"][aria-pressed="true"]').waitFor();
-  expect(await page.getByRole('link',{name:/Usar herramienta/}).getAttribute('href') === '/tools/pdf', 'converter selection lost its actual tool');
-  const studio=page.locator('[data-scene="studio"]');
-  await studio.getByRole('button',{name:'Seleccionar Álbum',exact:true}).click();
-  await studio.locator('button[aria-label="Seleccionar Álbum"][aria-pressed="true"]').waitFor();
-  expect(await studio.getByRole('link',{name:/Abrir editor/}).getAttribute('href') === '/gifts/album', 'the gallery scene did not open the selected editor');
   const adminMetrics = await page.request.get(base+'/api/admin/observatory');
   expect(adminMetrics.status() === 401, 'unauthenticated admin metrics were exposed');
-  expect(await page.locator('main a[href="/shop#astro"]').count() === 1, 'missing digital report catalog link');
   expect(await page.locator('.globalSitePrimary a[href="/tools"]').isVisible(), 'free tools missing from desktop navigation');
   const closedGames = ['/games','/games/tres-en-raya','/games/memoria','/games/piedra-papel-tijera','/tools/juegos-para-fiestas','/tools/verdad-o-reto','/tools/test-de-amistad','/gifts/sorteador-de-nombres','/gifts/ruleta-de-nombres','/zh/games/memoria'];
   for (const path of closedGames) {
@@ -656,8 +480,7 @@ try{
     expect(retired.status() === 307 && new URL(retired.headers().location,base).pathname === '/astro', `game route remains open: ${path}`);
   }
 
-  await assertFitness(page);
-  await assertFitnessPoints(page);
+
   await assertTikTokTool(page);
   await assertLocalTools(page);
   await assertPublicQualityFixes(page);
@@ -666,7 +489,11 @@ try{
     response=await page.goto(`${base}${route}`,{waitUntil:'domcontentloaded'});
     expect(response&&response.status()<400,`${route} returned ${response?.status()}`);
     await assertGlobalNavigation(page,route);
-    if(route==='/explorar'){
+    if (!profilesOpen && ['/explorar','/registro'].includes(route)) {
+      await page.getByRole('heading',{name:'Próximamente'}).waitFor();
+      expect((response.headers()['x-robots-tag']||'').includes('noindex'),route+' can be indexed while profiles are paused');
+    }
+    if(route==='/explorar' && profilesOpen){
       const ageGate=page.locator('[data-age-declaration]');
       expect(await ageGate.isVisible(),'anonymous directory did not show the age declaration');
       expect((await page.request.get(`${base}/api/profiles/public`)).status()===403,'directory API returned data without an age declaration');
@@ -709,7 +536,7 @@ try{
 
   await page.goto(`${base}/register`,{waitUntil:'domcontentloaded'});
   expect(new URL(page.url()).pathname==='/registro','/register did not resolve to /registro');
-  expect(await page.getByRole('heading',{name:/crea tu cuenta/i}).count()>=1,'registration heading missing');
+  expect(await page.getByRole('heading',{name:profilesOpen?/crea tu cuenta/i:'Próximamente'}).count()>=1,'registration heading missing');
   await assertGlobalNavigation(page,'/register redirect');
 
   const protectedResponse=await desktop.request.get(`${base}/perfil`,{maxRedirects:0});
@@ -723,6 +550,11 @@ try{
   const sitemapResponse=await desktop.request.get(`${base}/sitemap.xml`);
   expect(sitemapResponse.status()===200,'sitemap unavailable');
   const sitemap=await sitemapResponse.text();
+  if (!profilesOpen) {
+    expect(!/(\/explorar|\/lima|\/registro)<\/loc>/.test(sitemap),'paused pages are still promoted by the sitemap');
+    const profilesApi=await desktop.request.get(base+'/api/profiles/public');
+    expect(profilesApi.status()===403 && (await profilesApi.json()).error==='profiles_disabled','paused directory returns data');
+  }
   for (const path of closedGames) expect(!sitemap.includes(path + '</loc>'), `game route remains in the sitemap: ${path}`);
   const urls=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match=>match[1]);
   expect(urls.length>=50,`sitemap contains only ${urls.length} URLs`);
@@ -742,13 +574,13 @@ try{
   expect(await page.getByRole('heading', { name: '和朋友一起制作数字礼物' }).isVisible(), 'Chinese gifts page did not render');
   await page.goto(base + '/');
   await language.locator('summary[aria-label="语言 · 简体中文"]').waitFor();
-  expect(await page.locator('#herramientas-estudio nav[aria-label="Explorar CitaFuego"] a[href="/gifts/canvas"]').isVisible(), 'Chinese preference did not persist');
+  expect(await page.getByRole('link',{name:'免费创建礼物'}).isVisible(), 'Chinese preference did not persist');
   await language.locator('summary').click();
   await page.keyboard.press('Escape');
   expect(!(await language.getByRole('button', { name: 'Español' }).isVisible()), 'Escape did not close the language menu');
   await language.locator('summary').click();
   await language.getByRole('button', { name: 'Español' }).click();
-  await page.locator('#herramientas-estudio nav[aria-label="Explorar CitaFuego"] a[href="/gifts/canvas"]').waitFor();
+  await page.locator('main a[href="/gifts/crear"]').waitFor();
   await assertServiceRail(page);
   await assertAstro(page);
   await assertTraditionalTools(page);
@@ -772,18 +604,10 @@ try{
   await declineAnalytics(mobilePage);
   await assertGlobalNavigation(mobilePage,'mobile /');
   expect(await mobilePage.locator('.globalSiteBrandMascot').isVisible(),'the mascot is hidden on mobile');
-  const mobileMascots = mobilePage.locator('[data-mascot] button[aria-expanded]');
-  const rowPositions = await mobileMascots.evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect().top));
-  expect(rowPositions[3] - rowPositions[0] >= 90, 'mobile mascots must occupy two rows');
-  for (let index = 0; index < 6; index++) {
-    const trigger = mobileMascots.nth(index);
-    const panel = mobilePage.locator('#' + await trigger.getAttribute('aria-controls'));
-    await trigger.tap();
-    await panel.getByRole('link').waitFor();
-    await panel.getByRole('button', {name:'Cerrar vista previa'}).tap();
-    await panel.waitFor({state:'hidden'});
-  }
-
+  const action = mobilePage.locator('main a[href="/gifts/crear"]');
+  expect(await action.evaluate(a=>a.getBoundingClientRect().bottom<=innerHeight),'mobile CTA falls below fold');
+  await action.tap();
+  await mobilePage.waitForURL('**/gifts/crear');
   await mobilePage.goto(base+'/gifts',{waitUntil:'domcontentloaded'});
   await assertGiftTiles(mobilePage, 2);
   await mobilePage.goto(base+'/',{waitUntil:'domcontentloaded'});
@@ -791,11 +615,7 @@ try{
   const mobileLanguage = mobilePage.locator('.globalSiteLanguage');
   await mobileLanguage.locator('summary').tap();
   await mobileLanguage.getByRole('button', { name: 'English' }).tap();
-  await mobilePage.locator('#herramientas-estudio nav[aria-label="Explorar CitaFuego"] a[href="/gifts/canvas"]').waitFor();
-  await mobilePage.goto(base+'/experiencias',{waitUntil:'domcontentloaded'});
-  await mobilePage.getByRole('heading', { name: 'Digital products and astrology', exact: true }).waitFor();
-  await mobilePage.locator('#astro-destacados a[href="/astro/horoscopo-2027"]').waitFor();
-  await mobilePage.goto(base+'/',{waitUntil:'domcontentloaded'});
+  await mobilePage.getByRole('heading',{name:'Digital gifts for moments that matter.'}).waitFor();
   const dimensions=await mobilePage.evaluate(()=>({width:window.innerWidth,scroll:document.documentElement.scrollWidth}));
   expect(dimensions.scroll<=dimensions.width+2,`mobile home horizontally overflows: ${JSON.stringify(dimensions)}`);
   const mobileRail = mobilePage.locator('[data-service-rail]');
@@ -803,7 +623,7 @@ try{
   await mobilePage.waitForURL('**/contacto#comentarios');
   await mobilePage.getByLabel('Your email address').waitFor();
   await mobilePage.goto(`${base}/lima`,{waitUntil:'domcontentloaded'});
-  expect(await mobilePage.getByRole('heading',{name:'Perfiles personales en Lima'}).count()===1,'mobile Lima hub missing');
+  expect(await mobilePage.getByRole('heading',{name:profilesOpen?'Perfiles personales en Lima':/Próximamente|Coming soon/}).count()===1,'mobile Lima hub missing');
   await assertGlobalNavigation(mobilePage,'mobile /lima');
   await mobile.close();
 

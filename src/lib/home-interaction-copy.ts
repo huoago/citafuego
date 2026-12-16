@@ -2,7 +2,7 @@ import { compactHomeCopy as copy } from './home-feature-copy';
 import type { SiteTranslation } from './site-language';
 
 export const mascots=[
-  {name:'Brasa',href:'/tools',label:copy.tools,color:'#ffc06d',detail:{es:'Convierte archivos, genera QR y descarga publicaciones de TikTok.',en:'Convert files, create QR codes and download TikTok posts.',pt:'Converta arquivos, crie códigos QR e baixe publicações do TikTok.',zh:'转换文件、生成二维码，也能下载公开 TikTok 内容。'}},
+  {name:'Brasa',href:'/tools',label:copy.tools,color:'#ffc06d',detail:{es:'Convierte archivos y genera códigos QR.',en:'Convert files and create QR codes.',pt:'Converta arquivos e crie códigos QR.',zh:'转换文件并生成二维码。'}},
   {name:'Luma',href:'/shop',label:copy.products,color:'#e9e5ff',detail:{es:'Agendas, calendarios e informes digitales.',en:'Digital planners, calendars and reports.',pt:'Agendas, calendários e relatórios digitais.',zh:'探索数字日程本、定制日历和报告。'}},
   {name:'Nox',href:'/ai',label:copy.ai,color:'#cfc9de',detail:{es:'Encuentra herramientas de IA para escribir, crear imágenes y producir video.',en:'Find AI tools for writing, images and video.',pt:'Encontre ferramentas de IA para texto, imagens e vídeo.',zh:'查找写作、图片生成和视频制作的免费 AI 工具。'}},
   {name:'Onda',href:'/tools/pdf',label:{es:'Archivos y PDF',en:'Files and PDF',pt:'Arquivos e PDF',zh:'文件与 PDF'},color:'#83dcff',detail:{es:'Une, divide y convierte PDF en tu navegador.',en:'Merge, split and convert PDFs in your browser.',pt:'Junte, divida e converta PDF no navegador.',zh:'直接在浏览器中合并、拆分和转换 PDF。'}},
@@ -30,7 +30,6 @@ export const board={
 } as const;
 
 export const items:{title:SiteTranslation;href:string;key:string}[]=[
-  {title:{es:'Descargar TikTok',en:'Download TikTok',pt:'Baixar TikTok',zh:'TikTok 下载'},href:'/tools/tiktok',key:'mp4 mp3 fotos tiktok 抖音 下载'},
   {title:{es:'Unir o convertir PDF',en:'Merge or convert PDF',pt:'Juntar ou converter PDF',zh:'合并或转换 PDF'},href:'/tools/pdf',key:'pdf unir convertir word merge split 合并 拆分'},
   {title:{es:'Convertir imágenes',en:'Convert images',pt:'Converter imagens',zh:'图片格式转换'},href:'/tools/imagenes',key:'png webp jpg svg resize compress 图片 压缩'},
   {title:{es:'Convertir audio y video',en:'Convert audio and video',pt:'Converter áudio e vídeo',zh:'音视频转换'},href:'/tools/multimedia',key:'audio mp4 mp3 gif wav ogg encode 视频 音频'},
@@ -47,8 +46,8 @@ export const items:{title:SiteTranslation;href:string;key:string}[]=[
 ];
 
 export const ui={
-  es:{search:'Buscar una herramienta',random:'Sorpréndeme',placeholder:'Prueba PDF, TikTok o carta astral',empty:'No hay resultados.',close:'Cerrar búsqueda',open:'Abrir enlace'},
-  en:{search:'Find a tool',random:'Surprise me',placeholder:'Try PDF, TikTok or birth chart',empty:'No results.',close:'Close search',open:'Open link'},
-  pt:{search:'Buscar uma ferramenta',random:'Surpreenda-me',placeholder:'Experimente PDF, TikTok ou mapa astral',empty:'Sem resultados.',close:'Fechar busca',open:'Abrir link'},
-  zh:{search:'快速查找工具',random:'随机探索',placeholder:'试试 PDF、TikTok 或星盘',empty:'没有匹配结果。',close:'关闭搜索',open:'打开链接'},
+  es:{search:'Buscar una herramienta',random:'Sorpréndeme',placeholder:'Prueba PDF, imágenes o carta astral',empty:'No hay resultados.',close:'Cerrar búsqueda',open:'Abrir enlace'},
+  en:{search:'Find a tool',random:'Surprise me',placeholder:'Try PDF, images or birth chart',empty:'No results.',close:'Close search',open:'Open link'},
+  pt:{search:'Buscar uma ferramenta',random:'Surpreenda-me',placeholder:'Experimente PDF, imagens ou mapa astral',empty:'Sem resultados.',close:'Fechar busca',open:'Abrir link'},
+  zh:{search:'快速查找工具',random:'随机探索',placeholder:'试试 PDF、图片或星盘',empty:'没有匹配结果。',close:'关闭搜索',open:'打开链接'},
 };

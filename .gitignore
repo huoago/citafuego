@@ -50,3 +50,5 @@ npm-debug.log*
 /public/showcase/gifts.webp
 /public/showcase/shop.webp
 /public/showcase/studio.webp
+
+/test-results/

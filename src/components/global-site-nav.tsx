@@ -1,3 +1,4 @@
+import { profilesEnabled } from '@/lib/features/profiles';
 /* eslint-disable @next/next/no-html-link-for-pages */
 import {GlobalAccountActions} from '@/components/global-account-actions';
 import {SiteNavLink} from '@/components/site-language';
@@ -15,7 +16,7 @@ export const primaryNav = [
 ] as const;
 
 export function GlobalSiteNav(){
-  return <header className="globalSiteNav" data-global-site-nav>
+  return <header className="globalSiteNav" data-global-site-nav data-profiles-enabled={String(profilesEnabled)}>
     <div className="globalSiteNavInner">
       <a href="/" className="globalSiteBrand" aria-label="CitaFuego · volver al inicio" data-home-link>
         <span className="globalSiteBrandMark" aria-hidden="true"><span className="globalSiteBrandMascot"/></span><strong>CitaFuego</strong>

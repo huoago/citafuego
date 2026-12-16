@@ -1,6 +1,10 @@
 const base=process.env.E2E_BASE_URL||'https://citafuego.com';
 const productionOrigin='https://citafuego.com';
 const userAgent={'user-agent':'CitaFuego-Production-Smoke/6.0'};
+const homepage=await fetch(new URL('/',base),{headers:userAgent});
+const homeHtml=await homepage.text();
+const profilesOpen=homeHtml.includes('data-profiles-enabled="true"');
+if (!profilesOpen && !homeHtml.includes('data-profiles-enabled="false"')) throw new Error('No profile release marker in the homepage');
 
 const readinessResponse=await fetch(new URL('/api/auth/readiness',base),{headers:userAgent});
 if(readinessResponse.status!==200)throw new Error(`/api/auth/readiness returned ${readinessResponse.status}; expected 200`);
@@ -20,6 +24,10 @@ if(aggregateBody?.ready!==true||aggregateBody?.service!=='citafuego')throw new E
 const legacyApis=[['POST','/api/interactions','SWIPE_ENABLED'],['GET','/api/chat-read','CHAT_ENABLED'],['POST','/api/random/match','SWIPE_ENABLED'],['POST','/api/messages','CHAT_ENABLED'],['GET','/api/discovery','SWIPE_ENABLED']];
 for(const [method,path,module] of legacyApis){
   const r=await fetch(new URL(path,base),{method,headers:{...userAgent,'content-type':'application/json'},body:method==='GET'?undefined:'{}'});
+  if(!profilesOpen && path==='/api/discovery'){
+    if(r.status!==403 || (await r.json()).error!=='profiles_disabled')throw new Error('paused discovery is accepting requests');
+    continue;
+  }
   if(r.status!==503)throw new Error(`${path} returned ${r.status}; legacy module ${module} must be closed server-side`);
   const body=await r.json().catch(()=>null);
   if(!body||body.error!=='module_disabled')throw new Error(`${path} did not report module_disabled: ${JSON.stringify(body)}`);
@@ -84,21 +92,25 @@ for(const path of publicChecks){
     if(authReadiness.google)requireText(body,path,'Google');
   }else if(path==='/registro'){
     const body=await r.text();
-    if(authReadiness.account)requireText(body,path,'Cuenta');
-    if(authReadiness.emailRegistration)requireText(body,path,'Correo');
-    if(authReadiness.phone)requireText(body,path,'Teléfono');
-    if(authReadiness.google)requireText(body,path,'Google');
-    if(!authReadiness.account&&!authReadiness.emailRegistration&&!authReadiness.phone&&!authReadiness.google)requireMarker(body,path,'data-auth-unavailable="register"');
+    if(!profilesOpen) requireMarker(body,path,'data-profiles-coming-soon');
+    else {
+      if(authReadiness.account)requireText(body,path,'Cuenta');
+      if(authReadiness.emailRegistration)requireText(body,path,'Correo');
+      if(authReadiness.phone)requireText(body,path,'Teléfono');
+      if(authReadiness.google)requireText(body,path,'Google');
+      if(!authReadiness.account&&!authReadiness.emailRegistration&&!authReadiness.phone&&!authReadiness.google)requireMarker(body,path,'data-auth-unavailable="register"');
+    }
   }else if(!path.startsWith('/api/')&&!path.endsWith('.xml')&&!path.endsWith('.txt')){
     const body=await r.text();
     const lower=body.toLowerCase();
     if(path==='/'){
       requireMarker(body,path,'data-compact-home');
-      requireMarker(body,path,'data-home-studio-tour');
+      requireMarker(body,path,'data-gift-first');
       requireMarker(body,path,'/fuego-icon-32.png');
-      requireMarker(body,path,'data-mascot-orbit');
-      requireMarker(body,path,'/images/fuego/cosmic-cliffs.webp');
-      requireMarker(body,path,'data-home-directory');
+      requireMarker(body,path,'data-featured-products');
+      requireMarker(body,path,'/images/correspondencia.svg');
+      if(profilesOpen) requireMarker(body,path,'data-home-directory');
+      else if(body.includes('data-home-directory'))throw new Error('homepage promotes paused profiles');
       if(body.includes('data-preview-profile'))throw new Error('home contains illustrative profiles');
     }
     if(['/','/lima','/guias','/guias/seguridad-en-citas-online'].includes(path)){
@@ -134,11 +146,21 @@ for(const [from,to] of [['/login','/iniciar-sesion'],['/signup','/registro'],['/
 }
 
 const hiddenMembership=await fetch(new URL('/premium-info',base),{redirect:'manual',headers:userAgent});
-if(![301,302,303,307,308].includes(hiddenMembership.status))throw new Error(`/premium-info returned ${hiddenMembership.status}; expected hidden redirect`);
+if (profilesOpen) {
+  if(![301,302,303,307,308].includes(hiddenMembership.status))throw new Error(`/premium-info returned ${hiddenMembership.status}; expected hidden redirect`);
+} else {
+  if(hiddenMembership.status!==200 || !(hiddenMembership.headers.get('x-robots-tag')||'').includes('noindex'))throw new Error('membership is not paused');
+  requireMarker(await hiddenMembership.text(),'/premium-info','data-profiles-coming-soon');
+}
 console.log('hidden membership /premium-info',hiddenMembership.status,hiddenMembership.headers.get('location')||'');
 
 for(const path of protectedChecks){
   const r=await fetch(new URL(path,base),{redirect:'manual',headers:userAgent});
+  if (!profilesOpen && ['/para-ti','/descubrir','/matches','/likes','/chats','/stories','/blog','/guardados','/albumes','/citas'].includes(path)) {
+    if(r.status!==200 || !(r.headers.get('x-robots-tag')||'').includes('noindex'))throw new Error(path+' is not paused');
+    requireMarker(await r.text(),path,'data-profiles-coming-soon');
+    continue;
+  }
   if(![302,303,307,308].includes(r.status))throw new Error(`${path} returned ${r.status}; expected auth redirect`);
   const robots=(r.headers.get('x-robots-tag')||'').toLowerCase();
   if(!robots.includes('noindex'))throw new Error(`${path} missing noindex response header`);

@@ -11,11 +11,13 @@ const response=await fetch(url,{headers,cache:'no-store'});
 if(response.status!==200)throw new Error(`/registro returned ${response.status}; expected 200`);
 const body=await response.text();
 
-if(readiness?.account===true){
+const paused=body.includes('data-profiles-coming-soon');
+if(paused && !(response.headers.get('x-robots-tag')||'').includes('noindex'))throw new Error('paused registration allows indexing');
+if(!paused && readiness?.account===true){
   if(!body.includes('data-registration-contract="account-v25-6-72"'))throw new Error('/registro does not expose the current account-v25-6-72 release marker; stale registration HTML detected');
   if(!body.includes('6–72 caracteres'))throw new Error('/registro does not expose the current 6–72 password contract');
   if(body.includes('10–72 caracteres'))throw new Error('/registro still exposes the obsolete 10–72 password contract');
   if(!body.includes('Nombre de cuenta o correo'))throw new Error('/registro is missing the current username-or-email account identifier UI');
 }
 
-console.log('Registration release identity smoke passed',JSON.stringify({account:Boolean(readiness?.account),contract:'account-v25-6-72'}));
+console.log('Registration release identity smoke passed',JSON.stringify({account:Boolean(readiness?.account),contract:paused?'profiles-paused':'account-v25-6-72'}));

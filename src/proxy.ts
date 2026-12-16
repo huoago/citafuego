@@ -1,3 +1,5 @@
+import { pausedModule, pausedApi } from '@/lib/features/paused';
+import { isProfileApi, isProfilePage, profilesEnabled } from '@/lib/features/profiles';
 import { NextResponse, type NextRequest } from 'next/server';
 import { updateSession } from '@/lib/supabase/proxy';
 
@@ -16,6 +18,28 @@ export async function proxy(request:NextRequest){
     url.hostname='citafuego.com';
     url.port='';
     return NextResponse.redirect(url,308);
+  }
+
+  const path=request.nextUrl.pathname;
+  if (pausedApi(path, request.method)) {
+    return NextResponse.json({error:'module_paused'},{status:403,headers:{'Cache-Control':'no-store'}});
+  }
+  if (pausedModule(path)) {
+    const target = request.nextUrl.clone();
+    target.pathname = '/proximamente';
+    target.search = '';
+    return NextResponse.rewrite(target,{headers:{'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow'}});
+  }
+  if (!profilesEnabled) {
+    if (isProfileApi(path)) {
+      return NextResponse.json({error:'profiles_disabled'},{status:403,headers:{'Cache-Control':'no-store'}});
+    }
+    if (isProfilePage(path)) {
+      const destination=request.nextUrl.clone();
+      destination.pathname='/proximamente';
+      destination.search='';
+      return NextResponse.rewrite(destination,{headers:{'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow'}});
+    }
   }
 
   // This tool is stateless and never reads or refreshes an account session.

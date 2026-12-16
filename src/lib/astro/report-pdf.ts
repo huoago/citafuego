@@ -1,3 +1,4 @@
+import { astrologyEntertainment } from './disclosures.ts';
 import type { ReportSection } from './cultural-reports';
 
 type PdfOptions = { edition?: string; wheel?: { ascendant: { longitude: number }; positions: { longitude: number }[] } };
@@ -98,7 +99,7 @@ export async function buildAstroPdf(title: string, subtitle: string, sections: R
     section.lines.forEach(line => write(line, 11));
     y += 6;
   }
-  write('Lectura simbólica para entretenimiento cultural y reflexión personal.', 10);
+  write(astrologyEntertainment.es, 10);
   for (let page = 1; page <= pdf.getNumberOfPages(); page++) {
     pdf.setPage(page);
     pdf.setFont('helvetica', 'normal');

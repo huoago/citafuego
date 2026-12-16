@@ -1,7 +1,7 @@
-const CACHE='citafuego-static-v3';
+const CACHE='citafuego-static-v4';
 const STATIC_ASSETS=['/offline','/images/fuego/mascot.webp','/fuego-icon-192.png'];
-self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(STATIC_ASSETS)).catch(()=>undefined));self.skipWaiting();});
-self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))));self.clients.claim();});
+self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(STATIC_ASSETS.map(path=>new Request(path,{cache:"reload"})))).catch(()=>undefined));self.skipWaiting();});
+self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("citafuego-static-")&&key!==CACHE).map(key=>caches.delete(key)))));self.clients.claim();});
 self.addEventListener('fetch',event=>{
   const request=event.request;
   if(request.method!=='GET')return;

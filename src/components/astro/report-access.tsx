@@ -1,4 +1,5 @@
 'use client';
+import { astrologyEntertainment } from '@/lib/astro/disclosures';
 import { isLaunchSku } from '@/lib/shop/launch-catalog';
 import { shopFreeAccess } from '@/lib/features/free-access';
 
@@ -104,6 +105,7 @@ export function ReportResult({sku,order,access,embedded=false}: {sku:AstroProduc
     {report && <section className="astroResult" data-report-mode={order ? 'purchased' : freeAccess ? 'free' : 'preview'}>
       <h2>{report.title}</h2>
       <p>{report.subtitle}</p>
+      <p><SiteText copy={astrologyEntertainment}/></p>
       {edition && <p><Link href={'/shop/verify?n='+edition}><SiteText copy={{es:'Verificar edición',en:'Verify edition',pt:'Verificar edição',zh:'核验收藏版'}}/> <code>{edition}</code></Link></p>}
       <div className="astroReportSections">{report.sections.map((section,index)=><article className="astroReadingCard" key={index}>
         <h3>{section.title}</h3>{section.lines.map((line,i)=><p key={i}>{line}</p>)}

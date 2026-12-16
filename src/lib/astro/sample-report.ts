@@ -1,3 +1,4 @@
+import { wholeSignMethod } from './disclosures.ts';
 import { buildPaidReport } from './paid-report.ts';
 import { calculateBazi } from './bazi.ts';
 import { annualBirthReport, coupleReport, fengShuiReport, iChingReport, numerologyReport, workbookReport, zodiacReport, type CulturalReport } from './cultural-reports.ts';
@@ -30,6 +31,7 @@ export function sampleReport(product: AstroProduct): { report: CulturalReport; w
       return { wheel: chart, report: { title: 'Carta natal occidental', subtitle: `${sample.date} · Lima`, slug: 'carta-natal', sections: [
         { title: 'Posiciones tropicales', lines: [`Ascendente: ${chart.ascendant.sign} ${chart.ascendant.degrees}`,
           ...chart.positions.map(item => `${item.name} · ${item.sign} ${item.degrees} · casa ${item.house}`)] },
+        wholeSignMethod,
       ] } };
     }
     case 'ASTRO_BAZI_REPORT': {
