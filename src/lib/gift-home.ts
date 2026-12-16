@@ -26,3 +26,5 @@ export const legal=[
  ['/libro-de-reclamaciones',{es:'Libro de Reclamaciones',en:'Complaints',pt:'Reclamações',zh:'投诉登记'}],
  ['/contacto',{es:'Contacto',en:'Contact',pt:'Contato',zh:'联系'}],
 ] as const;
+
+export const astro={es:'Astrología',en:'Astrology',pt:'Astrologia',zh:'星座'};

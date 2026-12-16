@@ -42,6 +42,7 @@ try {
         }
         for(const type of ['date','time']) for(const field of await area.locator('input[type='+type+']').all()) await field.fill(type==='date'?'2027-05-10':'18:30');
         for(const field of await area.locator('input[type=file]').all()) await field.setInputFiles(photo);
+        for(const box of await area.locator('input[type=checkbox][required]').all()) await box.check();
         if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1)) throw Error('editor overflow');
         const buttons=area.getByRole('button',{name:/Descargar.*(PNG|PDF)/i});
         row.formats=[];

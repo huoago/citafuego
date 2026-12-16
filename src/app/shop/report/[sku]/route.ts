@@ -10,7 +10,6 @@ import { createServiceClient } from '@/lib/supabase/service';
 import { findPurchasedEditionRecord } from '@/lib/shop/ownership';
 import { SHOP_BUYER_COOKIE } from '@/lib/shop/product-delivery';
 import { editionFilename } from '@/lib/shop/edition-number';
-import { SHOP_PRODUCTS } from '@/lib/shop/catalog';
 import { shopPaymentOptions } from '@/lib/shop/payment-options';
 import { getDigitalPrices } from '@/lib/shop/prices-server';
 
@@ -56,8 +55,8 @@ export async function POST(request: Request, {params}: {params:Promise<{sku:stri
         return Response.json({ report: report.report, fields }, { headers });
       }
       const price = (await getDigitalPrices())[sku];
-      const amount = price?.amountMinor ?? SHOP_PRODUCTS.find(product => product.sku === sku)?.priceMinor ?? 0;
-      const payment = price?.active !== false ? await shopPaymentOptions([sku], amount) : null;
+      const amount = price?.amountMinor ?? 0;
+      const payment = price?.active === true ? await shopPaymentOptions([sku], amount) : null;
       const canBuy = Boolean(payment && (payment.mercadoPago || payment.paypal || payment.yape));
       return Response.json({report:previewPaidReport(report),canBuy,...(draw ? {fields} : {})},{headers});
     } catch(cause) {

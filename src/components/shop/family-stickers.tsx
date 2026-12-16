@@ -1,4 +1,5 @@
 'use client';
+import { LocalRights } from './local-rights';
 import { freeAccess } from '@/lib/features/free-access';
 import { editionFilename } from '@/lib/shop/edition-number';
 import { stampEditionCanvas, saveEditionPdf, usePurchasedEdition } from './purchased-edition';
@@ -41,12 +42,14 @@ export function FamilyYearBook({ wedding = false }: { wedding?: boolean } = {}){
       saveEditionPdf(doc, wedding ? 'album-boda.pdf' : 'libro-familiar-anual.pdf', edition);setNotice('Libro descargado (PDF).');
     }catch(e){setNotice('Error: '+String((e as Error).message));}finally{setBusy(false);}
   }
+  const [consent,setConsent]=useState(false);
   return <div className="giftPanel">
     <label>Título<input value={title} maxLength={70} onChange={e=>setTitle(e.target.value)} placeholder={wedding ? 'Nuestro álbum de boda' : 'Nuestro año en familia'}/></label>
     {wedding && <label>Dedicatoria<textarea rows={3} maxLength={280} value={dedication} onChange={(event)=>setDedication(event.target.value)}/></label>}
     <label>Fotos (hasta 30)<input type="file" accept={shopPhotoTypes} multiple onChange={e=>onPhotos(e.target.files)}/></label>
     <p className="giftHint">{photos.length} fotos.</p>
-    <button className="ctaButton" disabled={busy || (wedding && photos.length === 0)} onClick={dl}>{busy?'Generando…':freeAccess || edition ? 'Descargar libro PDF' : 'Descargar libro PDF (muestra)'}</button>
+    <LocalRights onChange={setConsent}/>
+    <button className="ctaButton" disabled={busy || !consent || !photos.length} onClick={dl}>{busy?'Generando…':freeAccess || edition ? 'Descargar libro PDF' : 'Descargar libro PDF (muestra)'}</button>
     {notice?<p className="giftHint">{notice}</p>:null}
     <p className="giftHint">Tus fotos se procesan solo en tu navegador.</p>
   </div>;

@@ -50,7 +50,7 @@ export default function LandingPage(){
         </Link>)}
       </nav>
       <p><Link href="/gifts"><SiteText copy={home.gifts}/></Link> · <Link href="/tools"><SiteText copy={home.tools}/></Link></p>
-      <p><Link href="/astro">Astrología</Link> · <SiteText copy={astrologyEntertainment}/></p>
+      <p><Link href="/astro"><SiteText copy={home.astro}/></Link> · <SiteText copy={astrologyEntertainment}/></p>
       <p><SiteText copy={home.instructions}/></p>
       {profilesEnabled && <div data-home-directory><Link href="/explorar">Explorar perfiles</Link></div>}
     </div>

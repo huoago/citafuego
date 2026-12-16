@@ -2,6 +2,7 @@ import { shopFreeAccess } from '@/lib/features/free-access';
 import { isLaunchSku } from '@/lib/shop/launch-catalog';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import type { Metadata } from 'next';
 import { publicMetadata } from '@/lib/seo';
 import { DigitalPlanner } from '@/components/shop/planner-tools';
@@ -54,9 +55,23 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
   const astro = isAstroProduct(p.sku) ? p.sku : undefined;
   const translation = PRODUCT_I18N[p.sku];
 
+  const schema = {
+    '@context':'https://schema.org','@type':'Product',sku:p.sku,name:p.name,description:p.desc,
+    image:'https://citafuego.com/samples/'+p.sku+'.webp',
+    url:'https://citafuego.com/shop/'+p.slug,brand:{'@type':'Brand',name:'CitaFuego'},
+    ...(price && (payment?.mercadoPago || payment?.yape) ? {
+      offers:{'@type':'Offer',priceCurrency:'PEN',price:(price/100).toFixed(2),url:'https://citafuego.com/shop/'+p.slug}
+    } : {}),
+  };
   return <main className="legalPage">
+    {isLaunchSku(p.sku) && <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replaceAll('<','\\u003c')}}/>}
     <InteriorIntro title={translation ? { es:p.name, en:p.en, ...translation } : p.name} description={astro ? astroProducts[astro].summary : p.desc}
       theme={astro ? 'astro' : 'shop'} back={{href:'/shop',label:cat?.label ?? 'Tienda'}}/>
+    {isLaunchSku(p.sku) && <details className="giftPanel">
+      <summary><SiteText copy={{es:'Ver una página de muestra',en:'View a sample page',pt:'Ver uma página de exemplo',zh:'查看实际样张'}}/></summary>
+      <Image src={'/samples/'+p.sku+'.webp'} width={480} height={680} unoptimized alt={p.name}
+        style={{maxWidth:'100%',height:'auto',display:'block',margin:'1rem auto',boxShadow:'0 5px 20px #33281d22'}}/>
+    </details>}
     <div className="adminMetricGrid">
       <div className="adminMetric"><small>Precio</small>{(freeAccess && !freeDownload && !freeGift) || price === null ? <strong>En preparación</strong> : <PriceLabel offer={quote} base={price} free={freeAccess}/>}</div>
       <div className="adminMetric"><small>Formato</small><strong>{p.formats}</strong></div>
