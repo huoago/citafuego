@@ -18,7 +18,7 @@
     "ci": "npm run lint && npm run typecheck && npm test && npm run build",
     "predev": "node scripts/prepare-original-art.mjs && node scripts/prepare-pdf-assets.mjs && node scripts/prepare-media-assets.mjs",
     "prebuild": "node scripts/prepare-original-art.mjs && node scripts/prepare-pdf-assets.mjs && node scripts/prepare-media-assets.mjs",
-    "pretest": "node scripts/prepare-original-art.mjs"
+    "pretest": "node scripts/prepare-original-art.mjs && node --experimental-strip-types scripts/asset-register.mjs"
   },
   "dependencies": {
     "@fontsource-variable/cormorant-garamond": "^5.3.1",
