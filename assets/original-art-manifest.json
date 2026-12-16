@@ -1,0 +1,244 @@
+{
+  "version": 1,
+  "origin": "New procedural artwork authored for CitaFuego on 2026-12-16; no imported photos, stock artwork, AI-provider output or embedded third-party artwork.",
+  "assets": [
+    {
+      "path": "public/flame-icon-192.png",
+      "width": 192,
+      "height": 192,
+      "kind": "icon",
+      "name": "flame-icon-192"
+    },
+    {
+      "path": "public/flame-icon-48.png",
+      "width": 48,
+      "height": 48,
+      "kind": "icon",
+      "name": "flame-icon-48"
+    },
+    {
+      "path": "public/fuego-icon-180.png",
+      "width": 180,
+      "height": 180,
+      "kind": "icon",
+      "name": "fuego-icon-180"
+    },
+    {
+      "path": "public/fuego-icon-192.png",
+      "width": 192,
+      "height": 192,
+      "kind": "icon",
+      "name": "fuego-icon-192"
+    },
+    {
+      "path": "public/fuego-icon-32.png",
+      "width": 32,
+      "height": 32,
+      "kind": "icon",
+      "name": "fuego-icon-32"
+    },
+    {
+      "path": "public/fuego-icon-48.png",
+      "width": 48,
+      "height": 48,
+      "kind": "icon",
+      "name": "fuego-icon-48"
+    },
+    {
+      "path": "public/fuego-icon-512.png",
+      "width": 512,
+      "height": 512,
+      "kind": "icon",
+      "name": "fuego-icon-512"
+    },
+    {
+      "path": "public/images/flame-mascot.webp",
+      "width": 330,
+      "height": 440,
+      "kind": "mascot",
+      "name": "flame-mascot"
+    },
+    {
+      "path": "public/images/fuego/brasa.webp",
+      "width": 330,
+      "height": 440,
+      "kind": "mascot",
+      "name": "brasa"
+    },
+    {
+      "path": "public/images/fuego/cereza.webp",
+      "width": 330,
+      "height": 440,
+      "kind": "mascot",
+      "name": "cereza"
+    },
+    {
+      "path": "public/images/fuego/cosmic-cliffs.webp",
+      "width": 1600,
+      "height": 900,
+      "kind": "hero",
+      "name": "cosmic-cliffs"
+    },
+    {
+      "path": "public/images/fuego/luma.webp",
+      "width": 330,
+      "height": 440,
+      "kind": "mascot",
+      "name": "luma"
+    },
+    {
+      "path": "public/images/fuego/mascot.webp",
+      "width": 330,
+      "height": 440,
+      "kind": "mascot",
+      "name": "mascot"
+    },
+    {
+      "path": "public/images/fuego/nox.webp",
+      "width": 330,
+      "height": 440,
+      "kind": "mascot",
+      "name": "nox"
+    },
+    {
+      "path": "public/images/fuego/onda.webp",
+      "width": 330,
+      "height": 440,
+      "kind": "mascot",
+      "name": "onda"
+    },
+    {
+      "path": "public/images/fuego/studio.webp",
+      "width": 1200,
+      "height": 800,
+      "kind": "scene",
+      "name": "studio"
+    },
+    {
+      "path": "public/images/fuego/vela.webp",
+      "width": 330,
+      "height": 440,
+      "kind": "mascot",
+      "name": "vela"
+    },
+    {
+      "path": "public/images/holiday-nocturne.webp",
+      "width": 1200,
+      "height": 800,
+      "kind": "scene",
+      "name": "holiday-nocturne"
+    },
+    {
+      "path": "public/images/liquid-profile.webp",
+      "width": 800,
+      "height": 1000,
+      "kind": "profile",
+      "name": "liquid-profile"
+    },
+    {
+      "path": "public/images/spatial/ai.webp",
+      "width": 960,
+      "height": 720,
+      "kind": "scene",
+      "name": "ai"
+    },
+    {
+      "path": "public/images/spatial/book.webp",
+      "width": 960,
+      "height": 720,
+      "kind": "scene",
+      "name": "book"
+    },
+    {
+      "path": "public/images/spatial/converter.webp",
+      "width": 960,
+      "height": 720,
+      "kind": "scene",
+      "name": "converter"
+    },
+    {
+      "path": "public/images/spatial/crystal.webp",
+      "width": 960,
+      "height": 720,
+      "kind": "scene",
+      "name": "crystal"
+    },
+    {
+      "path": "public/images/spatial/gifts.webp",
+      "width": 960,
+      "height": 720,
+      "kind": "scene",
+      "name": "gifts"
+    },
+    {
+      "path": "public/images/spatial/github.webp",
+      "width": 960,
+      "height": 720,
+      "kind": "scene",
+      "name": "github"
+    },
+    {
+      "path": "public/images/spatial/studio.webp",
+      "width": 960,
+      "height": 720,
+      "kind": "scene",
+      "name": "studio"
+    },
+    {
+      "path": "public/images/spatial/wheel.webp",
+      "width": 960,
+      "height": 720,
+      "kind": "scene",
+      "name": "wheel"
+    },
+    {
+      "path": "public/images/spatial/zodiac.webp",
+      "width": 960,
+      "height": 720,
+      "kind": "scene",
+      "name": "zodiac"
+    },
+    {
+      "path": "public/images/studio-flames.webp",
+      "width": 1200,
+      "height": 800,
+      "kind": "scene",
+      "name": "studio-flames"
+    },
+    {
+      "path": "public/showcase/astro.webp",
+      "width": 960,
+      "height": 720,
+      "kind": "scene",
+      "name": "astro"
+    },
+    {
+      "path": "public/showcase/editorial-astro.webp",
+      "width": 960,
+      "height": 720,
+      "kind": "scene",
+      "name": "editorial-astro"
+    },
+    {
+      "path": "public/showcase/gifts.webp",
+      "width": 960,
+      "height": 720,
+      "kind": "scene",
+      "name": "gifts"
+    },
+    {
+      "path": "public/showcase/shop.webp",
+      "width": 960,
+      "height": 720,
+      "kind": "scene",
+      "name": "shop"
+    },
+    {
+      "path": "public/showcase/studio.webp",
+      "width": 960,
+      "height": 720,
+      "kind": "scene",
+      "name": "studio"
+    }
+  ]
+}

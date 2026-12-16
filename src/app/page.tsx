@@ -35,7 +35,6 @@ export default function LandingPage(){
           <Link href="/shop" className={styles.secondary}><SiteText copy={{es:'Ver productos digitales',en:'Browse digital products',pt:'Ver produtos digitais',zh:'浏览数字商品'}}/></Link>
         </div>
       </div>
-      <a className={styles.imageCredit} href="https://esawebb.org/images/weic2205a/">NASA, ESA, CSA, STScI</a>
     </section>
     <div className={styles.content}>
       <h2><SiteText copy={{es:'Elige un regalo o una ocasión',en:'Choose a gift or occasion',pt:'Escolha um presente ou ocasião',zh:'选择礼物或使用场景'}}/></h2>

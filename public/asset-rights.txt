@@ -1,0 +1,6 @@
+CitaFuego — Materiales y derechos / Asset provenance
+Original procedural raster artwork is generated locally from scripts/prepare-original-art.mjs and assets/original-art-manifest.json. No external photo or stock image is imported by that script.
+Gift and shop artwork is generated using SVG, Canvas, PDF and user inputs. Users must own or have appropriate rights for uploaded materials. Existing orders are not altered.
+DM Sans and Cormorant Garamond: SIL Open Font License 1.1; upstream https://github.com/googlefonts/dm-fonts and https://github.com/CatharsisFonts/Cormorant. Font license texts must accompany distribution.
+Astronomical libraries: see /astro-calculation-licenses.txt. Other third-party runtime dependencies retain their applicable notices.
+Prior Cosmic Cliffs asset: ESA/Webb https://esawebb.org/images/weic2205a/; usage policy https://esawebb.org/copyright/ (CC BY 4.0 with conditions). Removed as a conservative original-art policy, not a finding of infringement.
