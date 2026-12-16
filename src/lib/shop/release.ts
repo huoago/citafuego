@@ -1,3 +1,4 @@
+import { complaintsUrl } from './complaints.ts';
 import { isLaunchSku } from './launch-catalog.ts';
 
 export type Channel = 'yape' | 'mercadopago' | 'paypal';
@@ -26,6 +27,7 @@ export function matchesAcceptance(row: Acceptance, channel: Channel, sku: string
 }
 
 export function liveOfferApproved(channel: Channel, sku: string, amountMinor: number) {
-  return process.env.VERCEL_ENV === 'production' &&
+  // Only issued reports have a server-owned, hash-verifiable delivery today.
+  return Boolean(complaintsUrl()) && process.env.VERCEL_ENV === 'production' && sku.startsWith('ASTRO_') &&
     accepted.some(row => matchesAcceptance(row, channel, sku, amountMinor));
 }

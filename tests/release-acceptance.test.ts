@@ -25,3 +25,22 @@ test('no live offers from CI or preview even for curated items',()=>{
   for (const sku of LAUNCH_SKUS) for (const channel of ['paypal','yape','mercadopago'] as const)
     assert.equal(liveOfferApproved(channel,sku,699),false);
 });
+
+import { complaintsUrl } from '../src/lib/shop/complaints.ts';
+import { pausedApi, pausedModule } from '../src/lib/features/paused.ts';
+test('claims book requires a secure non-recursive configured URL',()=>{
+  for(const path of ['', 'javascript:alert(1)', 'http://example.org', 'https://citafuego.com/libro-de-reclamaciones/','https://user@example.org'])
+    assert.equal(complaintsUrl(path),null);
+  assert.equal(complaintsUrl('https://example.org/claims'),'https://example.org/claims');
+});
+test('new activity is paused independently of owned content and payment callbacks',()=>{
+  for(const route of ['/fitness','/en/ai','/pt/estudio','/zh/github-projects','/shop/video-seedance'])
+    assert.ok(pausedModule(route));
+  for(const path of ['/shop/video-seedance/descarga','/shop/orders','/shop/agenda-digital/descarga'])
+    assert.equal(pausedModule(path),false);
+  for(const route of ['/api/chat/signals','/api/stories','/api/fitness/territories'])
+    assert.ok(pausedApi(route,'POST'));
+  for(const route of ['/api/social/report','/api/creators/payout','/api/payments/webhook','/api/auth/export'])
+    assert.equal(pausedApi(route,'POST'),false);
+  assert.equal(pausedApi('/api/stories','DELETE'),false);
+});
