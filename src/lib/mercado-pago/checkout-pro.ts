@@ -1,3 +1,4 @@
+import { liveOfferApproved } from '@/lib/shop/release';
 import 'server-only';
 import { shopFreeAccess } from '@/lib/features/free-access';
 import { isLaunchSku } from '@/lib/shop/launch-catalog';
@@ -40,6 +41,7 @@ export async function getCheckoutProOffer(skus:string[],amountMinor:number) {
   if(skus.some(sku=>!prices[sku]?.active||prices[sku].amountMinor<500)
     ||skus.reduce((sum,sku)=>sum+prices[sku].amountMinor,0)!==amountMinor) return null;
   if(config.live) {
+    if (skus.some(sku => !liveOfferApproved('mercadopago', sku, prices[sku].amountMinor))) return null;
     const {data,error}=await (await createClient()).rpc('get_public_operator_profile');
     if(error||data?.published!==true) return null;
   }

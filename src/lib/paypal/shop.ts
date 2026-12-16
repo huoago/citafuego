@@ -1,3 +1,4 @@
+import { liveOfferApproved } from '@/lib/shop/release';
 import 'server-only';
 import { shopFreeAccess } from '@/lib/features/free-access';
 import { isLaunchSku } from '@/lib/shop/launch-catalog';
@@ -30,7 +31,15 @@ export async function shopPaypalQuote(skus:string[]) {
     if(error||data?.published!==true) return null;
   }
   const {data,error}=await createServiceClient().rpc('get_shop_paypal_quote',{p_skus:skus});
-  return !error&&Number.isSafeInteger(data)&&data>=minimum?Number(data):null;
+  if(error || !Number.isSafeInteger(data) || data < minimum) return null;
+  if (config.environment === 'live') {
+    const amounts = await Promise.all(skus.map(async sku => {
+      const item = await createServiceClient().rpc('get_shop_paypal_quote',{p_skus:[sku]});
+      return !item.error && liveOfferApproved('paypal', sku, item.data) ? Number(item.data) : 0;
+    }));
+    if (amounts.includes(0) || amounts.reduce((sum, n) => sum + n, 0) !== data) return null;
+  }
+  return Number(data);
 }
 
 export function shopPaypalRedirect(raw:string) {

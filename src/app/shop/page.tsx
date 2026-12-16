@@ -51,7 +51,8 @@ export default async function ShopHome(){
         <h2><SiteText copy={SHOP_CATEGORY_COPY[c.id]}/></h2>
         <div className="interfaceTiles">{items.map((p) => <InterfaceTile key={p.sku} href={'/shop/' + p.slug}
           name={PRODUCT_I18N[p.sku] ? <SiteText copy={{es:p.name,en:p.en,...PRODUCT_I18N[p.sku]}}/> : p.name} icon={productIcons[p.sku] ?? icons[c.id]}
-          description={p.formats} detail={p.priceMinor>0 ? <PriceLabel offer={prices[p.sku]} base={p.priceMinor}/> : undefined}/>)}</div>
+          description={p.formats} detail={!freeAccess && (!prices[p.sku]?.active || prices[p.sku].amountMinor <= 0)
+            ? <SiteText copy={{es:'No disponible',en:'Unavailable',pt:'Indisponível',zh:'暂未开放'}}/> : p.priceMinor>0 ? <PriceLabel offer={prices[p.sku]} base={p.priceMinor}/> : undefined}/>)}</div>
       </section>;
     })}
   </main>;

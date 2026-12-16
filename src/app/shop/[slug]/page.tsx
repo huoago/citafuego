@@ -42,9 +42,9 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
   const freeGift = freeGiftUrl(p.sku);
   const freeDownload = ready && !media;
   const quote=freeAccess ? undefined : (await getDigitalPrices())[p.sku];
-  const price = media ? (freeAccess ? null : await studioMediaOffer(p.sku)) : quote?.amountMinor ?? p.priceMinor;
+  const price = media ? (freeAccess ? null : await studioMediaOffer(p.sku)) : freeAccess ? p.priceMinor : quote?.active && quote.amountMinor > 0 ? quote.amountMinor : null;
   const edition = media || isDesignEdition(p.sku);
-  const listable = !freeAccess && ready && price !== null && price > 0 && quote?.active !== false;
+  const listable = !freeAccess && ready && price !== null && price > 0 && (media || quote?.active === true);
   const payment = listable ? await shopPaymentOptions([p.sku], price) : null;
   const purchasable = !!(payment?.mercadoPago || payment?.paypal || payment?.yape);
   const gift = giftCheckoutEnabled(p.sku);
@@ -62,6 +62,7 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
       <div className="adminMetric"><small>Formato</small><strong>{p.formats}</strong></div>
       <div className="adminMetric"><small>Tipo de entrega</small><strong>{p.delivery === 'instant' ? 'Descarga inmediata' : p.delivery === 'personalized' ? 'Generación personalizada' : p.delivery === 'interactive' ? 'Enlace interactivo' : 'IA'}</strong></div>
     </div>
+    {astro && <p><SiteText copy={{es:'Astrología solo para entretenimiento y reflexión personal.',en:'Astrology for entertainment and reflection only.',pt:'Astrologia apenas para entretenimento e reflexão.',zh:'占星仅供娱乐与自我探索。'}}/></p>}
     {astro && <div className="homeFeatureActions astroProductActions">
       <Link href={astroProducts[astro].tool} className="homeFeaturePrimary"><SiteText copy={viewFreeTool}/></Link>
       <AstrologicalSample product={astro}/>
@@ -95,6 +96,7 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
     ) : (
       <div className="adminNotice warn"><strong>Disponible próximamente.</strong> La compra abrirá cuando la generación y entrega de este producto estén listas.</div>
     )}
+    <p><Link href="/libro-de-reclamaciones">Libro de Reclamaciones</Link> · <Link href="/shop/orders">Mis pedidos</Link></p>
     <h2>Uso y licencia</h2>
     <p>Uso personal no comercial. No revender, redistribuir ni reutilizar los archivos para fines comerciales sin autorización.</p>
     <p><Link href="/shop">Volver a la tienda</Link> · <Link href="/reembolsos">Política de pagos y reembolsos</Link></p>

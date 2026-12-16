@@ -1,3 +1,4 @@
+import { liveOfferApproved } from '@/lib/shop/release';
 import 'server-only';
 import { shopFreeAccess } from '@/lib/features/free-access';
 import { isLaunchSku } from '@/lib/shop/launch-catalog';
@@ -20,6 +21,7 @@ export async function getShopCheckoutConfiguration() {
   const allowed=await Promise.all(selected.map(async sku=>{
     const price=prices[sku];
     if(!price?.active || price.amountMinor<=0) return null;
+    if(payment.live && !liveOfferApproved('yape', sku, price.amountMinor)) return null;
     return !isStudioMedia(sku) || await studioMediaOffer(sku)!==null ? sku : null;
   }));
   const saleSkus = new Set(allowed.filter((sku): sku is string => sku !== null));

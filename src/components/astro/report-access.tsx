@@ -1,5 +1,6 @@
 'use client';
-import { freeAccess } from '@/lib/features/free-access';
+import { isLaunchSku } from '@/lib/shop/launch-catalog';
+import { shopFreeAccess } from '@/lib/features/free-access';
 
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -12,6 +13,7 @@ import { downloadArtwork } from '@/lib/gifts/artwork';
 const draftKey = (sku: AstroProduct) => 'cf-report-draft:' + sku;
 
 export function usePaidReport(sku: AstroProduct, order?: string) {
+  const freeAccess = shopFreeAccess || !isLaunchSku(sku);
   const [report,setReport] = useState<CulturalReport>();
   const [fields,setFields] = useState<ReportFields>();
   const [edition,setEdition] = useState<string>();
@@ -91,6 +93,7 @@ export function usePaidReport(sku: AstroProduct, order?: string) {
 
 export function ReportResult({sku,order,access,embedded=false}: {sku:AstroProduct;order?:string;access:ReturnType<typeof usePaidReport>;embedded?:boolean}) {
   const {report,edition,draft,busy,error,canBuy,generate,download,rememberDraft}=access;
+  const freeAccess = shopFreeAccess || !isLaunchSku(sku);
   const slug=astroProducts[sku].slug;
   return <>
     {busy && <p role="status"><SiteText copy={{es:'Preparando informe…',en:'Preparing report…',pt:'Preparando relatório…',zh:'正在准备报告…'}}/></p>}
