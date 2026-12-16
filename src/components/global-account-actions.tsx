@@ -36,10 +36,8 @@ const accountStateScript=String.raw`(()=>{
 
 export function GlobalAccountActions({directoryLinks}:{directoryLinks:typeof links}){
   return <nav className="globalSiteActions" aria-label="Acciones de cuenta" data-global-account-actions data-account-state="guest">
-    <a href="/guardados" className="globalSiteIconButton" aria-label="Guardados" title="Guardados">♡</a>
-    <a data-account-guest href="/registro" className="globalSitePrimaryButton"><SiteText copy={{es:'+ Crear perfil',en:'+ Create profile',pt:'+ Criar perfil',zh:'+ 创建资料'}}/></a>
     <a data-account-guest href="/iniciar-sesion" className="globalSitePrimaryButton globalLiquidLogin"><SiteText copy={{es:'Iniciar sesión',en:'Sign in',pt:'Entrar',zh:'登录'}}/></a>
-    <a data-account-auth hidden href="/perfil" className="globalSitePrimaryButton globalAccountPrimary"><SiteText copy={{es:'Mi perfil',en:'My profile',pt:'Meu perfil',zh:'我的资料'}}/></a>
+    <a data-account-auth hidden href="/shop/orders" className="globalSitePrimaryButton globalAccountPrimary"><SiteText copy={{es:'Mis pedidos',en:'My orders',pt:'Meus pedidos',zh:'我的订单'}}/></a>
     <details className="globalSiteMenu"><summary aria-label="Abrir menú">☰</summary><div className="globalSiteMenuPanel">
       <p className="globalSiteMenuLabel">Explorar</p>
       <SiteNavLink href="/" icon="home" copy={{es:'Inicio',en:'Home',pt:'Início',zh:'首页'}}/>
@@ -49,17 +47,12 @@ export function GlobalAccountActions({directoryLinks}:{directoryLinks:typeof lin
       <SiteNavLink href="/astro" icon="orbit" copy={{es:'Astrología',en:'Astrology',pt:'Astrologia',zh:'星座民俗'}}/>
       <SiteNavLink href="/shop" icon="bag" copy={{es:'Tienda',en:'Shop',pt:'Loja',zh:'商城'}}/>
       <SiteNavLink href="/gifts" icon="gift" copy={{es:'Regalos',en:'Gifts',pt:'Presentes',zh:'礼物'}}/>
-      <SiteNavLink href="/estudio" icon="write" copy={{es:'Estudio',en:'Studio',pt:'Estúdio',zh:'创作工作室'}}/>
       <p className="globalSiteMenuLabel">Cuenta</p>
       <a data-account-guest href="/iniciar-sesion"><SiteText copy={{es:'Iniciar sesión',en:'Sign in',pt:'Entrar',zh:'登录'}}/></a>
-      <a data-account-guest href="/registro"><SiteText copy={{es:'Crear perfil',en:'Create a profile',pt:'Criar perfil',zh:'创建资料'}}/></a>
+      <a data-account-guest href="/registro"><SiteText copy={{es:'Crear cuenta',en:'Create account',pt:'Criar conta',zh:'创建账户'}}/></a>
       <SiteNavLink href="/safety" icon="shield" copy={{es:'Seguridad y Ayuda',en:'Safety and help',pt:'Segurança e ajuda',zh:'安全与帮助'}}/>
       <a data-account-auth hidden href="/perfil"><SiteText copy={{es:'Mi perfil',en:'My profile',pt:'Meu perfil',zh:'我的资料'}}/></a>
-      <a data-account-auth hidden href="/descubrir">Descubrir</a>
-      <a data-account-auth hidden href="/matches">Matches</a>
-      <a data-account-auth hidden href="/chats">Chats</a>
-      <a data-account-auth hidden href="/notificaciones">Notificaciones</a>
-      <a data-account-auth hidden href="/guardados">Guardados</a>
+      <SiteNavLink href="/shop/orders" icon="bag" copy={{es:'Mis pedidos',en:'My orders',pt:'Meus pedidos',zh:'我的订单'}}/>
       <a data-account-admin hidden href="/admin">Administración</a>
       <a data-account-auth hidden href="/logout">Cerrar sesión</a>
     </div></details>

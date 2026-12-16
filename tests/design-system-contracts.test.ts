@@ -46,10 +46,10 @@ test('18+ public feature pages never render two navigation bars', () => {
   assert.match(how, /v15HowShell/);
 });
 
-test('the five-item primary navigation stays shared by every route', () => {
+test('the four-item primary navigation stays shared by every route', () => {
   const nav = read('src/components/global-site-nav.tsx');
   const hrefs = [...nav.matchAll(/href:'(\/[^']+)',icon:/g)].map((match) => match[1]);
-  assert.ok(hrefs.includes('/tools') && hrefs.includes('/astro') && hrefs.includes('/shop') && hrefs.includes('/gifts') && hrefs.includes('/estudio'));
+  assert.ok(hrefs.includes('/tools') && hrefs.includes('/astro') && hrefs.includes('/shop') && hrefs.includes('/gifts') && !hrefs.includes('/estudio'));
   assert.ok(!hrefs.includes('/explorar'), '18+ directory must not re-enter the primary navigation');
   assert.match(layout, /<GlobalSiteNav\/>/);
 });

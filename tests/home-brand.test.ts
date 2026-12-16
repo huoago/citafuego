@@ -14,11 +14,11 @@ const accountActions=readFileSync(join(root,'src/components/global-account-actio
 
 const routes=['explorar','perfiles-destacados','boost','invite','verificacion','stories-info','blog-info','seguridad-privacidad'];
 
-test('homepage keeps the directory entry and links to the separate studio',()=>{
+test('homepage prioritizes digital gifts and removes discovery and studio tours',()=>{
   assert.match(page,/data-compact-home/);
-  assert.match(page,/HomeDirectoryEnhancements/);
-  assert.match(page,/href="#recorrido"/);
-  assert.match(page,/<HomeStudioTour\/>/);
+  assert.doesNotMatch(page,/HomeDirectoryEnhancements/);
+  assert.match(page,/href="\/gifts\/crear"/);
+  assert.doesNotMatch(page,/HomeStudioTour/);
   assert.doesNotMatch(page,/PublicDirectoryPreview|StudioCallToAction|StudioStories|FlameCustomizer/);
   assert.doesNotMatch(page,/data-preview-profile|previewProfiles/);
   assert.doesNotMatch(page,/HomeDirectoryControls|publicFeatures\.map/);
@@ -47,7 +47,7 @@ test('top navigation exposes primary decisions while all public feature routes r
   assert.doesNotMatch(features,/slug: '\/premium-info'/);
 });
 
-test('homepage directs adults to public profiles and privacy resources',()=>{
+test('homepage preserves privacy resources and legacy feature contracts',()=>{
   assert.doesNotMatch(page,/ejemplo ilustrativo/);
   assert.doesNotMatch(`${page}\n${enhancements}`,/Demo · datos de ejemplo/);
   assert.match(homeCopy,/Perfiles personales · 18\+/);
