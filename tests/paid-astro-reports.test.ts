@@ -29,3 +29,19 @@ test('the protected report has the full reading and numbered PDF output',async()
   assert.equal(buildPaidReport('ASTRO_TAROT_REPORT',draw).report.sections.length,4);
   assert.throws(()=>buildPaidReport('ASTRO_TAROT_REPORT',{cards:'1,1,1',directions:'0,1,1'}));
 });
+
+test('annual PDF covers four quarters for every sign and keeps the buyer edition separate',async()=>{
+  const { PDFDocument }=await import('pdf-lib');
+  for(let i=0;i<12;i++){
+    const item=buildPaidReport('ASTRO_YEAR_REPORT',{sign:String(i)});
+    const {title,subtitle,sections}=item.report;
+    const pdf=await PDFDocument.load(await buildAstroPdf(title,subtitle,sections));
+    assert.equal(pdf.getPageCount(),5);
+    assert.equal(previewPaidReport(item).sections.length,1);
+  }
+  const {title,subtitle,sections}=sampleReport('ASTRO_YEAR_REPORT').report;
+  const edition='CF-S-TEST-ONLY';
+  const numbered=await PDFDocument.load(await buildAstroPdf(title,subtitle,sections,{edition}));
+  assert.equal(numbered.getSubject(),edition);
+  assert.equal(numbered.getPageCount(),6);
+});

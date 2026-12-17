@@ -30,7 +30,7 @@ const rows=paths.map(path=>{
   const sample=samples.get(path);
   const source=sample?'scripts/render-samples.mjs':generated.has(path)?'scripts/prepare-original-art.mjs':path;
   return {id:path.slice(7),path,product:sample||'site',method:sample?'Synthetic local export, reduced and marked':generated.has(path)?'Procedural raster':svg.has(path)?'Vector paths':'ICO from generated icons',
-    source,sourceSHA256:hash(source),sha256:hash(path),created:path.endsWith('profile-placeholder.svg')?null:'2026-12-16',
+    source,sourceSHA256:hash(source),sha256:hash(path),created:path.endsWith('profile-placeholder.svg')?null:sample==='ASTRO_YEAR_REPORT'?'2026-12-17':'2026-12-16',
     author:'CitaFuego project contributors · attribution pending verification',license:'Project source, title pending review',
     commercial:'pending',redistribution:'pending',evidence:sample?'e2e/product-samples.mjs':generated.has(path)?manifest:source,
     review:'technical inventory only'};

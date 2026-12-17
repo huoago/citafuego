@@ -10,7 +10,9 @@ const reportSchema = z.object({
   title:z.string(),subtitle:z.string(),slug:z.string(),
   sections:z.array(z.object({title:z.string(),lines:z.array(z.string())})),
 });
-const storedReport = z.object({ snapshot:reportSchema, pdf_base64:z.string(), pdf_sha256:z.string() });
+const storedReport = z.object({ snapshot:reportSchema, pdf_base64:z.string(), pdf_sha256:z.string() })
+  .refine(row=>createHash('sha256').update(Buffer.from(row.pdf_base64,'base64')).digest('hex')===row.pdf_sha256,
+    {message:'report_integrity_error'});
 type Service=ReturnType<typeof createServiceClient>;
 const columns='snapshot,pdf_base64,pdf_sha256';
 
