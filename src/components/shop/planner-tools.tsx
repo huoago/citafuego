@@ -1,4 +1,5 @@
 'use client';
+import { LocalRights } from './local-rights';
 import { freeAccess } from '@/lib/features/free-access';
 import { saveEditionPdf, usePurchasedEdition } from './purchased-edition';
 import { useState } from 'react';
@@ -9,7 +10,7 @@ import { makePlannerPdf } from '@/lib/shop/planner-document';
 export function DigitalPlanner({ calendar = false, sample = false }: { calendar?: boolean; sample?: boolean } = {}){
   const edition = usePurchasedEdition();
   const [busy,setBusy]=useState(false); const [notice,setNotice]=useState('');
-  const [year,setYear]=useState(new Date().getFullYear());
+  const [year,setYear]=useState(Math.max(2027, new Date().getFullYear()));
   const [title,setTitle]=useState('');
   const [photo,setPhoto]=useState<File|null>(null);
   async function download(){
@@ -41,15 +42,17 @@ export function DigitalPlanner({ calendar = false, sample = false }: { calendar?
     }catch(e){setNotice('Error: '+String((e as Error).message));}
     finally{setBusy(false);}
   }
+  const [consent,setConsent]=useState(false);
   return <div className="giftPanel">
     <label>Año<input type="number" value={year} onChange={e=>setYear(Number(e.target.value))} min={2024} max={2035}/></label>
+    {!sample && <label>Título de portada<input value={title} maxLength={48} onChange={(event)=>setTitle(event.target.value)}/></label>}
     {calendar && !sample && <>
-      <label>Título del calendario<input value={title} maxLength={48} onChange={(event)=>setTitle(event.target.value)}/></label>
       <label>Foto de portada opcional<input type="file" accept="image/jpeg,image/png,image/webp"
         onChange={(event)=>setPhoto(event.target.files?.[0] ?? null)}/></label>
     </>}
     <p>{sample ? 'Descarga enero en A4 para comprobar el tamaño y el espacio de escritura.' : calendar ? 'Calendario de 12 meses con portada personalizada.' : 'Agenda de 12 meses y planificador semanal reutilizable.'}</p>
-    <button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':sample ? 'Descargar muestra PDF' : calendar ? 'Descargar calendario PDF' : 'Descargar agenda PDF'}</button>
+    {!sample && <LocalRights onChange={setConsent}/>}
+    <button className="ctaButton" disabled={busy || (!sample && !consent)} onClick={download}>{busy?'Generando…':sample ? 'Descargar muestra PDF' : calendar ? 'Descargar calendario PDF' : 'Descargar agenda PDF'}</button>
     {notice?<p className="giftHint" role="status">{notice}</p>:null}
   </div>;
 }

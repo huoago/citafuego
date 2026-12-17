@@ -6,3 +6,6 @@ export function freeAccessResponse() {
 }
 
 export const freeAccessLabel = { es: 'Gratis', en: 'Free', pt: 'Grátis', zh: '免费' };
+
+// Shop-only rollout. Disabled by default; the legacy gifts/social mode is unchanged.
+export const shopFreeAccess = process.env.NEXT_PUBLIC_CITAFUEGO_SHOP_SALES !== 'true';

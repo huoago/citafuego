@@ -1,3 +1,4 @@
+import {AnnualCheck} from './annual-check';
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/admin/auth';
 import { getYapeConfiguration } from '@/lib/mercado-pago/yape';
@@ -26,9 +27,10 @@ export default async function PaymentOperations({searchParams}:{searchParams:Pro
   const canCheck=auth.roles.some(role=>role==='super_admin'||role==='finance');
   const yape=getYapeConfiguration();
   const paypal=getPaypalReadiness();
-  const [report,shop]=await Promise.allSettled([
+  const [report,shop,profile]=await Promise.allSettled([
     auth.admin.rpc('admin_digital_payment_snapshot',{p_start:start.toISOString(),p_end:end.toISOString()}),
     getShopCheckoutConfiguration(),
+    canCheck ? auth.admin.rpc('get_public_operator_profile') : Promise.resolve(null),
   ]);
   const snapshot=report.status==='fulfilled'&&!report.value.error ? report.value.data as Snapshot|null:null;
   const statuses={mercadopago:yape?`Yape ${yape.live?'producción':'pruebas'} · tienda ${shop.status==='fulfilled'&&shop.value?'habilitada':'cerrada'}`:'Credenciales sin confirmar',
@@ -50,6 +52,8 @@ export default async function PaymentOperations({searchParams}:{searchParams:Pro
   };
   return <section>
     <div className="adminSectionHeader"><div><h2>Conciliación de pagos digitales</h2><p>Pedidos de tienda, regalos y productos digitales. Montos separados por moneda.</p></div><Link className="ghostButton" href="/admin/payments">Volver a pagos</Link></div>
+    {canCheck && <AnnualCheck profile={profile.status==='fulfilled'&&!profile.value?.error?profile.value?.data:null}
+      live={yape?.live===true} listed={shop.status==='fulfilled'&&shop.value?.saleSkus.has('ASTRO_YEAR_REPORT')===true}/>}
     <section className="adminPanel"><h3>Canales</h3><div className="adminTableWrap"><table className="adminTable">
       <thead><tr><th scope="col">Canal</th><th scope="col">Estado técnico y comercial</th></tr></thead><tbody>{paymentChannels.map(channel=><tr key={channel.id}><td><a href={channel.url}>{channel.name}</a></td><td>{statuses[channel.id]}</td></tr>)}</tbody>
     </table></div></section>

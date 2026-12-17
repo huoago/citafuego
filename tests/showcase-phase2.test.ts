@@ -82,15 +82,12 @@ test('hidden regions cannot leak through city statistics',()=>{
   assert.match(phase2,/case when p\.show_district then p\.district else '' end/);
 });
 
-test('homepage uses the showcase brand and keeps the preview honest',()=>{
-  const home=read('src/components/public/HomeDirectoryEnhancements.tsx');
-  assert.match(home,/homeDirectoryCopy/);
-  const copy=read('src/lib/home-feature-copy.ts');
-  assert.match(copy,/Perfiles personales · 18\+/);
-  assert.match(copy,/Explorar perfiles/);
-  assert.doesNotMatch(home,/ejemplos ilustrativos/);
+test('the storefront offers real gift creation and keeps profile discovery opt-in',()=>{
   const page=read('src/app/page.tsx');
-  assert.match(page,/HomeDirectoryEnhancements/);
+  assert.match(page,/data-gift-first/);
+  assert.match(page,/href="\/gifts\/crear"/);
+  assert.match(page,/profilesEnabled && <div data-home-directory>/);
+  assert.doesNotMatch(page,/data-preview-profile|HomeDirectoryEnhancements/);
 });
 
 test('directory database errors surface as service errors, never as zero users',()=>{

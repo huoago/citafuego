@@ -1,3 +1,4 @@
+import { profilesEnabled } from '@/lib/features/profiles';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { getAuthProviderReadiness } from '@/lib/auth/provider-readiness';
@@ -8,6 +9,7 @@ const schema=z.object({phone:phoneSchema,mode:z.enum(['register','login'])});
 export async function POST(request:Request){
   const parsed=schema.safeParse(await request.json().catch(()=>null));
   if(!parsed.success)return Response.json({error:'invalid_phone'},{status:400});
+  if (!profilesEnabled && parsed.data.mode==='register') return Response.json({error:'profiles_disabled'},{status:403});
   const readiness=await getAuthProviderReadiness();
   if(!readiness.phone)return Response.json({error:'phone_provider_unavailable'},{status:503});
   const s=await createClient();

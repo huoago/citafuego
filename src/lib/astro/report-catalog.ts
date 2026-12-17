@@ -1,7 +1,7 @@
 import type { SiteTranslation } from '../site-language';
 
 export const astroProducts = {
-  ASTRO_YEAR_REPORT: { slug: 'informe-astrologico-2027', tool: '/astro/horoscopo-2027', summary: 'Retorno solar, temas mensuales y calendario lunar de 2027.' },
+  ASTRO_YEAR_REPORT: { slug: 'informe-astrologico-2027', tool: '/astro/horoscopo-2027', summary: 'Guía de 2027 y cuatro hojas trimestrales con fases lunares en hora de Lima y UTC. Consulta tu signo o añade tus datos de nacimiento para calcular el retorno solar.' },
   ASTRO_BIRTH_CHART: { slug: 'carta-astral', tool: '/astro/carta-natal', summary: 'Rueda natal, diez posiciones, ascendente, casas de signo entero y aspectos.' },
   ASTRO_COUPLE_REPORT: { slug: 'informe-pareja-astrologico', tool: '/astro/sinastria', summary: 'Aspectos entre dos cartas a partir de ambas fechas, horas y desfases UTC.' },
   ASTRO_TAROT_REPORT: { slug: 'informe-tarot-amor', tool: '/astro/tarot-del-amor', summary: 'Tres cartas de un mazo de 78, posiciones derechas o invertidas y una guía de reflexión.' },

@@ -1,3 +1,4 @@
+import { profilesEnabled } from '@/lib/features/profiles';
 import Link from 'next/link';
 import { PublicFeatureNav } from '@/components/public/PublicFeatureNav';
 
@@ -19,7 +20,7 @@ export default function ComoFuncionaPage() {
           <h1>Descubrir, conectar y conversar sin complicarlo.</h1>
           <p className="v15InfoLead">CitaFuego organiza cada decisión en una etapa clara. Menos ruido visual, más contexto y controles de privacidad visibles cuando los necesitas.</p>
           <div className="v15InfoActions">
-            <Link className="v15PrimaryAction" href="/registro">🔥 Crear mi perfil</Link>
+            {profilesEnabled && <Link className="v15PrimaryAction" href="/registro">🔥 Crear mi perfil</Link>}
             <Link className="v15SecondaryAction" href="/iniciar-sesion">Ya tengo cuenta</Link>
           </div>
         </section>

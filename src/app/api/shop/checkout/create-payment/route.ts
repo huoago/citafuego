@@ -1,4 +1,4 @@
-import { freeAccess, freeAccessResponse } from '@/lib/features/free-access';
+import { shopFreeAccess as freeAccess, freeAccessResponse } from '@/lib/features/free-access';
 import { z } from 'zod';
 import { createShopYapePayment, reconcileShopYapePayment } from '@/lib/mercado-pago/yape-shop';
 import { createServiceClient } from '@/lib/supabase/service';

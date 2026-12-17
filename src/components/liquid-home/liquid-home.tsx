@@ -1,3 +1,4 @@
+import { profilesEnabled } from '@/lib/features/profiles';
 import Link from 'next/link';
 import { InterfaceIcon, type InterfaceIconName } from '@/components/interface/icon';
 import { LiquidStage } from './liquid-stage';
@@ -17,7 +18,7 @@ export function LiquidHome(){
       <div className={styles.copy}>
         <h1 id="liquid-title">TU VIDA,<br/>TUS REGLAS<span>.</span></h1>
         <p>Perfiles personales, astrología y herramientas digitales para mayores de 18 años.</p>
-        <Link className={styles.cta} href="/explorar" prefetch={false}>EXPLORA AHORA <InterfaceIcon name="external"/></Link>
+        <Link className={styles.cta} href={profilesEnabled ? '/explorar' : '/tools'} prefetch={false}>EXPLORA AHORA <InterfaceIcon name="external"/></Link>
       </div>
       <LiquidStage media={liquidMedia}/>
       <a href="#herramientas-destacadas" aria-label="Bajar a las herramientas destacadas" className={styles.down}>↓</a>

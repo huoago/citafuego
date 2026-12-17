@@ -1,3 +1,4 @@
+import { profilesEnabled } from '@/lib/features/profiles';
 import { NextResponse,type NextRequest } from 'next/server';
 import type { EmailOtpType } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/server';
@@ -19,6 +20,9 @@ export async function GET(request:NextRequest){
   const flow=request.nextUrl.searchParams.get('flow');
   const google=request.nextUrl.pathname==='/auth/callback';
   const mode=google&&request.nextUrl.searchParams.get('mode')==='register'?'register':'login';
+  if (!profilesEnabled && (mode==='register' || flow==='register' || rawType==='signup')) {
+    return redirectNoStore(new URL('/registro',request.nextUrl));
+  }
   const next=oauthDestination(request.nextUrl.searchParams.get('next'),mode);
   const providerError=request.nextUrl.searchParams.get('error');
   const url=request.nextUrl.clone();url.search='';

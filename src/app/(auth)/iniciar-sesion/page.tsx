@@ -1,3 +1,4 @@
+import { profilesEnabled } from '@/lib/features/profiles';
 import Link from 'next/link';
 import { AuthMethodSwitcher } from '@/components/auth/auth-method-switcher';
 import { getAuthProviderReadiness } from '@/lib/auth/provider-readiness';
@@ -44,7 +45,7 @@ export default async function Page({searchParams}:PageProps){
     <span>No compartiremos tu número o correo en tu perfil. Nunca te pediremos una contraseña por mensaje.</span>
    </div>
 
-   <p className={styles.footer}>¿Aún no tienes cuenta? <Link href="/registro">Crear cuenta</Link></p>
+   {profilesEnabled && <p className={styles.footer}>¿Aún no tienes cuenta? <Link href="/registro">Crear cuenta</Link></p>}
   </section>
  </main>;
 }

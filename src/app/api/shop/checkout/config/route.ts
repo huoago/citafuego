@@ -1,4 +1,4 @@
-import { freeAccess } from '@/lib/features/free-access';
+import { shopFreeAccess as freeAccess } from '@/lib/features/free-access';
 import { getShopCheckoutConfiguration } from '@/lib/shop/sales';
 
 export const dynamic = 'force-dynamic';

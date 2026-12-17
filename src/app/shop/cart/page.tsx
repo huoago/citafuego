@@ -1,5 +1,5 @@
 'use client';
-import { freeAccess } from '@/lib/features/free-access';
+import { shopFreeAccess as freeAccess } from '@/lib/features/free-access';
 import Link from 'next/link';
 import { SiteText } from '@/components/site-language';
 import { useShopCartCtx } from '@/lib/shop/cart';

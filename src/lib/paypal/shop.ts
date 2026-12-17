@@ -1,4 +1,7 @@
+import { liveOfferApproved } from '@/lib/shop/release';
 import 'server-only';
+import { shopFreeAccess } from '@/lib/features/free-access';
+import { isLaunchSku } from '@/lib/shop/launch-catalog';
 import { capturePaypalOrder,createPaypalShopOrder,extractCapture,getPaypalOrder } from './client';
 import { getPaypalConfiguration } from './config';
 import { createClient } from '@/lib/supabase/server';
@@ -17,6 +20,7 @@ export function shopPaypalConfig() {
 }
 
 export async function shopPaypalQuote(skus:string[]) {
+  if (shopFreeAccess || !skus.length || skus.some(sku=>!isLaunchSku(sku))) return null;
   const config=shopPaypalConfig();
   const minimum=Number(process.env.CITAFUEGO_PAYPAL_SHOP_MINIMUM_USD_MINOR);
   if(process.env.CITAFUEGO_PAYPAL_SHOP_ENABLED!=='true'||!config||!Number.isSafeInteger(minimum)||minimum<=0) return null;
@@ -27,7 +31,15 @@ export async function shopPaypalQuote(skus:string[]) {
     if(error||data?.published!==true) return null;
   }
   const {data,error}=await createServiceClient().rpc('get_shop_paypal_quote',{p_skus:skus});
-  return !error&&Number.isSafeInteger(data)&&data>=minimum?Number(data):null;
+  if(error || !Number.isSafeInteger(data) || data < minimum) return null;
+  if (config.environment === 'live') {
+    const amounts = await Promise.all(skus.map(async sku => {
+      const item = await createServiceClient().rpc('get_shop_paypal_quote',{p_skus:[sku]});
+      return !item.error && liveOfferApproved('paypal', sku, item.data) ? Number(item.data) : 0;
+    }));
+    if (amounts.includes(0) || amounts.reduce((sum, n) => sum + n, 0) !== data) return null;
+  }
+  return Number(data);
 }
 
 export function shopPaypalRedirect(raw:string) {

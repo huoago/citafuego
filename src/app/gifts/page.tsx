@@ -1,10 +1,10 @@
-import { SceneView } from '@/components/immersive/scene-view';
+import { SHOP_PRODUCTS } from '@/lib/shop/catalog';
+import {Preview} from '@/components/showroom/preview';
 import { freeAccess } from '@/lib/features/free-access';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { publicMetadata, absoluteUrl } from '@/lib/seo';
 import { createClient } from '@/lib/supabase/server';
-import { CreativeLinks } from '@/components/gifts/creative-links';
 import { GiftsToolMatrix } from '@/components/gifts/gifts-tool-matrix';
 import { PRODUCT_VERSION } from '@/lib/product-version';
 import { formatGiftPrice, giftCheckoutEnabled } from '@/lib/gifts/catalog';
@@ -40,19 +40,17 @@ export default async function GiftsCenterPage(){
   const {data}=await supabase.rpc('gift_list_templates');
   const templates=(Array.isArray((data as {templates?:Template[]}|null)?.templates)?((data as {templates:Template[]}).templates):[]) as Template[];
   const featured=templates.filter(t=>['advent_christmas_24','new_year_wish_wall','birthday_surprise_box'].includes(t.id));
-  const more=templates.filter(t=>!featured.includes(t));
+  const more=templates.filter(t=>!featured.includes(t) && !/game|treasure|ruleta|juego/i.test(t.id+' '+t.kind));
   const breadcrumb={'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'CitaFuego','item':absoluteUrl('/')},{'@type':'ListItem','position':2,'name':'Regalos digitales','item':absoluteUrl('/gifts')}]};
   return <main className="legalPage publicShowcase">
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumb)}} />
     <header className="publicGiftIntro">
       <h1>Regalos digitales que tus amigos llenan de mensajes</h1>
       <p>Crea un regalo, comparte un enlace y deja que las personas que quieres dejen mensajes secretos. Cada uno se abre en la fecha que tú eliges.</p>
-      <div className="marketingActions"><Link className="ctaButton" href="/gifts/crear">Crear mi regalo gratis</Link><Link className="ghostButton" href="/events">Calendario de eventos</Link></div>
+      <div className="marketingActions"><Link className="ctaButton" href="/gifts/crear">Crear mi regalo gratis</Link><Link className="ghostButton" href="/shop">Ver productos digitales</Link></div>
     </header>
 
     <GiftsToolMatrix />
-    <CreativeLinks />
-    <SceneView kind="gifts" compact/>
     <p><Link href="/gifts/navidad">Explorar Navidad</Link> · <Link href="/gifts/temas">Ver muestras de temas y regalos</Link></p>
     <h2>Productos destacados</h2>
     <div className="interfaceTiles">
@@ -79,5 +77,5 @@ export default async function GiftsCenterPage(){
     <p><strong>¿Qué pasa si perdí mi clave de administración?</strong> Guarda la clave que se muestra al crear. Si la pierdes, tu calendario sigue funcionando, pero no podrás administrarlo.</p>
     <p><Link href="/gifts/christmas-advent-calendar">Calendario de Adviento con amigos</Link> · <Link href="/gifts/new-year-wishes">Muro de deseos de Año Nuevo</Link> · <Link href="/gifts/birthday-surprise">Caja sorpresa de cumpleaños</Link> · <Link href="/privacidad">Privacidad</Link></p>
     <p className="giftHint">Versión {PRODUCT_VERSION}</p>
-  </main>;
+  <section className="giftPanel"><h2>3D</h2>{SHOP_PRODUCTS.filter(p=>['LOVE_LETTER_PREMIUM', 'EVENT_BIRTHDAY_INVITATION', 'FAMILY_YEAR_BOOK'].includes(p.sku)).map(p=><div key={p.sku}>{p.name} <Preview sku={p.sku}/></div>)}</section></main>;
 }

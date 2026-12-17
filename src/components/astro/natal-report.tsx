@@ -1,5 +1,8 @@
 'use client';
 
+import { SiteText } from '@/components/site-language';
+import { wholeSignExplanation, wholeSignLabel } from '@/lib/astro/disclosures';
+
 import { useState, type FormEvent } from 'react';
 import { birthReportFields, reportCities } from '@/lib/astro/report-input';
 import { BirthFields, readBirthFields, useAstroBrowserReady } from './birth-fields';
@@ -21,8 +24,12 @@ export function NatalReport({order}: {order?:string} = {}) {
         latitude:String(data.get('latitude')??''),longitude:String(data.get('longitude')??'')});
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Revisa los datos.'); }
   }
-  if(order&&access.edition) return <ReportResult sku={sku} order={order} access={access}/>;
   return <>
+    <aside className="astroNote" data-whole-sign>
+      <strong><SiteText copy={wholeSignLabel}/></strong>
+      <p><SiteText copy={wholeSignExplanation}/></p>
+    </aside>
+    {order && access.edition ? <ReportResult sku={sku} order={order} access={access}/> : <>
     <form className="astroForm" inert={!ready} onSubmit={submit}>
       <label className="astroField">Lugar de nacimiento <select name="location" value={location} onChange={event=>setLocation(event.target.value)}>
         {reportCities.map((city,index)=><option key={city.name} value={index}>{city.name}</option>)}<option value="custom">Introducir coordenadas</option>
@@ -36,5 +43,6 @@ export function NatalReport({order}: {order?:string} = {}) {
     </form>
     {error && <p role="alert">{error}</p>}
     <ReportResult sku={sku} order={order} access={access}/>
+    </>}
   </>;
 }

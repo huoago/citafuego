@@ -1,4 +1,3 @@
-import { SceneView } from '@/components/immersive/scene-view';
 import type { Metadata } from 'next';
 import { InterfaceTile } from '@/components/interface/tile';
 import { ToolCards, ToolShell } from '@/components/local-tools/tool-shell';
@@ -12,8 +11,6 @@ export const metadata: Metadata = publicMetadata({
 });
 
 const utilities = [
-  ['star', 'IA gratis', 'Generadores de video, imágenes y asistentes de trabajo', '/ai'],
-  ['grid', 'Proyectos de GitHub', 'Rankings abiertos de la semana y del mes', '/github-projects'],
   ['qr', 'Generador de QR', 'Crea un QR estático', '/tools/generador-qr'],
   ['cake', 'Calculadora de edad', 'Calcula tu edad exacta', '/tools/calculadora-de-edad'],
   ['heart', 'Calculadora de aniversario', 'Días juntos y próximo aniversario', '/tools/calculadora-de-aniversario'],
@@ -26,7 +23,6 @@ const utilities = [
 export default function ToolsHome() {
   return <ToolShell>
     <ToolCards/>
-    <SceneView kind="converter" compact/>
     <section className={styles.more} aria-labelledby="other-tools">
       <h2 id="other-tools">Más herramientas</h2>
       <div className="interfaceTiles">

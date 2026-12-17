@@ -1,3 +1,4 @@
+import { profilesEnabled } from '@/lib/features/profiles';
 import Link from 'next/link';
 import {InterfaceIcon} from '@/components/interface/icon';
 import {FlameCustomizer,StudioRooms,StudioStories} from './studio-experiences';
@@ -47,7 +48,7 @@ export function StudioCallToAction(){
     <div className={styles.closeCard}>
       <h2 id="studio-close">Abre tu próxima idea.</h2>
       <Link className={styles.action} href="/tools">Empezar con las herramientas</Link>
-      <Link className={styles.inline} href="/registro">Crear mi perfil <InterfaceIcon name="external"/></Link>
+      {profilesEnabled && <Link className={styles.inline} href="/registro">Crear mi perfil <InterfaceIcon name="external"/></Link>}
     </div>
   </section>;
 }

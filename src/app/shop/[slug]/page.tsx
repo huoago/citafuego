@@ -1,6 +1,9 @@
-import { freeAccess } from '@/lib/features/free-access';
+import {Preview} from '@/components/showroom/preview';
+import { shopFreeAccess } from '@/lib/features/free-access';
+import { isLaunchSku } from '@/lib/shop/launch-catalog';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import type { Metadata } from 'next';
 import { publicMetadata } from '@/lib/seo';
 import { DigitalPlanner } from '@/components/shop/planner-tools';
@@ -34,15 +37,16 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
   const { slug } = await params;
   const p = shopProductBySlug(slug);
   if (!p) notFound();
+  const freeAccess = shopFreeAccess || !isLaunchSku(p.sku);
   const cat = SHOP_CATEGORIES.find((c) => c.id === p.category);
   const ready = hasShopGenerator(p.sku);
   const media = isStudioMedia(p.sku);
   const freeGift = freeGiftUrl(p.sku);
   const freeDownload = ready && !media;
   const quote=freeAccess ? undefined : (await getDigitalPrices())[p.sku];
-  const price = media ? (freeAccess ? null : await studioMediaOffer(p.sku)) : quote?.amountMinor ?? p.priceMinor;
+  const price = media ? (freeAccess ? null : await studioMediaOffer(p.sku)) : freeAccess ? p.priceMinor : quote?.active && quote.amountMinor > 0 ? quote.amountMinor : null;
   const edition = media || isDesignEdition(p.sku);
-  const listable = !freeAccess && ready && price !== null && price > 0 && quote?.active !== false;
+  const listable = !freeAccess && ready && price !== null && price > 0 && (media || quote?.active === true);
   const payment = listable ? await shopPaymentOptions([p.sku], price) : null;
   const purchasable = !!(payment?.mercadoPago || payment?.paypal || payment?.yape);
   const gift = giftCheckoutEnabled(p.sku);
@@ -52,14 +56,30 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
   const astro = isAstroProduct(p.sku) ? p.sku : undefined;
   const translation = PRODUCT_I18N[p.sku];
 
+  const schema = {
+    '@context':'https://schema.org','@type':'Product',sku:p.sku,name:p.name,description:p.desc,
+    image:'https://citafuego.com/samples/'+p.sku+'.webp',
+    url:'https://citafuego.com/shop/'+p.slug,brand:{'@type':'Brand',name:'CitaFuego'},
+    ...(price && (payment?.mercadoPago || payment?.yape) ? {
+      offers:{'@type':'Offer',priceCurrency:'PEN',price:(price/100).toFixed(2),url:'https://citafuego.com/shop/'+p.slug}
+    } : {}),
+  };
   return <main className="legalPage">
+    {isLaunchSku(p.sku) && <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replaceAll('<','\\u003c')}}/>}
     <InteriorIntro title={translation ? { es:p.name, en:p.en, ...translation } : p.name} description={astro ? astroProducts[astro].summary : p.desc}
       theme={astro ? 'astro' : 'shop'} back={{href:'/shop',label:cat?.label ?? 'Tienda'}}/>
+    {isLaunchSku(p.sku) && <details className="giftPanel">
+      <summary><SiteText copy={{es:'Ver una página de muestra',en:'View a sample page',pt:'Ver uma página de exemplo',zh:'查看实际样张'}}/></summary>
+      <Image src={'/samples/'+p.sku+'.webp'} width={480} height={680} unoptimized alt={p.name}
+        style={{maxWidth:'100%',height:'auto',display:'block',margin:'1rem auto',boxShadow:'0 5px 20px #33281d22'}}/>
+    </details>}
+    <Preview sku={p.sku} canBuy={purchasable} price={price??undefined}/>
     <div className="adminMetricGrid">
-      <div className="adminMetric"><small>Precio</small>{(freeAccess && !freeDownload && !freeGift) || price === null ? <strong>En preparación</strong> : <PriceLabel offer={quote} base={price}/>}</div>
+      <div className="adminMetric"><small>Precio</small>{(freeAccess && !freeDownload && !freeGift) || price === null ? <strong>En preparación</strong> : <PriceLabel offer={quote} base={price} free={freeAccess}/>}</div>
       <div className="adminMetric"><small>Formato</small><strong>{p.formats}</strong></div>
       <div className="adminMetric"><small>Tipo de entrega</small><strong>{p.delivery === 'instant' ? 'Descarga inmediata' : p.delivery === 'personalized' ? 'Generación personalizada' : p.delivery === 'interactive' ? 'Enlace interactivo' : 'IA'}</strong></div>
     </div>
+    {astro && <p><SiteText copy={{es:'Astrología solo para entretenimiento y reflexión personal.',en:'Astrology for entertainment and reflection only.',pt:'Astrologia apenas para entretenimento e reflexão.',zh:'占星仅供娱乐与自我探索。'}}/></p>}
     {astro && <div className="homeFeatureActions astroProductActions">
       <Link href={astroProducts[astro].tool} className="homeFeaturePrimary"><SiteText copy={viewFreeTool}/></Link>
       <AstrologicalSample product={astro}/>
@@ -68,7 +88,7 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
       <h2>Muestra imprimible</h2>
       <DigitalPlanner calendar={p.sku === 'DESIGN_CUSTOM_CALENDAR'} sample/>
     </section>}
-    <ShopProductActions sku={p.sku} slug={p.slug} canBuy={purchasable} canCart={listable && !media}/>
+    <ShopProductActions sku={p.sku} slug={p.slug} canBuy={purchasable} canCart={purchasable && !media}/>
     {freeAccess ? (
       <section className="giftPanel">
         {freeGift ? <Link className="ctaButton" href={freeGift}>Usar regalo gratis</Link>
@@ -93,6 +113,7 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
     ) : (
       <div className="adminNotice warn"><strong>Disponible próximamente.</strong> La compra abrirá cuando la generación y entrega de este producto estén listas.</div>
     )}
+    <p><Link href="/libro-de-reclamaciones">Libro de Reclamaciones</Link> · <Link href="/shop/orders">Mis pedidos</Link></p>
     <h2>Uso y licencia</h2>
     <p>Uso personal no comercial. No revender, redistribuir ni reutilizar los archivos para fines comerciales sin autorización.</p>
     <p><Link href="/shop">Volver a la tienda</Link> · <Link href="/reembolsos">Política de pagos y reembolsos</Link></p>

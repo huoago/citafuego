@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 
 export const SITE_URL='https://citafuego.com';
 export const SITE_NAME='CitaFuego';
-export const DEFAULT_TITLE='CitaFuego — Herramientas gratis, astrología y regalos digitales';
-export const DEFAULT_DESCRIPTION='Convierte imágenes y PDF, consulta tu carta astral y crea regalos digitales. Gratis, sin cuenta y sin subir tus archivos.';
+export const DEFAULT_TITLE='CitaFuego — Regalos digitales personalizados';
+export const DEFAULT_DESCRIPTION='Crea invitaciones, cartas y recuerdos digitales. Descubre agendas, calendarios, astrología y herramientas gratuitas.';
 
 export const PUBLIC_INDEXABLE_ROUTES=[
   '/',

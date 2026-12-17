@@ -1,3 +1,4 @@
+import { wholeSignMethod } from './disclosures.ts';
 import { birthTimes, offsetLabel, type BirthInput } from './birth-input.ts';
 import { calculateBazi, compareBazi } from './bazi.ts';
 import { annualBirthReport, annualReport, coupleReport, fengShuiReport, iChingReport, numerologyReport,
@@ -83,7 +84,7 @@ export function buildPaidReport(product: AstroProduct, fields: ReportFields): Pa
         {title:'Posiciones en el zodíaco tropical',lines:chart.positions.map(item=>`${item.name}: ${item.sign} ${item.degrees} · Casa ${item.house}`)},
         ...chart.themes.map(({title,description})=>({title,lines:[description]})),
         {title:'Aspectos principales',lines:chart.aspects.length ? chart.aspects.map(item=>`${item.first} / ${item.second}: ${item.name} (orbe ${item.orb.toFixed(1)}°)`) : ['Sin aspectos principales.']},
-        {title:'Método',lines:['Posiciones geocéntricas con Astronomy Engine. Casas de signos enteros.']},
+        wholeSignMethod,
       ]}};
     }
     case 'ASTRO_ZI_WEI_REPORT': {

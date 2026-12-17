@@ -1,3 +1,4 @@
+import {isProfilePage} from '../src/lib/features/profiles.ts';
 import {isIndexablePath} from './search-indexable.mjs';
 
 const base=(process.env.SEO_AUDIT_BASE_URL||'https://citafuego.com').replace(/\/$/,'');
@@ -38,20 +39,29 @@ expect((sitemap.response.headers.get('content-type')||'').toLowerCase().includes
 expect(/<urlset\b[^>]*xmlns=["']http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9["']/.test(sitemap.text),'sitemap.xml is not a standard sitemap urlset');
 const locations=[...sitemap.text.matchAll(/<loc>(.*?)<\/loc>/g)].map((match)=>match[1]);
 expect(locations.length>=50,`sitemap only exposes ${locations.length} URLs; expected at least 50 curated public URLs`);
+expect(locations.filter(url=>new URL(url).pathname.startsWith('/shop/')).length===12,'wrong storefront size');
 for(const url of locations){
   const parsed=new URL(url);
   expect(parsed.origin===productionOrigin,`non-canonical sitemap origin: ${url}`);
   expect(isIndexablePath(parsed.pathname),'private path leaked into sitemap');
 }
 
+const homepage=await get('/');
+const profilesOpen=homepage.text.includes('data-profiles-enabled="true"');
 for(const url of locations){
   const parsed=new URL(url);
   const response=await fetch(`${base}${parsed.pathname}`,{headers:ua,redirect:'follow'});
   expect(response.status===200,`sitemap target ${url} returned ${response.status}`);
   expect(new URL(response.url).origin===auditOrigin,`sitemap target ${url} escaped audit origin to ${response.url}`);
+  if (!profilesOpen) {
+    const text=await response.text();
+    for (const [, href] of text.matchAll(/<a\b[^>]*\bhref="(\/[^"]+)"/g)) {
+      expect(!isProfilePage(new URL(href,auditOrigin).pathname), `${parsed.pathname} links to paused profiles: ${href}`);
+    }
+  }
 }
 
-for(const path of ['/','/lima','/guias','/help','/community-guidelines']){
+for(const path of ['/','/astro/carta-natal','/guias','/help','/community-guidelines']){
   const page=await get(path);
   expect(page.response.status===200,`${path} returned ${page.response.status}`);
   const lower=page.text.toLowerCase();
@@ -62,8 +72,9 @@ for(const path of ['/','/lima','/guias','/help','/community-guidelines']){
   expect(lower.includes('name="twitter:card"'),`${path} missing Twitter card`);
   if(path==='/'){
     expect(page.text.includes('data-compact-home'),'production homepage is not the compact release');
-    expect(page.text.includes('data-home-studio-tour'),'production homepage is missing the 3D studio tour');
-    expect(page.text.includes('data-home-directory'),'production homepage is missing the public directory entry');
+    expect(page.text.includes('data-gift-first') && page.text.includes('data-featured-products') && !page.text.includes('data-home-studio-tour'),'gift storefront missing');
+    expect(page.text.includes('data-home-directory')===profilesOpen,'homepage directory does not follow its switch');
+    if(!profilesOpen) expect(!locations.includes(productionOrigin+'/lima'),'paused city directory leaked into sitemap');
     expect(!page.text.includes('data-preview-profile'),'production homepage contains illustrative profiles');
   }
 }

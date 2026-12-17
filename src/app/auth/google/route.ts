@@ -1,3 +1,4 @@
+import { profilesEnabled } from '@/lib/features/profiles';
 import { NextResponse,type NextRequest } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getAuthProviderReadiness } from '@/lib/auth/provider-readiness';
@@ -5,6 +6,7 @@ import { oauthDestination, oauthErrorDestination } from '@/lib/auth/oauth-redire
 
 export async function GET(request:NextRequest){
   const mode=request.nextUrl.searchParams.get('mode')==='register'?'register':'login';
+  if (mode==='register' && !profilesEnabled) return NextResponse.redirect(new URL('/registro',request.nextUrl));
   const next=oauthDestination(request.nextUrl.searchParams.get('next'),mode);
   const origin=process.env.NEXT_PUBLIC_APP_URL?.trim()||request.nextUrl.origin;
   const unavailable=()=>NextResponse.redirect(new URL(oauthErrorDestination(mode,'google_unavailable',next),origin));

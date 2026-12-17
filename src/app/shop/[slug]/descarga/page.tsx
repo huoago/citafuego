@@ -1,4 +1,6 @@
-import { freeAccess } from '@/lib/features/free-access';
+import {Preview} from '@/components/showroom/preview';
+import { shopFreeAccess } from '@/lib/features/free-access';
+import { isLaunchSku } from '@/lib/shop/launch-catalog';
 import { FreeStudioDesign } from '@/components/shop/free-studio-design';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
@@ -34,6 +36,7 @@ export default async function ShopDownloadPage({ params, searchParams }: {
   const product = shopProductBySlug(slug);
   if (!product || !hasShopGenerator(product.sku)) notFound();
 
+  const freeAccess = shopFreeAccess || !isLaunchSku(product.sku);
   const credentials = orderCredentials.safeParse({order:orden,session:cookieStore.get(SHOP_BUYER_COOKIE)?.value});
   let edition: string | undefined;
   if (credentials.success) {
@@ -42,7 +45,7 @@ export default async function ShopDownloadPage({ params, searchParams }: {
     } catch {}
   }
 
-  return <main className="legalPage compactInterior">
+  return <main className="legalPage compactInterior"><Preview sku={product.sku}/>
     <InteriorIntro title={product.name} theme="shop" back={{href:`/shop/${product.slug}`,label:'Volver al producto'}}/>
     {edition && credentials.success ? (
       <section className="giftPanel">

@@ -233,3 +233,38 @@
   .heroActions a { padding-inline: 9px; }
   .heroActions svg { width: 13px; height: 13px; }
 }
+
+.page .hero {
+  min-height: 0;
+  grid-template-columns: 1.08fr 1fr;
+  align-items: center;
+  padding: clamp(22px, 3vw, 48px) max(6%, (100% - 1180px)/2);
+  background: #fff3e7;
+}
+.page .hero::after { display:none; }
+.page .heroArtwork { width:100%; height:auto; grid-column:2; grid-row:1; animation:none; }
+.page .heroCopy { width:100%; grid-column:1; grid-row:1; padding:0; color:#351f23; }
+.page .heroCopy h1 { color:inherit; font-size:clamp(2.15rem,4.6vw,4.85rem); letter-spacing:-.052em; line-height:1.04; }
+.page .heroCopy p { color:#644441; margin-block: 18px; }
+.page .heroActions a { padding:12px 17px; font-size:.94rem; border-color:#993021; }
+.page .primary { background:#ab3021; color:white; }
+.page .secondary { background:transparent; color:#84271a; }
+.page .heroActions a:hover { background:#542022; color:white; }
+.featured { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-bottom:32px; }
+.featured a { display:grid; grid-template-columns:1fr auto; gap:12px; border-radius:16px; padding:22px; background:#fbe3df; color:#6d222d; text-decoration:none; transition:box-shadow .2s; }
+.featured div:nth-child(2) a { background:#fff1ce; color:#643517; }
+.featured div:nth-child(3) a { background:#daece2; color:#174d44; }
+.featured strong { grid-column:1/-1; font-size:1.15rem; }
+.featured a svg { width:30px; height:30px; }
+.featured a:hover { box-shadow:inset 0 0 0 2px currentColor; }
+.content p { color:#514344; line-height:1.55; }
+.content h2 { letter-spacing:-.035em; margin: 6px 0 16px; }
+@media(max-width:760px){
+ .page .hero { grid-template-columns:1fr; padding:25px 6% 4px; }
+ .page .heroArtwork { grid-column:1; grid-row:2; max-width:300px; justify-self:center; }
+ .page .heroActions a { justify-content:center; flex:1 1 190px; }
+ .featured { grid-template-columns:1fr; gap:8px; }
+ .featured a { grid-template-columns:auto 1fr auto; align-items:center; padding:14px; }
+ .featured strong { grid-column:2; grid-row:1; font-size:1rem; }
+ .featured small { grid-column:3; }
+}

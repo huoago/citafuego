@@ -1,4 +1,5 @@
 'use client';
+import { GuidedBook } from './guided-book';
 import { freeAccess } from '@/lib/features/free-access';
 import { saveEditionPdf, usePurchasedEdition } from './purchased-edition';
 import { useState } from 'react';
@@ -62,29 +63,5 @@ export const FRIENDSHIP_PROMPTS: readonly string[] = [
 ];
 
 export function FriendshipBook(){
-  const edition = usePurchasedEdition();
-  const [busy,setBusy]=useState(false); const [notice,setNotice]=useState('');
-  function download(){
-    setBusy(true);setNotice('');
-    try{
-      const doc=new jsPDF({unit:'mm',format:'a4'});
-      const W=210,H=297,M=15;
-      doc.setFillColor(124,58,237);doc.rect(0,0,W,H,'F');
-      doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(20);
-      doc.text('Libro de amistad',W/2,130,{align:'center'});
-      doc.addPage();doc.setTextColor(30,30,30);
-      let y=22;
-      FRIENDSHIP_PROMPTS.forEach((p,i)=>{
-        if(y>H-24){doc.addPage();y=22;}
-        doc.setFillColor(243,232,255);doc.roundedRect(M,y-9,W-M*2,20,3,3,'F');
-        doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(91,33,182);
-        doc.text(`${i+1}. ${p}`,M+8,y+2);
-        y+=24;
-      });
-      saveEditionPdf(doc, 'libro-de-amistad.pdf', edition);
-      setNotice('Libro descargado (PDF).');
-    }catch(e){setNotice('Error: '+String((e as Error).message));}
-    finally{setBusy(false);}
-  }
-  return <div className="giftPanel"><p>{FRIENDSHIP_PROMPTS.length} preguntas para escribir recuerdos de amistad.</p><button className="ctaButton" disabled={busy} onClick={download}>{busy?'Generando…':freeAccess || edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{notice?<p className="giftHint">{notice}</p>:null}</div>;
+  return <GuidedBook kind="friends" questions={FRIENDSHIP_PROMPTS}/>;
 }

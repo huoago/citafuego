@@ -1,4 +1,5 @@
 'use client';
+import { GuidedBook } from './guided-book';
 import { freeAccess } from '@/lib/features/free-access';
 import { saveEditionPdf, usePurchasedEdition } from './purchased-edition';
 import { useState } from 'react';
@@ -62,10 +63,7 @@ export function GraduationBook(){
   return <div className="giftPanel"><p>{GRAD.length} preguntas para registrar tu graduación.</p><button className="ctaButton" disabled={b} onClick={dl}>{b?'Generando…':freeAccess || edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{n?<p className="giftHint">{n}</p>:null}</div>;
 }
 export function FarewellBook(){
-  const edition = usePurchasedEdition();
-  const [b,setB]=useState(false); const [n,setN]=useState('');
-  function dl(){ setB(true); setN(''); try { const d=new jsPDF({unit:'mm',format:'a4'}); renderList(d,'Álbum de despedida',FAREWELL,[180,83,9]); saveEditionPdf(d, 'album-despedida.pdf', edition); setN('Descargado (PDF).'); } catch(e){ setN('Error: '+String((e as Error).message)); } finally{ setB(false); } }
-  return <div className="giftPanel"><p>{FAREWELL.length} preguntas para despedir a un compañero.</p><button className="ctaButton" disabled={b} onClick={dl}>{b?'Generando…':freeAccess || edition ? 'Descargar PDF' : 'Descargar PDF (muestra)'}</button>{n?<p className="giftHint">{n}</p>:null}</div>;
+  return <GuidedBook kind="team" questions={FAREWELL}/>;
 }
 export function PetBook(){
   const edition = usePurchasedEdition();

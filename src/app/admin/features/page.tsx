@@ -1,3 +1,5 @@
+import {Preview} from '@/components/showroom/preview';
+import {designs} from '@/components/showroom/models';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -35,6 +37,10 @@ export default async function FeaturesAdminPage() {
       <thead><tr><th>Módulo</th><th>Llave</th><th>Estado</th></tr></thead>
       <tbody>{Object.entries(MODULE_KEYS).map(([key, value]) => <tr key={key}><td>{LABELS[key] ?? key}</td><td>{value}</td><td>{modules[key as keyof typeof MODULE_KEYS] ? 'Activado' : 'Desactivado'}</td></tr>)}</tbody>
     </table>
+    <h2>Catálogo 3D</h2>
+    <p>Estado de la compilación · {process.env.NEXT_PUBLIC_SHOP_3D==='off'?'Desactivado':'Activado'} · NEXT_PUBLIC_SHOP_3D</p>
+    <table className="adminTable"><thead><tr><th>SKU</th><th>Modelo</th><th>Color</th><th>Muestra pública</th></tr></thead>
+    <tbody>{Object.entries(designs).map(([sku,[model,color]])=><tr key={sku}><td>{sku}</td><td>{model}</td><td>{color}</td><td><Preview sku={sku}/></td></tr>)}</tbody></table>
     <h2>Integraciones externas</h2>
     <table className="adminTable">
       <thead><tr><th>Integración</th><th>Estado</th></tr></thead>

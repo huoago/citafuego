@@ -1,6 +1,6 @@
+import { SHOP_PRODUCTS } from '@/lib/shop/catalog';
+import {Preview} from '@/components/showroom/preview';
 import Link from 'next/link';
-import { SceneView } from '@/components/immersive/scene-view';
-import immersive from '@/components/immersive/immersive.module.css';
 import '../immersive-fonts.css';
 import { InterfaceTile } from '@/components/interface/tile';
 import { InterfaceIcon, type InterfaceIconName } from '@/components/interface/icon';
@@ -55,14 +55,8 @@ const groups: { id: keyof typeof groupCopy; tools: Tool[] }[] = [
 
 export default function AstroHome() {
   return <main className="legalPage astroPage publicShowcase editorialDirectory">
-    <InteriorIntro title={astroBack} description={{es:'Calendario astronómico y herramientas culturales. Consulta avances gratis y compra informes PDF completos.',en:'Astronomy and cultural tools. Preview reports for free and purchase complete PDFs.',pt:'Calendário astronômico e ferramentas culturais. Veja a prévia gratuita e compre relatórios PDF completos.',zh:'天象与传统文化工具免费体验。个性化报告可先看部分内容，付款后下载完整 PDF。'}}/>
+    <InteriorIntro title={astroBack} description={{es:'Explora el calendario astronómico, las tradiciones culturales y tus informes PDF.',en:'Explore the astronomical calendar, cultural traditions and PDF reports.',pt:'Explore o calendário astronômico, tradições culturais e relatórios PDF.',zh:'探索天文历法、传统文化与个性化 PDF 报告。'}}/>
 
-    <div className={immersive.universe}>
-      <section className={immersive.module} data-tone="astral" aria-labelledby="astro-wheel-title">
-        <div className={immersive.moduleCopy}><h2 id="astro-wheel-title">Rueda zodiacal</h2><p>Arrastra la rueda o elige un signo para consultar sus fechas y su tradición.</p></div>
-        <div className={immersive.moduleVisual}><SceneView kind="zodiac"/></div>
-      </section>
-    </div>
     <nav className="editorialCategoryNav" aria-label="Categorías de astrología">
       <Link href="#lecturas"><InterfaceIcon name="cards"/><SiteText copy={groupCopy.lecturas}/></Link>
       <Link href="#informes"><InterfaceIcon name="file"/><SiteText copy={groupCopy.informes}/></Link>
@@ -84,5 +78,5 @@ export default function AstroHome() {
       </section>}
     </section>)}
     <p className="astroNote">Las interpretaciones se ofrecen como tradición cultural, entretenimiento y reflexión personal. <Link href="/astro-calculation-licenses.txt">Fuentes de cálculo y licencias</Link>.</p>
-  </main>;
+  <section className="giftPanel"><h2>3D</h2>{SHOP_PRODUCTS.filter(p=>['ASTRO_YEAR_REPORT', 'ASTRO_COUPLE_REPORT', 'ASTRO_BAZI_REPORT'].includes(p.sku)).map(p=><div key={p.sku}>{p.name} <Preview sku={p.sku}/></div>)}</section></main>;
 }

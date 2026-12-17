@@ -35,7 +35,7 @@ test('directory home uses compact headings while public feature detail pages ret
   const homeCss=read('src/app/home.module.css');
   const feature=read('src/components/public/PublicFeaturePage.tsx');
   const css=read('src/app/v15-public-polish.css');
-  assert.match(home,/HomeDirectoryEnhancements/);
+  assert.doesNotMatch(home,/HomeDirectoryEnhancements/);
   assert.doesNotMatch(home,/HomeDirectoryControls|v15HomeHero/);
   assert.match(homeCss,/\.directory h2\s*\{[^}]*font-size: *\.86rem/);
   assert.match(homeCss,/@media \(max-width: 760px\)[\s\S]*\.shortcuts\s*\{ grid-template-columns: repeat\(2,/);

@@ -5,26 +5,17 @@ import {join} from 'node:path';
 
 const read=(path:string)=>readFileSync(join(process.cwd(),path),'utf8');
 
-test('public navigation highlights the catalog, astrology, gifts and tools with directory and support available in the menu',()=>{
+test('public navigation prioritizes gifts, shop, astrology and tools with account support',()=>{
   const nav=read('src/components/global-site-nav.tsx');
-  const accountActions=read('src/components/global-account-actions.tsx');
+  const account=read('src/components/global-account-actions.tsx');
   const home=read('src/app/page.tsx');
-  const controls=read('src/components/public/HomeDirectoryEnhancements.tsx');
-  for (const path of ['/shop', '/astro', '/gifts', '/tools']) assert.ok(nav.includes(path));
-  assert.match(accountActions,/Explorar/);
-  assert.match(accountActions,/Seguridad/);
-  assert.match(accountActions,/Ayuda/);
-  assert.match(nav,/GlobalAccountActions/);
-  assert.match(accountActions,/\+ Crear perfil/);
-  assert.match(accountActions,/Mi perfil/);
+  assert.match(nav,/primaryNav = \[\s*\{href:'\/gifts'.*\s*\{href:'\/shop'.*\s*\{href:'\/astro'.*\s*freeTools,/);
+  assert.match(nav,/href:'\/tools'/);
   assert.match(nav,/href="\/"/);
-  assert.match(home,/HomeDirectoryEnhancements/);
-  assert.doesNotMatch(home,/HomeDirectoryControls/);
-  assert.match(home,/href="#recorrido"/);
-  assert.match(home,/Explorar/);
-  assert.match(home,/Seguridad/);
-  assert.match(controls,/href="\/explorar"/);
-  assert.doesNotMatch(controls,/data-preview-query/);
+  assert.match(account,/profilesEnabled && <a data-account-guest href="\/registro"/);
+  for (const path of ['/shop/orders','/safety','/perfil','/iniciar-sesion']) assert.ok(account.includes(path));
+  assert.match(home,/data-featured-products/);
+  assert.doesNotMatch(home,/HomeDirectoryControls|HomeStudioTour/);
 });
 
 test('V11 registration explains only currently usable paths without provider jargon',()=>{

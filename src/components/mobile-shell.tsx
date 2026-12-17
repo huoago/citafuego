@@ -1,3 +1,4 @@
+import { profilesEnabled } from '@/lib/features/profiles';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { BottomNav } from './bottom-nav';
@@ -11,24 +12,24 @@ function GearIcon(){return <svg viewBox="0 0 24 24" aria-hidden="true"><circle c
 
 export function MobileShell({children,unreadNotifications=0,modules={}}:{children:ReactNode;unreadNotifications?:number;unreadChats?:number;modules?:Record<string,boolean>}){
   return <div className="appCanvas"><div className="mobileShell iosAppShell">
-    <PresenceHeartbeat/>
+    {profilesEnabled && <PresenceHeartbeat/>}
     <UiPreferencesBootstrap/>
     <header className="appHeader iosAppHeader">
       <Link href="/" className="brandMini" aria-label="CitaFuego Inicio"><span className="brandMark brandDragon" aria-hidden="true"/><span>CitaFuego</span></Link>
       <div className="appHeaderActions">
         <Link className="headerIconButton" href="/ajustes" aria-label="Configuración"><GearIcon/></Link>
         <Link className="headerIconButton notificationButton" href="/notificaciones" aria-label={`${unreadNotifications} notificaciones sin leer`}><BellIcon/>{unreadNotifications>0?<b>{Math.min(unreadNotifications,99)}</b>:null}</Link>
-        <details className="headerMore">
+        {profilesEnabled && <details className="headerMore">
           <summary aria-label="Crear contenido"><PlusIcon/></summary>
           <div className="headerMoreMenu iosSheetMenu">
             <Link href="/blog/nuevo">Crear publicación</Link>
             <Link href="/stories/nuevo">Nueva Story</Link>
           </div>
-        </details>
+        </details>}
       </div>
     </header>
-    <AppTopNav modules={modules}/>
+    {profilesEnabled && <AppTopNav modules={modules}/>}
     <main className="appMain">{children}</main>
-    <BottomNav/>
+    {profilesEnabled && <BottomNav/>}
   </div></div>;
 }

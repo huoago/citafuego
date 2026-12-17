@@ -1,3 +1,4 @@
+import { profilesEnabled } from '@/lib/features/profiles';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { isActiveAdminUser } from '@/lib/admin/auth';
@@ -8,6 +9,7 @@ const schema=z.object({phone:phoneSchema,token:z.string().trim().regex(/^\d{4,8}
 export async function POST(request:Request){
   const parsed=schema.safeParse(await request.json().catch(()=>null));
   if(!parsed.success)return Response.json({error:'invalid_payload'},{status:400});
+  if (!profilesEnabled && parsed.data.mode==='register') return Response.json({error:'profiles_disabled'},{status:403});
   const s=await createClient();
   const{data,error}=await s.auth.verifyOtp({phone:parsed.data.phone,token:parsed.data.token,type:'sms'});
   if(error||!data.user)return Response.json({error:'expired_code'},{status:400});

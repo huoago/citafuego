@@ -1,4 +1,7 @@
+import { liveOfferApproved } from '@/lib/shop/release';
 import 'server-only';
+import { shopFreeAccess } from '@/lib/features/free-access';
+import { isLaunchSku } from '@/lib/shop/launch-catalog';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
@@ -28,6 +31,7 @@ export function getCheckoutProConfig(env = process.env) {
 type Config = NonNullable<ReturnType<typeof getCheckoutProConfig>>;
 
 export async function getCheckoutProOffer(skus:string[],amountMinor:number) {
+  if (shopFreeAccess || skus.some(sku=>!isLaunchSku(sku))) return null;
   const config=getCheckoutProConfig();
   const minimum=Number(process.env.CITAFUEGO_MP_PRO_MINIMUM_PEN_MINOR);
   const allowed=new Set((process.env.CITAFUEGO_MP_PRO_SALE_SKUS ?? '').split(',').map(sku=>sku.trim()));
@@ -37,6 +41,7 @@ export async function getCheckoutProOffer(skus:string[],amountMinor:number) {
   if(skus.some(sku=>!prices[sku]?.active||prices[sku].amountMinor<500)
     ||skus.reduce((sum,sku)=>sum+prices[sku].amountMinor,0)!==amountMinor) return null;
   if(config.live) {
+    if (skus.some(sku => !liveOfferApproved('mercadopago', sku, prices[sku].amountMinor))) return null;
     const {data,error}=await (await createClient()).rpc('get_public_operator_profile');
     if(error||data?.published!==true) return null;
   }

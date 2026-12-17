@@ -1,3 +1,15 @@
+# Producción · 16 de diciembre de 2026
+
+**NO APROBADO para cobrar.** El 16 de diciembre a las 21:12 UTC, [salud](https://citafuego.com/api/health) respondió production, versión fd8dac8ebfce. GET /api/shop/checkout/config indicó libre, sin proveedor habilitado ni SKU de venta. La raíz devolvió 200, x-vercel-cache HIT y cache-control public, max-age=0, must-revalidate. Vercel identificó igualmente fd8dac8 como producción. No se invalidaron cachés ni se promocionó Preview. El cambio de Service Worker v4 sólo se comprobó en la rama.
+
+Antes de cualquier promoción, revisar el estado de PR 267 y la copia de seguridad, los permisos históricos, el libro electrónico, la licencia de materiales y la reversión al despliegue anterior. Para un eventual piloto autorizado, exigir la conciliación de PAYMENT_ACCEPTANCE_REPORT.md. El cambio de proveedor o precio requiere renovar la prueba. No convertir el éxito de GitHub o de Vercel en autorización de cobro.
+
+Se probaron 25 rutas en Playwright y 45 pares de ruta y ancho sin desbordamiento horizontal en el servidor local. Los anchos fueron 360, 390, 768, 1024 y 1440 px. Las nueve rutas fueron inicio, tienda, agenda, descarga de agenda, regalos, creación, astrología, herramientas y pedidos. No se verificaron todavía las compras o el caché de una nueva versión en el dominio real.
+
+---
+
+## Archivo histórico · no utilizar para autorizar la versión V2
+
 # Production Acceptance Report — phase 2 (2026-11-30)
 
 Status legend: ✅ verified · 🚧 implemented, blocked by external item · ❌ not done (reason)

@@ -1,10 +1,13 @@
+import { SiteText } from '@/components/site-language';
+import { profilesEnabled } from '@/lib/features/profiles';
+import { productSupportIntro } from '@/lib/features/risk-control-copy';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { publicMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = publicMetadata({
   title: 'Ayuda y soporte CitaFuego',
-  description: 'Ayuda de CitaFuego: cómo crear tu perfil personal, publicar fotos, gestionar privacidad, promociones e invitaciones.',
+  description: profilesEnabled ? 'Ayuda de CitaFuego: cómo crear tu perfil personal, publicar fotos, gestionar privacidad, promociones e invitaciones.' : productSupportIntro.es,
   path: '/ayuda',
 });
 
@@ -19,10 +22,10 @@ export default function AyudaPage() {
   return <main className="legalPage">
     <p className="eyebrow">Ayuda · CitaFuego</p>
     <h1>Ayuda y soporte</h1>
-    <p>CitaFuego es una plataforma de perfiles personales para mayores de 18 años. Aquí encuentras las guías oficiales para crear tu página, publicar fotos y gestionar tu privacidad.</p>
-    <ul>
+    {profilesEnabled ? <p>CitaFuego es una plataforma de perfiles personales para mayores de 18 años. Aquí encuentras las guías oficiales para crear tu página, publicar fotos y gestionar tu privacidad.</p> : <p><SiteText copy={productSupportIntro}/></p>}
+    {profilesEnabled && <ul>
       {guides.map((guide) => <li key={guide.href}><Link href={guide.href}><strong>{guide.title}</strong><br/><span>{guide.text}</span></Link></li>)}
-    </ul>
+    </ul>}
     <h2>Contacto</h2>
     <p>Escribe a soporte a través de la <Link href="/contacto">página de contacto</Link> o consulta el <Link href="/libro-de-reclamaciones">Libro de Reclamaciones</Link>.</p>
   </main>;
