@@ -1,3 +1,4 @@
+import {Preview} from '@/components/showroom/preview';
 import { shopFreeAccess as freeAccess } from '@/lib/features/free-access';
 import { isLaunchSku } from '@/lib/shop/launch-catalog';
 import Link from 'next/link';
@@ -49,10 +50,10 @@ export default async function ShopHome(){
       const items = SHOP_PRODUCTS.filter((p) => p.category === c.id && isLaunchSku(p.sku) && hasShopGenerator(p.sku));
       return <section key={c.id} id={c.id} className="giftsToolMatrix interfaceCategory">
         <h2><SiteText copy={SHOP_CATEGORY_COPY[c.id]}/></h2>
-        <div className="interfaceTiles">{items.map((p) => <InterfaceTile key={p.sku} href={'/shop/' + p.slug}
+        <div className="interfaceTiles">{items.map((p) => <div key={p.sku}><InterfaceTile href={'/shop/' + p.slug}
           name={PRODUCT_I18N[p.sku] ? <SiteText copy={{es:p.name,en:p.en,...PRODUCT_I18N[p.sku]}}/> : p.name} icon={productIcons[p.sku] ?? icons[c.id]}
           description={p.formats} detail={!freeAccess && (!prices[p.sku]?.active || prices[p.sku].amountMinor <= 0)
-            ? <SiteText copy={{es:'No disponible',en:'Unavailable',pt:'Indisponível',zh:'暂未开放'}}/> : p.priceMinor>0 ? <PriceLabel offer={prices[p.sku]} base={p.priceMinor}/> : undefined}/>)}</div>
+            ? <SiteText copy={{es:'No disponible',en:'Unavailable',pt:'Indisponível',zh:'暂未开放'}}/> : p.priceMinor>0 ? <PriceLabel offer={prices[p.sku]} base={p.priceMinor}/> : undefined}/><Preview sku={p.sku}/></div>)}</div>
       </section>;
     })}
   </main>;

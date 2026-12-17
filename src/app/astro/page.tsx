@@ -1,3 +1,5 @@
+import { SHOP_PRODUCTS } from '@/lib/shop/catalog';
+import {Preview} from '@/components/showroom/preview';
 import Link from 'next/link';
 import '../immersive-fonts.css';
 import { InterfaceTile } from '@/components/interface/tile';
@@ -76,5 +78,5 @@ export default function AstroHome() {
       </section>}
     </section>)}
     <p className="astroNote">Las interpretaciones se ofrecen como tradición cultural, entretenimiento y reflexión personal. <Link href="/astro-calculation-licenses.txt">Fuentes de cálculo y licencias</Link>.</p>
-  </main>;
+  <section className="giftPanel"><h2>3D</h2>{SHOP_PRODUCTS.filter(p=>['ASTRO_YEAR_REPORT', 'ASTRO_COUPLE_REPORT', 'ASTRO_BAZI_REPORT'].includes(p.sku)).map(p=><div key={p.sku}>{p.name} <Preview sku={p.sku}/></div>)}</section></main>;
 }

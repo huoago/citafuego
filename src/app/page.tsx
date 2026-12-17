@@ -1,3 +1,4 @@
+import {Preview} from '@/components/showroom/preview';
 import * as home from '@/lib/gift-home';
 import { SHOP_PRODUCTS } from '@/lib/shop/catalog';
 import { PRODUCT_I18N } from '@/lib/shop/i18n';
@@ -37,11 +38,11 @@ export default function LandingPage(){
       <h2><SiteText copy={home.selected}/></h2>
       <div className={styles.featured} data-featured-products>
         {SHOP_PRODUCTS.filter(p=>isLaunchSku(p.sku) && ['LOVE_LETTER_PREMIUM','EVENT_BIRTHDAY_INVITATION','DESIGN_DIGITAL_PLANNER'].includes(p.sku)).map(p=>
-          <Link key={p.sku} href={'/shop/'+p.slug}>
+          <div key={p.sku}><Link href={'/shop/'+p.slug}>
             <InterfaceIcon name={p.category==='amor'?'heart':p.category==='eventos'?'cake':'calendar'}/>
             <small>{p.formats}</small>
             <strong><SiteText copy={{es:p.name,en:p.en,...PRODUCT_I18N[p.sku]}}/></strong>
-          </Link>)}
+          </Link><Preview sku={p.sku}/></div>)}
       </div>
       <h2><SiteText copy={home.occasion}/></h2>
       <nav className={styles.shortcuts} aria-label="Regalos y productos">

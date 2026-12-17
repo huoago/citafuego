@@ -1,3 +1,4 @@
+import {Preview} from '@/components/showroom/preview';
 import { shopFreeAccess } from '@/lib/features/free-access';
 import { isLaunchSku } from '@/lib/shop/launch-catalog';
 import { FreeStudioDesign } from '@/components/shop/free-studio-design';
@@ -44,7 +45,7 @@ export default async function ShopDownloadPage({ params, searchParams }: {
     } catch {}
   }
 
-  return <main className="legalPage compactInterior">
+  return <main className="legalPage compactInterior"><Preview sku={product.sku}/>
     <InteriorIntro title={product.name} theme="shop" back={{href:`/shop/${product.slug}`,label:'Volver al producto'}}/>
     {edition && credentials.success ? (
       <section className="giftPanel">

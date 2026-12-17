@@ -1,3 +1,5 @@
+import { SHOP_PRODUCTS } from '@/lib/shop/catalog';
+import {Preview} from '@/components/showroom/preview';
 import { freeAccess } from '@/lib/features/free-access';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -75,5 +77,5 @@ export default async function GiftsCenterPage(){
     <p><strong>¿Qué pasa si perdí mi clave de administración?</strong> Guarda la clave que se muestra al crear. Si la pierdes, tu calendario sigue funcionando, pero no podrás administrarlo.</p>
     <p><Link href="/gifts/christmas-advent-calendar">Calendario de Adviento con amigos</Link> · <Link href="/gifts/new-year-wishes">Muro de deseos de Año Nuevo</Link> · <Link href="/gifts/birthday-surprise">Caja sorpresa de cumpleaños</Link> · <Link href="/privacidad">Privacidad</Link></p>
     <p className="giftHint">Versión {PRODUCT_VERSION}</p>
-  </main>;
+  <section className="giftPanel"><h2>3D</h2>{SHOP_PRODUCTS.filter(p=>['LOVE_LETTER_PREMIUM', 'EVENT_BIRTHDAY_INVITATION', 'FAMILY_YEAR_BOOK'].includes(p.sku)).map(p=><div key={p.sku}>{p.name} <Preview sku={p.sku}/></div>)}</section></main>;
 }

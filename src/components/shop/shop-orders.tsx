@@ -1,5 +1,6 @@
 'use client';
 
+import {Preview} from '@/components/showroom/preview';
 import Link from 'next/link';
 import { useCallback,useEffect,useState } from 'react';
 import { SiteText } from '@/components/site-language';
@@ -42,7 +43,7 @@ export function ShopOrders({order}: {order?:string}) {
       zh:'暂时无法读取该订单，请使用下单时的浏览器打开「我的订单」。'}}/></p>}
     {receipt && <ShopOrderReceipt receipt={receipt}/>}
     {orders?.length ? <ul className="shopLineList">{orders.map(item=><li className="shopLine" key={item.orderId}>
-      <div><strong>{item.items.map(sku=>SHOP_PRODUCTS.find(p=>p.sku===sku)?.name ?? sku).join(' · ')}</strong>
+      <div><strong>{item.items.map(sku=>SHOP_PRODUCTS.find(p=>p.sku===sku)?.name ?? sku).join(' · ')}</strong>{item.items.map(sku=><Preview key={sku} sku={sku}/>)}
         <p><ShopOrderStatus status={item.status}/> · <time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleDateString('es-PE',{timeZone:'America/Lima'})}</time></p></div>
       <strong>{item.currency==='USD' ? 'USD '+(item.amountMinor/100).toFixed(2) : formatPEN(item.amountMinor)}</strong>
       <Link className="ghostButton" href={'/shop/orders?orden='+item.orderId}>

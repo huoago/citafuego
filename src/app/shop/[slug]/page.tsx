@@ -1,3 +1,4 @@
+import {Preview} from '@/components/showroom/preview';
 import { shopFreeAccess } from '@/lib/features/free-access';
 import { isLaunchSku } from '@/lib/shop/launch-catalog';
 import { notFound } from 'next/navigation';
@@ -72,6 +73,7 @@ export default async function ShopProductPage({ params }: { params: Promise<{ sl
       <Image src={'/samples/'+p.sku+'.webp'} width={480} height={680} unoptimized alt={p.name}
         style={{maxWidth:'100%',height:'auto',display:'block',margin:'1rem auto',boxShadow:'0 5px 20px #33281d22'}}/>
     </details>}
+    <Preview sku={p.sku} canBuy={purchasable} price={price??undefined}/>
     <div className="adminMetricGrid">
       <div className="adminMetric"><small>Precio</small>{(freeAccess && !freeDownload && !freeGift) || price === null ? <strong>En preparación</strong> : <PriceLabel offer={quote} base={price} free={freeAccess}/>}</div>
       <div className="adminMetric"><small>Formato</small><strong>{p.formats}</strong></div>
